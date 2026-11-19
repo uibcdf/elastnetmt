@@ -1,5 +1,8 @@
 # ElastNetMT Developer Guide
 
+[Issue tracking](ISSUE_TRACKING.md) records the internal tracker,
+GitHub issue mappings and recovery status.
+
 Welcome to the **ElastNetMT** developer guide. This document serves as the entry point for understanding the technical philosophy, architecture, and standards of the library within the **MolSysSuite** ecosystem.
 
 ## Vision
