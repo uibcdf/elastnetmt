@@ -102,8 +102,13 @@ rebuild the extension after changing Rust sources. To reproduce the 1TCD
 results from the repository root, run
 `python -m examples.subsystem_prs_1tcd OUTPUT_DIRECTORY` and open the
 [companion notebook](../examples/subsystem_prs_1tcd.ipynb) on that output.
-Installed-matrix and public delivery evidence remain work for the
-[component qualification milestone](https://github.com/uibcdf/elastnetmt/issues/19).
+
+Forgejo reported no Actions tasks after receiving the
+[source checkpoint](https://git.uibcdf.org/MolI/elastnetmt/commit/2533e2689bb97a563347c6bdb4f636af542ec2c6).
+Hosted checks, installed-matrix evidence and public delivery remain work for
+the [component qualification milestone](https://github.com/uibcdf/elastnetmt/issues/19).
+The repository's [CI workflow](../.github/workflows/CI.yaml) defines the
+source and installed checks to verify on the exact candidate.
 
 ## Scientific baseline
 
