@@ -12,12 +12,15 @@ from elastnetmt._private.arguments import invalid
 from elastnetmt._private.b_factors import experimental_profile, fit_profiles
 from elastnetmt._private.contacts import get_contacts
 from elastnetmt._private.engines import (
+    build_edge_operator,
     build_kirchhoff_parallel,
     build_kirchhoff_rust,
     diagonalize_gpu,
+    diagonalize_rust,
     select_engine,
 )
 from elastnetmt._private.matrix_kernels import build_kirchhoff
+from elastnetmt._private.network_analysis import NetworkAnalysis
 from elastnetmt._private.smonitor import (
     CutoffOptimizationError,
     DegenerateNetworkError,
@@ -29,7 +32,7 @@ from elastnetmt._private.spectral import validate_spectrum
 from elastnetmt.model.elastic_network_model import ElasticNetworkModel
 
 
-class GaussianNetworkModel(ElasticNetworkModel):
+class GaussianNetworkModel(NetworkAnalysis, ElasticNetworkModel):
     """Calculate isotropic fluctuations from a connected unit-spring network.
 
     GNM diagonalizes the normalized Kirchhoff matrix. Eigenvalues and the
@@ -76,6 +79,9 @@ class GaussianNetworkModel(ElasticNetworkModel):
         cutoff="7 angstroms",
         engine="auto",
         syntax="MolSysMT",
+        *,
+        pbc=True,
+        spring=1.0,
     ):
         """Initialize a GNM model with lazy spectral evaluation.
 
@@ -88,13 +94,19 @@ class GaussianNetworkModel(ElasticNetworkModel):
         structure_index : int, default=0
             Zero-based input structure index.
         cutoff : str or quantity, default='7 angstroms'
-            Finite positive scalar length defining contacts.
+            Positive distance defining contacts, or "all" for every pair.
         engine : {'auto', 'rust', 'vectorized', 'parallel', 'gpu'}, default='auto'
-            Auto uses the bundled serial Rust constructor with NumPy eigh.
+            Auto uses the Rust constructor and NumPy LAPACK for dense spectra.
+            Explicit rust uses the bundled serial Faer eigensolver.
             Vectorized uses NumPy; parallel requires Numba; GPU requires CuPy.
             Missing or broken requested engines fail without substitution.
         syntax : str, default='MolSysMT'
             Node-selection language.
+        pbc : bool, default=True
+            Use minimum-image geometry when a box is present.
+        spring
+            Constant, spring law, or callable for dimensionless weights.
+            The default is 1.0. See ElasticNetworkModel.
 
         Raises
         ------
@@ -113,6 +125,8 @@ class GaussianNetworkModel(ElasticNetworkModel):
             structure_index=structure_index,
             cutoff=cutoff,
             syntax=syntax,
+            pbc=pbc,
+            spring=spring,
         )
 
         self.kirchhoff_matrix = None
@@ -122,6 +136,20 @@ class GaussianNetworkModel(ElasticNetworkModel):
         self.b_factors_theo = None
         self.b_factors_exp = None
 
+    def _assemble_operator(self, engine_to_use):
+        if not np.all(self._weights == 1.0):
+            matrix = build_edge_operator(
+                self.n_nodes, self._network.edges, None, self._weights, 1
+            )
+        elif engine_to_use == "rust":
+            matrix = build_kirchhoff_rust(self.contacts)
+        elif engine_to_use == "parallel":
+            matrix = build_kirchhoff_parallel(self.contacts, self.n_nodes)
+        else:
+            matrix = build_kirchhoff(self.contacts)
+
+        return matrix
+
     def _solve(self):
         """Builds the Kirchhoff matrix and performs spectral analysis."""
         if self._eigenvalues is not None:
@@ -130,17 +158,16 @@ class GaussianNetworkModel(ElasticNetworkModel):
         t_start = time.time()
         engine_to_use = select_engine(self.engine)
 
-        if engine_to_use == "rust":
-            matrix = build_kirchhoff_rust(self.contacts)
-        elif engine_to_use == "parallel":
-            matrix = build_kirchhoff_parallel(self.contacts, self.n_nodes)
-        else:
-            matrix = build_kirchhoff(self.contacts)
-
+        matrix = self._assemble_operator(engine_to_use)
         if engine_to_use == "gpu":
             values, vectors = diagonalize_gpu(matrix)
+            solver = "CuPy"
+        elif self.engine == "rust":
+            values, vectors = diagonalize_rust(matrix)
+            solver = "Faer"
         else:
             values, vectors = la.eigh(matrix)
+            solver = "NumPy LAPACK"
 
         values, vectors = validate_spectrum(
             values, vectors, expected_zero_modes=1, model="GNM"
@@ -162,6 +189,8 @@ class GaussianNetworkModel(ElasticNetworkModel):
         self._frequencies = np.sqrt(values)
         self._modes = vectors.T
         self.engine_used = engine_to_use
+        self.solver_used = solver
+        self._credit("solve")
 
     def get_eigenvalues(self):
         """Return ascending dimensionless Kirchhoff eigenvalues.
@@ -475,10 +504,11 @@ class GaussianNetworkModel(ElasticNetworkModel):
 
     def _contacts_at_cutoff(self, cutoff, atom_indices):
         """Rebuild contacts for the currently selected nodes, retaining their indices."""
-        contacts, indices, quantity = get_contacts(
+        prepared = get_contacts(
             self.molecular_system,
             selection=atom_indices,
             cutoff=puw.quantity(cutoff, "angstroms"),
             minimum_nodes=self._minimum_nodes,
+            pbc=self.pbc,
         )
-        self._set_contacts(contacts, indices, quantity)
+        self._set_contacts(prepared)

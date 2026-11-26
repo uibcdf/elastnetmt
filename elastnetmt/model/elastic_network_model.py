@@ -9,6 +9,13 @@ from depdigest import dep_digest
 from elastnetmt._private.arguments import invalid
 from elastnetmt._private.contacts import get_contacts
 from elastnetmt._private.smonitor import emit_catalog
+from elastnetmt.springs import (
+    InversePowerSpring,
+    SecondaryStructureSpring,
+    SequenceSpring,
+    _TopologySpringWeights,
+    edge_weights,
+)
 
 
 class ElasticNetworkModel:
@@ -25,8 +32,6 @@ class ElasticNetworkModel:
         Node indices in the converted system, in contact-matrix order.
     n_nodes : int
         Number of selected nodes.
-    contacts : numpy.ndarray
-        Shape ``(n_nodes, n_nodes)``. Symmetric adjacency matrix with a false diagonal.
     cutoff : quantity
         Contact threshold standardized with PyUnitWizard.
 
@@ -69,6 +74,10 @@ class ElasticNetworkModel:
         structure_index=0,
         cutoff="12 angstroms",
         syntax="MolSysMT",
+        *,
+        pbc=True,
+        spring=1.0,
+        skip_digestion=False,
     ):
         """Initialize a contact network from one molecular structure.
 
@@ -81,9 +90,16 @@ class ElasticNetworkModel:
         structure_index : int, default=0
             Zero-based input structure index; must be nonnegative.
         cutoff : str or quantity, default='12 angstroms'
-            Finite positive scalar distance with explicit length units.
+            Positive distance with units, or "all" for all distinct pairs.
         syntax : str, default='MolSysMT'
             Selection language interpreted by MolSysMT.
+        pbc : bool, default=True
+            Use minimum-image geometry when the selected structure has a box.
+        spring
+            Constant, spring law, or callable for dimensionless weights.
+            The default is 1.0. Built-in laws include InversePowerSpring,
+            SequenceSpring and SecondaryStructureSpring. A callable receives
+            lengths and source atom pairs and returns one weight per edge.
 
         Raises
         ------
@@ -102,6 +118,8 @@ class ElasticNetworkModel:
         self._input_selection = selection
         self._input_structure_index = structure_index
         self._input_syntax = syntax
+        self.pbc = pbc
+        self.spring = spring
         if cutoff is None:
             invalid("cutoff", "a positive scalar length for a new network")
 
@@ -114,7 +132,7 @@ class ElasticNetworkModel:
         self.atom_indices = None
         self.n_nodes = 0
         self.cutoff = None
-        self.contacts = None
+        self._contact_matrix = None
 
         self._eigenvalues = None
         self._eigenvectors = None
@@ -159,28 +177,56 @@ class ElasticNetworkModel:
         if syntax is None:
             syntax = self._input_syntax
 
-        contacts, atom_indices, cutoff_std = get_contacts(
+        prepared = get_contacts(
             self.molecular_system,
             selection=selection,
             structure_index=0,
             cutoff=cutoff,
             syntax=syntax,
             minimum_nodes=self._minimum_nodes,
+            pbc=self.pbc,
+            directional=getattr(self, "_components", 1) == 3,
         )
 
         with self._restore_state_on_failure():
-            self._set_contacts(contacts, atom_indices, cutoff_std)
+            self._set_contacts(prepared)
 
-    def _set_contacts(self, contacts, atom_indices, cutoff):
+    def _set_contacts(self, prepared):
         """Adopt validated contacts and invalidate every dependent calculation."""
 
-        self.contacts = contacts
-        self.atom_indices = atom_indices
-        self.cutoff = cutoff
-        self.n_nodes = self.contacts.shape[0]
+        spring = self.spring
+        if (
+            isinstance(spring, SequenceSpring)
+            and type(spring).weights is SequenceSpring.weights
+        ):
+            spring = spring._prepare(self.molecular_system)
+        elif isinstance(spring, SecondaryStructureSpring):
+            spring = spring._prepare(self.molecular_system, prepared.atom_indices)
+        if isinstance(spring, _TopologySpringWeights):
+            prepared.spring_context = spring
+        weights = edge_weights(
+            spring,
+            prepared.distances,
+            prepared.atom_indices[prepared.edges],
+            self.molecular_system,
+        )
+        if np.any(weights == 0):
+            inactive = weights == 0
+            prepared.edges = prepared.edges[~inactive]
+            if prepared.edge_vectors is not None:
+                prepared.edge_vectors = prepared.edge_vectors[~inactive]
+            prepared.distances = prepared.distances[~inactive]
+            weights = weights[~inactive]
+
+        self._network = prepared
+        self._weights = weights
+        self._contact_matrix = None
+        self.atom_indices = prepared.atom_indices
+        self.cutoff = prepared.cutoff
+        self.n_nodes = len(prepared.atom_indices)
 
         # --- SMonitor Instrumentation: Network Metrics ---
-        node_degrees = self.contacts.sum(axis=1)
+        node_degrees = np.bincount(prepared.edges.ravel(), minlength=self.n_nodes)
         avg_degree = np.mean(node_degrees)
         std_degree = np.std(node_degrees)
         isolated_nodes = np.where(node_degrees == 0)[0]
@@ -213,12 +259,35 @@ class ElasticNetworkModel:
 
         self._reset_spectral_results()
 
+    @property
+    def contacts(self):
+        """Symmetric Boolean adjacency of shape ``(n_nodes, n_nodes)``.
+
+        The diagonal is false. The matrix is materialized and cached on first
+        access.
+        """
+        if self._contact_matrix is None:
+            contact_matrix = np.zeros((self.n_nodes, self.n_nodes), dtype=bool)
+            i, j = self._network.edges.T
+            contact_matrix[i, j] = contact_matrix[j, i] = True
+            self._contact_matrix = contact_matrix
+        return self._contact_matrix
+
+    @classmethod
+    def parameter_free(cls, molecular_system, **kwargs):
+        """Build an all-pair GNM or ANM with inverse-square springs."""
+        return cls(
+            molecular_system, cutoff="all", spring=InversePowerSpring(), **kwargs
+        )
+
     def _reset_spectral_results(self):
         self._eigenvalues = None
         self._eigenvectors = None
         self._frequencies = None
         self._modes = None
         self.engine_used = None
+        self.solver_used = None
+        self.last_attribution = None
 
     @dep_digest("matplotlib")
     def show_contact_map(self, cmap="binary"):

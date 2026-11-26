@@ -82,6 +82,24 @@ def test_native_matrix_parity_and_layout(native, tetrahedron, order):
     )
 
 
+@pytest.mark.parametrize("components", [1, 3])
+def test_native_prs_tiles_match_rectangular_covariance(native, components):
+    sources, receivers = 107, 213
+    rng = np.random.default_rng(104)
+    left = rng.normal(size=(sources * components, 38))[:, ::2]
+    right = rng.normal(size=(receivers * components, 19))[::-1]
+    left[-components:] = 0
+    raw, self_response = native.prs_blocks(left, right, components)
+
+    covariance = (left @ right.T).reshape(sources, components, receivers, components)
+    expected = np.square(covariance).sum(axis=(1, 3)) / components
+    source_factors = left.reshape(sources, components, -1)
+    local = source_factors @ source_factors.swapaxes(1, 2)
+    np.testing.assert_allclose(raw, expected, rtol=3e-13, atol=1e-22)
+    np.testing.assert_allclose(self_response, np.square(local).sum((1, 2)) / components)
+    assert raw.flags.c_contiguous
+
+
 def test_native_disconnected_and_empty_matrices(native):
     contacts = np.zeros((3, 3), dtype=bool)
     contacts[0, 1] = contacts[1, 0] = True

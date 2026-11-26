@@ -36,6 +36,12 @@ retain its reviewed pin and the separate current-guide/instruction audit.
 
 ## Molecular-system ownership
 
+Use **structure** for a stored conformation in documentation and messages,
+including members of ensembles and sampled paths. Use `structure_index` and
+`structure_indices` for new APIs on this axis. Preserve existing public
+identifiers and serialized fields. See
+[MolSysMT's data conventions](https://github.com/uibcdf/molsysmt/blob/main/AGENTS.md#data-conventions).
+
 Use supported public MolSysMT operations for molecular-system conversion,
 selection, topology and coordinate access/updates, extraction, and structure
 assembly. ElastNetMT owns ENM definitions, numerical matrices, spectra and

@@ -89,7 +89,7 @@ ANM interpolates dimensionless mode vectors, normalizes their maximum target
 atom norm, and multiplies by the requested amplitude in nanometers once.
 `amplitude="2 angstroms"` and `amplitude="0.2 nm"` give the same trajectory.
 The sampled maximum displacement reaches the requested amplitude when the
-frame grid includes a sine extremum, for example with eight frames.
+sample includes a sine extremum, for example with eight structures.
 
 ### Optional engines
 

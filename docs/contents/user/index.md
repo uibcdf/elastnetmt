@@ -4,7 +4,8 @@
 
 If you are wondering what ElastNetMT can do for you, start with the [Quickstart
 in the Showcase](../showcase/Quickstart.ipynb) for a hands-on first
-look. We hope you find it useful!
+look. The [analysis guide](models/analysis_workflows.md) covers the public
+network, response and conformational workflows.
 
 ## Sections
 

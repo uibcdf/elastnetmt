@@ -1,11 +1,13 @@
-# Owned ENM matrix kernels
+# Owned ENM numerical kernels
 
 This crate builds private `elastnetmt._rust` through PyO3, rust-numpy and
 setuptools-rust. Public GNM/ANM accept `engine="rust"`; `auto` selects the same
-serial constructor with NumPy eigendecomposition. `vectorized`, `parallel` and
+Rust constructor and uses NumPy LAPACK for dense spectra. Choose
+`engine="rust"` to use the serial Faer eigensolver. `vectorized`, `parallel` and
 `gpu` retain their NumPy, Numba and CuPy meanings. The installed extension is
 required and imported lazily on construction; missing/broken loads propagate
-without substitution. Public MolSysMT owns contacts and LinDelINT interpolation.
+without substitution. MolSysMT owns molecular geometry. LinDelINT supplies
+interpolation for mode trajectories.
 
 ## Kernel contract
 
@@ -23,13 +25,78 @@ owns minimum-node, nullspace and typed scientific error policy.
 
 Inputs are snapshotted before detached computation and outputs own storage.
 Rust releases the GIL, runs at one thread (`NUM_THREADS = 1`) and creates no
-pool. Dense matrix memory is O(N²); NumPy eigh remains O(N³). The constructor
+pool. Dense analysis uses quadratic matrix storage and a complete cubic
+eigensolve. Rust uses portable SIMD kernels with one numerical thread. Mode truncation applies to the spectral analysis that follows. The constructor
 does not modify application thread environments or unit policy.
+
+`model.get_low_modes(k)` assembles a sparse central-spring operator from
+MolSysMT neighbor edges. A shifted Cholesky factor drives a restarted block
+Krylov iteration. The solver checks residuals in the original operator and
+uses sparse LDLᵀ inertia to verify numerical nullity and the returned mode
+boundary. The shifted factorizations reuse the compressed pattern and one
+values buffer. The operator applies each stored coefficient to a contiguous
+block of Krylov vectors. The restart space adds up to 32 columns, capped at
+the operator dimension, to reduce repeated triangular solves.
+For eligible nonperiodic graphs, the solver compares AMD with geometric
+nested dissection. The dissection covers edges crossing each spatial split
+and keeps the Cartesian components of each node together. The solver selects
+the geometric ordering when the predicted factor is smaller by more than 5%.
+AMD is available within the same iteration budget if the candidate solve
+cannot certify its spectrum. `factor_ordering` reports the ordering that
+produced the returned modes.
+Faer selects a simplicial or supernodal factorization from the symbolic
+structure. The supernodal route works in dense blocks and can store
+additional entries. `factor_entries` is the number of stored values in one
+factor, including its block storage. Peak memory also depends on the Krylov
+basis and factorization workspaces. [Shift-invert Lanczos](https://epubs.siam.org/doi/10.1137/S0895479888151111) ·
+[AMD](https://doi.org/10.1137/S0895479894278952) ·
+[Nested dissection](https://doi.org/10.1137/0710032)
+
+Set `solver="lanczos"` on `get_low_modes` to apply the sparse operator
+directly with a retained Ritz basis across restarts. This option projects out
+the complete analytic rigid space and uses the same LDLᵀ inertia checks.
+It allocates the LDLᵀ factor for certification. The result names the solver
+and reports restart rounds, operator applications and zero inverse
+applications. Shift-invert remains the default for general networks.
+[Thick-restart Lanczos](https://doi.org/10.1137/S0895479898334605)
+
+For sparse APOP scans, Rust prepares the GNM edge graph once for the
+perturbations, then merges each pocket clique into the compressed columns.
+It reconstructs the weighted degree from the active springs. The scan
+retains one candidate symbolic factor and reuses it when both compressed
+index arrays match. Each perturbation receives new numeric factors and its
+own spectrum certification. `scan_pockets(..., sparse=True, solver="lanczos")`
+selects unshifted Lanczos for both the reference and the candidates.
+
+For `get_relaxed_modes` and sparse ESSA, Rust partitions the central-spring
+GNM or ANM on the ordered retained nodes. A positive definite environment
+uses a sparse Cholesky factor. Sparse ESSA2 uses the same GNM pathway.
+Shift-invert solves the augmented system with a shift on the retained
+diagonal and projects the solution onto the retained nodes.
+The Rayleigh and residual calculations apply the Schur complement by
+solving against the environment factor. LDLᵀ inertia on the shifted
+augmented system certifies the reduced spectrum. Rust stores the augmented
+operator in compressed sparse columns and applies the Schur complement
+implicitly.
+The reduced ANM solver checks a minimum of six isolated rigid modes or three
+periodic translations and reports the numerical count on the retained axis.
+The spectral scale refers to the original augmented operator, and the stored
+factor entries describe the operator used for certification.
+[Haynsworth inertia formula](https://doi.org/10.1016/0024-3795(68)90050-5)
+
+If the environment has a numerical null space, Rust checks that the null
+directions decouple from the retained nodes. It diagonalizes the environment
+block and rescales its positive eigenspace to give an identity block. The
+same shift-invert solve then operates on the projected augmented matrix.
+Diagnostics report the environment solver and nullity, and an additional
+inertia count certifies positive semidefiniteness of the relaxed spectrum.
+The environment eigensolve uses dense storage on that block.
+[Generalized Schur complement](https://doi.org/10.1137/0126013)
 
 ## Build and qualification
 
 Source builds require Rust/Cargo. Build isolation supplies Python dependencies
-from `pyproject.toml`. Cargo.lock pins PyO3/rust-numpy 0.29.0; `abi3-py311` and
+from `pyproject.toml`. Cargo.lock pins PyO3/rust-numpy 0.29.0 and Faer 0.24.4; `abi3-py311` and
 setuptools' `py-limited-api = cp311` select the stable ABI floor. Compilation
 alone does not qualify other platforms/interpreters. Source archives include
 the Rust crate/lock and both Python distribution roots.

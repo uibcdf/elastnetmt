@@ -30,6 +30,15 @@ _ensure_smonitor_configured(_SMONITOR_PACKAGE_ROOT)
 from argdigest import arg_digest
 from depdigest import dep_digest
 
+# 4. Import Core Models
+from ._ackredit import attribution as attribution
+from ._private.low_modes import LowModeSpectrum as LowModeSpectrum
+from ._private.low_modes import SparseDiagnostics as SparseDiagnostics
+from ._private.network_analysis import ModeProjection as ModeProjection
+from ._private.network_analysis import PerturbationResponse as PerturbationResponse
+from ._private.network_analysis import ReducedNetwork as ReducedNetwork
+from ._private.network_analysis import SubsystemResponse as SubsystemResponse
+
 # 3. Expose Exceptions and Diagnostics
 from ._private.smonitor import (
     ArgumentError as ArgumentError,
@@ -62,12 +71,47 @@ from ._private.smonitor import (
     warn as warn,
 )
 from ._pyunitwizard import puw as pyunitwizard
-
-# 4. Import Core Models
+from .dynamics import (
+    ConformationalPath,
+    ModeComparison,
+    SampledConformations,
+    adaptive_anm,
+    compare_modes,
+    hinge_candidates,
+    sample_conformations,
+)
 from .model import (
     AnisotropicNetworkModel,
     ElasticNetworkModel,
     GaussianNetworkModel,
+)
+from .robustness import PRSRobustness as PRSRobustness
+from .robustness import summarize_prs_robustness as summarize_prs_robustness
+from .rotamers import scan_essa2
+from .scans import (
+    ModeShiftScan,
+    RotamerScan,
+    scan_pockets,
+    scan_residues,
+    scan_rotamers,
+)
+from .signatures import (
+    FamilyDynamics,
+    FamilyPerturbationResponse,
+    family_perturbation_response,
+    family_signatures,
+)
+from .springs import InversePowerSpring as InversePowerSpring
+from .springs import SecondaryStructureSpring as SecondaryStructureSpring
+from .springs import SequenceSpring as SequenceSpring
+from .variants import (
+    BlockNetwork,
+    GeneralizedAnisotropicNetworkModel,
+    HarmonicTerm,
+    ImplicitMembraneANM,
+    TensorialNetworkModel,
+    explicit_environment,
+    rigid_blocks,
 )
 
 __all__ = [
@@ -75,6 +119,42 @@ __all__ = [
     "GaussianNetworkModel",
     "AnisotropicNetworkModel",
     "ElasticNetworkModel",
+    "InversePowerSpring",
+    "SequenceSpring",
+    "SecondaryStructureSpring",
+    "PerturbationResponse",
+    "SubsystemResponse",
+    "PRSRobustness",
+    "summarize_prs_robustness",
+    "ModeProjection",
+    "LowModeSpectrum",
+    "SparseDiagnostics",
+    "ReducedNetwork",
+    "attribution",
+    "ModeShiftScan",
+    "RotamerScan",
+    "scan_pockets",
+    "scan_residues",
+    "scan_rotamers",
+    "scan_essa2",
+    "BlockNetwork",
+    "GeneralizedAnisotropicNetworkModel",
+    "TensorialNetworkModel",
+    "HarmonicTerm",
+    "rigid_blocks",
+    "ImplicitMembraneANM",
+    "explicit_environment",
+    "ConformationalPath",
+    "ModeComparison",
+    "FamilyDynamics",
+    "FamilyPerturbationResponse",
+    "family_perturbation_response",
+    "family_signatures",
+    "SampledConformations",
+    "adaptive_anm",
+    "compare_modes",
+    "hinge_candidates",
+    "sample_conformations",
     "arg_digest",
     "dep_digest",
     "ArgumentError",

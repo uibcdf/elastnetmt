@@ -1,12 +1,18 @@
-//! Serial, owned-buffer ENM matrix kernels. No contact selection or spectral solver.
+//! Serial numerical kernels for elastic network models.
+mod analysis;
+mod internal;
+mod low_modes;
+mod response_profiles;
+mod sparse_ordering;
+mod springs;
 use numpy::ndarray::Array2;
 use numpy::{IntoPyArray, PyArray2, PyReadonlyArray2};
 use pyo3::exceptions::{PyMemoryError, PyValueError};
 use pyo3::prelude::*;
 
-fn zeros(rows: usize) -> PyResult<Vec<f64>> {
+fn zeros(rows: usize, cols: usize) -> PyResult<Vec<f64>> {
     let size = rows
-        .checked_mul(rows)
+        .checked_mul(cols)
         .ok_or_else(|| PyMemoryError::new_err("matrix size overflow"))?;
     let mut data = Vec::new();
     data.try_reserve_exact(size)
@@ -49,7 +55,7 @@ fn contact_snapshot(contacts: PyReadonlyArray2<'_, bool>) -> PyResult<(usize, Ve
 }
 
 fn kirchhoff(contacts: &[bool], n: usize) -> PyResult<Vec<f64>> {
-    let mut out = zeros(n)?;
+    let mut out = zeros(n, n)?;
     for i in 0..n {
         let mut degree = 0.0;
         for j in 0..n {
@@ -67,7 +73,7 @@ fn hessian(coords: &[f64], contacts: &[bool], n: usize) -> PyResult<Vec<f64>> {
     let dim = n
         .checked_mul(3)
         .ok_or_else(|| PyMemoryError::new_err("matrix size overflow"))?;
-    let mut out = zeros(dim)?;
+    let mut out = zeros(dim, dim)?;
     for i in 0..n {
         for j in 0..n {
             if !contacts[i * n + j] {
@@ -138,6 +144,11 @@ fn build_hessian<'py>(
 fn _rust(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(build_kirchhoff, m)?)?;
     m.add_function(wrap_pyfunction!(build_hessian, m)?)?;
+    analysis::register(m)?;
+    internal::register(m)?;
+    low_modes::register(m)?;
+    response_profiles::register(m)?;
+    springs::register(m)?;
     m.add("NUM_THREADS", 1)?;
     Ok(())
 }

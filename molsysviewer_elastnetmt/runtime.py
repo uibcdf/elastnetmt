@@ -117,8 +117,8 @@ def _model_matches_source(model, source, selection, structure_index, cutoff, syn
         model.atom_indices,
     ):
         return False
-    # Compare the same one-frame molecular input that the model constructor uses.
-    # MolSysMT owns extraction, including frame-associated experimental metadata.
+    # Compare the same single-structure input that the model constructor uses.
+    # MolSysMT owns extraction, including structure-associated experimental metadata.
     current_frame = msm.extract(source, structure_indices=structure_index)
     for attribute, unit in (
         ("coordinates", "nanometers"),

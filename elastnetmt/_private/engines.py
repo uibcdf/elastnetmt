@@ -46,3 +46,26 @@ def diagonalize_gpu(matrix):
 
     eigenvalues, eigenvectors = cp.linalg.eigh(cp.asarray(matrix))
     return cp.asnumpy(eigenvalues), cp.asnumpy(eigenvectors)
+
+
+def diagonalize_rust(matrix):
+    from elastnetmt import _rust
+
+    from .smonitor import InvalidSpectrumError
+
+    try:
+        return _rust.eigh(matrix)
+    except ValueError as error:
+        raise InvalidSpectrumError(
+            extra={"model": "ENM", "reason": str(error)}
+        ) from error
+
+
+def build_edge_operator(n, edges, vectors, weights, components):
+    import numpy as np
+
+    from elastnetmt import _rust
+
+    if vectors is None:
+        vectors = np.zeros((len(edges), 3))
+    return _rust.edge_operator(n, edges, vectors, weights, components)

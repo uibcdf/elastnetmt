@@ -156,7 +156,8 @@ def test_cutoff_search_does_not_swallow_backend_failures(
     def broken(_):
         raise failure("broken native dependency")
 
-    monkeypatch.setattr("elastnetmt.model.gaussian_network_model.la.eigh", broken)
+    solver = "diagonalize_rust" if engine == "rust" else "la.eigh"
+    monkeypatch.setattr(f"elastnetmt.model.gaussian_network_model.{solver}", broken)
     with pytest.raises(failure, match="broken native dependency"):
         model.get_best_cutoff("6 A", "8 A", 3)
     for name, value in before.items():

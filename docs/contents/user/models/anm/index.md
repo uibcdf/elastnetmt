@@ -11,7 +11,7 @@ trajectory = anm.trajectory_along_mode(
 ```
 
 `mode=0` selects the first non-rigid mode. The trajectory contains the requested
-number of frames and selected atoms. Amplitude is a length specifying maximum
+number of structures and selected atoms. Amplitude is a length specifying maximum
 target atom displacement at the sine extrema; mode vectors themselves are
 dimensionless. Equivalent length units produce equivalent trajectories.
 

@@ -9,19 +9,22 @@ from depdigest import dep_digest
 
 from elastnetmt import pyunitwizard as puw
 from elastnetmt._private.arguments import invalid
-from elastnetmt._private.contacts import validate_node_coordinates
 from elastnetmt._private.engines import (
+    build_edge_operator,
     build_hessian_parallel,
     build_hessian_rust,
     diagonalize_gpu,
+    diagonalize_rust,
     select_engine,
 )
+from elastnetmt._private.interpolation import interpolate_displacements
 from elastnetmt._private.matrix_kernels import build_hessian
+from elastnetmt._private.network_analysis import NetworkAnalysis
 from elastnetmt._private.spectral import validate_spectrum
 from elastnetmt.model.elastic_network_model import ElasticNetworkModel
 
 
-class AnisotropicNetworkModel(ElasticNetworkModel):
+class AnisotropicNetworkModel(NetworkAnalysis, ElasticNetworkModel):
     """Calculate directional modes of a fully constrained unit-spring network.
 
     The Hessian uses coordinates converted explicitly to nanometers. With
@@ -45,12 +48,14 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
     >>> from elastnetmt import AnisotropicNetworkModel
     >>> resource = files('molsysmt').joinpath('data/pdb/1tcd.pdb')
     >>> with as_file(resource) as path:
-    ...     anm = AnisotropicNetworkModel(str(path), engine='vectorized')
+    ...     anm = AnisotropicNetworkModel(str(path), engine='vectorized', pbc=False)
     >>> assert anm.get_modes().shape == (3 * anm.n_nodes - 6, anm.n_nodes, 3)
     >>> assert anm.get_eigenvalues().shape == (3 * anm.n_nodes - 6,)
     """
 
     _minimum_nodes = 3
+    _components = 3
+    _fixed_orientation = False
 
     @arg_digest()
     def __init__(
@@ -62,6 +67,10 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
         stiffness=None,
         engine="auto",
         syntax="MolSysMT",
+        *,
+        pbc=True,
+        spring=1.0,
+        skip_digestion=False,
     ):
         """Initialize an ANM model with lazy spectral evaluation.
 
@@ -74,15 +83,21 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
         structure_index : int, default=0
             Zero-based input structure index.
         cutoff : str or quantity, default='12 angstroms'
-            Finite positive scalar length defining contacts.
+            Positive distance defining contacts, or "all" for every pair.
         stiffness : None, default=None
             Reserved for physical spring calibration. Other values are rejected.
         engine : {'auto', 'rust', 'vectorized', 'parallel', 'gpu'}, default='auto'
-            Auto uses the bundled serial Rust constructor with NumPy eigh.
+            Auto uses the Rust constructor and NumPy LAPACK for dense spectra.
+            Explicit rust uses the bundled serial Faer eigensolver.
             Vectorized uses NumPy; parallel requires Numba; GPU requires CuPy.
             Missing or broken requested engines fail without substitution.
         syntax : str, default='MolSysMT'
             Node-selection language.
+        pbc : bool, default=True
+            Use minimum-image geometry when a box is present.
+        spring
+            Constant, spring law, or callable for dimensionless weights.
+            The default is 1.0. See ElasticNetworkModel.
 
         Raises
         ------
@@ -91,8 +106,9 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
 
         Notes
         -----
-        A solved ANM must have exactly six numerical rigid zero modes.
-        Connectivity alone does not establish geometric rigidity.
+        Isolated ANM requires six numerical zero modes. Periodic ANM removes
+        the actual numerical kernel, including translations and any other
+        unconstrained directions, since fixed cells can break rotation symmetry.
         """
         super().__init__(
             molecular_system,
@@ -100,44 +116,61 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
             structure_index=structure_index,
             cutoff=cutoff,
             syntax=syntax,
+            pbc=pbc,
+            spring=spring,
+            skip_digestion=skip_digestion,
         )
         self.hessian_matrix = None
+        self.n_zero_modes = None
         self.stiffness = stiffness
         self.engine = engine
         self.engine_used = None
 
-    def _solve(self):
-        if self._eigenvalues is not None:
-            return
-        t_start = time.time()
-        coordinates = msm.get(
-            self.molecular_system,
-            element="atom",
-            selection=self.atom_indices,
-            structure_indices=0,
-            coordinates=True,
-        )
-        coords = validate_node_coordinates(
-            puw.get_value(coordinates[0], to_unit="nanometers"),
-            minimum_nodes=self._minimum_nodes,
-        )
-        engine_to_use = select_engine(self.engine)
-        if engine_to_use == "rust":
+    def _assemble_operator(self, engine_to_use):
+        coords = self._network.coordinates
+        if self._network.periodic or not np.all(self._weights == 1.0):
+            edges = self._network.edges
+            i, j = edges.T
+            vectors = self._network.edge_vectors
+            if vectors is None:
+                vectors = coords[j] - coords[i]
+            matrix = build_edge_operator(self.n_nodes, edges, vectors, self._weights, 3)
+        elif engine_to_use == "rust":
             matrix = build_hessian_rust(coords, self.contacts)
         elif engine_to_use == "parallel":
             matrix = build_hessian_parallel(coords, self.contacts, self.n_nodes)
         else:
             matrix = self._build_hessian_vectorized(coords)
+        matrix = self._augment_operator(matrix)
+        return matrix
+
+    def _solve(self):
+        if self._eigenvalues is not None:
+            return
+        t_start = time.time()
+        engine_to_use = select_engine(self.engine)
+        matrix = self._assemble_operator(engine_to_use)
         if engine_to_use == "gpu":
             values, vectors = diagonalize_gpu(matrix)
+            solver = "CuPy"
+        elif self.engine == "rust":
+            values, vectors = diagonalize_rust(matrix)
+            solver = "Faer"
         else:
             values, vectors = la.eigh(matrix)
+            solver = "NumPy LAPACK"
 
         raw_values = values
+        fixed_frame = self._network.periodic or self._fixed_orientation
         values, vectors = validate_spectrum(
-            values, vectors, expected_zero_modes=6, model="ANM"
+            values,
+            vectors,
+            expected_zero_modes=3 if fixed_frame else 6,
+            model="ANM",
+            allow_extra_zero_modes=fixed_frame,
         )
-        raw_max_rigid_ev = float(np.max(np.abs(raw_values[:6])))
+        nullity = int(np.count_nonzero(values == 0))
+        raw_max_rigid_ev = float(np.max(np.abs(raw_values[:nullity])))
 
         smonitor.emit(
             "DEBUG",
@@ -145,13 +178,13 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
             source="elastnetmt.model.AnisotropicNetworkModel",
             extra={
                 "max_rigid_ev": raw_max_rigid_ev,
-                "first_vibrational_ev": float(values[6]),
-                "spectral_gap": float(values[6] - values[5]),
+                "first_vibrational_ev": float(values[nullity]),
+                "spectral_gap": float(values[nullity] - values[nullity - 1]),
             },
         )
 
         n_modes = 3 * self.n_nodes
-        modes = vectors.T.reshape(n_modes, self.n_nodes, 3)[6:]
+        modes = vectors.T.reshape(n_modes, self.n_nodes, 3)[nullity:]
         t_end = time.time()
         smonitor.emit(
             "INFO",
@@ -163,15 +196,22 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
                 "time": t_end - t_start,
             },
         )
+        self.n_zero_modes = nullity
         self.hessian_matrix = matrix
         self._eigenvalues, self._eigenvectors = values, vectors
-        self._frequencies = np.sqrt(values[6:])
+        self._frequencies = np.sqrt(values[nullity:])
         self._modes = modes
         self.engine_used = engine_to_use
+        self.solver_used = solver
+        self._credit("solve")
+
+    def _augment_operator(self, matrix):
+        return matrix
 
     def _reset_spectral_results(self):
         super()._reset_spectral_results()
         self.hessian_matrix = None
+        self.n_zero_modes = None
 
     def _build_hessian_vectorized(self, coords):
         return build_hessian(coords, self.contacts)
@@ -182,12 +222,12 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
         Parameters
         ----------
         include_rigid_modes : bool, default=False
-            Include the six leading rigid zeros when true.
+            Include the numerical null modes when true.
 
         Returns
         -------
         numpy.ndarray
-            Shape (3 * n_nodes - 6,) by default, or (3 * n_nodes,) including
+            Length 3 * n_nodes minus the nullity, or 3 * n_nodes including
             rigid modes. Treat this cached array/view as read-only.
 
         Raises
@@ -202,7 +242,7 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
         self._solve()
         if include_rigid_modes:
             return self._eigenvalues
-        return self._eigenvalues[6:]
+        return self._eigenvalues[self.n_zero_modes :]
 
     def get_modes(self):
         """Return dimensionless directional modes without rigid motions.
@@ -210,7 +250,7 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
         Returns
         -------
         numpy.ndarray
-            Shape ``(3 * n_nodes - 6, n_nodes, 3)``. Mode k corresponds to get_eigenvalues()[k]. Node order follows
+            Shape ``(n_positive_modes, n_nodes, 3)``. Mode k corresponds to get_eigenvalues()[k]. Node order follows
             atom_indices. Treat the cached array as read-only.
 
         Raises
@@ -222,7 +262,7 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
 
         Notes
         -----
-        Mode indexing is zero-based after removing six rigid modes. Eigenvector
+        Mode indexing is zero-based over the positive spectrum. Eigenvector
         signs and bases within degenerate subspaces may vary between backends.
         """
         self._solve()
@@ -250,7 +290,7 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
         amplitude : str or quantity, default='6.0 angstroms'
             Finite nonnegative maximum target-atom displacement with length units.
         oscillation_steps : int, default=60
-            Positive number of frames in one cycle, with the endpoint excluded.
+            Positive number of structures in one cycle, with the endpoint excluded.
         syntax : str, default='MolSysMT'
             Target-selection language.
         interpolation_engine : {'auto', 'vectorized', 'parallel', 'gpu'}, default='vectorized'
@@ -266,7 +306,7 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
         Raises
         ------
         elastnetmt.ArgumentError
-            If mode, target selection, amplitude or frame count is invalid.
+            If mode, target selection, amplitude or structure count is invalid.
         elastnetmt.DegenerateNetworkError
             If the node network is underconstrained.
         elastnetmt.InvalidSpectrumError
@@ -278,11 +318,9 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
         -----
         Normalize the interpolated direction by its maximum target-atom norm,
         then apply amplitude once. The sampled maximum equals amplitude when
-        the frame grid includes a sine extremum, for example with eight frames.
+        the sample includes a sine extremum, for example with eight structures.
         The vectorized default is the tracked workaround for lindelint#8.
         """
-        from lindelint import Interpolator
-
         self._solve()
         if mode >= len(self._modes):
             invalid("mode", f"an index smaller than {len(self._modes)}")
@@ -306,8 +344,9 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
         coords_target_val = puw.get_value(coords_target[0], to_unit="nanometers")
         # Deterministic CPU default while lindelint#8 owns automatic fallback.
         # Explicit alternatives are passed through unchanged to the provider.
-        interp = Interpolator(coords_nodes, mode_vec, engine=interpolation_engine)
-        interpolated_mode = interp.do_your_thing(coords_target_val)
+        interpolated_mode, resolved_engine = interpolate_displacements(
+            coords_nodes, mode_vec, coords_target_val, interpolation_engine
+        )
         coords_target_nm = puw.get_value(coords_target[0], to_unit="nanometers")
         # Eigenvectors are dimensionless: normalize their interpolated direction
         # and apply the explicit physical amplitude once.
@@ -328,7 +367,7 @@ class AnisotropicNetworkModel(ElasticNetworkModel):
             "elastnetmt.model.trajectory",
             source="elastnetmt.model.AnisotropicNetworkModel",
             extra={
-                "interpolation_engine": interp.engine_type,
+                "interpolation_engine": resolved_engine,
                 "mode": mode,
                 "amplitude_nm": float(amplitude_val),
                 "n_frames": oscillation_steps,

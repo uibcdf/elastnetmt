@@ -15,10 +15,25 @@ Elastic Network Models Multi Toolkit (ElastNetMT) is an open source library to w
 Distribution status: current source targets Python 3.11–3.14, while public delivery
 and admission remain [uibcdf/elastnetmt#18](https://github.com/uibcdf/elastnetmt/issues/18)
 and [uibcdf/elastnetmt#19](https://github.com/uibcdf/elastnetmt/issues/19).
-Owned matrix construction now uses Rust by default with NumPy diagonalization.
+Matrix assembly and response analysis use Rust. The default dense solve uses
+NumPy LAPACK, with a native Faer solver available through `engine="rust"`.
 Native ABI3 wheels and installed gates are being qualified; the historical
 noarch Conda route is suspended. The release badge does not certify a current
 installed public package. See [installation status](docs/contents/about/installation.md).
+
+## Analyse a structure
+
+```python
+from elastnetmt import AnisotropicNetworkModel
+
+model = AnisotropicNetworkModel("structure.pdb", pbc=False)
+response = model.perturbation_response(sources=[0, 4])
+response.plot()
+```
+
+The [analysis guide](docs/contents/user/models/analysis_workflows.md) covers
+weighted models, relaxed subsystems, directed forces, pocket perturbations,
+conformational sampling and visualization of saved results.
 
 ## License
 

@@ -1,0 +1,864 @@
+{
+  "recorded_on": "2026-11-25",
+  "scope": "Linux checkout with Python 3.14 local development",
+  "cpu": "Intel Xeon E5-2630 v4",
+  "working_source_sha256": "5e0edbf6d6442c1cf9be4a1019952a690e3fb3dca8c1526805bb80511f5b3484",
+  "native_extension_sha256": "d6973a456cb8d0ee83583d450cf8e6cb3b584e31a540913c749f62a43546965b",
+  "provider_versions": {
+    "elastnetmt": "0.1.0",
+    "molsysmt": "0.23.0+1045.gbe9aadc06",
+    "topomt": "1.0.0+70.g303bd33.dirty",
+    "molsysviewer": "0.24.0+501.g2a58c31d",
+    "ackredit": "0.12.2+6.g7b4814d",
+    "argdigest": "0.17.1+10.g39e10ff",
+    "depdigest": "0.15.2+7.g60179c1",
+    "smonitor": "0.23.0+7.g0319f65",
+    "pyunitwizard": "0.29.5+5.g4b68ca4",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "sphinx": "9.2.0"
+  },
+  "results": [
+    {
+      "case": {
+        "model": "anm",
+        "geometry": "cloud",
+        "nodes": 1200,
+        "cutoff": 0.8,
+        "modes": 20,
+        "solver": "shift-invert",
+        "repeats": 3,
+        "pockets": 0
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 40751,
+      "mean_degree": 67.91833333333334,
+      "prepare_seconds": 0.74192159390077,
+      "solve_seconds": [
+        1.7471973670180887,
+        1.6515169329941273,
+        1.68957603094168
+      ],
+      "query_seconds": [
+        0.016364274080842733,
+        0.010049138916656375,
+        0.013659131014719605
+      ],
+      "peak_rss_before_preparation_bytes": 137060352,
+      "peak_rss_after_modes_bytes": 279953408,
+      "factor_entries": 2406582,
+      "factor_ordering": "geometric_nested_dissection",
+      "independent_residual_over_bound": 3.6942927050228675e-14,
+      "subspace_sine": 1.5447647208881584e-12,
+      "max_relative_eigenvalue_error": 1.1324274851176597e-14,
+      "scan": null
+    },
+    {
+      "case": {
+        "model": "anm",
+        "geometry": "cloud",
+        "nodes": 1200,
+        "cutoff": 0.8,
+        "modes": 5,
+        "solver": "shift-invert",
+        "repeats": 3,
+        "pockets": 0
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 40751,
+      "mean_degree": 67.91833333333334,
+      "prepare_seconds": 0.8041064159478992,
+      "solve_seconds": [
+        1.3068293239921331,
+        1.2457819101400673,
+        1.1659507281146944
+      ],
+      "query_seconds": [
+        0.015457158908247948,
+        0.009962681913748384,
+        0.012792628025636077
+      ],
+      "peak_rss_before_preparation_bytes": 136962048,
+      "peak_rss_after_modes_bytes": 273424384,
+      "factor_entries": 2406582,
+      "factor_ordering": "geometric_nested_dissection",
+      "independent_residual_over_bound": 6.816162656619226e-15,
+      "subspace_sine": 6.748140085432341e-13,
+      "max_relative_eigenvalue_error": 3.519406988061746e-14,
+      "scan": null
+    },
+    {
+      "case": {
+        "model": "anm",
+        "geometry": "cloud",
+        "nodes": 1200,
+        "cutoff": 1.0,
+        "modes": 20,
+        "solver": "shift-invert",
+        "repeats": 3,
+        "pockets": 0
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 72679,
+      "mean_degree": 121.13166666666666,
+      "prepare_seconds": 0.9961190351750702,
+      "solve_seconds": [
+        2.9812421191018075,
+        2.9957111440598965,
+        2.941098092822358
+      ],
+      "query_seconds": [
+        0.014561282005161047,
+        0.013386564096435905,
+        0.01187870092689991
+      ],
+      "peak_rss_before_preparation_bytes": 137023488,
+      "peak_rss_after_modes_bytes": 321458176,
+      "factor_entries": 3432609,
+      "factor_ordering": "geometric_nested_dissection",
+      "independent_residual_over_bound": 4.654571185369396e-16,
+      "subspace_sine": 9.882361641243952e-14,
+      "max_relative_eigenvalue_error": 1.4210854715202004e-14,
+      "scan": null
+    },
+    {
+      "case": {
+        "model": "anm",
+        "geometry": "cloud",
+        "nodes": 1200,
+        "cutoff": 1.0,
+        "modes": 5,
+        "solver": "shift-invert",
+        "repeats": 3,
+        "pockets": 0
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 72679,
+      "mean_degree": 121.13166666666666,
+      "prepare_seconds": 1.081485889153555,
+      "solve_seconds": [
+        2.1439839599188417,
+        2.10240965988487,
+        1.9317962559871376
+      ],
+      "query_seconds": [
+        0.015087427804246545,
+        0.013568791095167398,
+        0.009699203073978424
+      ],
+      "peak_rss_before_preparation_bytes": 136953856,
+      "peak_rss_after_modes_bytes": 317997056,
+      "factor_entries": 3432609,
+      "factor_ordering": "geometric_nested_dissection",
+      "independent_residual_over_bound": 3.727665247795091e-14,
+      "subspace_sine": 6.0297593654716096e-12,
+      "max_relative_eigenvalue_error": 2.375877272697835e-14,
+      "scan": null
+    },
+    {
+      "case": {
+        "geometry": "chain",
+        "nodes": 6000,
+        "cutoff": 0.25,
+        "modes": 20,
+        "solver": "shift-invert",
+        "repeats": 3,
+        "pockets": 0,
+        "model": "gnm"
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 5999,
+      "mean_degree": 1.9996666666666667,
+      "prepare_seconds": 0.563425931846723,
+      "solve_seconds": [
+        0.09120916086249053,
+        0.07698612799867988,
+        0.07773005496710539
+      ],
+      "query_seconds": [
+        0.03423051396384835,
+        0.03430529194884002,
+        0.0330770721193403
+      ],
+      "peak_rss_before_preparation_bytes": 137244672,
+      "peak_rss_after_modes_bytes": 219045888,
+      "factor_entries": 11999,
+      "factor_ordering": "amd",
+      "independent_residual_over_bound": 4.582212060037223e-16,
+      "subspace_sine": 5.149275382131623e-11,
+      "max_relative_eigenvalue_error": 1.3214274119377478e-10,
+      "scan": null
+    },
+    {
+      "case": {
+        "geometry": "chain",
+        "nodes": 6000,
+        "cutoff": 0.25,
+        "modes": 5,
+        "solver": "shift-invert",
+        "repeats": 3,
+        "pockets": 0,
+        "model": "gnm"
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 5999,
+      "mean_degree": 1.9996666666666667,
+      "prepare_seconds": 0.5560069719795138,
+      "solve_seconds": [
+        0.043691167840734124,
+        0.02989495499059558,
+        0.03139634593389928
+      ],
+      "query_seconds": [
+        0.034340874990448356,
+        0.03204534389078617,
+        0.03242683201096952
+      ],
+      "peak_rss_before_preparation_bytes": 137576448,
+      "peak_rss_after_modes_bytes": 206241792,
+      "factor_entries": 11999,
+      "factor_ordering": "amd",
+      "independent_residual_over_bound": 1.4796877692829297e-14,
+      "subspace_sine": 5.132955083003159e-10,
+      "max_relative_eigenvalue_error": 2.8606983448753454e-10,
+      "scan": null
+    },
+    {
+      "case": {
+        "geometry": "cloud",
+        "nodes": 3600,
+        "cutoff": 0.55,
+        "modes": 20,
+        "solver": "shift-invert",
+        "repeats": 3,
+        "pockets": 0,
+        "model": "gnm"
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 48202,
+      "mean_degree": 26.77888888888889,
+      "prepare_seconds": 0.7244990749750286,
+      "solve_seconds": [
+        0.44591820798814297,
+        0.42605072795413435,
+        0.4211861430667341
+      ],
+      "query_seconds": [
+        0.02122470992617309,
+        0.020972899859771132,
+        0.021533363964408636
+      ],
+      "peak_rss_before_preparation_bytes": 137277440,
+      "peak_rss_after_modes_bytes": 229281792,
+      "factor_entries": 699207,
+      "factor_ordering": "geometric_nested_dissection",
+      "independent_residual_over_bound": 1.118496594570513e-14,
+      "subspace_sine": 2.333203646869345e-13,
+      "max_relative_eigenvalue_error": 3.530509218307998e-14,
+      "scan": null
+    },
+    {
+      "case": {
+        "geometry": "cloud",
+        "nodes": 3600,
+        "cutoff": 0.55,
+        "modes": 5,
+        "solver": "shift-invert",
+        "repeats": 3,
+        "pockets": 0,
+        "model": "gnm"
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 48202,
+      "mean_degree": 26.77888888888889,
+      "prepare_seconds": 0.7576618429739028,
+      "solve_seconds": [
+        0.2657360730227083,
+        0.24631384806707501,
+        0.2439389699138701
+      ],
+      "query_seconds": [
+        0.02163513796404004,
+        0.019634157884866,
+        0.021048243856057525
+      ],
+      "peak_rss_before_preparation_bytes": 137224192,
+      "peak_rss_after_modes_bytes": 221687808,
+      "factor_entries": 699207,
+      "factor_ordering": "geometric_nested_dissection",
+      "independent_residual_over_bound": 6.553689632942134e-13,
+      "subspace_sine": 1.4333987454037165e-11,
+      "max_relative_eigenvalue_error": 1.176836406102666e-14,
+      "scan": null
+    },
+    {
+      "case": {
+        "geometry": "cloud",
+        "nodes": 3600,
+        "cutoff": 0.8,
+        "modes": 20,
+        "solver": "shift-invert",
+        "repeats": 3,
+        "pockets": 0,
+        "model": "gnm"
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 137814,
+      "mean_degree": 76.56333333333333,
+      "prepare_seconds": 1.1313555650413036,
+      "solve_seconds": [
+        0.8427815290633589,
+        0.79541897890158,
+        0.8003686941228807
+      ],
+      "query_seconds": [
+        0.026342881843447685,
+        0.019914337899535894,
+        0.02170211309567094
+      ],
+      "peak_rss_before_preparation_bytes": 137089024,
+      "peak_rss_after_modes_bytes": 263708672,
+      "factor_entries": 1595129,
+      "factor_ordering": "geometric_nested_dissection",
+      "independent_residual_over_bound": 1.81408833034956e-13,
+      "subspace_sine": 2.9805513158028302e-12,
+      "max_relative_eigenvalue_error": 1.532107773982716e-14,
+      "scan": null
+    },
+    {
+      "case": {
+        "geometry": "cloud",
+        "nodes": 3600,
+        "cutoff": 0.8,
+        "modes": 5,
+        "solver": "shift-invert",
+        "repeats": 3,
+        "pockets": 4,
+        "model": "gnm"
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 137814,
+      "mean_degree": 76.56333333333333,
+      "prepare_seconds": 1.0923687410540879,
+      "solve_seconds": [
+        0.6070168900769204,
+        0.5971448409836739,
+        0.5691663839388639
+      ],
+      "query_seconds": [
+        0.02480713208205998,
+        0.020257055060938,
+        0.021298088831827044
+      ],
+      "peak_rss_before_preparation_bytes": 136962048,
+      "peak_rss_after_modes_bytes": 252538880,
+      "factor_entries": 1595129,
+      "factor_ordering": "geometric_nested_dissection",
+      "independent_residual_over_bound": 5.090906583989768e-13,
+      "subspace_sine": 5.610226463837579e-12,
+      "max_relative_eigenvalue_error": 9.103828801926284e-15,
+      "scan": {
+        "pockets": 4,
+        "seconds": 3.6179761830717325,
+        "peak_rss_bytes": 260849664
+      }
+    },
+    {
+      "case": {
+        "geometry": "cloud",
+        "nodes": 6000,
+        "cutoff": 0.55,
+        "modes": 20,
+        "solver": "shift-invert",
+        "repeats": 3,
+        "pockets": 0,
+        "model": "gnm"
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 82547,
+      "mean_degree": 27.515666666666668,
+      "prepare_seconds": 0.915682926075533,
+      "solve_seconds": [
+        0.9865157830063254,
+        0.9452504008077085,
+        0.9103633598424494
+      ],
+      "query_seconds": [
+        0.0361349550075829,
+        0.038269747979938984,
+        0.03355587902478874
+      ],
+      "peak_rss_before_preparation_bytes": 137453568,
+      "peak_rss_after_modes_bytes": 263761920,
+      "factor_entries": 1575612,
+      "factor_ordering": "geometric_nested_dissection",
+      "independent_residual_over_bound": 2.1036493605962405e-14,
+      "subspace_sine": 6.306006737039393e-13,
+      "max_relative_eigenvalue_error": 2.7533531010703882e-14,
+      "scan": null
+    },
+    {
+      "case": {
+        "geometry": "cloud",
+        "nodes": 6000,
+        "cutoff": 0.55,
+        "modes": 5,
+        "solver": "shift-invert",
+        "repeats": 3,
+        "pockets": 0,
+        "model": "gnm"
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 82547,
+      "mean_degree": 27.515666666666668,
+      "prepare_seconds": 0.9063315920066088,
+      "solve_seconds": [
+        0.6000464260578156,
+        0.558923666132614,
+        0.5601506109815091
+      ],
+      "query_seconds": [
+        0.03515909891575575,
+        0.031204675091430545,
+        0.036922730039805174
+      ],
+      "peak_rss_before_preparation_bytes": 137191424,
+      "peak_rss_after_modes_bytes": 249843712,
+      "factor_entries": 1575612,
+      "factor_ordering": "geometric_nested_dissection",
+      "independent_residual_over_bound": 9.983939298191756e-14,
+      "subspace_sine": 2.4804307076594483e-12,
+      "max_relative_eigenvalue_error": 2.2315482794965646e-14,
+      "scan": null
+    },
+    {
+      "case": {
+        "geometry": "cloud",
+        "nodes": 6000,
+        "cutoff": 0.8,
+        "modes": 20,
+        "solver": "lanczos",
+        "repeats": 3,
+        "pockets": 0,
+        "model": "gnm"
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 239584,
+      "mean_degree": 79.86133333333333,
+      "prepare_seconds": 1.7717058649286628,
+      "solve_seconds": [
+        1.322464563883841,
+        1.246137972921133,
+        1.2307721390388906
+      ],
+      "query_seconds": [
+        0.040393095929175615,
+        0.03336948319338262,
+        0.03925744607113302
+      ],
+      "peak_rss_before_preparation_bytes": 137437184,
+      "peak_rss_after_modes_bytes": 274747392,
+      "factor_entries": 3450595,
+      "factor_ordering": "geometric_nested_dissection",
+      "independent_residual_over_bound": 3.3113284749374797e-12,
+      "subspace_sine": 1.6180666730101865e-10,
+      "max_relative_eigenvalue_error": 3.419486915845482e-14,
+      "scan": null
+    },
+    {
+      "case": {
+        "geometry": "cloud",
+        "nodes": 6000,
+        "cutoff": 0.8,
+        "modes": 20,
+        "solver": "shift-invert",
+        "repeats": 3,
+        "pockets": 0,
+        "model": "gnm"
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 239584,
+      "mean_degree": 79.86133333333333,
+      "prepare_seconds": 1.6664247740991414,
+      "solve_seconds": [
+        2.0925519501324743,
+        2.1563978819176555,
+        2.1292982092127204
+      ],
+      "query_seconds": [
+        0.04062219080515206,
+        0.04059873311780393,
+        0.040330697083845735
+      ],
+      "peak_rss_before_preparation_bytes": 137371648,
+      "peak_rss_after_modes_bytes": 327979008,
+      "factor_entries": 3450595,
+      "factor_ordering": "geometric_nested_dissection",
+      "independent_residual_over_bound": 1.163869059943616e-13,
+      "subspace_sine": 1.835605328650256e-12,
+      "max_relative_eigenvalue_error": 2.7755575615628914e-14,
+      "scan": null
+    },
+    {
+      "case": {
+        "geometry": "cloud",
+        "nodes": 6000,
+        "cutoff": 0.8,
+        "modes": 5,
+        "solver": "lanczos",
+        "repeats": 3,
+        "pockets": 0,
+        "model": "gnm"
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 239584,
+      "mean_degree": 79.86133333333333,
+      "prepare_seconds": 1.7731743950862437,
+      "solve_seconds": [
+        1.2027933259960264,
+        1.1749894549138844,
+        1.1873378860764205
+      ],
+      "query_seconds": [
+        0.03812562394887209,
+        0.03612644993700087,
+        0.037562542129307985
+      ],
+      "peak_rss_before_preparation_bytes": 137363456,
+      "peak_rss_after_modes_bytes": 273465344,
+      "factor_entries": 3450595,
+      "factor_ordering": "geometric_nested_dissection",
+      "independent_residual_over_bound": 3.0372771065433274e-14,
+      "subspace_sine": 5.460615993464434e-13,
+      "max_relative_eigenvalue_error": 2.9531932455029164e-14,
+      "scan": null
+    },
+    {
+      "case": {
+        "geometry": "cloud",
+        "nodes": 6000,
+        "cutoff": 0.8,
+        "modes": 5,
+        "solver": "shift-invert",
+        "repeats": 3,
+        "pockets": 0,
+        "model": "gnm"
+      },
+      "environment": {
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "molsysmt": "0.23.0+1045.gbe9aadc06",
+        "elastnetmt": "0.1.0",
+        "threadpools": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libopenblas",
+            "version": "0.3.34",
+            "threading_layer": "pthreads",
+            "architecture": "Haswell"
+          }
+        ]
+      },
+      "edges": 239584,
+      "mean_degree": 79.86133333333333,
+      "prepare_seconds": 1.6842739640269428,
+      "solve_seconds": [
+        1.4135081188287586,
+        1.3320044968277216,
+        1.3640845192130655
+      ],
+      "query_seconds": [
+        0.03602579887956381,
+        0.03276782319881022,
+        0.03418792691081762
+      ],
+      "peak_rss_before_preparation_bytes": 137224192,
+      "peak_rss_after_modes_bytes": 310054912,
+      "factor_entries": 3450595,
+      "factor_ordering": "geometric_nested_dissection",
+      "independent_residual_over_bound": 1.4311339254133122e-13,
+      "subspace_sine": 1.924395652040196e-12,
+      "max_relative_eigenvalue_error": 7.882583474838611e-15,
+      "scan": null
+    }
+  ],
+  "spectral_tolerances": {
+    "eigensolver_rtol": 1e-10,
+    "reference_rtol": 1e-08,
+    "reference_atol": 1e-11
+  }
+}

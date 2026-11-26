@@ -41,6 +41,11 @@ CODES = {
         "user_message": "No cutoff in the requested grid gives a connected GNM network with a defined B-factor correlation.",
         "user_hint": "Revise the cutoff range or selection. The previous model state has been preserved.",
     },
+    "ENM-W020": {
+        "title": "Attribution capture failed",
+        "user_message": "Ackredit capture failed ({exception_type}); the result retains its bibliography.",
+        "user_hint": "Check the Ackredit installation and application session.",
+    },
     "ENM-E030": {
         "title": "Invalid Spectrum",
         "user_message": "The {model} eigendecomposition is invalid: {reason}.",

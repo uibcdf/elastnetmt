@@ -2,11 +2,16 @@
 
 This roadmap outlines the evolution of **ElastNetMT** from its current state to a high-performance, AI-ready dynamics engine for the **MolSysSuite**.
 
+The [modernization plan](modernization_plan.md) defines the local Linux/Python
+3.14 acceptance criteria for the Rust core, ENM methods and the 1TCD workflow.
+The validated source snapshot is recorded in the
+[development checkpoint](modernization_plan.md#development-checkpoint-2026-11-25).
+Installed-package qualification and publication are future distribution milestones.
+
 ## Modernization priority, reviewed 2026-10-10
 
-Complete the following maintenance sequence before the exploratory features
-below. Source implementation, hosted qualification and public delivery are
-separate milestones.
+The maintenance milestones below track source implementation, hosted
+qualification and public delivery.
 
 1. **Establish a measured baseline.** Inspect current suite policy, exact CI
    jobs and scientific assertions. The baseline is structurally conformant,

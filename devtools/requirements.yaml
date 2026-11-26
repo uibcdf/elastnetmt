@@ -44,7 +44,6 @@ docs:
     - sphinx-tabs
     - myst-nb
     - seaborn
-    - nbsphinx
 development:
   channels: *channels
   dependencies:
