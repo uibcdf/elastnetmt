@@ -32,6 +32,7 @@ dependencies:
 - mamba
 - rust
 - numpy
+- scipy
 - pyunitwizard
 - matplotlib
 - tqdm

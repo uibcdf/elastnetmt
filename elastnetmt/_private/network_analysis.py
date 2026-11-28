@@ -877,12 +877,14 @@ class NetworkAnalysis:
 
     @signal(tags=["enm", "reduction"])
     @arg_digest()
-    def reduce(self, nodes, *, masses=None):
+    def reduce(self, nodes, *, masses=None, retain_environment=False):
         """Relax the environment by Schur complement, preserving source atom IDs.
 
         With masses, include the inertia of the statically displaced
         environment as in VSA. Pass one positive mass per source node, in
         relative mass units or as a mass quantity converted to dalton.
+        Set ``retain_environment=True`` to keep the harmonic displacement map
+        for reconstruction on the source node axis.
         """
         from .. import _rust
 
@@ -890,14 +892,22 @@ class NetworkAnalysis:
         operator = self.get_force_constant_matrix()
         try:
             kept = coordinates_axis(axis, self._components)
-            reduced, transform = _rust.relax(operator, kept, masses is not None)
+            reduced, transform = _rust.relax(
+                operator, kept, masses is not None or retain_environment
+            )
         except ValueError as error:
             raise InvalidSpectrumError(
                 extra={"model": "ENM reduction", "reason": str(error)}
             ) from error
+        if self._components == 1:
+            # A reduced Kirchhoff matrix retains the exact constant null mode.
+            np.fill_diagonal(reduced, 0.0)
+            np.fill_diagonal(reduced, -reduced.sum(axis=1))
         effective_mass = None
+        mass_record = None
         if masses is not None:
-            if isinstance(masses, (tuple, list, np.ndarray)):
+            relative = isinstance(masses, (tuple, list, np.ndarray))
+            if relative:
                 mass = np.asarray(masses, dtype=float)
             else:
                 mass = np.asarray(puw.get_value(masses, to_unit="dalton"), dtype=float)
@@ -907,27 +917,68 @@ class NetworkAnalysis:
                 or np.any(mass <= 0)
             ):
                 invalid("masses", "one finite positive mass per source node")
+            mass_record = {
+                "value": mass.tolist(),
+                "unit": "dimensionless" if relative else "dalton",
+            }
             mass = np.repeat(mass, self._components)
             others = np.flatnonzero(~np.isin(np.arange(len(mass)), kept))
             factors = transform.T * np.sqrt(mass[others])
             effective_mass = np.diag(mass[kept]) + _rust.covariance(factors, factors)
-        return ReducedNetwork(self, axis, reduced, mass_matrix=effective_mass)
+        return ReducedNetwork(
+            self,
+            axis,
+            reduced,
+            mass_matrix=effective_mass,
+            source_masses=mass_record,
+            environment_transform=transform if retain_environment else None,
+        )
 
 
 class ReducedNetwork(NetworkAnalysis):
     """A relaxed network on selected nodes with an independently solved spectrum."""
 
-    def __init__(self, source, positions, operator, *, mass_matrix=None, method="VSA"):
+    def __init__(
+        self,
+        source,
+        positions,
+        operator,
+        *,
+        mass_matrix=None,
+        source_masses=None,
+        environment_transform=None,
+        method="VSA",
+    ):
         self.molecular_system = source.molecular_system
         self._input_syntax = source._input_syntax
         self._input_structure_index = source._input_structure_index
         self._components = source._components
         self._network = source._network
+        self._source_model_type = type(source)
+        self._source_positions = np.asarray(positions).copy()
+        if self._components == 3:
+            from ..variants import _anm_reassembly_options
+
+            self._source_options = _anm_reassembly_options(source)
         self._coordinate_snapshot = source._coordinates()[positions].copy()
         self.spring = source.spring
         self._internal_scale_mixed = source._method_has_normalized_internal_terms()
         self.n_nodes = len(positions)
         self.atom_indices = source.atom_indices[positions].copy()
+        environment_axis = np.flatnonzero(
+            ~np.isin(np.arange(source.n_nodes), positions)
+        )
+        self._source_atom_indices = source.atom_indices.copy()
+        self._environment_atom_indices = source.atom_indices[environment_axis].copy()
+        self._environment_transform = environment_transform
+        self._environment_coordinates = None
+        if environment_transform is not None:
+            self._environment_transform.flags.writeable = False
+            self._environment_coordinates = source._coordinates()[
+                environment_axis
+            ].copy()
+            self._environment_coordinates.flags.writeable = False
+        self._source_masses = source_masses
         self.operator = operator
         self._method = method
         self._source_methods = tuple(source._citations())
@@ -942,6 +993,32 @@ class ReducedNetwork(NetworkAnalysis):
 
     def _coordinates(self):
         return self._coordinate_snapshot
+
+    @property
+    def environment_atom_indices(self):
+        """Original atom indices excluded from the reduced model's node axis."""
+        return self._environment_atom_indices.copy()
+
+    def _lift_environment(self, displacements):
+        """Map a batch of retained Cartesian fields to the ordered environment."""
+        lifted = (
+            displacements.reshape(len(displacements), -1)
+            @ self._environment_transform.T
+        )
+        return lifted.reshape(
+            len(displacements), len(self._environment_atom_indices), self._components
+        )
+
+    def _model_metadata(self):
+        metadata = super()._model_metadata()
+        if self._method == "VSA":
+            metadata["relaxation"] = {
+                "source_node_atom_indices": self._source_atom_indices.tolist(),
+                "environment_atom_indices": self._environment_atom_indices.tolist(),
+                "environment_map_retained": self._environment_transform is not None,
+                "source_masses": deepcopy(self._source_masses),
+            }
+        return metadata
 
     def get_force_constant_matrix(self):
         """Return the dimensionless reduced force-constant matrix."""

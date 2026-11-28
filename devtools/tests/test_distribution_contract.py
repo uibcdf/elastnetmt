@@ -11,6 +11,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from hashlib import sha256
 from pathlib import Path
 
 import yaml
@@ -18,6 +19,11 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 SDK_SHA = "c866f0aa85f5fa0aec91973421eb23080daefdcc"
 HISTORICAL_SDK_SHA = "2d32048457c6d37093ae509f5626d00a5cda121b"
+# Sorted payload paths from the last pure-Python tree ac3fc9144b4c, including
+# the generated _version.py. The active native inventory has its own guard.
+HISTORICAL_LAYOUT_SHA = (
+    "9ffa2fc54a8a43d9864b5bd86bc7bbd4bfda00723412a52e5554fb0047d63d03"
+)
 SUITE = Path(os.environ.get("ELASTNETMT_SUITE_ROOT", ROOT / ".molsyssuite"))
 PLAN = "devtools/conda-build/release_plan.example.toml"
 RESOURCES = "devtools/conda-build/resources.toml"
@@ -121,19 +127,11 @@ class TestDistributionContract(unittest.TestCase):
                 archive.addfile(member, io.BytesIO(content))
         return path
 
-    def test_resources_cover_both_complete_distribution_roots(self):
-        tracked = subprocess.check_output(
-            ["git", "ls-files", "--", "elastnetmt", "molsysviewer_elastnetmt"],
-            cwd=ROOT,
-            text=True,
-        ).splitlines()
-        expected = {"site-packages/" + name for name in tracked}
-        # This is a frozen historical inventory, including its retired module.
-        expected.add("site-packages/elastnetmt/model/old_anm.py")
-        expected.add("site-packages/elastnetmt/_version.py")
-        self.assertEqual(set(self.inventory["required_paths"]), expected)
-        self.assertIn("site-packages/elastnetmt/_private/smonitor/catalog.py", expected)
-        self.assertIn("site-packages/molsysviewer_elastnetmt/runtime.py", expected)
+    def test_historical_payload_paths_are_frozen(self):
+        paths = "\n".join(sorted(self.inventory["required_paths"])) + "\n"
+        self.assertEqual(
+            sha256(paths.encode("utf-8")).hexdigest(), HISTORICAL_LAYOUT_SHA
+        )
 
     def test_complete_synthetic_archive_passes_shared_inspection(self):
         result = self.noarch.inspect_artifact(

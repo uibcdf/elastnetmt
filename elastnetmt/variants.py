@@ -1,6 +1,7 @@
 """Elastic network variants with explicit local constraints and rigid blocks."""
 
 from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass
 
 import molsysmt as msm
@@ -116,6 +117,16 @@ class GeneralizedAnisotropicNetworkModel(AnisotropicNetworkModel):
         if any(term.kind in ("angle", "torsion") for term in self.terms):
             methods.append("tensorial")
         return methods
+
+    def _model_metadata(self):
+        metadata = super()._model_metadata()
+        metadata["internal_terms"] = [
+            {"kind": term.kind, "node_indices": nodes, "weight": weight}
+            for term, (_, nodes, weight) in zip(
+                self.terms, self._internal_terms(), strict=True
+            )
+        ]
+        return metadata
 
 
 class TensorialNetworkModel(AnisotropicNetworkModel):
@@ -292,10 +303,13 @@ class TensorialNetworkModel(AnisotropicNetworkModel):
 class BlockNetwork(ReducedNetwork):
     """An ANM with rigid-body block modes lifted onto the reference atoms."""
 
-    def __init__(self, model, operator, basis, blocks):
+    def __init__(self, model, operator, basis, blocks, *, block_axes=()):
         self.basis = basis
         self.basis.flags.writeable = False
         self.blocks = blocks
+        self._block_axes = tuple(axis.copy() for axis in block_axes)
+        for axis in self._block_axes:
+            axis.flags.writeable = False
         super().__init__(model, np.arange(model.n_nodes), operator, method="RTB")
 
     def _solve(self):
@@ -316,6 +330,12 @@ class BlockNetwork(ReducedNetwork):
     def get_force_constant_matrix(self):
         """Return the operator in the orthonormal rigid-body basis."""
         return super().get_force_constant_matrix()
+
+    def _model_metadata(self):
+        metadata = super()._model_metadata()
+        if self._block_axes:
+            metadata["rigid_blocks"] = [axis.tolist() for axis in self._block_axes]
+        return metadata
 
     def reduce(self, nodes, **options):
         invalid(
@@ -374,7 +394,7 @@ def rigid_blocks(model, blocks):
         offset = end
     basis = basis.reshape(3 * model.n_nodes, width)
     operator = _rust.project(model.get_force_constant_matrix(), basis)
-    return BlockNetwork(model, operator, basis, tuple(axes))
+    return BlockNetwork(model, operator, basis, tuple(axes), block_axes=axes.values())
 
 
 class ImplicitMembraneANM(AnisotropicNetworkModel):
@@ -409,6 +429,7 @@ class ImplicitMembraneANM(AnisotropicNetworkModel):
             or np.linalg.norm(vector) <= 0
         ):
             invalid("normal", "a finite nonzero three-dimensional direction")
+        self._normal_input = vector.copy()
         self.normal = vector / np.linalg.norm(vector)
         self.scale = scalar(scale, "scale")
         if self.scale <= 0:
@@ -440,11 +461,45 @@ class ImplicitMembraneANM(AnisotropicNetworkModel):
     def _citations(self):
         return [*super()._citations(), "membrane"]
 
+    def _model_metadata(self):
+        metadata = super()._model_metadata()
+        metadata["membrane"] = {
+            "slab": {"value": list(self.slab), "unit": "nm"},
+            "normal": self.normal.tolist(),
+            "scale": self.scale,
+        }
+        return metadata
+
+
+def _anm_reassembly_options(model):
+    """Detach the constructor inputs that define a supported ANM variant."""
+    if type(model) is GeneralizedAnisotropicNetworkModel:
+        return {"engine": model.engine, "terms": deepcopy(model.terms)}
+    if type(model) is TensorialNetworkModel:
+        return {
+            "engine": model.engine,
+            "bending_ratio": model.bending_ratio,
+            "twist_ratio": model.twist_ratio,
+        }
+    if type(model) is ImplicitMembraneANM:
+        return {
+            "engine": model.engine,
+            "slab": puw.quantity(model.slab, "nm"),
+            "normal": model._normal_input.copy(),
+            "scale": model.scale,
+        }
+    return {}
+
 
 @signal(tags=["enm", "environment"])
 @arg_digest()
 def explicit_environment(
-    model, environment, *, environment_selection="all", masses=None
+    model,
+    environment,
+    *,
+    environment_selection="all",
+    masses=None,
+    retain_environment=False,
 ):
     """Incorporate explicit environment nodes and relax back to the model axis.
 
@@ -452,7 +507,9 @@ def explicit_environment(
     structure. Build contacts together using the model's existing cutoff. Peptide
     and secondary-structure spring laws retain the source topology and give
     every environment contact the base weight. Result atom indices address
-    the merged molecular system, with model atoms first.
+    the merged molecular system, with model atoms first. Set
+    ``retain_environment=True`` to recover the explicit environment when
+    sampling the reduced Cartesian model.
     """
     from .model import GaussianNetworkModel
 
@@ -482,6 +539,8 @@ def explicit_environment(
         joined, selection="all", pbc=False, cutoff=model.cutoff, spring=spring
     )
     retained = np.searchsorted(source_atoms, model.atom_indices)
-    result = combined.reduce(retained, masses=masses)
+    result = combined.reduce(
+        retained, masses=masses, retain_environment=retain_environment
+    )
     result._credit("explicit_environment")
     return result

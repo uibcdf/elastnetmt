@@ -1,6 +1,6 @@
 """Reusable value contracts for public ENM operations."""
 
-from numbers import Integral
+from numbers import Integral, Real
 
 import numpy as np
 import pyunitwizard as puw
@@ -49,6 +49,161 @@ def length(value, name, allow_none=False, minimum=0):
             raise error from exc
 
 
+def length_array(value, name):
+    """Digest a signed length array into nanometers."""
+    if value is None:
+        return None
+    try:
+        quantity = puw.ensure_quantity(value, dimensionality={"[L]": 1})
+        magnitude = np.asarray(puw.get_value(quantity, to_unit="nm"))
+    except (QuantityArgumentError, TypeError, ValueError) as exc:
+        try:
+            invalid(name, "finite signed values with explicit length units")
+        except ArgumentError as error:
+            raise error from exc
+    if magnitude.dtype.kind not in "iuf":
+        invalid(name, "finite real values with explicit length units")
+    with np.errstate(over="ignore"):
+        magnitude = np.asarray(magnitude, dtype=float)
+    if not np.isfinite(magnitude).all():
+        invalid(name, "finite real values with explicit length units")
+    return magnitude
+
+
+def _real_scalar_array(value, name):
+    try:
+        array = np.asarray(value)
+        if array.dtype.kind in "iuf":
+            with np.errstate(over="ignore"):
+                array = array.astype(float, copy=False)
+            if array.size and np.isfinite(array).all():
+                return array
+    except (TypeError, ValueError, OverflowError):
+        pass
+    invalid(name, "a nonempty array of finite real values")
+
+
+def digest_modal_coefficients(value):
+    if value is None:
+        return None
+    if puw.is_quantity(value):
+        try:
+            value = puw.get_value(value, to_unit="dimensionless")
+        except (QuantityArgumentError, TypeError, ValueError):
+            invalid("modal_coefficients", "dimensionless modal weights")
+    return _real_scalar_array(value, "modal_coefficients")
+
+
+def digest_scalar_values(value):
+    unit = None
+    if puw.is_quantity(value):
+        value, unit = puw.get_value_and_unit(value)
+    return _real_scalar_array(value, "scalar_values"), unit
+
+
+def digest_modes(modes):
+    values = np.asarray(modes, dtype=object)
+    if values.ndim == 0:
+        values = values.reshape(1)
+    if values.ndim != 1 or not 1 <= len(values) <= 3:
+        invalid("modes", "one to three distinct positive-spectrum mode indices")
+    indices = tuple(integer(value, "modes") for value in values)
+    if len(set(indices)) != len(indices):
+        invalid("modes", "distinct zero-based mode indices")
+    return indices
+
+
+def digest_clustering(clustering):
+    if not isinstance(clustering, str) or clustering not in ("leader", "average"):
+        invalid("clustering", "leader or average")
+    return clustering
+
+
+def digest_weights(weights, *, argument="weights"):
+    if weights is None:
+        return None
+    values = np.asarray(weights, dtype=object)
+    if values.ndim == 0:
+        values = values.reshape(1)
+    if values.ndim != 1 or any(
+        not isinstance(value, Real) or isinstance(value, (bool, np.bool_))
+        for value in values
+    ):
+        invalid(argument, "one dimensionless real weight per selected mode")
+    try:
+        with np.errstate(over="ignore"):
+            values = np.asarray(values, dtype=float)
+    except (OverflowError, TypeError, ValueError):
+        invalid(argument, "finite dimensionless weights")
+    if not np.isfinite(values).all():
+        invalid(argument, "finite dimensionless weights")
+    return values
+
+
+def digest_relative_coefficients(coefficients):
+    if coefficients is None:
+        return None
+    values = np.asarray(coefficients, dtype=object)
+    if values.ndim != 2 or not values.size:
+        invalid(
+            "relative_coefficients", "a nonempty table of signed dimensionless weights"
+        )
+    return np.stack(
+        [digest_weights(row, argument="relative_coefficients") for row in values]
+    )
+
+
+def digest_reconstruction(reconstruction):
+    if reconstruction is not None and (
+        not isinstance(reconstruction, str)
+        or reconstruction not in ("lindelint", "residue", "rigid_blocks")
+    ):
+        invalid("reconstruction", "lindelint, residue or rigid_blocks")
+    return reconstruction
+
+
+def digest_distribution(value):
+    if value is not None and (
+        not isinstance(value, str) or value not in ("uniform", "gaussian")
+    ):
+        invalid("distribution", "uniform or gaussian")
+    return value
+
+
+def digest_direction(direction):
+    if not isinstance(direction, str) or direction not in (
+        "both",
+        "positive",
+        "negative",
+    ):
+        invalid("direction", "both, positive or negative")
+    return direction
+
+
+def mechanical_quantity(value, name, unit, *, allow_zero=False):
+    try:
+        magnitude = np.asarray(puw.get_value(puw.ensure_quantity(value), to_unit=unit))
+    except (QuantityArgumentError, TypeError, ValueError):
+        invalid(name, f"a scalar with explicit units compatible with {unit}")
+    if (
+        magnitude.ndim
+        or magnitude.dtype.kind not in "iuf"
+        or not np.isfinite(magnitude)
+    ):
+        invalid(name, f"a finite scalar in {unit}")
+    if magnitude < 0 or (magnitude == 0 and not allow_zero):
+        invalid(
+            name, f"a {'nonnegative' if allow_zero else 'positive'} scalar in {unit}"
+        )
+    return float(magnitude)
+
+
+def digest_initialization(value):
+    if not isinstance(value, str) or value not in ("lindelint", "residue", "previous"):
+        invalid("initialization", "lindelint, residue or previous")
+    return value
+
+
 def area_ratio(value, name):
     """Return an explicitly dimensioned nonnegative stiffness ratio in nm²."""
     try:
@@ -90,6 +245,16 @@ def digest_interpolation_engine(interpolation_engine):
     ):
         invalid("interpolation_engine", "one of auto, vectorized, parallel or gpu")
     return interpolation_engine
+
+
+def digest_interpolation_scope(interpolation_scope):
+    if not isinstance(interpolation_scope, str) or interpolation_scope not in (
+        "global",
+        "chain",
+        "component",
+    ):
+        invalid("interpolation_scope", "one of global, chain or component")
+    return interpolation_scope
 
 
 def digest_cutoff(cutoff):
@@ -213,6 +378,7 @@ ARGUMENT_DIGESTERS = {
     "step_size": lambda value: length(value, "step_size"),
     "tolerance": lambda value: length(value, "tolerance"),
     "cluster_radius": lambda value: length(value, "cluster_radius"),
+    "clustering": digest_clustering,
     "eigen_tolerance": eigen_tolerance,
     "solver": digest_solver,
     "max_iterations": lambda value: integer(value, "max_iterations", 1),
@@ -224,6 +390,7 @@ ARGUMENT_DIGESTERS = {
     "refine": lambda value: value,
     "output_selection": lambda value: node_axis(value, "output_selection"),
     "refinement_platform": lambda value: text(value, "refinement_platform"),
+    "platform": lambda value: text(value, "platform"),
     "pockets": lambda value: value,
     "variants": lambda value: value,
     "torsion_angles": digest_torsion_angles,
@@ -234,6 +401,7 @@ ARGUMENT_DIGESTERS = {
     "environment": molecular_system,
     "environment_selection": lambda value: node_axis(value, "environment_selection"),
     "masses": lambda value: value,
+    "retain_environment": lambda value: boolean(value, "retain_environment"),
     "hydrophobicity": lambda value: value,
     "sparse": lambda value: boolean(value, "sparse"),
     "members": lambda value: value,
@@ -253,9 +421,58 @@ ARGUMENT_DIGESTERS = {
     "candidate_modes": lambda value: integer(value, "candidate_modes", 1),
     "normalize": lambda value: boolean(value, "normalize"),
     "interpolation_engine": digest_interpolation_engine,
+    "interpolation_scope": digest_interpolation_scope,
     "stiffness": digest_stiffness,
     "n_modes": digest_n_modes,
     "mode": lambda value: integer(value, "mode"),
+    "modes": digest_modes,
+    "mode_indices": lambda value: None if value is None else digest_modes(value),
+    "relative_coefficients": digest_relative_coefficients,
+    "coefficients": lambda value: length_array(value, "coefficients"),
+    "modal_coefficients": digest_modal_coefficients,
+    "scalar_values": digest_scalar_values,
+    "bounds": lambda value: length_array(value, "bounds"),
+    "distribution": digest_distribution,
+    "mean_rms": lambda value: length(value, "mean_rms", allow_none=True),
+    "n_samples": lambda value: (
+        None if value is None else integer(value, "n_samples", 1)
+    ),
+    "max_structures": lambda value: integer(value, "max_structures", 1),
+    "max_samples": lambda value: integer(value, "max_samples", 1),
+    "weights": digest_weights,
+    "direction": digest_direction,
+    "steps_per_direction": lambda value: integer(value, "steps_per_direction", 1),
+    "reconstruction": digest_reconstruction,
+    "samples": lambda value: value,
+    "prepared_system": lambda value: value,
+    "initialization": digest_initialization,
+    "restraint_strength": lambda value: (
+        mechanical_quantity(
+            value, "restraint_strength", "kJ/mol/nm**2", allow_zero=True
+        )
+        if value is not None
+        else None
+    ),
+    "force_tolerance": lambda value: mechanical_quantity(
+        value, "force_tolerance", "kJ/mol/nm"
+    ),
+    "forcefield": lambda value: None if value is None else text(value, "forcefield"),
+    "openmm_system": lambda value: value,
+    "refined_path": lambda value: value,
+    "window_structure_indices": lambda value: value,
+    "production_steps": lambda value: integer(value, "production_steps", 1),
+    "sample_stride": lambda value: integer(value, "sample_stride", 1),
+    "time_step": lambda value: mechanical_quantity(value, "time_step", "ps"),
+    "friction": lambda value: mechanical_quantity(value, "friction", "1/ps"),
+    "steps_per_interval": lambda value: integer(value, "steps_per_interval", 1),
+    "steps_per_update": lambda value: integer(value, "steps_per_update", 1),
+    "equilibration_steps": lambda value: integer(value, "equilibration_steps"),
+    "hold_steps": lambda value: integer(value, "hold_steps"),
+    "release_steps": lambda value: integer(value, "release_steps"),
+    "reverse": lambda value: boolean(value, "reverse"),
+    "implicit_solvent": lambda value: (
+        None if value is None else text(value, "implicit_solvent")
+    ),
     "amplitude": lambda value: length(value, "amplitude"),
     "oscillation_steps": lambda value: integer(value, "oscillation_steps", 1),
     "min_cutoff": lambda value: length(value, "min_cutoff"),

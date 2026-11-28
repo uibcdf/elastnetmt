@@ -405,28 +405,26 @@ fn relax<'py>(
                 ));
             }
         }
-        let factors = Mat::from_fn(r, m, |i, j| {
-            if values[j] > tolerance {
-                projections[(i, j)] / values[j].sqrt()
+        let scaled = Mat::from_fn(m, r, |i, j| {
+            if values[i] > tolerance {
+                -projections[(j, i)] / values[i]
             } else {
                 0.0
             }
         });
-        let correction = &factors * factors.transpose();
+        let transform = eig.U() * &scaled;
+        // Evaluate [I; T]^T H [I; T]. The residual term cancels the
+        // first-order error from the approximate environment solve.
+        let env_action = &env * &transform;
+        let residual = Mat::from_fn(m, r, |i, j| env_action[(i, j)] + cross[(j, i)]);
+        let cross_energy = &cross * &transform;
+        let residual_energy = transform.transpose() * &residual;
         let matrix = Mat::from_fn(r, r, |i, j| {
-            retained[(i, j)] - 0.5 * (correction[(i, j)] + correction[(j, i)])
+            let forward = cross_energy[(i, j)] + residual_energy[(i, j)];
+            let reverse = cross_energy[(j, i)] + residual_energy[(j, i)];
+            retained[(i, j)] + 0.5 * (forward + reverse)
         });
-        let transform = return_transform.then(|| {
-            let scaled = Mat::from_fn(m, r, |i, j| {
-                if values[i] > tolerance {
-                    -factors[(j, i)] / values[i].sqrt()
-                } else {
-                    0.0
-                }
-            });
-            eig.U() * &scaled
-        });
-        Ok((matrix, transform))
+        Ok((matrix, return_transform.then_some(transform)))
     })?;
     Ok((array(py, result), transform.map(|matrix| array(py, matrix))))
 }

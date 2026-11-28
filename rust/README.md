@@ -6,7 +6,7 @@ Rust constructor and uses NumPy LAPACK for dense spectra. Choose
 `engine="rust"` to use the serial Faer eigensolver. `vectorized`, `parallel` and
 `gpu` retain their NumPy, Numba and CuPy meanings. The installed extension is
 required and imported lazily on construction; missing/broken loads propagate
-without substitution. MolSysMT owns molecular geometry. LinDelINT supplies
+without substitution. MolSysMT owns molecular geometry. LinDelInt supplies
 interpolation for mode trajectories.
 
 ## Kernel contract
@@ -92,6 +92,12 @@ Diagnostics report the environment solver and nullity, and an additional
 inertia count certifies positive semidefiniteness of the relaxed spectrum.
 The environment eigensolve uses dense storage on that block.
 [Generalized Schur complement](https://doi.org/10.1137/0126013)
+
+The dense reduction evaluates the source quadratic energy on the retained
+displacement and its lifted environment. It includes the environment solve
+residual in that evaluation, so first-order errors in the harmonic response
+cancel in the reduced stiffness. The same map lifts proposals and defines
+the environment contribution to the effective mass.
 
 ## Build and qualification
 

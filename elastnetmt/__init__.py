@@ -80,14 +80,24 @@ from .dynamics import (
     hinge_candidates,
     sample_conformations,
 )
+from .guided_dynamics import GuidedModePath, drive_mode_path
 from .model import (
     AnisotropicNetworkModel,
     ElasticNetworkModel,
     GaussianNetworkModel,
 )
+from .refinement import RefinedModePath, refine_mode_path
 from .robustness import PRSRobustness as PRSRobustness
 from .robustness import summarize_prs_robustness as summarize_prs_robustness
 from .rotamers import scan_essa2
+from .sampling import ModeSamples, sample_modes, traverse_modes
+from .scalar_sampling import (
+    ScalarField,
+    ScalarModeSamples,
+    interpolate_scalar_field,
+    project_scalar_fluctuations,
+    sample_scalar_modes,
+)
 from .scans import (
     ModeShiftScan,
     RotamerScan,
@@ -104,6 +114,7 @@ from .signatures import (
 from .springs import InversePowerSpring as InversePowerSpring
 from .springs import SecondaryStructureSpring as SecondaryStructureSpring
 from .springs import SequenceSpring as SequenceSpring
+from .umbrella import UmbrellaSamples, sample_umbrella
 from .variants import (
     BlockNetwork,
     GeneralizedAnisotropicNetworkModel,
@@ -128,6 +139,20 @@ __all__ = [
     "summarize_prs_robustness",
     "ModeProjection",
     "LowModeSpectrum",
+    "ModeSamples",
+    "ScalarField",
+    "ScalarModeSamples",
+    "sample_scalar_modes",
+    "interpolate_scalar_field",
+    "project_scalar_fluctuations",
+    "RefinedModePath",
+    "GuidedModePath",
+    "drive_mode_path",
+    "UmbrellaSamples",
+    "sample_umbrella",
+    "refine_mode_path",
+    "sample_modes",
+    "traverse_modes",
     "SparseDiagnostics",
     "ReducedNetwork",
     "attribution",

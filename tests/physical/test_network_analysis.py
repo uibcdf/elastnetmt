@@ -1434,6 +1434,57 @@ def test_sample_all_atom_conformer_uses_molsysmt_minimization():
     assert refined.parameters["refinement"] == "molsysmt"
 
 
+def test_sample_batches_displacements_and_holds_unanchored_chain_fixed(monkeypatch):
+    provider = pytest.importorskip("lindelint")
+    from elastnetmt import sample_conformations
+
+    source = msm.systems["TcTIM"]["1tcd.pdb"]
+    model = AnisotropicNetworkModel(
+        source,
+        selection='chain_id == "B" and atom_name == "CA"',
+        cutoff="12 angstrom",
+        pbc=False,
+    )
+    original = provider.Interpolator
+    widths = []
+
+    def instrumented(nodes, fields, **kwargs):
+        widths.append(fields.shape[1])
+        return original(nodes, fields, **kwargs)
+
+    monkeypatch.setattr(provider, "Interpolator", instrumented)
+    result = sample_conformations(
+        model,
+        generations=1,
+        samples_per_parent=3,
+        max_parents=3,
+        cluster_radius="0.0001 nm",
+        output_selection="all",
+        interpolation_scope="chain",
+        sparse=True,
+    )
+    assert widths == [9]
+    assert result.parameters["interpolation_scope"] == "chain"
+    assert result.parameters["interpolation_engine"] == "vectorized"
+    assert any(
+        item["id"].startswith("software:lindelint:")
+        for item in result.attribution["references"]
+    )
+    coordinates = puw.get_value(
+        msm.get(result.molecular_system, coordinates=True), to_unit="nm"
+    )
+    other = msm.select(result.molecular_system, selection='chain_id == "A"')
+    np.testing.assert_array_equal(
+        coordinates[:, other],
+        np.broadcast_to(coordinates[0, other], coordinates[:, other].shape),
+    )
+    anchors = result.parameters["node_indices_on_output"]
+    shifts = coordinates[1:, anchors] - coordinates[0, anchors]
+    np.testing.assert_allclose(
+        np.sqrt(np.sum(shifts**2, axis=(1, 2)) / len(anchors)), 0.1
+    )
+
+
 def test_saved_response_can_be_reopened_and_rendered_without_recomputing(
     network_pdb, tmp_path
 ):

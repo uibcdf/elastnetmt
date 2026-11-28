@@ -5,7 +5,6 @@ import numpy as np
 import numpy.linalg as la
 import smonitor
 from argdigest import arg_digest
-from depdigest import dep_digest
 
 from elastnetmt import pyunitwizard as puw
 from elastnetmt._private.arguments import invalid
@@ -17,7 +16,10 @@ from elastnetmt._private.engines import (
     diagonalize_rust,
     select_engine,
 )
-from elastnetmt._private.interpolation import interpolate_displacements
+from elastnetmt._private.interpolation import (
+    interpolation_references,
+    prepare_projection,
+)
 from elastnetmt._private.matrix_kernels import build_hessian
 from elastnetmt._private.network_analysis import NetworkAnalysis
 from elastnetmt._private.spectral import validate_spectrum
@@ -268,7 +270,6 @@ class AnisotropicNetworkModel(NetworkAnalysis, ElasticNetworkModel):
         self._solve()
         return self._modes
 
-    @dep_digest("lindelint")
     @arg_digest()
     def trajectory_along_mode(
         self,
@@ -278,6 +279,8 @@ class AnisotropicNetworkModel(NetworkAnalysis, ElasticNetworkModel):
         oscillation_steps=60,
         syntax="MolSysMT",
         interpolation_engine="vectorized",
+        *,
+        interpolation_scope="global",
     ):
         """Generate sinusoidal target-atom displacements along one ANM mode.
 
@@ -294,8 +297,11 @@ class AnisotropicNetworkModel(NetworkAnalysis, ElasticNetworkModel):
         syntax : str, default='MolSysMT'
             Target-selection language.
         interpolation_engine : {'auto', 'vectorized', 'parallel', 'gpu'}, default='vectorized'
-            LinDelINT engine, independent of the model engine. Explicit choices
-            are forwarded to the provider; backend failures propagate.
+            LinDelInt engine, independent of the model engine. Explicit choices
+            apply when interpolating onto unmodeled atoms.
+        interpolation_scope : {'global', 'chain', 'component'}, default='global'
+            Anchor neighborhood for interpolation. Chain and component
+            scopes leave destination groups with no anchors fixed.
 
         Returns
         -------
@@ -312,11 +318,12 @@ class AnisotropicNetworkModel(NetworkAnalysis, ElasticNetworkModel):
         elastnetmt.InvalidSpectrumError
             If the model decomposition is invalid.
         ImportError
-            If LinDelINT or a requested optional backend cannot be loaded.
+            If LinDelInt or a requested optional backend cannot be loaded.
 
         Notes
         -----
-        Normalize the interpolated direction by its maximum target-atom norm,
+        Modeled atoms retain their exact mode direction. Normalize the
+        projected direction by its maximum target-atom norm,
         then apply amplitude once. The sampled maximum equals amplitude when
         the sample includes a sine extremum, for example with eight structures.
         The vectorized default is the tracked workaround for lindelint#8.
@@ -341,23 +348,25 @@ class AnisotropicNetworkModel(NetworkAnalysis, ElasticNetworkModel):
         coords_target = msm.get(
             target_system, element="atom", selection="all", coordinates=True
         )
-        coords_target_val = puw.get_value(coords_target[0], to_unit="nanometers")
-        # Deterministic CPU default while lindelint#8 owns automatic fallback.
-        # Explicit alternatives are passed through unchanged to the provider.
-        interpolated_mode, resolved_engine = interpolate_displacements(
-            coords_nodes, mode_vec, coords_target_val, interpolation_engine
-        )
         coords_target_nm = puw.get_value(coords_target[0], to_unit="nanometers")
+        projection = prepare_projection(
+            self.molecular_system,
+            self.atom_indices,
+            target_indices,
+            interpolation_scope,
+        )
+        direction, resolved_engine = projection.apply(
+            coords_nodes, mode_vec, coords_target_nm, interpolation_engine
+        )
         # Eigenvectors are dimensionless: normalize their interpolated direction
         # and apply the explicit physical amplitude once.
-        interpolated_mode_nm = np.asarray(interpolated_mode, dtype=float)
         amplitude_val = puw.get_value(amplitude, to_unit="nanometers")
-        max_mode_norm = np.max(np.linalg.norm(interpolated_mode_nm, axis=1))
+        max_mode_norm = np.max(np.linalg.norm(direction, axis=1))
         factor = amplitude_val / max_mode_norm if max_mode_norm > 0 else 0.0
         frames = []
         for step in range(oscillation_steps):
             phase = 2.0 * np.pi * step / oscillation_steps
-            displacement = factor * np.sin(phase) * interpolated_mode_nm
+            displacement = factor * np.sin(phase) * direction
             frames.append(coords_target_nm + displacement)
         new_coords = puw.quantity(np.array(frames), "nanometers")
         target_system = msm.remove(target_system, structure_indices=0)
@@ -368,9 +377,13 @@ class AnisotropicNetworkModel(NetworkAnalysis, ElasticNetworkModel):
             source="elastnetmt.model.AnisotropicNetworkModel",
             extra={
                 "interpolation_engine": resolved_engine,
+                "interpolation_scope": interpolation_scope,
                 "mode": mode,
                 "amplitude_nm": float(amplitude_val),
                 "n_frames": oscillation_steps,
             },
+        )
+        self._credit(
+            "trajectory_along_mode", *interpolation_references(resolved_engine)
         )
         return target_system

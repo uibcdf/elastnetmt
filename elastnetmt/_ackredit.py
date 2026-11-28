@@ -12,13 +12,84 @@ from ._private.smonitor import emit_catalog
 _ENABLED = ContextVar("elastnetmt_attribution", default=False)
 
 _EXECUTED_SOFTWARE = {
+    "lindelint": ("LinDelInt", "https://github.com/uibcdf/lindelint"),
     "mdtraj": ("MDTraj", "https://mdtraj.org"),
     "molsysmt": ("MolSysMT", "https://github.com/uibcdf/molsysmt"),
+    "openmm": ("OpenMM", "https://openmm.org"),
+    "pymbar": ("PyMBAR", "https://github.com/choderalab/pymbar"),
     "pdbfixer": ("PDBFixer", "https://github.com/openmm/pdbfixer"),
 }
 
 # Roles belong to a use. The bibliography is available offline in every result.
 _REFERENCES = {
+    "mbar": (
+        "doi:10.1063/1.2978177",
+        "Statistically optimal analysis of samples from multiple equilibrium states",
+        "10.1063/1.2978177",
+        ["Shirts, Michael R.", "Chodera, John D."],
+        2008,
+    ),
+    "umbrella_sampling": (
+        "doi:10.1016/0021-9991(77)90121-8",
+        "Nonphysical sampling distributions in Monte Carlo free-energy estimation: Umbrella sampling",
+        "10.1016/0021-9991(77)90121-8",
+        ["Torrie, Glenn M.", "Valleau, John P."],
+        1977,
+    ),
+    "normal_mode_guided_md": (
+        "doi:10.1529/biophysj.107.120691",
+        "Mechanism of signal propagation upon retinal isomerization: insights from molecular dynamics simulations of rhodopsin restrained by normal modes",
+        "10.1529/biophysj.107.120691",
+        ["Isin, Basak", "Schulten, Klaus", "Tajkhorshid, Emad", "Bahar, Ivet"],
+        2008,
+    ),
+    "collective_md": (
+        "doi:10.1016/j.bpj.2013.07.058",
+        "Global transitions of proteins explored by a multiscale hybrid methodology: application to adenylate kinase",
+        "10.1016/j.bpj.2013.07.058",
+        ["Gur, Mert", "Madura, Jeffry D.", "Bahar, Ivet"],
+        2013,
+    ),
+    "openmm8": (
+        "doi:10.1021/acs.jpcb.3c06662",
+        "OpenMM 8: Molecular Dynamics Simulation with Machine Learning Potentials",
+        "10.1021/acs.jpcb.3c06662",
+        [
+            "Eastman, Peter",
+            "Galvelis, Raimondas",
+            "Peláez, Raúl P.",
+            "Abreu, Charlles R. A.",
+            "Farr, Stephen E.",
+            "Gallicchio, Emilio",
+            "Gorenko, Anton",
+            "Henry, Michael M.",
+            "Hu, Frank",
+            "Huang, Jing",
+            "Krämer, Andreas",
+            "Michel, Julien",
+            "Mitchell, Joshua A.",
+            "Pande, Vijay S.",
+            "Rodrigues, João P. G. L. M.",
+            "Rodriguez-Guerra, Jaime",
+            "Simmonett, Andrew C.",
+            "Singh, Sukrit",
+            "Swails, Jason",
+            "Turner, Philip",
+            "Wang, Yuanqing",
+            "Zhang, Ivy",
+            "Chodera, John D.",
+            "De Fabritiis, Gianni",
+            "Markland, Thomas E.",
+        ],
+        2024,
+    ),
+    "lbfgs": (
+        "doi:10.1007/BF01589116",
+        "On the limited memory BFGS method for large scale optimization",
+        "10.1007/BF01589116",
+        ["Liu, Dong C.", "Nocedal, Jorge"],
+        1989,
+    ),
     "subspace_iteration": (
         "doi:10.1007/BF02219773",
         "Simultaneous iteration method for symmetric matrices",
@@ -200,6 +271,20 @@ _REFERENCES = {
         [],
         2026,
     ),
+    "residue_extension": (
+        "ref:prody:editing:cfbbacc6",
+        "ProDy per-residue mode extension reference",
+        None,
+        [],
+        2026,
+    ),
+    "gaussian_mode_sampling": (
+        "ref:prody:sampling:cfbbacc6",
+        "ProDy sampleModes",
+        None,
+        None,
+        None,
+    ),
     "secondary_structure_background": (
         "doi:10.1371/journal.pcbi.1000816",
         "Using Entropy Maximization to Understand the Determinants of Structural Dynamics beyond Native Contact Topology",
@@ -222,6 +307,13 @@ _REFERENCES = {
         2009,
     ),
     "clustenm": ("pmcid:PMC5088496", "ClustENM", None, [], 2016),
+    "clustrtb_reference": (
+        "ref:prody:clustenm:cfbbacc6",
+        "ProDy ClustENM and ClustRTB reference implementation",
+        None,
+        [],
+        2026,
+    ),
 }
 
 # Store the provider bibliography offline. Use the same records as MolSysMT so
@@ -291,17 +383,30 @@ def _entry(key):
     software, separator, version = key.partition(":")
     if separator and software in _EXECUTED_SOFTWARE:
         title, url = _EXECUTED_SOFTWARE[software]
-        return dict(
+        item = dict(
             id=f"software:{key}",
             type="software",
             title=title,
             url=url,
             version=version,
         )
+        if software == "molsysmt":
+            item.update(
+                doi="10.5281/zenodo.1298752",
+                authors=["Prada-Gracia, Diego", "Moreno-Vargas, Liliana M."],
+            )
+        return item
     item_id, title, doi, authors, year = _REFERENCES[key]
     if item_id.startswith("ref:prody:"):
         module = item_id.split(":")[2]
-        modules = {"gamma": "gamma", "essa2": "essa2", "genanm": "generalized_anm"}
+        modules = {
+            "gamma": "gamma",
+            "essa2": "essa2",
+            "genanm": "generalized_anm",
+            "editing": "editing",
+            "sampling": "sampling",
+            "clustenm": "clustenm",
+        }
         url = f"https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/{modules[module]}.py"
         return dict(
             id=item_id,
@@ -320,7 +425,11 @@ def _entry(key):
 
 
 def _usage(key, item):
-    if key == "secondary_structure_background":
+    if key in (
+        "secondary_structure_background",
+        "normal_mode_guided_md",
+        "collective_md",
+    ):
         return "scientific_background", {}
     if item["id"].startswith("ref:prody:"):
         return "reference_implementation", {

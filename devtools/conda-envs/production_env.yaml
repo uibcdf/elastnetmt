@@ -8,6 +8,7 @@ dependencies:
 - versioningit ~=2.0
 - setuptools-rust >=1.13,<2
 - numpy
+- scipy
 - pyunitwizard
 - matplotlib
 - tqdm

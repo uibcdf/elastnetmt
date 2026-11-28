@@ -19,6 +19,7 @@ dependencies:
 - myst-nb
 - seaborn
 - numpy
+- scipy
 - pyunitwizard
 - matplotlib
 - tqdm
