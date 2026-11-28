@@ -217,7 +217,7 @@ native dependencies, and the source manifest includes the crate. Public models
 accept `engine="rust"`; `auto` selects serial Rust construction with NumPy eigh.
 Explicit vectorized/parallel/GPU contracts remain NumPy/Numba/CuPy respectively.
 Native imports are lazy and missing/broken extensions propagate without a
-substitute or partial published model state. LinDelINT interpolation stays
+substitute or partial published model state. LinDelInt interpolation stays
 vectorized; contacts remain the public MolSysMT operation. Rust creates no pool,
 uses one thread and snapshots input buffers before detached computation.
 
@@ -318,7 +318,7 @@ The maintainer confirms that molecular-system manipulation belongs to MolSysMT.
 The active base/model paths use its public conversion, selection, coordinate
 and B-factor access, contacts, extraction, removal and structure append tools.
 Rust owns only Kirchhoff/Hessian construction; mode interpolation is delegated
-to LinDelINT and the model owns physical displacement calculations. A real
+to LinDelInt and the model owns physical displacement calculations. A real
 four-node trajectory returns a MolSys with eight frames and preserves both
 input and model coordinates. This is a bounded ownership/immutability probe,
 not a new full-suite or metadata-retention qualification.

@@ -110,6 +110,23 @@ the [component qualification milestone](https://github.com/uibcdf/elastnetmt/iss
 The repository's [CI workflow](../.github/workflows/CI.yaml) defines the
 source and installed checks to verify on the exact candidate.
 
+### Sampling and 181L source checkpoint
+
+The sampling checkpoint includes Cartesian and scalar mode sampling,
+replayable ensembles, restrained minimization, guided dynamics and umbrella
+windows. The 181L examples exercise the handoffs to BindingMT,
+PharmacophoreMT and TopoMT. The sampling plan retains the experimental
+calibration and the projected mode candidates for the next comparison.
+[Sampling and atomistic reconstruction plan](anm_sampling_plan.md).
+
+Development verification uses Linux with Python 3.14.10. The editable
+installation compiles the Rust extension from source, and an independent
+import check confirms that Python loads the extension from the editable
+checkout. The native resource inventory covers the new modules and retains
+the historical noarch inventory separately. Hosted matrices and public
+delivery remain tracked by the component qualification milestone.
+[ElastNetMT qualification](https://github.com/uibcdf/elastnetmt/issues/19).
+
 ## Scientific baseline
 
 The recorded baseline used Rust for matrix assembly and NumPy for
@@ -1114,7 +1131,7 @@ the report. It draws measured contact changes and displays pocket displacement
 vectors at six times their measured length on the full 181L atom axis.
 With the seed unchanged and a 0.6 Å amplitude, the first conformer retained
 17 pairs, gained two and lost one. A fresh Python reader with RDKit, MDTraj,
-LinDelINT and Ackredit hidden reopened the exact coordinates and exported
+LinDelInt and Ackredit hidden reopened the exact coordinates and exported
 all three contact groups alongside the ring and displacement layers.
 The HTML export for structure 1 opened from disk in headless Chrome and reported a
 rendered scene with the MolSysViewer `2a58c31d` runtime.
@@ -1138,7 +1155,7 @@ replays the evidence from H5MSM 1.0 on the same atoms and structures. The native
 artifacts retain method provenance, and the report records sampling
 attribution and producer versions. Local source evidence uses MolSysMT
 `be9aadc06`, BindingMT `b2bf853` and PharmacophoreMT `dbabe6d`.
-Fresh readers recovered the native artifacts without Ackredit or LinDelINT.
+Fresh readers recovered the native artifacts without Ackredit or LinDelInt.
 The H5MSM and interface records also reopened without RDKit. This
 PharmacophoreMT source imports RDKit when loading its I/O package.
 
@@ -1195,7 +1212,7 @@ Adaptive ANM between mapped structures and ClustENM-style sampling rebuild
 the contact network at each analyzed structure. The optional `sparse=True`
 route uses the certified Rust shift-invert solver on those local networks.
 The output records the number of completed solves, the solver and the
-factor ordering used. LinDelINT extends displacements and MolSysMT handles
+factor ordering used. LinDelInt extends displacements and MolSysMT handles
 molecular coordinates, assembly and refinement. LandscapeMT owns general
 ensemble inference, free-energy landscapes and kinetics.
 [Adaptive ANM](https://pubmed.ncbi.nlm.nih.gov/19381265/) ·

@@ -15,7 +15,7 @@ qualification and public delivery.
 
 1. **Establish a measured baseline.** Inspect current suite policy, exact CI
    jobs and scientific assertions. The baseline is structurally conformant,
-   but four Python 3.11/3.12 cells fail in LinDelINT's automatic fallback.
+   but four Python 3.11/3.12 cells fail in LinDelInt's automatic fallback.
    TcTIM reference inputs must come from installed local data in tests.
 2. **Repair core numerical and value contracts.** Stabilize GNM calibration,
    plot and cutoff state (#21); preserve application unit policy; activate

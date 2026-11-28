@@ -1,0 +1,979 @@
+# Elastic-network sampling and atomistic reconstruction plan
+
+Opened 2026-11-26. The first milestone is geometric atomistic sampling and
+export along one ANM mode or a user-selected combination of two or three.
+Develop and validate it in the local Linux/Python 3.14 checkout on analytic
+cases and 181L. Qualify the pilot with the existing vectorized interpolation
+route. The companion plan for reusable interpolation and Rust lives in
+`lindelint/devguide/interpolation_plan.md`. Adopt its prepared maps after the
+provider has qualified them. [LinDelInt #3](https://git.uibcdf.org/MolI/lindelint/issues/3)
+
+## Sampling interface and ownership
+
+Give users a sampling module for following a signed path, exploring an
+explicit mode subspace and reconstructing a mapped path between structures.
+Share reconstruction and refinement across them. Build on `trajectory_along_mode`,
+`adaptive_anm` and `sample_conformations`, retaining their public behavior and
+amplitude conventions. Label an oscillation, an ordered path, a set of
+proposals and a thermal ensemble according to how the structures were generated.
+The existing fixed-RMS seeded draws are proposals.
+
+ElastNetMT chooses the modes, nodal target positions, schedule and analysis.
+LinDelInt prepares and applies geometric maps and returns their support and
+exterior classifications. MolSysMT handles selection, alignment, coordinate
+updates, topology, chemical preparation and assembly. Use its public OpenMM
+bridge for mechanics. Extend MolSysMT when a generally useful operation such
+as updating a mapped set of restraint centers or preparing a reusable context
+needs a supported interface.
+
+Return molecular structures as MolSysMT objects with stable result identifiers
+and explicit node, atom and structure correspondence. Record the source model,
+reference structure and chemical state, basis and coefficients, requested and
+realized displacements, reconstruction and relaxation, and per-structure
+diagnostics. Keep the identity and reason of any rejected proposal. MolSysViewer
+can overlay target and realized nodes or color the restraint residual. Carry the
+actual parameters and references into the analysis handoffs.
+
+Specify a versioned handoff using supported MolSysMT representations. Record
+the correspondence from reference to realized receptor atoms, including any
+new or removed atoms after preparation. Preserve length units and the alignment
+selection. Reopen an export in a fresh process and recover the same structures,
+selections, coefficients and attribution. Detect a mismatched topology or
+chemical state before applying a saved site or atom mapping.
+
+## Delivery sequence
+
+### 1. Selected modes and geometric reconstruction
+
+Start with a validated Cartesian ANM for an isolated molecular system. Let the
+user select one, two or three distinct non-rigid modes by zero-based index,
+including nonconsecutive modes. Normalize each direction `u_j` to unit RMS on
+the same declared node axis. With signed length coefficients `q_j`, the target
+for node `i` is `R_i(q) = R_i(0) + sum_j(q_j*u_j[i])`. Support a line along a
+fixed signed mixture, a user-supplied table of coefficient vectors, and a
+bounded grid or seeded design for independent variation in two or three
+dimensions. For a line specified by relative weights and an RMS amplitude,
+normalize the combined direction once on the declared nodes. Preserve explicit
+length coefficients and report their resulting RMS. Check requested indices,
+the solved mode window, finite coefficients and the proposal budget before
+allocating structures. A zero coefficient vector gives the reference geometry.
+An all-zero relative mixture has no direction for a requested nonzero RMS.
+
+A user could choose modes 0, 2 and 5, sweep both signs along the mixture
+`(1, -0.5, 0.25)` at a requested RMS amplitude, or vary the three coefficients
+independently with specified length bounds. Return the coefficient vector and
+realized geometry for each proposal in either workflow.
+
+Record the signed basis with each result or retain an immutable reference to
+it for reproducible replay. Individual vectors from a degenerate eigenspace
+can rotate between solves. Compare the corresponding subspaces for solver or
+model comparisons. Include axis-only points and mixed signs in the analytic
+controls. Align realized structures to the reference with a declared selection
+before measuring the motion. Use a least-squares fit in the same nodal RMS
+metric to recover realized coefficients. A restricted measurement selection
+can make the selected directions nonorthogonal. If that selection makes the
+basis rank deficient, report the ambiguity with the residual and coverage.
+
+When geometry and ordering are fixed, map the mode directions once and
+combine the mapped fields in batches. Compare with direct interpolation of
+each linear combination. Rebuild the numerical map when the source or target
+geometry changes. Accept the explicitly mapped node structures from
+`adaptive_anm` as another source of targets, with steps ordered as returned by
+the model. Keep the prescribed targets independent of accumulated relaxation
+drift. Measure exactness on modeled atoms before refinement. Compare residue
+translation with global, chain-scoped and component-scoped LinDelInt on
+identical nodal targets.
+
+### 2. Restrained minimization along the path
+
+Keep the existing LinDelInt followed by `refine="molsysmt"` route as an
+unrestrained-minimization baseline. For the first new protocol, advance in
+small nodal steps. Start each step from the last relaxed structure. Use
+LinDelInt to transfer the difference between its actual anchor positions and
+the next scheduled centers. Keep the predicted coordinates as the starting
+guess and minimize the energy below with harmonic positional restraints on
+the selected anchors, normally Cα atoms. Let the rest of the system relax
+under the declared chemical model and record any extra restraints.
+
+$$
+U(x;q) = U_{\mathrm{FF}}(x) + \frac{1}{2}\sum_{i\in A} k_i
+\left\|x_i - R_i(q)\right\|^2.
+$$
+
+Use one prepared topology, atom-to-particle map and OpenMM context per
+compatible run. Validate the mapping after adding missing atoms, hydrogens or
+solvent. Use an isolated system first. A periodic protocol needs consistent
+images for both the molecule and the centers. Expose the restraint stiffness
+in energy per squared length, with PyUnitWizard conversion, and use the same
+force-field recipe across comparisons. Track the force-field and restraint
+energy independently. Record target lag at anchors, maximum step, minimizer
+settings and any retries or early termination. Compare one shared spring
+constant first and qualify a step-size and stiffness range before setting
+defaults. At the last target, retain the restraints for a static target
+structure, or reduce their strength and relax if the experiment asks whether
+the displacement persists after release.
+[OpenMM external forces](https://docs.openmm.org/latest/api-python/generated/openmm.openmm.CustomExternalForce.html) ·
+[OpenMM local minimizer](https://docs.openmm.org/latest/api-python/generated/openmm.openmm.LocalEnergyMinimizer.html)
+
+The local feasibility check used MolSysMT `be9aadc06` and OpenMM 8.6.1 on
+the Reference platform. A one-particle well with stiffness 1000 kJ/mol/nm²
+and an equal restraint from `pin_atoms` produced minima of 0, 0.05 and 0.10 nm
+as its center moved to 0, 0.10 and 0.20 nm. The minimum returned to zero after
+the restraint was released. The same context was reused with
+`setParticleParameters`, `updateParametersInContext` and MolSysMT in-place
+minimization. Use this control to test the units and center updates before the
+first atomistic protein run. For independent coefficient vectors, use an
+initialization rule shared across candidates or record an explicit parent for
+every continuation. This makes dependence on the reconstruction path testable.
+
+### 3. Dynamics with moving centers
+
+Drive a short OpenMM simulation with the same centers and a documented pulling
+schedule, continuous or in small increments. Minimize the prepared starting
+structure when appropriate, equilibrate it and retain the temperature, time
+step, seed and duration. Starting positions can come from the restrained path.
+During dynamics advance the centers without replacing the simulated coordinates.
+Track lag and compare pulling rates, restraint strengths and forward/reverse
+replicates. The schedule controls the progress and elapsed time of this guided
+protocol. At the end use restrained minimization for a static structure, or
+hold or release the bias and equilibrate at finite temperature for an ensemble.
+Keep the thermal structures when analyzing fluctuations or populations.
+[ANM-restrained MD in rhodopsin](https://doi.org/10.1529/biophysj.107.120691) ·
+[Collective MD](https://doi.org/10.1016/j.bpj.2013.07.058)
+
+### 4. Umbrella sampling for a free-energy profile
+
+Use restrained path structures to seed windows whose bias centers are fixed
+during production. For a first implementation, choose a single reaction
+coordinate such as signed projection onto a mode or fixed mixture. Make the
+treatment of rigid-body motion, alignment and any orthogonal restraints
+explicit in the bias and its force calculation. Equilibrate each window,
+verify overlap and effective sample sizes, and estimate the potential of
+mean force and its uncertainty with a qualified landscape-analysis workflow.
+Use consistent boundary conditions across windows. ElastNetMT supplies the
+modal coordinate, targets and window settings. The future integration with
+LandscapeMT should consume samples and bias energies for reweighting with
+MBAR or WHAM. Validate the equilibrium protocol separately from the moving
+restraints used to generate starting structures.
+[Torrie and Valleau 1977](https://doi.org/10.1016/0021-9991(77)90121-8) ·
+[Shirts and Chodera 2008](https://doi.org/10.1063/1.2978177)
+
+## Other reconstruction and path strategies
+
+- Fit a rigid motion to each mapped domain or group, apply it at the actual
+  target atom locations and interpolate only the residual with LinDelInt. Test
+  rotations beyond the anchor hull and continuity at covalent domain boundaries.
+- Use harmonic back-substitution of omitted coordinates when an atomistic
+  Hessian explicitly models them. Test the reconstruction with a declared
+  null-space treatment and compare both methods at small displacements.
+  [Vibrational subsystem analysis](https://doi.org/10.1063/1.3013558)
+- Compare restrained minimization starting directly from the preceding relaxed
+  structure with the LinDelInt initialization. With two experimental endpoints,
+  compare adaptive ANM with elastic-network interpolation of contact distances
+  before atomistic reconstruction.
+  [Kim, Jernigan and Chirikjian 2002](https://doi.org/10.1016/S0006-3495(02)73931-3)
+- For a motion described by a few domain distances, restrain those distances
+  to allow each domain to move and rotate. Compare this protocol with Cartesian
+  position restraints at the same measured progress in the motion.
+
+## Reference workflows to include
+
+Use the checked ProDy v2.6.1 source revision `cfbbacc6` as a comparison for
+the routes below. Deliver them in the same sampling module with explicit
+choices for proposal generation, spatial reconstruction and optional physical
+refinement. Compare each stage on the same input before comparing full
+workflows. [ProDy sampling](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/sampling.py) ·
+[ProDy editing](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/editing.py) ·
+[ElastNetMT #10](https://git.uibcdf.org/MolI/elastnetmt/issues/10)
+
+| ProDy reference | ElastNetMT delivery and verification |
+| --- | --- |
+| `deformAtoms` and `traverseMode` | Expose one-command deformation and an ordered signed traversal of one mode or a fixed mixture. Check the signed endpoints, reference and displacement units at the requested RMS. The existing sinusoidal `trajectory_along_mode` keeps its sampled maximum-displacement convention. |
+| `sampleModes` | Add seeded Gaussian coefficient sampling on an explicitly selected subspace. Include eigenvalue-weighted draws with one RMS scale for the ensemble so that individual amplitudes can differ. Verify a shared coefficient table and statistics across seeds. The existing `sample_conformations` keeps its per-proposal RMS convention. |
+| `extendModel` and `extendMode` | Include per-residue translation as a reconstruction choice and a control. Reuse the residue and atom correspondence from MolSysMT. Compare it with scope-aware Delaunay and radial interpolation under identical Cα targets. |
+| `interpolateModel` | Include the ModeHunter-style spatial interpolator as an optional reconstruction route through LinDelInt after numerical qualification. Use a linear radial kernel and an affine tail. Compare raw Cartesian displacements with ProDy using `norm=False`. Retain the coarse basis and its weights in the result. [LinDelInt #5](https://git.uibcdf.org/MolI/lindelint/issues/5) · [ModeHunter](https://pmc.ncbi.nlm.nih.gov/articles/PMC12285575/) · [Stember and Wriggers 2009](https://doi.org/10.1063/1.3167410) |
+| `calcAdaptiveANM` and `AdaptiveANM` | Keep the current one-way `adaptive_anm` as the baseline. Add alternating and two-direction paths between mapped structures. Evaluate adaptive step acceptance and mode selection with MolSysMT connectivity and alignment. Verify progress, bond distortion, termination states and the joined path. [Yang, Májek and Bahar 2009](https://doi.org/10.1371/journal.pcbi.1000360) |
+| `runANMD` | Sweep one or more selected mode directions, reconstruct the atomistic structures and minimize each through MolSysMT and OpenMM. Verify residue extension and independent minimization on a matched comparison. Apply the restrained workflow when the goal is to retain the target displacement. [ProDy ANMD](https://www.bahargroup.org/prody/anmd/) · [Cheng et al. 2022](https://doi.org/10.1016/j.isci.2022.103939) |
+| ClustENM and ClustENMD | Extend the existing generational sampler with bounded coefficient enumeration or stochastic proposals, explicit clustering and repeatable representative selection. Compare hierarchical clustering with the existing RMSD leader policy at matched proposal and solve budgets. Add short MD in the later physical refinement milestone. [ClustENM](https://doi.org/10.1021/acs.jctc.6b00319) · [ClustENMD](https://doi.org/10.1093/bioinformatics/btab496) |
+
+ProDy's targeted ClustENM branch uses fixed all-atom Cartesian centers,
+followed by release and minimization. Its call to `_prep_sim([force])` binds
+the force list to the coordinate argument in the inspected revision. Use
+independent controls for a fixed target and for moving Cα centers through
+MolSysMT. The separate `prody/coMD` implementation is a published comparator
+for iterative ENM steps and targeted dynamics. [ProDy coMD](https://github.com/prody/coMD) ·
+[Gur, Madura and Bahar 2013](https://doi.org/10.1016/j.bpj.2013.07.058)
+
+APOP revision `2e57ce3` contributes a pocket selection and perturbation
+workflow. ElastNetMT already implements the fixed-pocket GNM scan in
+`scan_pockets`. Use it to prioritize sites and perturbations for the sampler.
+Use stable mapped pocket identities across structures and a comparable
+pocket cohort when comparing standardized scores. Benchmark pocket ranking
+and conformational coverage separately. [Kumar et al. 2023](https://doi.org/10.1093/bioinformatics/btad275)
+
+## Sampling beyond ANM
+
+Share the proposal schedule, diagnostics and portable result. A Cartesian
+model supplies a mapped displacement and the metric for its amplitudes.
+For adaptive or generational sampling the model also supplies a way to
+rebuild its physics on an accepted structure. Qualify fixed-basis sampling
+before local rebuilding. Start with the weighted, generalized and tensorial
+variants, then exercise blocks and relaxed or membrane environments with
+their own reconstruction controls. Qualify the scalar GNM branch on the
+shared result interface.
+[Model catalog](modernization_plan.md#5-complete-the-model-family-and-conformational-tools)
+
+ProDy labels its clustered RTB and membrane variants experimental. Use
+their source behavior and the corresponding physical controls for comparison.
+[Clustered RTB and membrane ANM](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/clustenm.py#L1591)
+
+| Model or representation | Planned support and acceptance |
+| --- | --- |
+| Weighted, generalized and tensorial ANM | Use their Cartesian directions in prescribed paths and selected-mode sampling. Qualify local rebuilding with the same spring law, bond, angle and twist definitions. Compare with independent model reconstruction on each accepted structure. |
+| RTB | Use `rigid_blocks` and `BlockNetwork`, which lift infinitesimal block modes to the modeled atoms. For finite amplitudes reconstruct block translations and rotations that preserve within-block distances. Compare to the common small-displacement limit and exercise generational sampling against ProDy `ClustRTB`. |
+| VSA and other reduced models | Sample on the retained Cartesian axis. For explicitly modeled omitted degrees of freedom, qualify recovery by harmonic back-substitution and test against full-network static relaxation. Preserve the retained and environment axes and the metric when inertia is included. |
+| Implicit and explicit environments | Compare against ProDy `ClustImANM` and `ClustExANM` with equivalent membrane orientation, node mapping and environment construction. Rebuild and embed through the corresponding ElastNetMT models and MolSysMT. Label whether omitted environment coordinates are recovered or the result contains only the retained system. |
+| GNM and reduced GNM | Expose scalar modal sampling and interpolation of scalar fluctuation or response fields. Check variance and mappings in the model's declared units. Cartesian proposals use a model with directional coordinates and an atom mapping. |
+| Additional generalized-coordinate models | Qualify conversion from generalized coordinates to Cartesian structures, using the linear limit as a control and comparing finite motion against the model's constraints. Admit each reconstruction when that model can supply it. |
+
+The same reconstruction is useful with directional outputs from
+`respond_to_force` and with ANM displacements chosen using
+`project_displacement` on aligned experimental pairs. Preserve the force or
+target settings and test the resulting mapped displacement first on the
+modeled nodes. Use the same handoff for pocket perturbations, interface
+motions and pharmacophore ensembles. Scalar response fields and continuous
+off-node comparison can use interpolation directly. Derive variances or
+cross-covariances from the mapped covariance operator when those are the
+quantities to estimate. Keep interpolation of an already computed scalar
+field as its own operation.
+
+## Attribution
+
+Record methods, reference implementations and the software versions actually
+executed through Ackredit, including LinDelInt, MolSysMT and OpenMM when their
+stages run. For radial interpolation credit the source method and reference
+implementation and record the executed numerical backend. Add the relevant
+references for positional guidance and equilibrium analysis when those stages
+ship. Keep units, selection digestion, optional engines and diagnostics on
+the PyUnitWizard, ArgDigest, DepDigest and SMonitor boundaries already used
+by ElastNetMT.
+
+## Scientific acceptance
+
+1. Qualify the geometric export with zero, single-mode and mixed-sign two-
+   and three-mode controls. Check exact anchor transfer, coefficient replay,
+   direct versus batched projection, invalid inputs and proposal budgets. On
+   181L compare LinDelInt with residue translation using identical targets.
+   Compare an axis-only sweep with a two- or three-mode design at matched
+   nodal RMS and proposal budget. Save and reopen the resulting export.
+2. Qualify restrained refinement with the analytic restraint forces, energies
+   and released minimum. Check node mapping and units after preparing the
+   bundled alanine dipeptide. On 181L use the same nodal targets to compare
+   restrained LinDelInt, residue-based initialization and direct continuation
+   from the previous minimized structure. Include the free-minimization
+   control. Treat protein-only relaxation and relaxation of the benzene
+   complex as separate chemical models. Use a parameterized benzene in the
+   complex.
+3. On the 1TCD dimer, measure interchain contacts and pocket geometry over the
+   path. Use an open/closed experimental pair with equivalent mapped sequence
+   and a documented chemical state for endpoint and domain-motion comparisons.
+   Adenylate kinase is a reference case. Use independent experimental
+   structures or observables when available to assess intermediate conformers.
+   [coMD adenylate kinase case](https://doi.org/10.1016/j.bpj.2013.07.058)
+4. For each comparison report progress and off-axis displacement, Cα target
+   error, clashes, bonded geometry, force-field and restraint energy, mapped
+   contacts, and wall time. Fix the comparison settings, geometry criteria
+   and structural holdouts before tuning defaults. Resolve differences in
+   step size and stiffness before selecting the first protocol. Advance to
+   guided MD after the restrained path is repeatable on the initial cases.
+   Advance to equilibrium estimates when window overlap and replicate checks
+   support them.
+
+Freeze one set of nodal targets when comparing reconstructions. Compare
+sampling strategies separately at a common amplitude range and proposal
+budget. Count proposed, accepted, rejected and unmapped structures so a gain
+in valid coverage can be distinguished from a larger sample. Establish
+geometry tolerances and pass criteria from analytic controls and reference
+structures before the held-out comparison. Preserve an inconclusive or null
+result with the same run evidence as a positive result.
+
+The LinDelInt research record holds the hypothesis that scoped reconstruction
+or rigid-motion separation improve geometry, path fidelity or pocket
+measurements at a given cost with identical nodal targets and force-field
+settings. Record positive and negative comparisons there with inputs, source
+revisions and settings before making a scientific claim.
+
+### Local implementation of the geometric pilot
+
+`traverse_modes` generates a signed line for selected modes. `sample_modes`
+accepts a signed coefficient table or seeded uniform draws from bounds.
+Both return `ModeSamples` with mapped MolSysMT structures. Saving records the
+H5MSM 1.0 molecular system, associated chemical states, original basis and
+coefficients, observed nodal displacements and Ackredit attribution. A fresh
+Python process reopened the saved 181L result and checked its nine structures,
+1,441 atom positions per structure and chemical-state association. Reopening
+with ångströms as the standard length unit preserved the physical coordinates.
+
+The benchmark used the bundled 181L PDB, 162 Cα anchors, a 12 Å isolated
+ANM, modes 0, 2 and 5, signed weights `(1, -0.5, 0.25)` and a 1 Å
+terminal nodal RMS amplitude. The component-scoped route kept the separate
+benzene fixed. Times were medians of five warm runs on one CPU in the Linux
+Python 3.14 development environment. Independent vectorized interpolation
+for the eight displaced structures took 1,651.4 ms. Projecting the nine
+Cartesian basis fields once took 209.2 ms. The public traversal, including
+MolSysMT assembly and diagnostics and with a cached eigensystem, took
+268.4 ms. The largest difference between separate and batched interpolation
+was `8.88e-16 nm`. The largest realized coefficient error was `8.33e-17 nm`.
+This qualifies the geometric pilot with the current vectorized provider.
+
+Across the 1,322 stored bonds, RMS changes in bond length over the nine
+structures were 0.0382 Å for the component-scoped mixture, 0.0445 Å for
+residue translation on the same modal targets and 0.0333 Å for the component
+route along mode 0 at the same RMS schedule. For the same mixed nodal targets,
+the global and chain scopes gave 0.0383 Å and 0.0382 Å, respectively. The
+largest change was 0.7245 Å for each LinDelInt scope. Global interpolation
+moved the separate benzene by 0.4955 Å RMS at the terminal target. Chain
+and component interpolation kept it fixed. These structural proposals provide
+inputs for the restrained refinement comparison. Prepared interpolation maps
+and Rust work remain independently tracked. [Geometric sampler](https://git.uibcdf.org/MolI/elastnetmt/issues/12) ·
+[Prepared maps](https://git.uibcdf.org/MolI/lindelint/issues/3)
+
+### Gaussian proposals and Cartesian ANM variants
+
+`sample_modes(distribution="gaussian")` uses seeded normal draws weighted
+by the inverse square roots of the selected positive eigenvalues. It
+uses the Cartesian nodal metric and applies one scale to reach the
+requested mean of the per-structure RMS displacements. The portable
+result stores the resulting coefficients, signed basis directions, selected
+eigenvalues, relative standard deviations, PCG64 seed and attribution.
+
+On 181L, the bundled coordinates gave 162 Cα nodes with a 12 Å cutoff.
+ElastNetMT and ProDy 2.6.1 source `cfbbacc607` used the same signed
+eigenvectors, eigenvalues and 128 standard-normal draws for modes 0, 2
+and 5. The target mean was 0.5 Å. The measured amplitudes ranged from
+0.0338 to 1.3852 Å and the largest difference in Cartesian coordinates
+between implementations was `1.42e-14 Å`.
+[ProDy sampleModes](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/sampling.py#L18)
+
+The weighted, generalized and tensorial routes use their own eigenpairs
+with the same sampling contract. Lambda times the coefficient variance,
+divided by its mean across selected modes, was 0.950, 1.097 and 0.953 on
+the inverse-power ANM after pooling four 128-structure ensembles. The
+all-atom 181L controls used 16 proposals per model with component-scoped
+reconstruction and retained the six observed benzene carbons at their
+reference positions. The generalized example used six angle terms.
+The tensorial example used 60,066 bends and 159 peptide twist quartets.
+Both model-specific term configurations are carried into the result
+metadata. The ordinary weighted network also exercised the certified
+sparse solve. Generalized and tensorial sampling use their dense
+augmented Hessians.
+
+### Finite RTB, harmonic VSA and membrane sampling
+
+Fixed-basis RTB sampling turns each block tangent into a rotation vector and
+a translation about the reference centroid. MolSysMT applies the resulting
+finite rigid transforms. The saved path records the block memberships and
+reproduces the same finite nodal targets in refinement, guided dynamics and
+umbrella sampling. The regression control includes a general block, pairs
+and a singleton and checks the infinitesimal limit by central differences.
+
+For VSA, `reduce(retain_environment=True)` keeps the harmonic response map
+computed by the Rust Schur reduction. Sampling lifts the selected retained
+directions to the omitted nodes. The regression control independently solves
+the environment displacements and checks the effective mass metric and
+Gaussian draws in the mass-normalized eigenbasis.
+
+The 181L control used the 162-node, 12 Å network. The two-block RTB path
+used modes 0, 2 and 5 with a terminal tangent RMS of 0.8 Å over five
+structures. The largest internal distance change was `1.78e-14 Å` and the
+six benzene atoms stayed fixed. Terminal realized RMS was `0.7998 Å`. The
+VSA control used six retained nodes, 156 recovered environment nodes, and
+12 proposals in modes 0 and 2 with a mean retained RMS of 0.1 Å. The
+largest absolute environment gradient was `5.90e-15` in the normalized
+spring scale with coordinates in nm. The VSA test assigned a numerical
+mass ramp from 90 to 150 Da to exercise the effective mass rather than
+using physical residue masses. Both archives were reopened with MolSysMT.
+
+Fixed-basis implicit membrane sampling preserves the slab, unit normal and
+in-plane scale in the archive. On the 162-node 181L network with 64 nodes
+in the slab, the rotated Cartesian Hessian agreed with ProDy `imANM` before
+block projection to `7.82e-14` in normalized spring units. The full spectra
+agreed to `1.49e-13`. The regression control independently assembles the
+operator for an oblique membrane normal.
+[ProDy imANM](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/imanm.py#L88)
+
+Explicit environments made of prepared systems use the same Rust response
+map, with a regression check for zero environment gradient after lifting.
+Composing a molecular system with coordinate-only virtual nodes remains a
+MolSysMT dependency. The requested route must preserve the atom axis and
+the absence of chemical annotations where appropriate.
+[MolSysMT #677](https://git.uibcdf.org/MolI/molsysmt/issues/677)
+
+### Generational RTB and hierarchical clustering
+
+`sample_conformations` rebuilds the parent contact network and Rust RTB
+operator for every retained representative of a partitioned ordinary ANM.
+It samples one to three explicit
+positive-mode ranks or a low-mode window. Each parent accepts seeded random
+directions or an explicit table of signed mixtures. The RTB path uses finite
+block transformations, and the returned MolSysMT system keeps the selected
+source structure's chemical state and atom mapping. The result reports proposals per
+generation, the solve count, the cluster policy and the parent of every
+representative.
+
+Average linkage uses RMSD in the common node axes, as in ProDy. It selects
+RMSD medoids and ranks clusters by size when the parent budget is reached.
+The seeded leader policy remains available. In the 181L control, both
+methods used the 162-node, 12 Å network split into three 54-node blocks.
+Both evaluated 6, 18 and 18 proposals over three generations, retained three
+representatives each generation, and used seven local eigensolves. Average
+linkage identified 6, 14 and 15 clusters before the budget cap on those
+proposals. The partition at every generation agreed with ProDy's `_hc` on
+the same proposal coordinates. The maximum parent-to-child change in an
+internal block distance was `1.78e-14 Å`, and the benzene atoms stayed fixed.
+
+ProDy `ClustRTB._buildANM` was run with the `rtbtools` extension compiled in
+temporary storage from the pinned source. Across the seven parent geometries,
+the first six positive eigenvalues differed by at most `5.71e-8` in normalized
+spring units and the smallest principal cosine was `0.99999999999998`.
+The comparison covers the per-parent projection and clustering partition.
+[ProDy ClustRTB](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/clustenm.py#L1591)
+
+### Rebuild generalized, tensorial and implicit-membrane ANM
+
+`sample_conformations` and `adaptive_anm` now rebuild these models at each
+parent or step. Generalized models keep their ordered terms and weights.
+Tensorial models retain the original MolSysMT covalent topology for C–N
+links and re-evaluate contact bends at each geometry. Implicit-membrane
+models keep the slab in the original Cartesian axes and recompute which
+nodes it contains. Adaptive paths for an active slab use target coordinates
+in those axes. The generational RTB route also uses these operators before
+the block projection.
+
+In the 181L control, four 162-node networks used an 8 Å cutoff and three
+generations of the same signed mixture of modes 0, 2 and 4 at 0.2 Å nodal
+RMS. The inverse-power, generalized, tensorial and implicit-membrane
+displacements agreed with independent reconstruction on each parent to
+`4.45e-15 Å` or better. The tensorial network retained all 159 twist
+quartets while its bend count changed from 6,612 to 6,630 and 6,595. The
+oblique membrane slab contained 64, then 65 and 65 nodes. Its Cartesian
+Hessians agreed with ProDy `imANM` before block projection to `2.49e-14`
+in normalized spring units. Component-scoped interpolation kept the six
+benzene atoms at their source positions in all four routes.
+[ProDy imANM](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/imanm.py#L88)
+
+### Generational VSA with a changing environment
+
+The generational sampler accepts a direct Cartesian VSA reduction of a supported
+isolated ANM. Each parent assembles the full operator on the current internal
+node coordinates. The Rust Schur reduction supplies the local relaxation map
+and optional effective mass matrix. Every proposal lifts its retained-node
+displacement through that map, and the accepted environment is carried to the
+next generation. The retained output axis stays in its declared order. The
+result stores the source masses and the effective mass of each selected mode
+at unit retained Cartesian RMS on the parent axis. The regression control
+assembles the Schur complement and mass metric independently and solves the
+generalized eigenproblem with LAPACK. It also compares the retained-only and
+full output axes and exercises a prepared explicit environment.
+[Woodcock et al. 2008](https://pmc.ncbi.nlm.nih.gov/articles/PMC2676147/)
+
+The 181L control used 162 Cα nodes, a 12 Å cutoff, and six retained nodes
+in nonascending order. Over three generations, modes 0, 2 and 4 were combined
+at 0.25 Å retained RMS with a numerical mass ramp from 90 to 150 Da. The
+largest coordinate difference from independent reconstruction was `2.68e-14 Å`
+over all 162 nodes. The largest absolute harmonic gradient on the 156
+environment nodes was `5.00e-15` in the normalized spring scale with coordinates
+in nm. Effective modal masses agreed to `1.52e-10 Da`. The lowest mode's
+mass at unit nodal RMS changed from 5,388.1 to 5,648.8 Da between the first and
+last parent. The retained-only and full runs gave identical retained
+coordinates, and the six benzene atoms stayed fixed in the full run.
+
+Without mass weighting, the original dense Schur calculation produced a
+`-2.50e-12` numerical eigenvalue for a rigid mode during the same workflow.
+The Rust kernel now evaluates the quadratic energy after lifting the
+environment and includes the environment solve residual, which cancels
+its first-order effect on the effective stiffness. The 181L regression
+checks the six rigid null modes at every parent of the unweighted run.
+On the same 181L operator, median single-core dense relaxation times for
+the previous and updated native binaries were about 53 and 54 ms with six
+retained nodes, and 24 and 26 ms with 60. The timings include calculation
+of the environment map and exclude network assembly and eigensampling.
+
+### Scalar sampling and covariance projection for GNM
+
+`sample_scalar_modes` draws one to three selected positive modes of a GNM
+or scalar reduction on a single mapped reference. A Gaussian draw uses
+inverse-eigenvalue variance in each mode's original normalization. Explicit
+mixtures share the same signed basis and atom mapping. A retained scalar
+environment map extends the selected fields by harmonic back-substitution.
+The result archives the coefficients, directions, fields and attribution
+with an H5MSM 1.0 copy of the reference structure.
+The scalar reduction restores the zero row sums of the Kirchhoff matrix.
+In 181L, this removes a spurious `7.11e-14` eigenvalue when one node is
+retained and keeps its positive spectrum empty.
+
+`project_scalar_fluctuations` passes the spectral covariance factors through
+the same linear map before taking their squared norms. On a four-node
+complete GNM with a tetrahedral interior target, the analytic projected
+variance was `0.01625` in normalized units. Direct interpolation of the
+four nodal variances gave `0.1875` at that target. The regression checks the
+entire analytic covariance and the empirical covariance of 4,096 samples.
+The reduced control independently solves the scalar environment equations
+and tests the covariance on a nonascending retained axis with unequal masses.
+[LinDelInt research record](https://git.uibcdf.org/MolI/lindelint/src/branch/main/devguide/elastic_network_research.md#perturbation-response-on-atoms-and-pocket-surfaces)
+
+On 181L, 4,096 Gaussian samples in modes 0, 2 and 5 used the 162-node, 12 Å
+GNM. At the Cα nodes, the analytic covariance agreed with ProDy to `2.09e-16`
+in normalized units, and the maximum empirical covariance error divided by
+the product of the two nodal standard deviations was 0.030. The certified
+sparse window reproduced the ProDy covariance to `2.15e-13`. The ProDy
+control used direct Kirchhoff assembly. On the full
+1,441-atom reference, component interpolation mapped 1,127 off-node atoms
+and left all six benzene atoms unassigned. The scalar archive reopened with
+exact field values and mapping.
+[ProDy GNM](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/gnm.py)
+
+### Portable generational ensembles
+
+`SampledConformations.save` writes the accepted structures to an H5MSM 1.0
+snapshot and embeds it in a versioned NPZ. The archive contains the seed,
+source structure and chemical state, cutoff and amplitude with units,
+source atom map, modeled node positions, generations, parent indices,
+diagnostics and detached attribution. The loader checks the molecular
+checksum, one-reference lineage and the atom maps, including RTB block
+memberships and the VSA source and environment axes. Existing result
+archives share the snapshot reader and writer through their original schemas.
+
+A fresh process reopened a 1,441-atom 181L ensemble with 10 structures from
+the reference and three generations of three representatives. The source
+structure and assigned chemical state both had index 1. Reopening under an
+angstrom unit policy preserved the lineage, atom maps and state assignments.
+The largest coordinate difference after explicit conversion to nm was
+`4.45e-16 nm`. MolSysMT extracted the initial and final structures directly
+from the reopened system. The reader also recovered the detached references
+with Ackredit disabled. The archive occupied 263,406 bytes in this local
+run. Tests reopen RTB and mass-aware VSA results and reject a wrong parent,
+a duplicated atom index, an incompatible amplitude unit and a modified
+H5MSM payload.
+
+### Local implementation of restrained refinement
+
+`refine_mode_path` accepts an ordered `traverse_modes` result and an optional
+prepared MolSysMT system with its explicit atom map. It prepares one OpenMM
+context per run, minimizes the common reference and advances both branches
+from that starting structure. It reports separate force-field and restraint
+energy, convergence against the stated force RMS, nodal target error, realized
+coefficients, the off-subspace residual and the initialization parent.
+Its NPZ archive embeds the mapped geometric targets, an H5MSM 1.0 snapshot
+of the refined path, units, settings and Ackredit attribution. Reloading
+uses MolSysMT without executing OpenMM.
+
+The local analytic control used two particles in quadratic wells and an
+explicitly reversed atom map. Equal 1,000 kJ/mol/nm² physical and restraint
+springs gave positions halfway between the two sets of centers and equal
+physical and restraint energies of 6.25 kJ/mol. Releasing the restraint
+returned the particles to the well minima in the same context. The bundled
+alanine dipeptide control used an explicitly permuted prepared topology
+with additional hydrogens relative to the heavy-atom sampling axis. It
+checked mapping, branch order, units, restraint energies, a deliberately
+capped result and a saved-path round trip under a different unit policy.
+
+The 181L benchmark reused the nine geometric targets and matched all
+1,289 original protein atoms, including the 162 Cα nodes, in MolSysMT's
+2,612-atom prepared protein. The unique chain, residue and atom labels
+identify these bundled inputs. AMBER14 vacuum mechanics ran on OpenMM 8.6.1
+CPU with one thread, a force tolerance of 10 kJ/mol/nm and a cap of 1,200
+iterations per structure. Each run reached the stated tolerance at all nine
+structures. Times are elapsed times for one run per row. Angstrom errors
+use the prescribed Cartesian Cα targets.
+
+| Initialization | Strength (kJ/mol/nm²) | Mean / largest Cα RMS error (Å) | Largest modal coefficient vector error (Å) | Time (s) |
+| --- | ---: | ---: | ---: | ---: |
+| LinDelInt | 5,000 | 0.185 / 0.197 | 0.052 | 30.93 |
+| Residue translation | 5,000 | 0.182 / 0.198 | 0.048 | 29.55 |
+| Previous minimized structure | 5,000 | 0.187 / 0.202 | 0.057 | 30.80 |
+| LinDelInt, free minimization | 0 | 0.511 / 0.612 | 0.161 | 47.53 |
+| Previous minimized structure | 20,000 | 0.105 / 0.113 | 0.018 | 30.34 |
+
+The geometric protein had one heavy-atom pair at or below 2 Å after
+excluding bonds and shared bonded neighbors. The five minimized paths had
+zero such pairs. The geometric and refined paths had maximum heavy-atom
+bond-length changes of 0.725 Å and 0.093 Å, respectively, with changes
+measured against each matched input. The similar results at 5,000 kJ/mol/nm²
+support direct continuation as the initial default for small steps.
+LinDelInt and residue initialization remain selectable for comparisons
+across larger steps and other models.
+
+TopoMT source `a67834f` reopened the strongest-restraint protein path through
+H5MSM and computed DFND features on structures 0, 4 and 8. The snapshots
+had 5, 11 and 8 detected mouths, respectively. A mapped analysis of the
+same pocket across the path needs feature correspondence across structures.
+[TopoMT #154](https://git.uibcdf.org/MolI/topomt/issues/154) ·
+[TopoMT #155](https://git.uibcdf.org/MolI/topomt/issues/155)
+
+The optional execution route loads `openmm` through DepDigest only when
+requested. OpenMM is available through the registered Conda and PyPI
+routes. The local tests used Linux/Python 3.14 and the CPU and Reference
+platforms. The provider owns preparation, model construction, coordinate IO
+and general mechanics. The consumer uses the existing MolSysMT
+`pin_atoms` and public OpenMM center updates and minimizer settings while
+the corresponding higher-level MolSysMT operations are developed.
+
+- [MolSysMT #668](https://git.uibcdf.org/MolI/molsysmt/issues/668) covers changing restraint centers on a live context.
+- [MolSysMT #669](https://git.uibcdf.org/MolI/molsysmt/issues/669) covers minimizer iteration budgets and convergence diagnostics.
+- [MolSysMT #670](https://git.uibcdf.org/MolI/molsysmt/issues/670) covers composable atom maps from protein hydrogen addition.
+- [MolSysMT #671](https://git.uibcdf.org/MolI/molsysmt/issues/671) covers mapped mixed protein–ligand parameters. The bundled prepared 181L benzene has six heavy atoms. Adding it to the AMBER14 context gives an unmatched BNZ template, while the protein alone has finite energy. A physically refined complex requires a complete ligand model with explicit parameters.
+- [MolSysMT #672](https://git.uibcdf.org/MolI/molsysmt/issues/672) covers selecting the chemical state used to build the OpenMM model. The current conversion uses the reference bond graph. Refinement guards against a different assigned state and records the state used for mechanics.
+
+### Step-size and stiffness comparison on 181L
+
+[The 181L comparison](../examples/refinement_181l.py) changes step size
+and restraint strength independently. It uses the same signed mixture of
+modes 0, 2 and 5 and a terminal nodal RMS of 1 Å. The six runs share the
+prepared protein, AMBER14 vacuum mechanics, continuation initialization,
+OpenMM 8.6.1 CPU on one thread and the tolerance and iteration cap above.
+Statistics compare the same five modal targets, including both ends and
+the zero target. RMS differences from the coarse path use the heavy atoms
+in the common Cartesian axes at the same strength.
+
+| Step nodal RMS (Å) | Strength (kJ/mol/nm²) | Converged / generated | Mean / max Cα RMS error (Å) | Max heavy-atom RMS from coarse (Å) | Time (s) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.500 | 5,000 | 5 / 5 | 0.191 / 0.205 | 0.000 | 24.8 |
+| 0.250 | 5,000 | 9 / 9 | 0.188 / 0.202 | 0.170 | 32.1 |
+| 0.125 | 5,000 | 17 / 17 | 0.199 / 0.260 | 0.242 | 34.7 |
+| 0.500 | 20,000 | 5 / 5 | 0.105 / 0.112 | 0.000 | 25.3 |
+| 0.250 | 20,000 | 9 / 9 | 0.106 / 0.113 | 0.107 | 32.6 |
+| 0.125 | 20,000 | 17 / 17 | 0.106 / 0.115 | 0.111 | 39.4 |
+
+At the common targets, the six paths had zero nonlocal heavy pairs at or
+below 2 Å, using the same exclusion rule as above. The largest heavy-bond
+length change at those targets was below 0.093 Å in every path. Smaller steps
+provide finer sampling along the schedule and can land in different local
+structures. Raising the stiffness from 5,000 to 20,000 kJ/mol/nm² reduced
+the target error at every tested step size. The 0.25 Å and 20,000 kJ/mol/nm²
+setting provides nine structures for this 181L comparison. A choice for
+other systems needs its own target-error and relaxation measurements.
+
+### Parameterized 181L complex pilot
+
+[The paired complex example](../examples/refinement_181l_complex.py) takes the
+protein path archive for 0.25 Å steps and 20,000 kJ/mol/nm². MolSysMT applies
+the declared benzene graph and uses RDKit for fixed-state hydrogen placement.
+It retains all six observed carbons and their positions exactly. Native
+assembly gives 2,624 atoms. The standalone AMBER14 construction still needs
+a BNZ template after hydrogen placement.
+
+For the local mechanics control, ParmEd source `d014a44806` supplied the
+benzene residue `ZFH` from its
+[`benzene_cyclohexane_10_500.prmtop` test fixture](https://github.com/ParmEd/ParmEd/blob/d014a4480635312f533af7f4dff02f3da97cbe96/test/files/benzene_cyclohexane_10_500.prmtop).
+Its SHA-256 was `37f30a6772b99adaccd83cd0d6cb0c9c96df540c3aa87d9dcad1e363ee0b4fc0`.
+The example matches the aromatic ring and each attached hydrogen to the
+parameterized bond graph. The imported protein model reproduced the native
+force-field energy within `1e-5 kJ/mol` at the starting geometry. The 12
+ligand particles and 2,612 protein particles were then assembled in one
+nonperiodic OpenMM System. MolSysMT builds the context from a copy of this
+explicit model, with particle order declared by the caller. The example
+retains the exact XML model, fixture fingerprint and Ackredit provenance.
+
+The nine-structure restrained complex converged in the same environment
+with a maximum Cα target RMS error of 0.1134 Å. The benzene carbon RMS
+relative to the observed pose in the reference Cartesian axes was
+0.799 Å at the minimized zero target and ranged from 0.676 to 1.094 Å
+over the path. The fixture establishes local interoperability and yields
+one explicitly parameterized vacuum control. A production chemistry
+workflow needs an independently qualified ligand recipe and the general
+MolSysMT integration. [MolSysMT #671](https://git.uibcdf.org/MolI/molsysmt/issues/671)
+
+For a matched TopoMT handoff, define the site once as the nine observed
+protein heavy atoms within 4 Å of any observed benzene carbon. Map those
+indices onto both refined paths and evaluate DFND on the receptor heavy
+atoms with the 1.4 Å probe. In structures 0, 4 and 8, the sole feature
+intersecting this anchor set was a void with the same eight mapped anchors
+in both paths. Its solvent-accessible volumes at the negative endpoint,
+reference and positive endpoint were 306.0, 305.8 and 308.5 Å³ for the
+protein-only refinement and 302.5, 304.8 and 308.5 Å³ for the receptor
+extracted from the refined complex. This is a matched local control for
+receptor geometry. General feature trajectories must also resolve
+splits, merges and ambiguous correspondences. [TopoMT #154](https://git.uibcdf.org/MolI/topomt/issues/154)
+
+### Local implementation of dynamics with moving centers
+
+`drive_mode_path` starts from a converged endpoint of a `RefinedModePath`.
+It interpolates the signed coefficients between the prescribed knots and
+holds the updated centers during each block of Langevin steps. It supports
+the forward and reverse schedules, independent seeds, an initial interval
+at fixed centers and terminal hold and release intervals. MolSysMT
+constructs the OpenMM context and assembles the saved molecular structures.
+The elapsed time starts after initial equilibration. The archive includes
+positions, velocities, exact target coefficients, mapped atoms, realized
+coefficients, Cartesian target error and separate restraint, force-field and
+kinetic energies. Repeating a separately parameterized run requires the
+OpenMM model whose fingerprint matches the source refinement.
+
+The alanine dipeptide control checked an update stride that does not divide
+the pulling interval, both directions, a changed velocity seed and a
+repeat of the same seed on Reference. It observed one position assignment
+before any integration, changing velocities during release and zero
+restraint energy after release. The saved path reopened with velocities
+and mappings intact under a different length-unit policy.
+
+The local adapter builds MolSysMT's named Langevin context and initializes
+its seeded integrator during the initial restraint attachment. It assigns
+positions and velocities before integration starts. The general provider
+contract for a preconfigured integrator is tracked in
+[MolSysMT #673](https://git.uibcdf.org/MolI/molsysmt/issues/673), and
+live restraint-center updates are tracked in
+[MolSysMT #668](https://git.uibcdf.org/MolI/molsysmt/issues/668).
+
+The [181L guided dynamics example](../examples/guided_dynamics_181l.py)
+reuses the nine refined targets and the explicit vacuum protein–benzene
+mechanical model. It runs OpenMM 8.6.1 CPU with one thread. Each path uses
+300 K, 1/ps friction, a 1 fs integration step, a 0.20 ps initial interval at
+fixed centers, and four equal center increments between successive knots.
+A 0.12 ps hold and a 0.12 ps release follow the pull. Seeds 11 and 23
+are used for each condition. The pull occupies 0.64 ps for the fast schedule
+and 1.92 ps for the slow schedule. The table reports ranges across the two
+seeds in each condition. A 400 s job completed nine cases before its wall
+limit. The final seed at 5,000 kJ/mol/nm² completed in its own bounded
+one-thread run with the same settings.
+
+| Pull time (ps) | Direction | Strength (kJ/mol/nm²) | Mean Cα target error during pulling (Å) | Final Cα error after release (Å) |
+| ---: | --- | ---: | ---: | ---: |
+| 0.64 | Forward | 20,000 | 0.178–0.179 | 0.372–0.373 |
+| 0.64 | Reverse | 20,000 | 0.177–0.178 | 0.399–0.403 |
+| 1.92 | Forward | 20,000 | 0.160–0.161 | 0.288–0.309 |
+| 1.92 | Reverse | 20,000 | 0.161–0.162 | 0.298–0.302 |
+| 1.92 | Forward | 5,000 | 0.259–0.267 | 0.384–0.409 |
+
+The ten runs stayed finite and released the restraint energy to exactly
+zero. At 20,000 kJ/mol/nm² the slower schedule reduced the mean Cartesian
+lag for every direction and seed tested. The two slow forward runs with
+lower stiffness increased that lag. Final signed modal-vector errors at
+the end of the pull spanned 0.012–0.045 Å across the ten runs. The
+end-to-end result retains both the modal and the full Cartesian errors
+because motion away from the selected basis contributes to the latter.
+This is a short, driven comparison for the declared vacuum model. The
+fixed-center equilibrium assessment is a separate milestone.
+
+### Local implementation of fixed umbrella windows
+
+`sample_umbrella` starts independently seeded windows from selected
+converged structures of a refined path. Each window uses the same
+mechanical model and temperature, with its center fixed through the
+initial interval and production. The collective coordinate is the
+difference of squared least-RMSDs to the two prescribed endpoint
+geometries, divided by twice the least-RMSD between those endpoints.
+The least-RMSDs use the same mapped ANM nodes and independent optimal
+superpositions. This defines a rigid-motion-invariant length coordinate
+and uses OpenMM's analytic RMSD forces. The archive records the starting
+structure index and production integration steps for each window.
+
+The archive carries the observed coordinate, physical energy, all
+cross-window bias energies and original atom mapping. The
+`reduced_potentials` matrix and production window membership supply the
+numerical input for reweighting after correlation and support checks.
+LandscapeMT owns the general free-energy and reweighting workflow. Its
+local checkout at `b6657bd` describes MBAR and WHAM without an executable
+provider. The standalone validation example uses PyMBAR directly.
+[LandscapeMT #1](https://git.uibcdf.org/MolI/landscapemt/issues/1) ·
+[MBAR paper](https://doi.org/10.1063/1.2978177)
+
+The two-particle control checked the analytic value of the coordinate,
+the energy at a fixed center and the rotated force vectors. The alanine
+dipeptide control verified that positions are assigned once per window,
+before integration, and that archive reopening preserves the matrix and
+times under another unit policy. The RMSD force builder is tracked in
+[MolSysMT #675](https://git.uibcdf.org/MolI/molsysmt/issues/675).
+
+The [validation example](../examples/umbrella_validation.py) used PyMBAR
+4.0.3 and 4,000 independent Gaussian samples from each of five analytic
+harmonic windows at 300 K. Its reweighted 14-bin profile had a
+0.0893 kJ/mol RMS error relative to the exact canonical bin probabilities.
+The largest analytical bin uncertainty was 0.1284 kJ/mol and the MBAR
+overlap scalar was 0.2019. The analytic control qualifies the reweighting
+handoff under its stated sampling assumptions.
+
+The initial 181L complex run used all nine refined structures, centers
+from -1 to +1 Å at 0.25 Å spacing, 5,000 kJ/mol/nm², 300 K, 1/ps
+friction and a 1 fs step. It used seed 1729, 200 equilibration steps and
+250 production steps, saving every 10 steps. In the local OpenMM 8.6.1
+CPU environment this took 111 s on one thread. All 225 structures were
+saved. An offline check of three structures reproduced the OpenMM
+coordinate using MolSysMT least-RMSD within `1.1e-14 nm`.
+
+All eight adjacent pairs in the short 181L run had disjoint observed
+coordinate ranges. Estimates of effective counts from the slower of the
+coordinate and physical energy autocorrelations were 2.9–5.3 per window.
+A focused rerun selected the pair at -0.50 and -0.25 Å and used seed
+1731, 1,500 kJ/mol/nm² and 500 equilibration and 1,000 production steps,
+saving every 20 steps. Those windows overlapped from -0.447 to -0.340 Å.
+Both had provisional effective counts near 2.8 out of 50. The bounded
+pilot produced a sample and energy handoff and exposed where convergence
+and support need further work for an 181L profile. Longer independent
+replicates and connected support across the full schedule are required
+for that estimate.
+
+## Applications with MolSysSuite
+
+Qualify the common sampling and atom mapping first. Use a small shared
+181L example to exercise the site and pharmacophore handoffs, then use
+independent controls for any claimed scientific gain. Component owners can
+also develop on matched experimental structures or other accepted inputs.
+For each analysis retain accepted-structure coverage, reproducible settings
+and the method citations. Coverage tells how often a feature appears under
+the supplied proposal design. Population or kinetic inference requires
+sampling and evidence appropriate to that question.
+
+Use the existing reference site selection for the first 181L export.
+ElastNetMT #13 delivers mapped structures and their source provenance.
+BindingMT #103 takes those structures and delivers replayable occurrences of
+the same site. PharmacophoreMT #194 owns the query, aggregation and screening
+benchmark. A geometric handoff can pass even when the chosen motions show no
+useful opening. Record that outcome and use independent open and closed
+controls when evaluating the tracker or screening method.
+
+TopoMT #154 and BindingMT #101 can first qualify their measurements on mapped
+experimental or analytic inputs. TopoMT #155 consumes the tracked series from
+#154. BindingMT #102 uses a declared interface observable from #101 and the
+mapped perturbation operations in ElastNetMT. PeptideMT #20 evaluates one
+declared placement objective with a geometry-only comparison. Each consumer
+can establish its controls before the ElastNetMT pilot is available and add
+the demonstrated handoff once that input exists.
+
+| Application | Scientific decision and owning proposals |
+| --- | --- |
+| Selected modes and structural handoff | Supply replayable structures for a fixed mixture or a two- or three-dimensional coefficient sweep. [ElastNetMT #12](https://git.uibcdf.org/MolI/elastnetmt/issues/12) |
+| Negative pharmacophores | Generate an excluded-volume model for each prepared receptor structure. Evaluate sterics and complementary features together for a single structure before aggregating. Compare the static query and an alternative ensemble under a controlled query budget. Check early enrichment, new active chemotypes and false positives on held-out compounds. [ElastNetMT #13](https://git.uibcdf.org/MolI/elastnetmt/issues/13) · [BindingMT #103](https://git.uibcdf.org/MolI/bindingmt/issues/103) · [PharmacophoreMT #194](https://git.uibcdf.org/MolI/pharmacophoremt/issues/194) |
+| Topography | Map openings, closures, cryptic pockets, mouths and channel bottlenecks across structures and evaluate co-variation with matched probe and amplitude settings. Compare a pocket's response to motion as well as its reference geometry. Use it to prioritize selectivity tests or reduce redundant screening structures. [TopoMT #154](https://git.uibcdf.org/MolI/topomt/issues/154) · [TopoMT #155](https://git.uibcdf.org/MolI/topomt/issues/155) |
+| Interfaces | Track interpartner contacts and burial. Test which localized ENM perturbations favor opening or closing a declared interface. Compare mechanical rankings with geometry baselines and independent perturbation experiments. [BindingMT #101](https://git.uibcdf.org/MolI/bindingmt/issues/101) · [BindingMT #102](https://git.uibcdf.org/MolI/bindingmt/issues/102) |
+| Peptide placement | Evaluate where a peptide could favor a chosen allosteric motion, occlude an interface or block an active site. Compare placement rankings with geometry-only controls and retain separate molecular or experimental evidence. [PeptideMT #20](https://git.uibcdf.org/MolI/peptidemt/issues/20) |
+
+### 181L archive, site projection and exclusion pilot
+
+The `site-pilot` command of `examples/ensemble_interface_181l.py` saves and
+reopens a four-structure ensemble. Three signed mixtures of ANM modes 0, 2
+and 5 use 0.40 Å Cα RMS. The 18 reference benzene contacts at 4 Å identify
+Leu84, Val87, Ala99, Val111 and Leu118. `BindingSite.resolve_region` expands
+the five source groups to 35 heavy atoms with complete coverage in each
+structure. The three proposals retain 17, 17 and 18 reference contacts,
+respectively. The first gains one contact, and the first two each lose one.
+
+Each mapped occurrence generates 35 exclusion spheres of radius 1.2 Å at
+its own receptor coordinates. The same prepared benzene aromatic feature
+provides a positive control with a 4 Å positional tolerance. The observed
+pose passes all four queries. In each structure, translating the nearest
+benzene carbon onto its receptor partner retains full positive fit and
+produces one steric clash. PharmacophoreMT's exclusion veto rejects all
+four translated controls. The fixed radius and positive tolerance are
+declared controls for this geometric pilot. The saved queries, native
+regions, contact records, explicit translations and checksums permit
+independent replay. The integration test also compares the contact pairs
+and exclusion centers with the reopened atom coordinates. Running the pilot
+under an angstrom unit policy produced the same contact counts and pose
+decisions.
+
+### Matched-budget geometric screen on 181L
+
+The `site-screen` command reuses the four checksummed queries and the prepared
+benzene from `site-pilot`. A fixed 8 × 8 × 8 translation grid defines 512
+distinct poses independently of the pose decisions. The static and ensemble
+arms each make 512 PharmacophoreMT evaluations. Groups of four adjacent
+placements receive all four receptor structures in a rotating order in the
+ensemble arm. Both arms apply an OR over the four complete pose decisions per
+group. All input hashes, assigned structures and pose decisions are retained.
+
+| Outcome | Poses (512) | Pose groups (128) |
+| --- | ---: | ---: |
+| Matched by both arms | 200 | 80 |
+| Matched only by the ensemble | 3 | 1 |
+| Matched only by the static query | 4 | 1 |
+| Matched by neither | 305 | 46 |
+
+The default 0.40 Å ANM ensemble changes which groups pass and leaves the total
+at 81 in each arm. Pose 242 loses its only clash on structure 2 and makes group
+60 pass. Pose 39 gains a clash on structure 1 and removes the only match from
+group 9. Both poses retain full aromatic fit. In the integration test, a direct
+calculation from the archived receptor and benzene coordinates checks both the
+aromatic distance criterion and every exclusion clash under an angstrom unit
+policy. Ackredit captures the executed matching software and assignment reference
+in the report.
+
+The experimental comparison needs fixed compound identities, receptor-independent
+pose generation with the same budget per compound, and independent binding labels.
+Keep crystal-pose recovery separate from compound ranking. Include experimental
+closed, intermediate and open receptor structures as comparators and keep
+temperature-shift and crystallographic evidence explicit for each compound.
+Use separate labels for confirmed binders, experimentally supported
+nonbinders and inconclusive measurements. The selected 33 candidates in
+Kamenik et al. include 18 confirmed ligands and 13 deposited ligand complexes.
+The selection started from a prior docking screen, so any enrichment measured
+on this panel applies to that selected cohort.
+[Kamenik et al. (2021)](https://doi.org/10.1073/pnas.2106195118).
+
+### Experimental calibration of the 181L cavity
+
+[`cavity_calibration_181l.py`](../examples/cavity_calibration_181l.py) reopens
+the four-structure pilot and reads three local RCSB mmCIF deposits. MolSysMT
+resolves chain A protein alternate locations to A, fits the same 151 common
+Cα atoms outside the F helix and compares the nine held-out F-helix Cα atoms
+(residues 107–115). The structural controls follow the published assignments
+for the benzene, butylbenzene and hexylbenzene complexes.
+[Merski et al. (2015)](https://doi.org/10.1073/pnas.1500806112) ·
+[Zhang, Osato and Mobley (2024)](https://doi.org/10.1021/acs.jcim.4c01364).
+
+The fixed centroid of the observed 181L benzene identifies a resident
+tetrahedron in every structure at both probes. TopoMT uses the receptor heavy
+atoms and van der Waals radii to identify its DFND component. The reported
+volume estimates bare empty space in the component's resident support using
+16,000 samples with seed 81. The combined report credits the crystal controls,
+the Kabsch alignment and the executed providers through Ackredit.
+
+| Structure | F-helix RMSD to 181L (Å) | DFND exterior links at 1.4 Å | Resident component volume at 1.4 Å (Å³) | DFND exterior links at 1.0 Å |
+| --- | ---: | ---: | ---: | ---: |
+| 181L reference | 0.00 | 0 | 276.2 | 0 |
+| ANM structure 1 | 0.47 | 0 | 275.8 | 0 |
+| ANM structure 2 | 0.39 | 0 | 278.2 | 1 |
+| ANM structure 3 | 0.36 | 0 | 276.6 | 0 |
+| 4W52 closed | 0.56 | 0 | 255.6 | 0 |
+| 4W57 intermediate | 1.56 | 0 | 339.6 | 1 |
+| 4W59 open | 2.41 | 1 | 9601.8 | 1 |
+
+All three ANM structures are closest to 4W52 by the aligned F-helix RMSD.
+At 1.4 Å the ANM structures retain a void with 32–33 resident tetrahedra.
+The exterior-connected component of 4W59 includes 1,167 resident tetrahedra
+at that probe. Its volume includes the larger connected region. The native
+links capture a graph transition. Physical hull contacts have separate
+availability. All 14 probes report `unresolved` for physical contacts because
+the 512-atom default budget is smaller than the receptors (1,283–1,295 heavy
+atoms). A follow-up at 1.4 Å raises only the atom budget to 1,400 for the
+closed and open controls. The graph counts stay at zero and one, respectively.
+Physical contact analysis remains unresolved at a critical-section ordering
+margin for 4W52 and at the arrangement work limit for 4W59. A local volume
+measured on matched support through splits and mergers belongs to the topology
+workflow. [TopoMT #154](https://git.uibcdf.org/MolI/topomt/issues/154)
+
+The source run used Linux Python 3.14.10 with MolSysMT `be9aadc06` and TopoMT
+`a67834f`. A separate process with an angstrom/radian unit policy reproduced
+all F-helix RMSDs within 10⁻¹² Å, all exterior-link counts and all reported
+component volumes to 0.01 Å³. The output retains the original provider versions
+and SHA-256 receipts for the mmCIF inputs and site archive. A separate
+singular-value decomposition of the core fit verifies all 28 F-helix RMSDs.
+
+The fixed mixture of modes 0, 2 and 5 at 0.40 Å gives limited geometric
+breathing near the closed state. Use the mapped displacement of the F-helix
+controls to score candidate modes and mixtures before increasing amplitude.
+Track both local displacement and motion outside the cavity, and reserve
+independent crystal structures to assess the resulting sampling protocol.
+
+An exploratory projection uses the same 162-node, 12 Å ANM and the first
+20 positive modes. After the same core alignment, subtract the structure-0
+coordinates from the matched crystal Cα coordinates. Use
+`model.project_displacement` on the 160 common Cα nodes and, separately,
+on the nine F-helix nodes. For 4W57, modes 1, 3 and 2 have the largest absolute
+F-helix cosines (0.546, 0.507, 0.397). For 4W59, modes 13, 3 and 11 lead
+on the F helix (0.609, 0.553, 0.489). The largest absolute cosine across the
+common Cα axis is 0.196 for 4W57 and 0.158 for 4W59. These individual overlaps
+prioritize candidates for a joint fit. Calculate the combined displacement
+explicitly because the vectors restricted to the F helix are generally
+nonorthogonal. Compare mode mixtures on held-out structures and remeasure the
+cavity using the same probe protocol.

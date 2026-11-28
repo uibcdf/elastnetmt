@@ -34,7 +34,7 @@ The new 3.14 lane uses the existing controlled-source mechanism, with MolSysMT
 the suite transition records their qualified source pair). Older minors keep
 their prior source revisions. Where needed, the 3.14 environment keeps the
 3.13 scientific dependency surface and uses published Pytest Receptor 1.1.0.
-ElastNetMT's LinDelINT provider migration is owned by uibcdf/lindelint#14.
+ElastNetMT's LinDelInt provider migration is owned by uibcdf/lindelint#14.
 These source routes remain test evidence, not publicly delivered closure;
 replace them after reviewed compatible public packages are independently
 installed. Do not bypass Requires-Python.

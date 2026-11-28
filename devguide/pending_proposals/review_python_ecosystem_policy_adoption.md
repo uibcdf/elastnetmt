@@ -80,7 +80,7 @@ the import boundary; spectral and trajectory tests protect unit invariance.
 Trajectory interpolation now exposes `interpolation_engine` with a vectorized
 default. This consumer choice avoids the known provider auto fallback failure
 without altering the provider algorithm. Explicit selections still reach
-LinDelINT unchanged; the automatic provider route remains unqualified and
+LinDelInt unchanged; the automatic provider route remains unqualified and
 uibcdf/lindelint#8 stays open. The removal/review condition is recorded in
 `devguide/units_and_conventions.md`.
 
@@ -100,7 +100,7 @@ passed all eight Linux/macOS arm64 Python 3.11–3.14 test jobs, the viewer
 contract, suite policy and publication governance. The PR records the
 exact-source workflow evidence. Local calibration and scientific edge-case
 reports #21/#23 are resolved and archived. This record stays active for the
-remaining ecosystem/provider review; the LinDelINT automatic route and public
+remaining ecosystem/provider review; the LinDelInt automatic route and public
 installed delivery are not established by the consumer workaround.
 
 

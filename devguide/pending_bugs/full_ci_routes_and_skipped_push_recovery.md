@@ -65,7 +65,7 @@ required_pull_request_reviews; existing administrators are exempt. Collaborator
 API lists dprada/LMMV as admin and isandom as maintain. Weekly CI 36459131786
 at 9566707 passed Reporting governance and both Python 3.13 test jobs, but
 failed the four actual Python 3.11/3.12 test jobs. Native Linux 3.11 logs
-confirm test_anm_trajectory_generation raises the known LinDelINT auto-engine
+confirm test_anm_trajectory_generation raises the known LinDelInt auto-engine
 ImportError requiring CuPy. This provider debt is already in
 uibcdf/elastnetmt#14 and uibcdf/lindelint#8. MolSysViewer contract 36460440355
 and policy 36357927792 passed. The new route guard first failed against the
@@ -147,7 +147,7 @@ Manual complete CI 36775597556 at 3d2c59b passed both Python 3.13 scientific
 cells and independent governance, but the four older-minor jobs failed during
 collection: the new YAML route guard imported PyYAML, absent from their
 existing scientific environments. This is a local governance implementation
-regression under #17, not the pre-existing LinDelINT scientific failure.
+regression under #17, not the pre-existing LinDelInt scientific failure.
 GH Run Receptor and native collection logs preserve ModuleNotFoundError for
 yaml; do not attribute this run's four failures to the provider.
 

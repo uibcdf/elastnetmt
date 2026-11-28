@@ -26,6 +26,7 @@ pip install --no-deps --editable .
 
 - [Architecture](architecture.md): Class hierarchy and data flow.
 - [Roadmap](roadmap.md): Technical milestones toward version 1.0.0.
+- [Elastic-network sampling and atomistic reconstruction plan](anm_sampling_plan.md)
 - [ElastNetMT Add-on Plan](elastnetmt_addon_plan.md): Development plan for the MolSysViewer add-on implemented from this repository.
 - [ElastNetMT Add-on Demo](elastnetmt_addon_demo.md): Minimal reproducible flow for exercising the in-tree MolSysViewer add-on.
 - [ElastNetMT Add-on Follow-up](elastnetmt_addon_follow_up.md): Short follow-up note after delivering the initial add-on MVP and host integration.
