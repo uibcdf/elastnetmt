@@ -22,6 +22,24 @@ engines require their dependencies. Interpolation has its own engine argument
 and defaults to `vectorized`. Physical spring stiffness calibration is not
 implemented; keep `stiffness=None`.
 
+Use `interpolation_scope="chain"` or `"component"` to choose anchors from the
+destination atom's MolSysMT group. Groups without anchors stay fixed in those
+scopes. The default `"global"` uses all anchors. A selection consisting of
+modeled atoms uses their mode vectors directly.
+
+Use `traverse_modes` for a signed path along one mode or a chosen mixture
+of two or three modes. Use `sample_modes` for prescribed coefficients,
+seeded uniform bounds or eigenvalue-weighted Gaussian proposals with a
+requested mean nodal RMS. These functions return mapped MolSysMT structures and their
+nodal RMS displacements. See [selected-mode sampling](../analysis_workflows.md#traverse-or-sample-selected-modes).
+The same functions support [finite RTB and harmonic VSA sampling](../analysis_workflows.md#sample-rigid-blocks-and-relaxed-subsystems).
+To minimize an ordered path toward its nodal targets, use
+[restrained refinement](../analysis_workflows.md#refine-a-selected-mode-path-with-positional-restraints).
+Use [moving restraint centers](../analysis_workflows.md#drive-a-mode-path-with-moving-restraint-centers)
+to integrate a timed guided path from a minimized endpoint.
+Use [fixed umbrella windows](../analysis_workflows.md#sample-fixed-umbrella-windows)
+to collect and export cross-window energies for equilibrium analysis.
+
 Select at least three distinct nodes with finite coordinates. Vibrational
 modes require a network with exactly six rigid zero modes; connectivity alone
 does not guarantee sufficient geometric constraints. Collinear and other

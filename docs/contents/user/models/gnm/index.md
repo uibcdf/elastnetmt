@@ -31,6 +31,11 @@ with one finite, nonnegative value per node and variation in both profiles.
 Missing B factors still permit an uncalibrated prediction. Constant profiles
 raise `UndefinedCorrelationError` because Pearson correlation is undefined.
 
+Use `sample_scalar_modes` for signed mixtures and seeded scalar fields on
+a reference structure. Use `project_scalar_fluctuations` to evaluate
+the normalized covariance-derived variance at atoms beyond the modeled nodes.
+[Scalar GNM sampling and projection](../analysis_workflows.md#sample-scalar-gnm-fields)
+
 Catch `DegenerateNetworkError` to revise the node selection or cutoff, or
 `ArgumentError` to correct the input data. `InvalidSpectrumError` indicates a
 numerical decomposition that violates the model contract and is propagated

@@ -231,6 +231,7 @@ view
 | ESSA2 tryptophan perturbations | `scan_essa2(gnm, nodes)` prepares and scores proposals, and `scan_rotamers(model, variants)` accepts prepared reduced networks |
 | Compare modes or inspect hinge candidates | `compare_modes(model, other)`, `hinge_candidates(gnm)` |
 | Compare homologous proteins | `family_signatures(members, n_modes=10)` |
+| Explore selected modes | `traverse_modes(model, [0, 2], weights=[1, -0.5])`, `sample_modes(model, [0, 2], coefficients=...)` |
 | Explore conformations | `adaptive_anm(model, target, target_selection=...)`, `sample_conformations(model, seed=...)` |
 
 For generalized ANM, provide ordered node tuples and use consecutive nodes for
@@ -567,17 +568,374 @@ the range, sign counts and rank range per receiver. Rank one is the largest
 absolute change for a configuration. Ties share rank and undefined changes
 are counted separately.
 
+### Traverse or sample selected modes
+
+Choose one, two or three zero-based positive modes of an isolated ANM.
+`traverse_modes` follows a signed combination with the requested terminal
+nodal RMS displacement. It includes the reference geometry and the requested
+number of steps per direction. For 181L, component-scoped reconstruction
+uses protein anchors for protein atoms and holds the separate benzene fixed.
+
+```python
+import elastnetmt as enm
+import molsysmt as msm
+
+source = msm.systems["T4 lysozyme L99A"]["181l.pdb"]
+model = enm.AnisotropicNetworkModel(source, cutoff="12 angstroms", pbc=False)
+path = enm.traverse_modes(
+    model,
+    [0, 2, 5],
+    weights=[1, -0.5, 0.25],
+    amplitude="1 angstrom",
+    steps_per_direction=4,
+    interpolation_scope="component",
+    sparse=True,
+)
+path.save("181l-mode-path.npz")
+restored = enm.ModeSamples.load("181l-mode-path.npz")
+restored.nodal_rms
+```
+
+Use `sample_modes` for independently chosen coefficients or for seeded draws
+within explicit bounds. A coefficient is a signed length multiplying a mode
+direction of unit nodal RMS. Each row generates one structure.
+
+```python
+from elastnetmt import sample_modes
+
+requested = sample_modes(
+    model,
+    [0, 2],
+    coefficients="[[0, 0], [0.5, -0.2], [-0.5, 0.2]] angstroms",
+    interpolation_scope="component",
+)
+seeded = sample_modes(
+    model,
+    [0, 2],
+    bounds="[[-0.6, 0.6], [-0.3, 0.3]] angstroms",
+    n_samples=12,
+    seed=67,
+    interpolation_scope="component",
+)
+```
+
+Use the Gaussian design to vary the coefficients with a relative standard
+deviation proportional to the inverse square root of each selected
+eigenvalue. The sampler applies one scale to the ensemble, so each structure
+can have a different amplitude. The mean of their nodal RMS displacements
+equals `mean_rms`, which defaults to 1 Å.
+
+```python
+gaussian = sample_modes(
+    model,
+    [0, 2, 5],
+    distribution="gaussian",
+    mean_rms="0.5 angstrom",
+    n_samples=24,
+    seed=1729,
+    interpolation_scope="component",
+    sparse=True,
+)
+```
+
+Selected-mode sampling and traversal support isolated ordinary ANMs with
+uniform or weighted springs, generalized ANMs with internal-coordinate
+terms, tensorial networks with bending and twist, and implicit membrane
+ANMs. Use the dense solve for those ANM variants. The certified sparse route
+selects a low positive-mode window of the ordinary finite-cutoff ANM.
+
+The result keeps the signed basis, requested and realized coefficients, nodal
+RMS and the residual outside the selected subspace. Use `result.molecular_system`
+with MolSysMT or MolSysViewer. `result.atom_indices` maps output atoms to the
+reference, and `result.node_indices_on_output` locates the modeled nodes.
+The portable archive contains the MolSysMT structures, their chemical state,
+mappings and attribution. Choose a new archive path when saving.
+For a Gaussian ensemble, the archive also records the selected eigenvalues,
+relative standard deviations and random seed.
+
+For modeled atoms only, use `output_selection=None`. Other selections must
+include all modeled nodes. `reconstruction="residue"` copies the displacement
+of each residue's modeled atom to the other atoms in that residue. Use the
+default LinDelInt reconstruction to interpolate across a declared scope.
+Each interpolated group needs at least four three-dimensional anchors. The
+sampler projects the selected basis once and reuses it for every coefficient
+row. `max_structures` bounds the requested design before structures are
+allocated. These ordered paths and seeded draws describe the chosen geometry.
+
+### Sample rigid blocks and relaxed subsystems
+
+RTB and VSA use the same sampling and traversal functions with a dense
+eigensolve. For RTB, give each block a label and a disjoint set of model node
+indices that together cover the network. The example splits the 181L ANM
+above into two blocks to illustrate the API.
+
+```python
+import elastnetmt as enm
+
+half = model.n_nodes // 2
+rtb = enm.rigid_blocks(model, {
+    "first": list(range(half)),
+    "second": list(range(half, model.n_nodes)),
+})
+rigid_path = enm.traverse_modes(
+    rtb, [0, 2, 5], amplitude="0.8 angstrom", steps_per_direction=2,
+)
+```
+
+Each RTB block undergoes a finite rotation and translation that preserve its
+internal distances. Unmodeled atoms in a group follow its modeled block
+when all modeled atoms in the group belong to that block. Groups without
+modeled atoms remain fixed. The requested amplitude refers to the mode
+directions at the reference geometry. Use `rigid_path.nodal_rms` to read
+the RMS displacement after the finite rotations.
+
+For VSA, `nodes` are indices in the source model. With
+`retain_environment=True`, the reduced model keeps the harmonic displacement
+map for the other modeled nodes. Sampling can then reconstruct those nodes
+and use them as additional anchors for LinDelInt.
+
+```python
+vsa = model.reduce([9, 0, 1, 5, 25, 33], retain_environment=True)
+relaxed_samples = enm.sample_modes(
+    vsa, [0, 2], distribution="gaussian", mean_rms="0.1 angstrom",
+    n_samples=12, seed=1337, interpolation_scope="component",
+)
+```
+
+When the map is retained, sampling defaults to the full structure. Otherwise
+it defaults to the retained nodes. Use `output_selection=None` to request
+only the retained nodes in either case. If you give `reduce` one mass per
+source node, Gaussian proposals use the VSA mass-normalized eigenvectors.
+The archive records the ordered source axis, the recovered atom indices,
+and the effective mass metric on the selected directions when masses were
+supplied.
+
+For an explicit environment, pass `retain_environment=True` to
+`enm.explicit_environment` and sample its result in the same way. The output
+atom indices address the merged system, with the original model nodes first.
+MolSysMT's merge currently requires one chemical state per input.
+
+For an implicit membrane, pass an `enm.ImplicitMembraneANM` to either
+sampling function. The archive records the slab bounds, normal and
+in-plane scale factor alongside the selected directions.
+
+### Refine a selected-mode path with positional restraints
+
+`refine_mode_path` moves the harmonic restraint centers to the ANM targets
+at each step and minimizes in a reused OpenMM context. Both signed branches
+start at the same minimized reference. Use a prepared, isolated molecular
+system with complete force-field parameters and unconstrained bonds.
+The assigned chemical state of the starting structure must agree with the
+prepared system's reference state used by OpenMM. This operation requires
+OpenMM.
+
+```python
+import elastnetmt as enm
+import molsysmt as msm
+
+source = msm.systems["alanine dipeptide"]["alanine_dipeptide.h5msm"]
+model = enm.AnisotropicNetworkModel(
+    source, selection='atom_type != "H"', cutoff="all", pbc=False
+)
+path = enm.traverse_modes(model, [0, 2], amplitude="0.2 angstrom", steps_per_direction=1)
+refined = enm.refine_mode_path(path, restraint_strength="5000 kJ/mol/nm**2")
+refined.target_rms_error
+refined.save("alanine-refined-path.npz")
+restored = enm.RefinedModePath.load("alanine-refined-path.npz")
+```
+
+The default initialization starts from the preceding minimized structure.
+Use `initialization="lindelint"` to project the difference between the preceding
+node positions and the new centers. Use `initialization="residue"` to translate
+each residue from its sole modeled atom. A zero restraint strength gives a
+matched free-minimization control. Supply `force_tolerance` and
+`max_iterations` to control the minimization. Read `converged` alongside the
+force RMS to identify any structure that missed the tolerance.
+
+If preparation changes the atom axis, give `prepared_system` with one
+structure in the same Cartesian axes and an explicit `atom_map` from the
+sampled atoms to the prepared atoms. Use a MolSysMT atom-map record or an
+integer index vector with -1 for sampled atoms absent from the prepared
+system. Include every modeled atom in the map. The archive retains both
+the targets and the prepared refined structures along with the measured
+modal coefficients, restraint energy, force-field energy and attribution.
+The refined `molecular_system` is available for MolSysMT and MolSysViewer.
+
+For a separately parameterized complex, pass an existing
+`openmm_system` with the particles in the order of `prepared_system` and the
+declared chemical state. Use a nonperiodic system with one particle per atom
+and unconstrained bonds. ElastNetMT creates the context through MolSysMT
+from a copy and records the model's SHA-256 fingerprint with the result.
+Keep the original mechanical model to reproduce the minimization.
+
+### Drive a mode path with moving restraint centers
+
+Start from a `RefinedModePath` and advance the Cartesian restraint centers
+with Langevin dynamics. Each interval connects adjacent targets on the
+ordered path. The center update advances the prescribed coefficients, then
+OpenMM integrates at those centers for the current block. Every saved
+structure has its own target, time, coordinates and velocities.
+
+```python
+guided = enm.drive_mode_path(
+    refined,
+    steps_per_interval=80,
+    steps_per_update=20,
+    time_step="1 femtosecond",
+    temperature="300 kelvin",
+    friction="1/ps",
+    equilibration_steps=200,
+    hold_steps=120,
+    release_steps=120,
+    seed=11,
+)
+guided.target_rms_error
+guided.save("alanine-guided-path.npz")
+reopened = enm.GuidedModePath.load("alanine-guided-path.npz")
+```
+
+The time axis begins after the initial equilibration interval. Use
+`reverse=True` to start at the other minimized endpoint and traverse the
+same targets in reverse. Repeat the same schedule with different seeds
+to measure variability. The default restraint strength comes from the
+refined path. If you supplied `openmm_system` to refinement, pass that same
+model to dynamics. Its fingerprint must match the refinement metadata.
+
+`stages` identifies the initial structure, pulling, holding and release.
+During release, the terminal coefficients remain the reference for the
+reported lag and the restraint energy is zero. Compare
+`realized_coefficients` with the prescribed coefficients and use
+`target_rms_error` for the full Cartesian error on the anchored nodes.
+Use `target_coordinates` and `node_indices_on_output` to compare prescribed
+and realized positions on the same node axis.
+This is a driven protocol. Equilibrium populations and free-energy
+profiles require a separate sampling protocol.
+
+### Sample fixed umbrella windows
+
+Start with a `RefinedModePath`. Each window begins at a chosen converged
+structure and runs equilibration and production at one fixed restraint
+center. The umbrella coordinate uses the two prescribed endpoint
+geometries on the mapped ANM nodes. For an observed structure, compute each
+endpoint RMSD after optimal superposition and set
+
+```{math}
+s = \frac{\operatorname{RMSD}_{-}^2 - \operatorname{RMSD}_{+}^2}{2D},
+```
+
+where (D) is the least-RMSD between the endpoints. The coordinate has
+length units and is invariant under a global translation or rotation.
+The center of each window is the coordinate evaluated at its prescribed
+target geometry.
+
+```python
+windows = enm.sample_umbrella(
+    refined,
+    equilibration_steps=100,
+    production_steps=200,
+    sample_stride=10,
+    restraint_strength="5000 kJ/mol/nm**2",
+    seed=1729,
+)
+windows.save("alanine-umbrella.npz")
+restored_windows = enm.UmbrellaSamples.load("alanine-umbrella.npz")
+restored_windows.reduced_potentials
+```
+
+Use `window_structure_indices` to select an increasing subset of the
+refined path. Supply the same `openmm_system` for a separately parameterized
+model. The saved structures are grouped by `window_indices`, and their
+times and integration steps are relative to production in each window.
+`bias_energies[k, n]` evaluates every window's bias on every saved
+structure. `reduced_potentials` adds the shared physical energy and
+divides by the thermal energy. `sample_counts` gives the raw counts per
+window. Evaluate overlap and autocorrelation by window before estimating
+a free-energy profile.
+
 ### Sample conformations
 
 The conformer sampler retains the generation and parent of each representative.
 `sample_conformations(model, output_selection="all", refine="molsysmt")`
-uses LinDelINT to extend node displacements to the other atoms and calls
+uses LinDelInt to extend node displacements to the other atoms and calls
 MolSysMT for energy minimization. Supply a prepared atomistic system with
 parameters for the configured force field. The result includes the original
 structure and the selected conformers on the requested output atoms. Use
 `result.atom_indices` to map each output atom to the source and
 `result.parameters["node_indices_on_output"]` to locate the modeled nodes
 within the output, including when the output contains all atoms.
+
+Set `interpolation_scope="chain"` or `"component"` to use anchors from the
+same MolSysMT group as each destination atom. A group without anchors stays
+fixed during projection. Choose `"component"` to keep a separate ligand
+without anchors fixed even when it shares a chain identifier with the
+protein. An unrestrained refinement may move atoms after projection.
+The default `"global"` uses all model anchors. Each interpolated group needs
+at least four anchors with three-dimensional geometry. The sampler evaluates
+the fields from one parent together and preserves the displacement at each
+modeled atom. Its result records the scope and the executed interpolation
+engine, with the LinDelInt software reference when that provider was used.
+
+`sample_conformations` and `adaptive_anm` rebuild ordinary, generalized,
+tensorial and implicit-membrane ANMs. A generalized ANM re-evaluates the
+same ordered harmonic terms at the current geometry. A tensorial ANM keeps
+the original C–N peptide links for twist and recomputes contact-angle bends
+as its contact network changes. An implicit-membrane ANM keeps its slab,
+normal and scale in the original Cartesian axes. For `adaptive_anm` with an
+active slab, place the source and target in those same axes. Free rotational
+alignment applies to rotationally invariant models.
+
+Partition one of these models with `rigid_blocks` to rebuild its RTB basis
+on every retained parent in `sample_conformations`. The finite proposals
+preserve the distances within each block. An optional atomistic refinement
+can change those distances before clustering. The result keeps the source
+chemical state and records the block membership on the output axis.
+
+```python
+ensemble = enm.sample_conformations(
+    rtb,
+    mode_indices=[0, 2, 5],
+    relative_coefficients=[[1, 0, 0], [-1, 0.5, 0], [0.4, 0.7, 1]],
+    generations=3,
+    max_parents=4,
+    amplitude="0.8 angstrom",
+    cluster_radius="0.35 angstrom",
+    clustering="average",
+    output_selection="all",
+)
+```
+
+`mode_indices` selects positive-spectrum ranks independently on each parent.
+Omit `relative_coefficients` for seeded Gaussian directions weighted by the
+inverse square roots of the chosen eigenvalues. Each requested mixture or
+random draw is scaled to the same nodal RMS in the local linear mode space.
+For RTB, the RMS of the finite proposals can differ from that value. Signed
+mixtures orient each local eigenvector by its largest Cartesian component.
+Individual eigenvectors can change when local eigenvalues cross.
+
+Both clustering methods measure RMSD on the modeled nodes in their common
+Cartesian axes. The default `"leader"` visits proposals in seeded random
+order. `"average"` uses average linkage, selects the proposal with the lowest
+sum of distances to other members of its cluster, and keeps the largest
+clusters up to `max_parents`. Average linkage uses pairwise distances, so its
+memory grows quadratically with the number of proposals in a generation.
+Use `ensemble.generations` and `ensemble.parents` to trace a structure's
+lineage. `ensemble.node_atom_indices` gives the modeled atoms in source order.
+
+Save the ensemble to a new NPZ file and reopen it for analysis in another session.
+
+```python
+ensemble.save("181l-ensemble.npz")
+restored = enm.SampledConformations.load("181l-ensemble.npz")
+last = msm.extract(
+    restored.molecular_system, structure_indices=restored.structure_indices[-1],
+)
+```
+
+The file embeds the H5MSM 1.0 molecular system, its structure-to-state
+mapping and the sampling settings, atom maps, seed, generations, parents
+and scientific attribution. A parent index addresses a structure in the
+saved system. The reference structure has parent `-1`. The reader checks
+the molecular payload and the recorded axes before returning the ensemble.
 
 Both `adaptive_anm` and `sample_conformations` accept `sparse=True` to evaluate
 only the requested soft modes with the certified Rust solver. Use an isolated
@@ -586,10 +944,96 @@ full positive spectrum. The solver checks each structure independently for
 six rigid modes, a gap after the requested eigenvalue window and the
 requested Ritz residual accuracy. Choose a window
 that includes the whole terminal cluster, and adjust `eigen_tolerance` or
-`max_iterations` if needed. The default is the dense solver. A sampling seed
+`max_iterations` if needed. Generalized, tensorial, implicit-membrane and
+RTB networks use the dense solver. A sampling seed
 reproduces draws with the same solver. Eigenvector signs and choices of basis
 within degenerate clusters can vary between solvers. Both results record the
 solver used and the number of completed spectral solves in `parameters`.
+
+### Rebuild a VSA subsystem at each generation
+
+Pass a direct reduction of a supported isolated ANM to `sample_conformations`.
+Each parent rebuilds the full contact network, recomputes the Schur complement,
+and updates the environment from the local harmonic response. Every accepted
+environment geometry is carried forward to the next generation. The same
+procedure applies to prepared systems combined by `explicit_environment`.
+The sampler carries the response map even with the default
+`retain_environment=False` on the initial reduction.
+
+```python
+vsa = model.reduce([9, 0, 1, 5, 25, 33])
+vsa_ensemble = enm.sample_conformations(
+    vsa,
+    mode_indices=[0, 2],
+    relative_coefficients=[[1, -0.35]],
+    amplitude="0.25 angstrom",
+    generations=3,
+    output_selection="all",
+    interpolation_scope="component",
+)
+```
+
+The default output contains only the retained nodes, in the requested order.
+`output_selection="all"` returns the rebuilt environment and any other source
+atoms. An explicit output selection must contain every retained node. The
+restriction applies to the returned ensemble and clustering always uses the
+retained nodes. Optional refinement receives the union of the requested atoms
+and all modeled nodes. The next generation uses the refined coordinates on
+that union.
+
+When `reduce` is supplied with masses, each parent recomputes the effective
+mass matrix. Seeded random proposals use the mass-normalized eigenvectors.
+Fixed mixtures apply weights to directions of unit Cartesian nodal RMS.
+`parameters["relaxation"]` records the source and environment atom axes. For
+mass-aware runs, `modal_masses` stores the effective mass of each sampled mode
+at unit Cartesian nodal RMS, with the parent structure indices and mass unit.
+This workflow uses the dense VSA solver.
+
+### Sample scalar GNM fields
+
+`sample_scalar_modes` uses one reference structure and returns one scalar
+field per row of `samples.fields`. Choose one to three zero-based positive
+mode indices. Supply signed `modal_coefficients` to prescribe mixtures or
+use `n_samples` and `seed` for Gaussian draws. The Gaussian coefficient for
+each selected mode has variance equal to its inverse eigenvalue. The
+result uses the original normalized GNM scale.
+
+```python
+import elastnetmt as enm
+import molsysmt as msm
+
+source = msm.systems["T4 lysozyme L99A"]["181l.pdb"]
+gnm = enm.GaussianNetworkModel(source, cutoff="12 angstrom", pbc=False)
+
+samples = enm.sample_scalar_modes(
+    gnm, [0, 2, 5], n_samples=512, seed=1337,
+    output_selection="all", interpolation_scope="component",
+)
+mixtures = enm.sample_scalar_modes(gnm, [0, 2], [[1, -0.4], [-1, 0.4]])
+fluctuations = enm.project_scalar_fluctuations(
+    gnm, output_selection="all", interpolation_scope="component",
+)
+```
+
+The default output uses the model's node order. An `output_selection` can
+select an arbitrary set of source atoms, including a group without modeled
+nodes of its own. LinDelInt projects the selected directions to that atom
+axis. In component or chain scope, `mapped=False` identifies an output atom
+with no anchor in its scope. The stored value there is zero. A GNM reduction
+created with `retain_environment=True` can recover omitted modeled nodes
+by harmonic back-substitution before interpolation. For an ordinary
+finite-cutoff GNM, use `sparse=True` to request a certified positive-mode
+window through the largest selected index.
+
+Read `samples.model_variance` for the analytic per-atom variance of the
+selected modes or call `samples.model_covariance()` for their covariance
+matrix. `project_scalar_fluctuations` projects the covariance factors
+before computing their variance and uses every positive mode by default.
+Use `interpolate_scalar_field(gnm, values, ...)` to map already computed
+values directly, such as a node response profile. It preserves the unit
+of a supplied quantity. Save samples with `samples.save("gnm-fields.npz")`
+and reopen them with `enm.ScalarModeSamples.load("gnm-fields.npz")` to recover
+the reference, atom map, coefficients, fields and scientific attribution.
 
 ## Follow a sampled protein–ligand interface
 
@@ -601,7 +1045,7 @@ measures protein–ligand distances and contact membership at 4 Å on each
 sampled structure.
 
 From the ElastNetMT source checkout, use an environment with the corresponding
-MolSysSuite APIs. Generation uses BindingMT, PharmacophoreMT, RDKit, LinDelINT
+MolSysSuite APIs. Generation uses BindingMT, PharmacophoreMT, RDKit, LinDelInt
 and MDTraj. The viewer uses MolSysMT and BindingMT to read the ensemble and
 contacts and renders the saved ring geometry with MolSysViewer.
 When Ackredit is available, generation captures the workflow references in
@@ -643,6 +1087,84 @@ from examples.ensemble_interface_181l import view_frame
 
 view_frame("181l-ensemble", frame=1)
 ```
+
+### Replay a site and its exclusion volumes
+
+```bash
+python examples/ensemble_interface_181l.py site-pilot 181l-site-pilot
+```
+
+The pilot saves the 181L reference and three signed mode mixtures to
+`181l-site-ensemble.npz`, then reopens it. The default nodal RMS displacement
+is 0.40 Å. BindingMT declares the site from the residues with benzene
+contacts at 4 Å in the reference and projects those same residues onto each
+saved structure. Each projection carries its atom, structure and chemical
+state correspondence. The contact records show gains and losses within
+the mapped site.
+
+PharmacophoreMT builds one query per structure. The positive control uses
+the observed benzene aromatic feature with a 4 Å position tolerance. The
+receptor contributes 1.2 Å exclusion spheres centered on the mapped heavy
+atoms. The translated control places one benzene carbon at the nearest
+mapped receptor atom while retaining the aromatic feature match in the
+default pilot. Both poses are evaluated with the same query.
+
+`report.json` indexes the archive, `site.json`, the native `region-*.json`
+and `contacts-*.json` records, the saved `query-*.json` files and the
+`controls-*.json` evaluations. It includes file checksums and attribution.
+Each control record stores the translation with explicit units so the
+placement can be replayed using `benzene-prepared.h5msm`.
+
+### Compare static and ensemble queries on identical poses
+
+```bash
+python examples/ensemble_interface_181l.py site-screen 181l-site-pilot 181l-site-screen
+```
+
+The comparison checks the saved query and benzene files against the pilot
+report before running. It translates the prepared benzene on a grid with 1 Å
+spacing and eight positions per axis, from −3.5 to 3.5 Å relative to the observed
+pose. Both arms evaluate the same 512 placements. Each group contains four
+nearby placements. The static arm uses structure 0 for all four, and the
+ensemble arm assigns one placement to each of the four receptor structures.
+The assignment rotates across groups.
+
+A pose must satisfy both the aromatic feature and the steric exclusions of
+its assigned query. A group passes when at least one of its four poses passes.
+`report.json` gives the evaluation counts, gains and losses for poses and
+groups. `pose-evaluations.json` stores every translation, its assigned structure,
+and the two decisions with their fit and clash counts. The panel measures
+geometric acceptance of translated benzene. Screening enrichment requires a
+separate set of experimentally labeled compounds.
+
+### Calibrate sampled openings against crystal structures
+
+Save the three RCSB mmCIF deposits as `4W52.cif`, `4W57.cif` and `4W59.cif`
+in `l99a-controls`. The calibration uses their respective closed, intermediate
+and open chain A conformations. [4W52](https://www.rcsb.org/structure/4W52) ·
+[4W57](https://www.rcsb.org/structure/4W57) · [4W59](https://www.rcsb.org/structure/4W59).
+
+The choice of alternate location A follows the published structural controls.
+[Zhang, Osato and Mobley (2024)](https://doi.org/10.1021/acs.jcim.4c01364).
+
+With TopoMT available in the source environment, replay the saved site pilot.
+
+```bash
+python -m examples.cavity_calibration_181l 181l-site-pilot l99a-controls 181l-calibration
+```
+
+MolSysMT resolves alternate locations and aligns the controls and sampled
+structures to structure 0 of 181L using the common Cα atoms outside residues
+107–115. The F-helix RMSDs use those nine residues after this alignment. The
+report retains each source structure and the three experimental comparisons.
+
+TopoMT follows the DFND component containing the same 181L benzene center at
+probe radii of 1.4 and 1.0 Å. The inputs use chain A protein heavy atoms with
+the same van der Waals radius model. `report.json` retains the exterior links
+in the DFND graph, physical boundary availability, and the estimated empty
+volume over each component's resident cells. When the cavity joins a larger
+region, that volume includes the full connected component. The report retains
+the probe radius, volume interval, input checksums and attribution.
 
 ## Follow ionic contacts across a sampled ensemble
 
