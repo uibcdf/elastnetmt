@@ -6,6 +6,8 @@ from dataclasses import dataclass
 import molsysmt as msm
 import numpy as np
 from argdigest import arg_digest
+from depdigest import dep_digest
+from pyunitwizard.record import QuantityRecord
 from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.spatial.distance import pdist, squareform
 from smonitor import signal
@@ -19,7 +21,7 @@ from ._private.archive import (
     read_snapshot_archive,
     write_snapshot_archive,
 )
-from ._private.arguments import invalid, length
+from ._private.arguments import invalid, length, mechanical_quantity
 from ._private.interpolation import interpolation_references, prepare_projection
 from ._private.low_modes import (
     SPARSE_SOLVER_NAMES,
@@ -49,6 +51,12 @@ _LOCAL_ANM_TYPES = (
 )
 _ENSEMBLE_SCHEMA = "elastnetmt.sampled_conformations@1"
 _ENSEMBLE_AXES = ("atom_indices", "generations", "parents")
+_PATH_SCHEMA = "elastnetmt.conformational_path@1"
+_BIDIRECTIONAL_PATH_SCHEMA = "elastnetmt.conformational_path@2"
+_PATH_AXES = ("source_atoms", "target_atoms")
+_PATH_QUANTITIES = ("rmsd_to_target", "aligned_target_coordinates")
+_BRANCH_FAILURES = ("no_projected_progress", "underconstrained_network")
+_BIDIRECTIONAL_STRATEGIES = ("alternating", "both_ways")
 
 
 @dataclass(frozen=True)
@@ -154,8 +162,15 @@ class ConformationalPath:
     """Ordered MolSysMT structures with RMSD to the aligned target.
 
     The output atom axis maps to source_atoms in the reference system and
-    target_atoms in the supplied endpoint. Parameters retain the source structure index
-    and spring law used for the reconstructions.
+    target_atoms in the supplied endpoint. The aligned target coordinates use
+    that same atom order. Parameters retain the input structure indices and
+    spring law used for the reconstructions.
+
+    Bidirectional paths contain the source branch followed by the reversed
+    target branch. ``join_structure_index`` is the first structure of the
+    reversed branch. ``rmsd_between_branches`` records the gap after each
+    accepted step in calculation order, starting with the initial gap.
+    For an unfinished path the join marks the discontinuity between branches.
     """
 
     molecular_system: object
@@ -166,6 +181,177 @@ class ConformationalPath:
     target_atoms: np.ndarray
     parameters: dict
     attribution: dict
+    aligned_target_coordinates: object | None = None
+    rmsd_between_branches: object | None = None
+
+    @property
+    def structure_indices(self):
+        """Zero-based positions of the structures on the path."""
+        return np.arange(len(self.rmsd_to_target))
+
+    @property
+    def join_structure_index(self):
+        """First target-branch structure index, or None for a one-way path."""
+        return self.parameters.get("join_structure_index")
+
+    @property
+    def join_rmsd(self):
+        """Cartesian gap between the branch tips, or None for a one-way path."""
+        if self.rmsd_between_branches is None:
+            return None
+        return self.rmsd_between_branches[-1]
+
+    def save(self, path):
+        """Write a new NPZ archive with the path, aligned target and provenance."""
+        _check_path_archive(self)
+        names = _PATH_QUANTITIES
+        schema = _PATH_SCHEMA
+        if self.rmsd_between_branches is not None:
+            names += ("rmsd_between_branches",)
+            schema = _BIDIRECTIONAL_PATH_SCHEMA
+        quantities = {
+            name: QuantityRecord.from_quantity(
+                getattr(self, name), field=f"conformational_path.{name}", unit="nm"
+            ).to_dict()
+            for name in names
+        }
+        write_snapshot_archive(
+            path,
+            self.molecular_system,
+            {
+                "schema": schema,
+                "parameters": self.parameters,
+                "attribution": self.attribution,
+                "converged": self.converged,
+                "reason": self.reason,
+                **quantities,
+            },
+            **{name: getattr(self, name) for name in _PATH_AXES},
+        )
+
+    @classmethod
+    def load(cls, path):
+        """Restore and verify a saved adaptive path independently of its model."""
+        system, axes, metadata = read_snapshot_archive(
+            path, (_PATH_SCHEMA, _BIDIRECTIONAL_PATH_SCHEMA), _PATH_AXES
+        )
+        names = _PATH_QUANTITIES
+        if metadata["schema"] == _BIDIRECTIONAL_PATH_SCHEMA:
+            names += ("rmsd_between_branches",)
+        quantities = {
+            name: QuantityRecord.from_dict(metadata.get(name)).to_quantity(
+                field=f"conformational_path.{name}",
+                unit="nm",
+                dimensionality={"[L]": 1},
+            )
+            for name in names
+        }
+        result = cls(
+            system,
+            **axes,
+            **quantities,
+            converged=metadata.get("converged"),
+            reason=metadata.get("reason"),
+            parameters=metadata["parameters"],
+            attribution=metadata["attribution"],
+        )
+        _check_path_archive(result)
+        return result
+
+
+def _path_length(parameters, name):
+    record = parameters.get(name)
+    value = record.get("value") if isinstance(record, dict) else None
+    if (
+        type(value) not in (float, int)
+        or not 0 < value < float("inf")
+        or record.get("unit") != "nm"
+    ):
+        invalid("path", f"a positive {name} explicitly recorded in nm")
+    return value
+
+
+def _check_path_archive(result):
+    params = result.parameters
+    if not isinstance(params, dict) or not isinstance(result.attribution, dict):
+        invalid("path", "adaptive path parameters and detached attribution")
+    for side in ("source", "target"):
+        count = params.get(f"{side}_atom_count")
+        index = params.get(f"{side}_structure_index")
+        if type(count) is not int or count <= 0 or type(index) is not int or index < 0:
+            invalid("path", f"the {side} atom count and structure index")
+        atom_axis(getattr(result, f"{side}_atoms"), count)
+
+    lengths = ("step_size", "tolerance")
+    if params.get("cutoff") != {"kind": "all_pairs"}:
+        lengths += ("cutoff",)
+    step, tolerance, *_ = (_path_length(params, name) for name in lengths)
+    if (
+        params.get("source_frame") != params["source_structure_index"]
+        or params.get("alignment") not in ("least_rmsd", "reference_cartesian")
+        or type(params.get("max_steps")) is not int
+        or params["max_steps"] < 1
+        or result.aligned_target_coordinates is None
+    ):
+        invalid("path", "the recorded adaptive path bounds, alignment and target")
+
+    rmsd, target = (
+        np.asarray(puw.get_value(getattr(result, name), to_unit="nm"), dtype=float)
+        for name in _PATH_QUANTITIES
+    )
+    coords = _coordinates_nm(result.molecular_system)
+    count, atoms = rmsd.size, len(result.source_atoms)
+    bidirectional = result.rmsd_between_branches is not None
+    if (
+        not 1 + bidirectional <= count <= params["max_steps"] + 1 + bidirectional
+        or rmsd.shape != (count,)
+        or len(result.target_atoms) != atoms
+        or target.shape != (atoms, 3)
+        or coords.shape != (count, atoms, 3)
+        or not all(np.isfinite(array).all() for array in (coords, target, rmsd))
+        or np.any(rmsd < 0)
+    ):
+        invalid("path", "finite coordinates and RMSD on the mapped axes")
+    distances = np.linalg.norm(coords - target, axis=(1, 2)) / np.sqrt(atoms)
+    steps = np.linalg.norm(np.diff(coords, axis=0), axis=(1, 2)) / np.sqrt(atoms)
+    if not np.allclose(distances, rmsd, rtol=1e-10, atol=1e-12):
+        invalid("path", "RMSD consistent with the coordinates")
+
+    state = params.get("source_chemical_state_index")
+    if (
+        (state is not None and (type(state) is not int or state < 0))
+        or "source_chemical_state_index" not in params
+        or _chemical_states(result.molecular_system, count) != [state] * count
+    ):
+        invalid("path", "the recorded chemical state for every path structure")
+    if bidirectional:
+        reason = _check_adaptive_join(result, coords, target, steps, step, tolerance)
+        reasons = (reason,)
+    else:
+        if (
+            params.get("strategy", "one_way") != "one_way"
+            or "join_structure_index" in params
+            or "branch_attempts" in params
+            or np.any(np.diff(rmsd) >= 0)
+            or np.any(steps > step * (1 + 1e-10) + 1e-12)
+        ):
+            invalid("path", "decreasing RMSD and bounded steps along a one-way path")
+        reasons = _one_way_reasons(rmsd, tolerance, params["max_steps"])
+    if (
+        type(result.converged) is not bool
+        or result.converged != ("converged" in reasons)
+        or result.reason not in reasons
+    ):
+        invalid("path", "a termination status consistent with the path and tolerance")
+    return coords
+
+
+def _one_way_reasons(rmsd, tolerance, max_steps):
+    return (
+        ("converged",)
+        if rmsd[-1] <= tolerance
+        else (("maximum_steps",) if len(rmsd) == max_steps + 1 else _BRANCH_FAILURES)
+    )
 
 
 @dataclass(frozen=True)
@@ -361,6 +547,56 @@ def _check_ensemble_archive(result):
         state is not None and (type(state) is not int or state < 0)
     ) or _chemical_states(result.molecular_system, count) != [state] * count:
         invalid("path", "the recorded chemical state for every sampled structure")
+    if "dynamics" in params:
+        _check_representative_dynamics(params["dynamics"], count, result.seed)
+
+
+def _dynamics_measure(record, name, unit):
+    quantity = record.get(name)
+    value = quantity.get("value") if isinstance(quantity, dict) else None
+    if (
+        type(value) not in (int, float)
+        or not -float("inf") < value < float("inf")
+        or quantity.get("unit") != unit
+    ):
+        invalid("path", f"finite short dynamics {name} in {unit}")
+    return value
+
+
+def _check_representative_dynamics(settings, count, seed):
+    records = settings.get("records") if isinstance(settings, dict) else None
+    if not isinstance(records, list) or len(records) != count - 1:
+        invalid("path", "one short dynamics record per sampled representative")
+    if any(
+        type(settings.get(key)) is not int or settings[key] < 1
+        for key in ("steps", "minimization_iterations")
+    ):
+        invalid("path", "positive short dynamics and minimization budgets")
+    if any(
+        _dynamics_measure(settings, name, unit) <= 0
+        for name, unit in (
+            ("temperature", "kelvin"),
+            ("friction", "1/ps"),
+            ("time_step", "ps"),
+            ("force_tolerance", "kJ/mol/nm"),
+        )
+    ):
+        invalid("path", "positive short dynamics settings with their recorded units")
+    tolerance = settings["force_tolerance"]["value"]
+    for index, row in enumerate(records, start=1):
+        if (
+            not isinstance(row, dict)
+            or row.get("structure_index") != index
+            or row.get("integrator_seed") != seed + 2 * index - 1
+            or row.get("velocity_seed") != seed + 2 * index
+        ):
+            invalid("path", "short dynamics records in structure and seed order")
+        force = _dynamics_measure(row, "minimization_force_rms", "kJ/mol/nm")
+        _dynamics_measure(row, "potential_energy", "kJ/mol")
+        if force < 0 or row.get("minimization_converged") is not (force <= tolerance):
+            invalid(
+                "path", "a minimization status consistent with the recorded force RMS"
+            )
 
 
 def _modeled_structure(model, source_atoms=None):
@@ -575,7 +811,9 @@ def _source_chemical_state(molecular_system):
 def _trajectory(working, coordinates):
     chemical_state = _source_chemical_state(working)
     result = msm.remove(working, structure_indices=0, in_place=False)
-    msm.append_structures(result, puw.quantity(np.asarray(coordinates), "nm"))
+    msm.append_structures(
+        result, puw.quantity(np.asarray(coordinates), "nm"), in_place=True
+    )
     expected = [chemical_state] * len(coordinates)
     if _chemical_states(result, len(coordinates)) != expected:
         msm.set(result, structure_chemical_state_index=expected)
@@ -593,6 +831,151 @@ def _positive_length(value, name):
     return float(value)
 
 
+def _cutoff_record(cutoff):
+    if isinstance(cutoff, str):
+        return {"kind": "all_pairs"}
+    return {"value": float(puw.get_value(cutoff, to_unit="nm")), "unit": "nm"}
+
+
+def _advance_adaptive(current, target, distance, reassembly, spectrum, step):
+    try:
+        _, (modes, _) = spectrum.at_coordinates(reassembly, current)
+    except DegenerateNetworkError:
+        return None, distance, "underconstrained_network"
+    displacement = (target - current).ravel()
+    shift = (modes @ (modes.T @ displacement)).reshape(current.shape)
+    size = _rms(shift)
+    if size <= np.finfo(float).eps * max(1, distance):
+        return None, distance, "no_projected_progress"
+    candidate = current + shift * min(1, step / size)
+    remaining = _rms(target - candidate)
+    if not remaining < distance:
+        return None, distance, "no_projected_progress"
+    return candidate, remaining, "accepted"
+
+
+def _next_adaptive_branch(strategy, attempts, budget):
+    if not attempts:
+        return 0
+    side, outcome = attempts[-1]
+    if strategy == "alternating":
+        if (
+            outcome != "accepted"
+            and len(attempts) > 1
+            and attempts[-2][1] != "accepted"
+        ):
+            return None
+        return 1 - side
+    if side == 0:
+        return int(outcome != "accepted" or len(attempts) >= (budget + 1) // 2)
+    if outcome == "accepted":
+        return 1
+    return None
+
+
+def _bidirectional_adaptive(
+    source, target, reassembly, spectrum, step, tolerance, budget, strategy
+):
+    branches = ([source], [target])
+    gaps = [_rms(target - source)]
+    attempts = []
+    join_limit = min(step, tolerance)
+    reason = "maximum_steps"
+    for _ in range(budget):
+        if gaps[-1] <= join_limit:
+            break
+        side = _next_adaptive_branch(strategy, attempts, budget)
+        if side is None:
+            reason = attempts[-1][1]
+            break
+        candidate, distance, outcome = _advance_adaptive(
+            branches[side][-1],
+            branches[1 - side][-1],
+            gaps[-1],
+            reassembly,
+            spectrum,
+            step,
+        )
+        attempts.append([side, outcome])
+        if candidate is not None:
+            branches[side].append(candidate)
+            gaps.append(distance)
+    source_branch, target_branch = branches
+    metadata = {
+        "strategy": strategy,
+        "join_structure_index": len(source_branch),
+        "branch_attempts": attempts,
+    }
+    if gaps[-1] <= join_limit:
+        reason = "converged"
+    return source_branch + target_branch[::-1], gaps, reason, metadata
+
+
+def _check_adaptive_join(result, coords, target, steps, step, tolerance):
+    params = result.parameters
+    strategy, join, attempts = (
+        params.get(name)
+        for name in ("strategy", "join_structure_index", "branch_attempts")
+    )
+    budget = params["max_steps"]
+    gaps = np.asarray(puw.get_value(result.rmsd_between_branches, to_unit="nm"))
+    if (
+        strategy not in _BIDIRECTIONAL_STRATEGIES
+        or type(join) is not int
+        or not 1 <= join < len(coords)
+        or not isinstance(attempts, list)
+        or len(attempts) > budget
+        or gaps.shape != (len(coords) - 1,)
+        or not np.isfinite(gaps).all()
+        or np.any(gaps < 0)
+        or not np.allclose(coords[-1], target, rtol=1e-10, atol=1e-12)
+        or np.any(steps[: join - 1] > step * (1 + 1e-10) + 1e-12)
+        or np.any(steps[join:] > step * (1 + 1e-10) + 1e-12)
+    ):
+        invalid("path", "bounded branch steps and a mapped bidirectional join")
+
+    positions = [0, len(coords) - 1]
+    tips = [join - 1, join]
+    join_limit = min(step, tolerance)
+    measured = [_rms(coords[positions[1]] - coords[positions[0]])]
+    checked_attempts = []
+    for attempt in attempts:
+        side = _next_adaptive_branch(strategy, checked_attempts, budget)
+        if (
+            not isinstance(attempt, list)
+            or len(attempt) != 2
+            or side is None
+            or type(attempt[0]) is not int
+            or attempt[0] != side
+            or attempt[1] not in ("accepted", *_BRANCH_FAILURES)
+            or measured[-1] <= join_limit
+        ):
+            invalid("path", "the recorded order and outcomes of the branch attempts")
+        checked_attempts.append(attempt)
+        if attempt[1] == "accepted":
+            if positions[side] == tips[side]:
+                invalid("path", "one saved structure for each accepted branch step")
+            positions[side] += 1 if side == 0 else -1
+            gap = _rms(coords[positions[1]] - coords[positions[0]])
+            if gap >= measured[-1]:
+                invalid("path", "decreasing RMSD between the advancing branch tips")
+            measured.append(gap)
+    if (
+        positions != tips
+        or not np.allclose(gaps, measured, rtol=1e-10, atol=1e-12)
+        or params.get("spectral_solves")
+        != sum(outcome != "underconstrained_network" for _, outcome in attempts)
+    ):
+        invalid("path", "branch RMSD and solve counts consistent with the saved join")
+    if measured[-1] <= join_limit:
+        return "converged"
+    if len(attempts) == budget:
+        return "maximum_steps"
+    if _next_adaptive_branch(strategy, attempts, budget) is not None:
+        invalid("path", "an exhausted budget or stalled branches for an open join")
+    return attempts[-1][1]
+
+
 @signal(tags=["enm", "path"])
 @arg_digest()
 def adaptive_anm(
@@ -600,6 +983,8 @@ def adaptive_anm(
     target,
     *,
     target_selection=None,
+    target_structure_index=0,
+    strategy="one_way",
     n_modes=20,
     step_size="0.5 angstrom",
     tolerance="0.1 angstrom",
@@ -611,12 +996,21 @@ def adaptive_anm(
 ):
     """Follow soft-mode projections toward an atom-mapped target.
 
-    This one-sided adaptive ANM rebuilds the network after each accepted
-    step. MolSysMT aligns the mapped target to the reference for rotationally
+    Adaptive ANM rebuilds the network at each attempted step. The default
+    ``one_way`` strategy advances toward the aligned target. ``alternating``
+    moves the two branch tips toward each other in turn. ``both_ways`` gives
+    the source branch up to half the attempt budget, rounded up, then moves
+    the target branch toward it. Both branches use the source model and
+    topology on the common mapped atom axis. ``max_steps`` is the total
+    attempt budget. A join converges when its Cartesian RMSD is at most both
+    ``tolerance`` and ``step_size``.
+
+    MolSysMT aligns the mapped target to the reference for rotationally
     invariant models. For an oriented membrane slab, both inputs must use the
-    same slab coordinate system and the target is used in those axes. Output
-    contains every accepted structure and
-    a termination reason. Model output contains the selected node atoms.
+    same slab coordinate system and the target is used in those axes.
+    ``target_structure_index`` selects one zero-based endpoint from the target
+    system. The result contains every accepted structure on the modeled atom
+    axis, the aligned target coordinates and a termination reason.
     Peptide paths and DSSP assignments are fixed to the original model's
     topology and selected structure. Contact distances are evaluated at each step.
     Ordered harmonic terms, tensorial twist and bending, and implicit membrane
@@ -629,7 +1023,9 @@ def adaptive_anm(
     spectrum = _LocalModes(model, n_modes, sparse, eigen_tolerance, max_iterations)
     step_nm = _positive_length(step_size, "step_size")
     tolerance_nm = _positive_length(tolerance, "tolerance")
-    target = msm.convert(target, to_form="molsysmt.MolSys", structure_indices=0)
+    target = msm.convert(
+        target, to_form="molsysmt.MolSys", structure_indices=target_structure_index
+    )
     query = "all" if target_selection is None else target_selection
     selected = msm.select(target, selection=query, syntax=model._input_syntax)
     if len(selected) != model.n_nodes:
@@ -661,43 +1057,56 @@ def adaptive_anm(
         to_unit="nm",
     )
     current = model._coordinates().copy()
-    structures = [current]
-    separations = [_rms(endpoint - current)]
-    reason = "maximum_steps"
-    for _ in range(max_steps):
+    branch_gaps, traversal = None, {}
+    methods = ["adaptive"]
+    if strategy == "one_way":
+        structures = [current]
+        separations = [_rms(endpoint - current)]
+        reason = "maximum_steps"
+        for _ in range(max_steps):
+            if separations[-1] <= tolerance_nm:
+                break
+            candidate, distance, outcome = _advance_adaptive(
+                structures[-1], endpoint, separations[-1], reassembly, spectrum, step_nm
+            )
+            if candidate is None:
+                reason = outcome
+                break
+            structures.append(candidate)
+            separations.append(distance)
         if separations[-1] <= tolerance_nm:
-            break
-        try:
-            _, (modes, _) = spectrum.at_coordinates(reassembly, current)
-        except DegenerateNetworkError:
-            reason = "underconstrained_network"
-            break
-        shift = (modes @ (modes.T @ (endpoint - current).ravel())).reshape(
-            current.shape
+            reason = "converged"
+    else:
+        structures, gaps, reason, traversal = _bidirectional_adaptive(
+            current,
+            endpoint,
+            reassembly,
+            spectrum,
+            step_nm,
+            tolerance_nm,
+            max_steps,
+            strategy,
         )
-        size = _rms(shift)
-        if size <= np.finfo(float).eps * max(1, separations[-1]):
-            reason = "no_projected_progress"
-            break
-        candidate = current + shift * min(1, step_nm / size)
-        distance = _rms(endpoint - candidate)
-        if distance >= separations[-1]:
-            reason = "no_projected_progress"
-            break
-        structures.append(candidate)
-        separations.append(distance)
-        current = candidate
-    converged = separations[-1] <= tolerance_nm
+        separations = [_rms(endpoint - coordinates) for coordinates in structures]
+        branch_gaps = puw.quantity(gaps, "nm")
+        methods.append("adaptive_reference")
     return ConformationalPath(
         _trajectory(working, structures),
         puw.quantity(separations, "nm"),
-        converged,
-        "converged" if converged else reason,
+        reason == "converged",
+        reason,
         model.atom_indices.copy(),
         np.asarray(selected),
         {
             **provenance,
             **spectrum.parameters(),
+            **traversal,
+            "source_atom_count": int(msm.get(model.molecular_system, n_atoms=True)),
+            "source_structure_index": int(model._input_structure_index),
+            "source_chemical_state_index": _source_chemical_state(working),
+            "target_atom_count": int(msm.get(target, n_atoms=True)),
+            "target_structure_index": target_structure_index,
+            "cutoff": _cutoff_record(model._network.cutoff),
             "alignment": "reference_cartesian"
             if model._fixed_orientation
             else "least_rmsd",
@@ -705,7 +1114,9 @@ def adaptive_anm(
             "step_size": {"value": step_nm, "unit": "nm"},
             "tolerance": {"value": tolerance_nm, "unit": "nm"},
         },
-        model._credit("adaptive_anm", "adaptive", *sorted(spectrum.methods)),
+        model._credit("adaptive_anm", *methods, *sorted(spectrum.methods)),
+        aligned_target_coordinates=puw.quantity(endpoint, "nm"),
+        rmsd_between_branches=branch_gaps,
     )
 
 
@@ -757,6 +1168,98 @@ def _refine_frame(template, candidate, refine, platform):
     return moved
 
 
+@dep_digest("openmm")
+def _prepare_representative_dynamics(
+    template,
+    steps,
+    temperature,
+    friction,
+    time_step,
+    force_tolerance,
+    minimization_iterations,
+    forcefield,
+    implicit_solvent,
+    platform,
+):
+    import openmm
+
+    chemical_state = _source_chemical_state(template)
+    mechanics_state = msm.get(template, reference_chemical_state_index=True)
+    if chemical_state is not None and chemical_state != mechanics_state:
+        invalid(
+            "output_selection", "a prepared system in its mechanics reference state"
+        )
+    context = msm.convert(
+        template,
+        to_form="openmm.Context",
+        forcefield=forcefield,
+        implicit_solvent=implicit_solvent,
+        non_bonded_method="no cutoff",
+        constraints="none",
+        platform=platform,
+        temperature=puw.quantity(temperature, "kelvin"),
+        friction=puw.quantity(friction, "1/ps"),
+        time_step=puw.quantity(time_step, "ps"),
+    )
+    if context.getSystem().getNumParticles() != msm.get(template, n_atoms=True):
+        invalid("output_selection", "one OpenMM particle per prepared atom")
+    return context, {
+        "steps": steps,
+        "temperature": {"value": temperature, "unit": "kelvin"},
+        "friction": {"value": friction, "unit": "1/ps"},
+        "time_step": {"value": time_step, "unit": "ps"},
+        "force_tolerance": {"value": force_tolerance, "unit": "kJ/mol/nm"},
+        "minimization_iterations": minimization_iterations,
+        "forcefield": forcefield,
+        "implicit_solvent": implicit_solvent,
+        "platform": context.getPlatform().getName(),
+        "integrator": type(context.getIntegrator()).__name__,
+        "openmm_version": openmm.__version__,
+        "records": [],
+    }
+
+
+def _evolve_representative(context, candidate, settings, structure_index, seed):
+    integrator = context.getIntegrator()
+    velocity_seed = seed + 2 * structure_index
+    integrator.setRandomNumberSeed(velocity_seed - 1)
+    context.reinitialize(preserveState=False)
+    msm.set(context, coordinates=puw.quantity(candidate[None], "nm"))
+    tolerance = settings["force_tolerance"]["value"]
+    minimized = msm.molecular_mechanics.potential_energy_minimization(
+        context,
+        in_place=True,
+        return_report=True,
+        force_tolerance=puw.quantity(tolerance, "kJ/mol/nm"),
+        max_iterations=settings["minimization_iterations"],
+    )["report"]
+    thermal = settings["temperature"]["value"]
+    from openmm import unit
+
+    context.setVelocitiesToTemperature(thermal * unit.kelvin, velocity_seed)
+    integrator.step(settings["steps"])
+    state = context.getState(getPositions=True, getEnergy=True)
+    xyz = puw.get_value(state.getPositions(asNumpy=True), to_unit="nm")
+    force = float(puw.get_value(minimized["force_rms"], to_unit="kJ/mol/nm"))
+    energy = float(puw.get_value(state.getPotentialEnergy(), to_unit="kJ/mol"))
+    if not np.isfinite(xyz).all() or not np.isfinite([force, energy]).all():
+        invalid(
+            "dynamics_steps",
+            "finite coordinates, forces and energies after short dynamics",
+        )
+    settings["records"].append(
+        {
+            "structure_index": structure_index,
+            "integrator_seed": velocity_seed - 1,
+            "velocity_seed": velocity_seed,
+            "minimization_force_rms": {"value": force, "unit": "kJ/mol/nm"},
+            "minimization_converged": bool(minimized["converged"]),
+            "potential_energy": {"value": energy, "unit": "kJ/mol"},
+        }
+    )
+    return xyz
+
+
 def _average_linkage_representatives(batch, node_positions, radius, maximum):
     """Choose medoids by descending cluster size, breaking ties by proposal order."""
     if len(batch) < 2:
@@ -804,6 +1307,14 @@ def sample_conformations(
     clustering="leader",
     seed=0,
     refine=None,
+    dynamics_steps=0,
+    temperature="300 kelvin",
+    friction="1/ps",
+    time_step="1 femtosecond",
+    force_tolerance="10 kJ/mol/nm",
+    minimization_iterations=1000,
+    forcefield=None,
+    implicit_solvent=None,
     output_selection=None,
     refinement_platform="CPU",
     interpolation_engine="vectorized",
@@ -837,6 +1348,14 @@ def sample_conformations(
     each prepared candidate through MolSysMT with its configured force field.
     The source needs compatible atomistic topology and chemical parameters.
     Clustering remains on the ENM node axis for both output resolutions.
+
+    With ``dynamics_steps > 0``, minimize each selected representative with
+    MolSysMT and run that many OpenMM Langevin steps. These final structures
+    become the next generation's parents. The complete prepared source
+    supplies the output atoms, reconstruction and mechanics. The original
+    reference remains structure 0. Each representative receives its own
+    velocity and integrator seeds. See ``parameters['dynamics']`` for the
+    settings, final potential energies and minimization diagnostics.
     Generalized, tensorial and implicit membrane ANM rebuild their own
     operators. Tensorial twist follows the original covalent topology.
     With RTB, partition an eligible base model with ``rigid_blocks``. Its
@@ -885,12 +1404,44 @@ def sample_conformations(
     )
     if refine is not None and refine != "molsysmt" and not callable(refine):
         invalid("refine", "None, molsysmt or a callable")
+    if dynamics_steps:
+        if dynamics_steps > 2**31 - 1 or not np.isfinite(dynamics_steps * time_step):
+            invalid(
+                "dynamics_steps",
+                "an OpenMM step count with a finite duration",
+            )
+        if seed + 2 * generations * max_parents > 2**31 - 1:
+            invalid(
+                "seed",
+                "a value allowing distinct positive OpenMM seeds for the schedule",
+            )
+        if output_selection is None:
+            output_selection = "all"
     amplitude_nm = _positive_length(amplitude, "amplitude")
     radius = _positive_length(cluster_radius, "cluster_radius")
     rng = np.random.default_rng(seed)
     output, output_indices, output_nodes = _conformer_target(
         model, working, output_selection
     )
+    context, dynamics = None, None
+    if dynamics_steps:
+        if len(output_indices) != msm.get(model.molecular_system, n_atoms=True):
+            invalid(
+                "output_selection",
+                "all atoms of the prepared system for short dynamics",
+            )
+        context, dynamics = _prepare_representative_dynamics(
+            output,
+            dynamics_steps,
+            mechanical_quantity(temperature, "temperature", "kelvin"),
+            friction,
+            time_step,
+            force_tolerance,
+            minimization_iterations,
+            "AMBER14" if forcefield is None else forcefield,
+            implicit_solvent,
+            refinement_platform,
+        )
     target, target_indices, node_positions = output, output_indices, output_nodes
     output_positions = slice(None)
     anchor_atoms = model.atom_indices
@@ -1042,6 +1593,10 @@ def sample_conformations(
         parent_ids = []
         for index in representatives:
             parent, candidate = batch[index]
+            if dynamics is not None:
+                candidate = _evolve_representative(
+                    context, candidate, dynamics, len(structures), seed
+                )
             parent_ids.append(len(structures))
             structures.append(candidate)
             lineage.append(parent)
@@ -1054,15 +1609,20 @@ def sample_conformations(
             "value": modal_masses,
             "unit": relaxation["source_masses"]["unit"],
         }
-    cutoff = model._network.cutoff
-    cutoff = (
-        {"kind": "all_pairs"}
-        if isinstance(cutoff, str)
-        else {
-            "value": float(puw.get_value(cutoff, to_unit="nm")),
-            "unit": "nm",
-        }
-    )
+    dynamics_methods = []
+    if dynamics is not None and dynamics["records"]:
+        version = dynamics["openmm_version"]
+        dynamics_methods.extend(
+            (
+                "clustenmd",
+                "lbfgs",
+                "clustrtb_reference",
+                f"molsysmt:{msm.__version__}",
+                f"openmm:{version}",
+            )
+        )
+        if version.split(".", 1)[0] == "8":
+            dynamics_methods.append("openmm8")
     return SampledConformations(
         _trajectory(output, [structure[output_positions] for structure in structures]),
         np.asarray(generation_ids),
@@ -1075,7 +1635,7 @@ def sample_conformations(
             "source_atom_count": int(msm.get(model.molecular_system, n_atoms=True)),
             "source_structure_index": int(model._input_structure_index),
             "source_chemical_state_index": _source_chemical_state(output),
-            "cutoff": cutoff,
+            "cutoff": _cutoff_record(model._network.cutoff),
             "random_bit_generator": type(rng.bit_generator).__name__,
             "generations": generations,
             "samples_per_parent": samples_per_parent,
@@ -1093,6 +1653,7 @@ def sample_conformations(
             **({"relaxation": relaxation} if reduced else {}),
             "interpolation_engine": resolved_engine,
             "interpolation_scope": None if rigid else interpolation_scope,
+            **({"dynamics": dynamics} if dynamics is not None else {}),
             **(
                 {
                     "reconstruction": "rigid_blocks",
@@ -1118,5 +1679,6 @@ def sample_conformations(
             *(["clustrtb_reference"] if rigid or clustering == "average" else []),
             *sorted(spectrum.methods),
             *interpolation_references(resolved_engine),
+            *dynamics_methods,
         ),
     )

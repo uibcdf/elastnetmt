@@ -306,7 +306,44 @@ _REFERENCES = {
         ["Yang, Zheng", "Májek, Peter", "Bahar, Ivet"],
         2009,
     ),
+    "adaptive_reference": (
+        "ref:prody:adaptive:cfbbacc6",
+        "ProDy adaptive ANM reference implementation",
+        None,
+        [],
+        2026,
+    ),
     "clustenm": ("pmcid:PMC5088496", "ClustENM", None, [], 2016),
+    "clustenmd": (
+        "doi:10.1093/bioinformatics/btab496",
+        "ClustENMD: efficient sampling of biomolecular conformational space at atomic resolution",
+        "10.1093/bioinformatics/btab496",
+        ["Kaynak, Burak T.", "Zhang, She", "Bahar, Ivet", "Doruker, Pemra"],
+        2021,
+    ),
+    "anmd": (
+        "doi:10.1016/j.isci.2022.103939",
+        "Impact of new variants on SARS-CoV-2 infectivity and neutralization: A molecular assessment of the alterations in the spike-host protein interactions",
+        "10.1016/j.isci.2022.103939",
+        [
+            "Cheng, Mary Hongying",
+            "Krieger, James M.",
+            "Banerjee, Anupam",
+            "Xiang, Yufei",
+            "Kaynak, Burak",
+            "Shi, Yi",
+            "Arditi, Moshe",
+            "Bahar, Ivet",
+        ],
+        2022,
+    ),
+    "anmd_reference": (
+        "ref:prody:anmd:cfbbacc6",
+        "ProDy runANMD reference implementation",
+        None,
+        [],
+        2026,
+    ),
     "clustrtb_reference": (
         "ref:prody:clustenm:cfbbacc6",
         "ProDy ClustENM and ClustRTB reference implementation",
@@ -400,6 +437,8 @@ def _entry(key):
     if item_id.startswith("ref:prody:"):
         module = item_id.split(":")[2]
         modules = {
+            "adaptive": "adaptive",
+            "anmd": "anmd",
             "gamma": "gamma",
             "essa2": "essa2",
             "genanm": "generalized_anm",

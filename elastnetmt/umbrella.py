@@ -13,25 +13,32 @@ from smonitor import signal
 from ._ackredit import record
 from ._private.arguments import invalid, mechanical_quantity
 from ._pyunitwizard import puw
+from .dynamics import ConformationalPath
 from .guided_dynamics import _model_for_path
 from .refinement import RefinedModePath, _mapped_atoms
 from .sampling import (
     ModeSamples,
     _chemical_states,
     _coordinates_nm,
+    _path_target_coordinates,
     _read_mapped_path,
     _source_atom_indices,
-    _target_coordinates,
+    _target_atom_axes,
     _write_mapped_path,
 )
 
 _SCHEMA = "elastnetmt.umbrella_samples@1"
+_CARTESIAN_SCHEMA = "elastnetmt.umbrella_cartesian_samples@1"
 _AXES = ("atom_map", "window_structure_indices", "window_indices", "integration_steps")
 _UNITS = {
     "centers": "nm",
     "reaction_coordinate": "nm",
     "bias_energies": "kJ/mol",
     "force_field_energy": "kJ/mol",
+}
+_SCHEMAS = {
+    _SCHEMA: (_UNITS, ModeSamples),
+    _CARTESIAN_SCHEMA: (_UNITS, ConformationalPath),
 }
 
 
@@ -47,7 +54,7 @@ class UmbrellaSamples:
     """
 
     molecular_system: object
-    targets: ModeSamples
+    targets: ModeSamples | ConformationalPath
     atom_map: np.ndarray
     window_structure_indices: np.ndarray
     window_indices: np.ndarray
@@ -71,7 +78,8 @@ class UmbrellaSamples:
 
     @property
     def node_indices_on_output(self):
-        return self.atom_map[self.targets.node_indices_on_output]
+        _, nodes = _target_atom_axes(self.targets)
+        return self.atom_map[nodes]
 
     @property
     def sample_counts(self):
@@ -104,12 +112,17 @@ class UmbrellaSamples:
             }
         )
         _check_result(self.molecular_system, self.targets, arrays, self.parameters)
-        _write_mapped_path(path, self, _SCHEMA, _UNITS, arrays)
+        schema = (
+            _CARTESIAN_SCHEMA
+            if isinstance(self.targets, ConformationalPath)
+            else _SCHEMA
+        )
+        _write_mapped_path(path, self, schema, _UNITS, arrays)
 
     @classmethod
     def load(cls, path):
         """Reopen samples and the reweighting handoff without running OpenMM."""
-        system, targets, arrays, data = _read_mapped_path(path, _SCHEMA, _AXES, _UNITS)
+        system, targets, arrays, data = _read_mapped_path(path, _AXES, _SCHEMAS)
         _check_result(system, targets, arrays, data["parameters"])
         return cls(
             system,
@@ -145,7 +158,7 @@ def _production_axis(windows, production_steps, stride):
 
 def _check_result(system, targets, arrays, parameters):
     windows = _window_axis(
-        arrays["window_structure_indices"], len(targets.coefficients_nm)
+        arrays["window_structure_indices"], len(targets.structure_indices)
     )
     xyz = _coordinates_nm(system)
     n_samples = len(arrays["window_indices"])
@@ -228,6 +241,20 @@ def _check_result(system, targets, arrays, parameters):
         arrays["bias_energies"], cross_bias
     ):
         invalid("path", "strictly ordered centers and consistent cross-window biases")
+    if isinstance(targets, ConformationalPath):
+        centers, distance = _window_centers(_path_target_coordinates(targets), windows)
+        endpoint = parameters.get("endpoint_rmsd")
+        if (
+            not isinstance(endpoint, dict)
+            or endpoint.get("unit") != "nm"
+            or type(endpoint.get("value")) not in (int, float)
+            or not np.isclose(endpoint["value"], distance, rtol=1e-10, atol=1e-12)
+            or not np.allclose(arrays["centers"], centers, rtol=1e-10, atol=1e-12)
+        ):
+            invalid(
+                "path",
+                "window centers calibrated against the archived endpoint geometries",
+            )
 
 
 def _calibrate(targets, tolerance):
@@ -251,6 +278,17 @@ def _calibrate(targets, tolerance):
     return (distances[0] ** 2 - distances[1] ** 2) / (
         2 * endpoint_distance
     ), endpoint_distance
+
+
+def _window_centers(targets, windows):
+    progress, distance = _calibrate(targets, 1e-10)
+    centers = progress[windows]
+    if not np.isfinite(centers).all() or np.any(np.diff(centers) <= 1e-10):
+        invalid(
+            "window_structure_indices",
+            "strictly increasing and distinct aligned umbrella centers",
+        )
+    return centers, distance
 
 
 def _umbrella_force(first, last, nodes, distance, strength):
@@ -314,6 +352,10 @@ def sample_umbrella(
     equilibration and production. Give production steps as a multiple of
     the sampling stride. The result supplies the data for overlap and
     decorrelation checks and reweighting.
+
+    For an adaptive path, use the saved geometries in node order. Select
+    structures whose endpoint-distance contrast is strictly increasing on
+    the chosen window axis.
     """
     import openmm
     from molsysmt.native import Structures
@@ -321,7 +363,8 @@ def sample_umbrella(
     if not isinstance(refined_path, RefinedModePath):
         invalid("refined_path", "a RefinedModePath result")
     targets = refined_path.targets
-    windows = _window_axis(window_structure_indices, len(targets.coefficients_nm))
+    target_count = len(targets.structure_indices)
+    windows = _window_axis(window_structure_indices, target_count)
     if not np.all(refined_path.converged[windows]):
         invalid("refined_path", "converged refined structures for all chosen windows")
     if production_steps % sample_stride:
@@ -351,14 +394,8 @@ def sample_umbrella(
     if strength <= 0:
         invalid("restraint_strength", "a strictly positive umbrella spring constant")
     nodes = refined_path.node_indices_on_output
-    prescribed = _target_coordinates(targets, targets.coefficients_nm)
-    progress, distance = _calibrate(prescribed, 1e-10)
-    centers = progress[windows]
-    if np.any(np.diff(centers) <= 1e-10):
-        invalid(
-            "window_structure_indices",
-            "strictly increasing and distinct aligned umbrella centers",
-        )
+    prescribed = _path_target_coordinates(targets)
+    centers, distance = _window_centers(prescribed, windows)
 
     template = msm.extract(refined_path.molecular_system, structure_indices=windows[0])
     starting = puw.get_value(
@@ -369,8 +406,8 @@ def sample_umbrella(
     )
     state = _chemical_states(template, 1)[0]
     if (
-        _chemical_states(refined_path.molecular_system, len(targets.coefficients_nm))
-        != [source["chemical_state_index"]] * len(targets.coefficients_nm)
+        _chemical_states(refined_path.molecular_system, target_count)
+        != [source["chemical_state_index"]] * target_count
         or msm.get(template, reference_chemical_state_index=True)
         != source["mechanics_chemical_state_index"]
     ):
@@ -446,6 +483,7 @@ def sample_umbrella(
             coordinates=puw.quantity(coordinates, "nm"),
             time=puw.quantity(integration_steps * time_step, "ps"),
         ),
+        in_place=True,
     )
     if _chemical_states(system, count) != [state] * count:
         msm.set(system, structure_chemical_state_index=[state] * count)
@@ -469,6 +507,7 @@ def sample_umbrella(
         puw.quantity(force_field, "kJ/mol"),
         parameters={
             "source_refinement": deepcopy(source),
+            "source_refinement_attribution": deepcopy(refined_path.attribution),
             "chemical_state_index": state,
             "reaction_coordinate": "difference_of_squared_endpoint_least_rmsds",
             "endpoint_rmsd": {"value": distance, "unit": "nm"},

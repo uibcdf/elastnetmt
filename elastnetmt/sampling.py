@@ -26,7 +26,12 @@ from ._private.interpolation import interpolation_references, prepare_projection
 from ._private.network_analysis import ReducedNetwork
 from ._private.rigid_sampling import output_blocks, rigid_coordinates
 from ._pyunitwizard import puw
-from .dynamics import _conformer_target, _trajectory
+from .dynamics import (
+    ConformationalPath,
+    _check_path_archive,
+    _conformer_target,
+    _trajectory,
+)
 from .model import AnisotropicNetworkModel
 from .variants import (
     BlockNetwork,
@@ -162,14 +167,23 @@ def _write_mapped_path(path, result, schema, units, arrays):
     )
 
 
-def _read_mapped_path(path, schema, axes, units):
+def _read_mapped_path(path, axes, schemas):
     with np.load(path, allow_pickle=False) as archive:
-        if set(archive.files) != {"metadata", "targets", "h5msm", *axes, *units}:
-            invalid("path", f"the fields of {schema}")
-        metadata = json.loads(archive["metadata"].item())
+        if "metadata" not in archive.files:
+            invalid("path", "metadata for a mapped path archive")
+        metadata_array = archive["metadata"]
+        if metadata_array.ndim != 0 or metadata_array.dtype.kind != "U":
+            invalid("path", "JSON metadata for a mapped path archive")
+        try:
+            metadata = json.loads(metadata_array.item())
+        except json.JSONDecodeError:
+            invalid("path", "JSON metadata for a mapped path archive")
+        schema = metadata.get("schema") if isinstance(metadata, dict) else None
+        if not isinstance(schema, str) or schema not in schemas:
+            invalid("path", "a supported mapped path archive schema")
+        units, target_type = schemas[schema]
         if (
-            not isinstance(metadata, dict)
-            or metadata.get("schema") != schema
+            set(archive.files) != {"metadata", "targets", "h5msm", *axes, *units}
             or metadata.get("units") != units
             or not all(
                 isinstance(metadata.get(key), dict)
@@ -178,22 +192,29 @@ def _read_mapped_path(path, schema, axes, units):
         ):
             invalid("path", f"metadata and recorded units for {schema}")
         raw = checked_payload(
-            archive["targets"], metadata.get("targets_sha256"), "ModeSamples"
+            archive["targets"], metadata.get("targets_sha256"), target_type.__name__
         )
         snapshot = archive["h5msm"]
         arrays = {name: archive[name] for name in (*axes, *units)}
     with TemporaryDirectory() as directory:
         target_path = Path(directory) / "targets.npz"
         target_path.write_bytes(raw)
-        targets = ModeSamples.load(target_path)
+        targets = target_type.load(target_path)
     system = read_molecular_payload(snapshot, metadata.get("h5msm_sha256"))
     return system, targets, arrays, metadata
+
+
+def _target_atom_axes(targets):
+    if isinstance(targets, ConformationalPath):
+        return targets.source_atoms, np.arange(len(targets.source_atoms))
+    return targets.atom_indices, targets.node_indices_on_output
 
 
 def _source_atom_indices(molecular_system, targets, atom_map):
     indices = np.full(msm.get(molecular_system, n_atoms=True), -1, dtype=int)
     mapped = atom_map >= 0
-    indices[atom_map[mapped]] = targets.atom_indices[mapped]
+    atoms, _ = _target_atom_axes(targets)
+    indices[atom_map[mapped]] = atoms[mapped]
     return indices
 
 
@@ -311,6 +332,13 @@ def _target_coordinates(targets, coefficients):
         )
     displacement = coefficients @ directions.reshape(len(directions), -1)
     return anchors + displacement.reshape(len(coefficients), len(anchors), 3)
+
+
+def _path_target_coordinates(targets):
+    """Return the path's restraint knots in nanometers and modeled node order."""
+    if isinstance(targets, ConformationalPath):
+        return _check_path_archive(targets)
+    return _target_coordinates(targets, targets.coefficients_nm)
 
 
 def _geometric_samples(

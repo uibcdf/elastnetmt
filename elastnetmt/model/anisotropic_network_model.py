@@ -370,7 +370,7 @@ class AnisotropicNetworkModel(NetworkAnalysis, ElasticNetworkModel):
             frames.append(coords_target_nm + displacement)
         new_coords = puw.quantity(np.array(frames), "nanometers")
         target_system = msm.remove(target_system, structure_indices=0)
-        msm.append_structures(target_system, new_coords)
+        msm.append_structures(target_system, new_coords, in_place=True)
         smonitor.emit(
             "INFO",
             "elastnetmt.model.trajectory",

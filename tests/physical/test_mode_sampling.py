@@ -809,7 +809,9 @@ def test_selected_modes_reproduce_independent_signed_displacements(
 ):
     source = msm.convert(network_pdb)
     original = coordinates(source)
-    msm.append_structures(source, puw.quantity(original + [0.2, -0.1, 0.3], "nm"))
+    msm.append_structures(
+        source, puw.quantity(original + [0.2, -0.1, 0.3], "nm"), in_place=True
+    )
     source = msm.permute_atoms(source, np.arange(original.shape[1])[::-1])
     selected_state = source.chemical_states.append_state()
     msm.set(source, structure_chemical_state_index=[0, selected_state])

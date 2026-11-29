@@ -160,7 +160,7 @@ def test_periodic_box_edit_invalidates_cached_contacts(builder, source):
 def test_frame_choice_and_append_keep_valid_frame_models(builder, source):
     second = msm.copy(source)
     move_atom(second, 0.02)
-    msm.append_structures(source, second)
+    msm.append_structures(source, second, in_place=True)
     view = SimpleNamespace(molsys=source)
     first = builder(view, structure_index=0)
     alternate = builder(view, structure_index=1)
@@ -168,7 +168,7 @@ def test_frame_choice_and_append_keep_valid_frame_models(builder, source):
     assert builder(view, structure_index=0) is first
     assert builder(view, structure_index=1) is alternate
     move_atom(second, 2)
-    msm.append_structures(source, second)
+    msm.append_structures(source, second, in_place=True)
     appended = builder(view, structure_index=2)
     assert not np.array_equal(appended.contacts, first.contacts)
     retained = builder(view, structure_index=0)

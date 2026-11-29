@@ -6,7 +6,7 @@ import pytest
 
 import elastnetmt as enm
 from elastnetmt import pyunitwizard as puw
-from elastnetmt.umbrella import _calibrate, _read_cv, _umbrella_force
+from elastnetmt.umbrella import _calibrate, _read_cv, _umbrella_force, _window_centers
 
 
 def test_aligned_endpoint_bias_matches_analytic_distance_and_force():
@@ -42,6 +42,16 @@ def test_aligned_endpoint_bias_matches_analytic_distance_and_force():
             rtol=0,
             atol=1e-10,
         )
+
+
+def test_window_selection_rejects_repeated_or_backtracking_centers():
+    knots = np.zeros((5, 2, 3))
+    knots[:, 1, 0] = [0.3, 0.44, 0.41, 0.44, 0.5]
+    centers, _ = _window_centers(knots, [0, 1, 4])
+    np.testing.assert_allclose(centers, [-0.05, 0.02, 0.05], atol=1e-14)
+    for windows in ([0, 1, 2, 4], [0, 1, 3, 4]):
+        with pytest.raises(enm.ArgumentError, match="strictly increasing and distinct"):
+            _window_centers(knots, windows)
 
 
 def test_windows_are_independent_and_archive_preserves_cross_energies(

@@ -51,6 +51,106 @@ def _alanine_dipeptide():
     return msm.convert(msm.systems["alanine dipeptide"]["alanine_dipeptide.h5msm"])
 
 
+@pytest.fixture
+def prepared_181l_model():
+    data = msm.systems["T4 lysozyme L99A"]["t4_lysozyme_L99A.h5msm"]
+    system = msm.convert(data, selection='molecule_type == "protein"')
+    return enm.AnisotropicNetworkModel(system, cutoff="8 angstrom", pbc=False)
+
+
+def test_independent_refinement_starts_from_each_full_181l_proposal(
+    prepared_181l_model, tmp_path, monkeypatch
+):
+    pytest.importorskip("openmm")
+    from elastnetmt import refinement
+
+    model = prepared_181l_model
+    targets = enm.traverse_modes(
+        model,
+        [0, 2],
+        weights=[1, -0.5],
+        amplitude="0.2 angstrom",
+        reconstruction="residue",
+        steps_per_direction=1,
+    )
+    starts, minimize = [], refinement._minimize
+
+    def observe(context, restraint, positions, *args):
+        starts.append(positions.copy())
+        return minimize(context, restraint, positions, *args)
+
+    monkeypatch.setattr(refinement, "_minimize", observe)
+    result = enm.refine_mode_path(
+        targets,
+        initialization="residue",
+        independent=True,
+        restraint_strength="0 kJ/mol/nm**2",
+        max_iterations=5,
+    )
+    root = result.parameters["reference_structure_index"]
+    np.testing.assert_allclose(
+        starts, _coordinates(targets.molecular_system)[[root, 0, 2]], atol=1e-14
+    )
+    np.testing.assert_array_equal(result.parent_structure_indices, [-1, -1, -1])
+    np.testing.assert_array_equal(
+        puw.get_value(result.restraint_energy, to_unit="kJ/mol"), 0
+    )
+    archive = tmp_path / "independent.npz"
+    result.save(archive)
+    reopened = enm.RefinedModePath.load(archive)
+    assert reopened.parameters["independent"]
+    assert "doi:10.1016/j.isci.2022.103939" in {
+        item["id"] for item in reopened.attribution["references"]
+    }
+
+
+def test_short_dynamics_produce_next_generation_parents_on_181l(
+    prepared_181l_model, tmp_path, monkeypatch
+):
+    pytest.importorskip("openmm")
+    pytest.importorskip("lindelint")
+    from elastnetmt import dynamics
+
+    model = prepared_181l_model
+    rebuild, parents = dynamics._LocalModes.at_coordinates, []
+
+    def observe(spectrum, reassembly, xyz):
+        parents.append(xyz.copy())
+        return rebuild(spectrum, reassembly, xyz)
+
+    monkeypatch.setattr(dynamics._LocalModes, "at_coordinates", observe)
+    result = enm.sample_conformations(
+        model,
+        mode_indices=[0, 2],
+        relative_coefficients=[[1, -0.5]],
+        amplitude="0.2 angstrom",
+        generations=2,
+        max_parents=1,
+        clustering="average",
+        dynamics_steps=4,
+        minimization_iterations=5,
+        interpolation_scope="component",
+        seed=11,
+    )
+    xyz = _coordinates(result.molecular_system)
+    assert xyz.shape == (3, 2612, 3)
+    np.testing.assert_array_equal(result.parents, [-1, 0, 1])
+    np.testing.assert_array_equal(
+        parents[1], xyz[1, result.parameters["node_indices_on_output"]]
+    )
+    assert np.linalg.norm(parents[1] - parents[0]) > 0
+    archive = tmp_path / "thermal-ensemble.npz"
+    result.save(archive)
+    with puw.context(standard_units=["angstroms", "ps", "radians", "kJ/mol"]):
+        reopened = enm.SampledConformations.load(archive)
+    records = reopened.parameters["dynamics"]["records"]
+    assert [row["velocity_seed"] for row in records] == [13, 15]
+    assert reopened.attribution == result.attribution
+    assert "doi:10.1093/bioinformatics/btab496" in {
+        item["id"] for item in reopened.attribution["references"]
+    }
+
+
 def _coordinates(system):
     return puw.get_value(msm.get(system, coordinates=True), to_unit="nm")
 
@@ -86,6 +186,352 @@ def test_analytic_restraint_centers_can_move_on_one_context():
     )
     np.testing.assert_allclose(released, origin, atol=1e-9)
     assert released_bias == 0.0
+
+
+def test_adaptive_refinement_in_quadratic_wells_uses_saved_cartesian_centers():
+    openmm = pytest.importorskip("openmm")
+    xyz = np.array([[0, 0, 0], [0.31, 0, 0], [0, 0.36, 0], [0.03, 0.05, 0.41]])
+    source = msm.convert(puw.quantity(xyz[None], "nm"), to_form="molsysmt.MolSys")
+    target = msm.structure.translate(
+        source,
+        translation=puw.quantity(
+            [[[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0.12]]], "nm"
+        ),
+    )
+    model = enm.AnisotropicNetworkModel(
+        source, selection="all", cutoff="all", pbc=False
+    )
+    path = enm.adaptive_anm(
+        model,
+        target,
+        target_selection="all",
+        n_modes=6,
+        max_steps=1,
+        step_size="0.01 nm",
+        tolerance="0.001 nm",
+    )
+    assert path.reason == "maximum_steps"
+    assert len(path.structure_indices) == 2
+
+    reverse = np.arange(len(xyz))[::-1]
+    prepared = msm.permute_atoms(source, reverse)
+    wells = openmm.CustomExternalForce("500*((x-x0)^2+(y-y0)^2+(z-z0)^2)")
+    for name in ("x0", "y0", "z0"):
+        wells.addPerParticleParameter(name)
+    mechanics = openmm.System()
+    for index, center in enumerate(xyz[reverse]):
+        mechanics.addParticle(12)
+        wells.addParticle(index, center)
+    mechanics.addForce(wells)
+    result = enm.refine_mode_path(
+        path,
+        prepared,
+        atom_map=reverse,
+        openmm_system=mechanics,
+        restraint_strength="1000 kJ/mol/nm**2",
+        force_tolerance="1e-5 kJ/mol/nm",
+        refinement_platform="Reference",
+    )
+
+    centers = _coordinates(path.molecular_system)
+    expected = (xyz + centers) / 2
+    attained = _coordinates(result.molecular_system)[:, reverse]
+    np.testing.assert_allclose(attained, expected, atol=1e-9, rtol=0)
+    energy = 500 * np.sum((expected - centers) ** 2, axis=(1, 2))
+    np.testing.assert_allclose(
+        puw.get_value(result.force_field_energy, to_unit="kJ/mol"), energy, atol=1e-9
+    )
+    np.testing.assert_allclose(
+        puw.get_value(result.restraint_energy, to_unit="kJ/mol"), energy, atol=1e-9
+    )
+    np.testing.assert_array_equal(result.source_atom_indices, reverse)
+    np.testing.assert_array_equal(result.parent_structure_indices, [-1, 0])
+    assert result.converged.all()
+    assert result.realized_coefficients is None and result.off_subspace_rms is None
+
+
+@pytest.mark.parametrize("strategy", ["one_way", "alternating"])
+def test_reopened_adaptive_path_refines_with_lindelint_on_a_prepared_peptide(
+    tmp_path, strategy
+):
+    pytest.importorskip("openmm")
+    pytest.importorskip("lindelint")
+    prepared = _alanine_dipeptide()
+    xyz = _coordinates(prepared)
+    model = enm.AnisotropicNetworkModel(
+        prepared, selection='atom_type != "H"', cutoff="all", pbc=False
+    )
+    trajectory = enm.traverse_modes(
+        model,
+        0,
+        amplitude="0.2 angstrom",
+        steps_per_direction=1,
+        direction="positive",
+        output_selection=None,
+    )
+    endpoint = msm.extract(trajectory.molecular_system, structure_indices=1)
+    with enm.attribution():
+        adaptive = enm.adaptive_anm(
+            model,
+            endpoint,
+            strategy=strategy,
+            n_modes="all" if strategy == "alternating" else 6,
+            step_size="0.07 angstrom",
+            max_steps=20 if strategy == "alternating" else 4,
+            tolerance="0.01 angstrom",
+        )
+    assert len(adaptive.structure_indices) > 1
+    if strategy == "alternating":
+        assert adaptive.converged
+        assert puw.get_value(adaptive.join_rmsd, to_unit="angstrom") <= 0.01
+        assert {
+            side
+            for side, outcome in adaptive.parameters["branch_attempts"]
+            if outcome == "accepted"
+        } == {0, 1}
+        partial = enm.adaptive_anm(
+            model,
+            endpoint,
+            strategy=strategy,
+            max_steps=1,
+            step_size="0.07 angstrom",
+            tolerance="0.01 angstrom",
+        )
+        assert partial.reason == "maximum_steps"
+        with pytest.raises(enm.ArgumentError, match="branches have met"):
+            enm.refine_mode_path(partial, restraint_strength="50 kJ/mol/angstrom**2")
+    targets = tmp_path / "adaptive.npz"
+    adaptive.save(targets)
+
+    reverse = np.arange(xyz.shape[1])[::-1]
+    permuted = msm.permute_atoms(prepared, reverse)
+    mapping = reverse[adaptive.source_atoms]
+    archive = tmp_path / "adaptive-refined.npz"
+    with (
+        puw.context(standard_units=["angstroms", "ps", "radians", "kJ/mol"]),
+        enm.attribution(),
+    ):
+        restored = enm.ConformationalPath.load(targets)
+        result = enm.refine_mode_path(
+            restored,
+            permuted,
+            atom_map=mapping,
+            restraint_strength="50 kJ/mol/angstrom**2",
+            initialization="lindelint",
+            refinement_platform="Reference",
+        )
+        result.save(archive)
+
+    reopened = enm.RefinedModePath.load(archive)
+    assert isinstance(reopened.targets, enm.ConformationalPath)
+    assert reopened.targets.join_structure_index == adaptive.join_structure_index
+    assert reopened.targets.attribution == adaptive.attribution
+    assert reopened.attribution == result.attribution
+    assert reopened.parameters["interpolation_engine"] == "vectorized"
+    assert reopened.realized_coefficients is None and reopened.off_subspace_rms is None
+    assert reopened.converged.all()
+    np.testing.assert_array_equal(
+        reopened.structure_indices, adaptive.structure_indices
+    )
+    np.testing.assert_array_equal(reopened.node_indices_on_output, mapping)
+    np.testing.assert_array_equal(
+        reopened.source_atom_indices[mapping], adaptive.source_atoms
+    )
+    np.testing.assert_array_equal(
+        reopened.parent_structure_indices, adaptive.structure_indices - 1
+    )
+    np.testing.assert_array_equal(_coordinates(prepared), xyz)
+    np.testing.assert_allclose(
+        _coordinates(reopened.molecular_system),
+        _coordinates(result.molecular_system),
+        atol=1e-13,
+        rtol=0,
+    )
+    targets_nm = _coordinates(reopened.targets.molecular_system)
+    np.testing.assert_allclose(
+        targets_nm, _coordinates(adaptive.molecular_system), atol=1e-13, rtol=0
+    )
+    deviations = _coordinates(reopened.molecular_system)[:, mapping] - targets_nm
+    distances = np.sum(deviations * deviations, axis=(1, 2))
+    np.testing.assert_allclose(
+        puw.get_value(reopened.target_rms_error, to_unit="nm"),
+        np.sqrt(distances / len(mapping)),
+        atol=1e-13,
+    )
+    np.testing.assert_allclose(
+        puw.get_value(reopened.restraint_energy, to_unit="kJ/mol"),
+        2500 * distances,
+        atol=1e-9,
+    )
+    assert any(
+        item["id"].startswith("software:lindelint:")
+        for item in reopened.attribution["references"]
+    )
+
+    with pytest.raises(enm.ArgumentError, match="complete prepared system"):
+        enm.refine_mode_path(restored, restraint_strength="50 kJ/mol/angstrom**2")
+    with pytest.raises(enm.ArgumentError, match="covers every modeled node"):
+        enm.refine_mode_path(
+            restored,
+            permuted,
+            atom_map=np.full(len(mapping), -1),
+            restraint_strength="50 kJ/mol/angstrom**2",
+        )
+
+
+def test_reopened_adaptive_refinement_drives_and_seeds_windows(tmp_path):
+    pytest.importorskip("openmm")
+    pytest.importorskip("lindelint")
+    prepared = _alanine_dipeptide()
+    atoms = np.arange(msm.get(prepared, n_atoms=True))[::-1]
+    model = enm.AnisotropicNetworkModel(
+        prepared, selection='atom_type != "H"', cutoff="all", pbc=False
+    )
+    displacement = enm.traverse_modes(
+        model,
+        [0, 2],
+        weights=[1, -0.5],
+        amplitude="0.3 angstrom",
+        steps_per_direction=1,
+        direction="positive",
+        output_selection=None,
+    )
+    endpoint = msm.extract(displacement.molecular_system, structure_indices=1)
+    with enm.attribution():
+        path = enm.adaptive_anm(
+            model,
+            endpoint,
+            n_modes=6,
+            step_size="0.07 angstrom",
+            max_steps=4,
+            tolerance="0.01 angstrom",
+        )
+        refined = enm.refine_mode_path(
+            path,
+            msm.permute_atoms(prepared, atoms),
+            atom_map=atoms[path.source_atoms],
+            restraint_strength="50 kJ/mol/angstrom**2",
+            initialization="lindelint",
+            refinement_platform="Reference",
+        )
+    refinement = tmp_path / "adaptive-refined.npz"
+    refined.save(refinement)
+    refined = enm.RefinedModePath.load(refinement)
+    knots = _coordinates(refined.targets.molecular_system)
+    assert len(knots) == 5
+    midpoint = 0.5 * (knots[0] + knots[-1])
+    assert np.linalg.norm(knots[2] - midpoint) > 1e-5
+    assert refined.converged.all()
+
+    options = dict(
+        steps_per_interval=7,
+        steps_per_update=4,
+        hold_steps=3,
+        release_steps=3,
+        seed=17,
+        platform="Reference",
+    )
+    for reverse in (False, True):
+        expected = knots[::-1] if reverse else knots
+        with enm.attribution():
+            guided = enm.drive_mode_path(refined, reverse=reverse, **options)
+        np.testing.assert_array_equal(
+            guided.integration_steps, [0, 4, 7, 11, 14, 18, 21, 25, 28, 31, 34]
+        )
+        np.testing.assert_array_equal(guided.stages[-2:], ["hold", "release"])
+        centers = puw.get_value(guided.target_coordinates, to_unit="nm")
+        np.testing.assert_array_equal(centers[:9:2], expected)
+        np.testing.assert_allclose(
+            centers[1:9:2], expected[:-1] + 4 / 7 * np.diff(expected, axis=0)
+        )
+        np.testing.assert_array_equal(centers[-2:], expected[[-1, -1]])
+        xyz = _coordinates(guided.molecular_system)
+        start = -1 if reverse else 0
+        np.testing.assert_array_equal(
+            xyz[0], _coordinates(refined.molecular_system)[start]
+        )
+        squared_distance = np.sum(
+            (xyz[:, guided.node_indices_on_output] - centers) ** 2, axis=(1, 2)
+        )
+        np.testing.assert_allclose(
+            puw.get_value(guided.target_rms_error, to_unit="nm"),
+            np.sqrt(squared_distance / len(path.source_atoms)),
+        )
+        bias = puw.get_value(guided.restraint_energy, to_unit="kJ/mol")
+        np.testing.assert_allclose(bias[:-1], 2500 * squared_distance[:-1])
+        assert bias[-1] == 0.0
+
+        archive = tmp_path / f"adaptive-guided-{reverse}.npz"
+        guided.save(archive)
+        with puw.context(standard_units=["angstroms", "ps", "radians", "kJ/mol"]):
+            loaded = enm.GuidedModePath.load(archive)
+        np.testing.assert_allclose(
+            puw.get_value(loaded.target_coordinates, to_unit="nm"), centers
+        )
+        assert loaded.coefficients is None and loaded.realized_coefficients is None
+        assert loaded.attribution == guided.attribution
+        assert loaded.targets.attribution == path.attribution
+        assert loaded.parameters["source_refinement_attribution"] == refined.attribution
+        np.testing.assert_array_equal(
+            loaded.source_atom_indices, refined.source_atom_indices
+        )
+
+    windows = [0, 2, 4]
+    with enm.attribution():
+        umbrella = enm.sample_umbrella(
+            refined,
+            window_structure_indices=windows,
+            equilibration_steps=2,
+            production_steps=6,
+            sample_stride=2,
+            seed=23,
+            platform="Reference",
+        )
+    np.testing.assert_array_equal(umbrella.sample_counts, [3, 3, 3])
+    archive = tmp_path / "adaptive-umbrella.npz"
+    umbrella.save(archive)
+    with puw.context(standard_units=["angstroms", "ps", "radians", "kJ/mol"]):
+        loaded = enm.UmbrellaSamples.load(archive)
+    np.testing.assert_array_equal(loaded.window_structure_indices, windows)
+    np.testing.assert_array_equal(
+        loaded.source_atom_indices, refined.source_atom_indices
+    )
+    centers = puw.get_value(loaded.centers, to_unit="nm")
+    assert np.all(np.diff(centers) > 0)
+    first = msm.extract(refined.targets.molecular_system, structure_indices=0)
+    last = msm.extract(refined.targets.molecular_system, structure_indices=4)
+    sampled = msm.native.Structures(
+        coordinates=puw.quantity(
+            _coordinates(loaded.molecular_system)[:, loaded.node_indices_on_output],
+            "nm",
+        )
+    )
+    distances = [
+        puw.get_value(
+            msm.structure.get_least_rmsd(
+                sampled,
+                selection="all",
+                reference_molecular_system=reference,
+                reference_selection="all",
+                reference_structure_index=0,
+                parallel=False,
+            ),
+            to_unit="nm",
+        )
+        for reference in (first, last)
+    ]
+    cv = (distances[0] ** 2 - distances[1] ** 2) / (4 * centers[-1])
+    np.testing.assert_allclose(
+        puw.get_value(loaded.reaction_coordinate, to_unit="nm"), cv, atol=1e-12
+    )
+    np.testing.assert_allclose(
+        puw.get_value(loaded.bias_energies, to_unit="kJ/mol"),
+        2500 * (cv[None, :] - centers[:, None]) ** 2,
+    )
+    np.testing.assert_allclose(loaded.reduced_potentials, umbrella.reduced_potentials)
+    assert loaded.attribution == umbrella.attribution
+    assert loaded.targets.attribution == path.attribution
+    assert loaded.parameters["source_refinement_attribution"] == refined.attribution
 
 
 def test_refined_path_uses_explicit_mapping_and_reports_force_convergence(tmp_path):

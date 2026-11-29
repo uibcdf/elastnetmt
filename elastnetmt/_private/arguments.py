@@ -180,6 +180,16 @@ def digest_direction(direction):
     return direction
 
 
+def digest_strategy(strategy):
+    if not isinstance(strategy, str) or strategy not in (
+        "one_way",
+        "alternating",
+        "both_ways",
+    ):
+        invalid("strategy", "one_way, alternating or both_ways")
+    return strategy
+
+
 def mechanical_quantity(value, name, unit, *, allow_zero=False):
     try:
         magnitude = np.asarray(puw.get_value(puw.ensure_quantity(value), to_unit=unit))
@@ -375,6 +385,8 @@ ARGUMENT_DIGESTERS = {
     "other_nodes": lambda value: node_axis(value, "other_nodes"),
     "target": molecular_system,
     "target_selection": lambda value: node_axis(value, "target_selection"),
+    "target_structure_index": lambda value: integer(value, "target_structure_index"),
+    "strategy": digest_strategy,
     "step_size": lambda value: length(value, "step_size"),
     "tolerance": lambda value: length(value, "tolerance"),
     "cluster_radius": lambda value: length(value, "cluster_radius"),
@@ -446,6 +458,11 @@ ARGUMENT_DIGESTERS = {
     "samples": lambda value: value,
     "prepared_system": lambda value: value,
     "initialization": digest_initialization,
+    "independent": lambda value: boolean(value, "independent"),
+    "dynamics_steps": lambda value: integer(value, "dynamics_steps"),
+    "minimization_iterations": lambda value: integer(
+        value, "minimization_iterations", 1
+    ),
     "restraint_strength": lambda value: (
         mechanical_quantity(
             value, "restraint_strength", "kJ/mol/nm**2", allow_zero=True

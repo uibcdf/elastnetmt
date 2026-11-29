@@ -49,6 +49,7 @@ def write_snapshot_archive(path, molecular_system, metadata, **arrays):
 
 def read_snapshot_archive(path, schema, array_names, *, unit=None):
     """Read a versioned snapshot archive with its detached attribution."""
+    schemas = (schema,) if isinstance(schema, str) else schema
     with np.load(path, allow_pickle=False) as archive:
         if set(archive.files) != {"metadata", "h5msm", *array_names}:
             invalid("path", f"the fields of {schema}")
@@ -61,7 +62,7 @@ def read_snapshot_archive(path, schema, array_names, *, unit=None):
             invalid("path", f"JSON metadata for {schema}")
         if (
             not isinstance(metadata, dict)
-            or metadata.get("schema") != schema
+            or metadata.get("schema") not in schemas
             or (unit is not None and metadata.get("unit") != unit)
             or not all(
                 isinstance(metadata.get(key), dict)
@@ -92,6 +93,14 @@ def _chemical_states(molecular_system, count):
     return [
         int(state) if isinstance(state, (int, np.integer)) else None for state in states
     ]
+
+
+def compose_atom_maps(atom_maps):
+    """Use MolSysMT's public map composer across the namespace move."""
+    compose = getattr(msm.element.atom, "compose_atom_maps", None)
+    if compose is None:
+        compose = msm.compose_atom_maps
+    return compose(atom_maps)
 
 
 def atom_axis(raw, size, *, allow_empty=False):

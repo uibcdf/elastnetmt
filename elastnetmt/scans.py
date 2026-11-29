@@ -10,6 +10,7 @@ from argdigest import arg_digest
 from smonitor import signal
 
 from ._ackredit import record
+from ._private.archive import compose_atom_maps
 from ._private.arguments import invalid
 from ._private.contacts import get_contacts
 from ._private.engines import build_edge_operator, diagonalize_rust
@@ -689,7 +690,7 @@ def _rotamer_nodes(model, candidate, atom_map):
             )
         return None
 
-    mapping = msm.compose_atom_maps([atom_map])
+    mapping = compose_atom_maps([atom_map])
     if mapping["n_source_atoms"] != msm.get(
         model.molecular_system, n_atoms=True
     ) or mapping["n_output_atoms"] != msm.get(candidate.molecular_system, n_atoms=True):

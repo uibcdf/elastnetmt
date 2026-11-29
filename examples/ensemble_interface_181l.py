@@ -52,9 +52,11 @@ def _finish_report(output, report, attribution):
 
 
 def _atom_map(n_atoms, output_to_source):
+    from elastnetmt._private.archive import compose_atom_maps
+
     inverse = np.full(n_atoms, -1, dtype=int)
     inverse[output_to_source] = np.arange(len(output_to_source))
-    return msm.compose_atom_maps(
+    return compose_atom_maps(
         [
             {
                 "schema": "molsysmt.atom_map@1",

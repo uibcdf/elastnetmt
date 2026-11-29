@@ -1,4 +1,4 @@
-"""Dynamics guided by a prescribed elastic-network path."""
+"""Dynamics guided by prescribed and adaptive elastic-network paths."""
 
 from copy import deepcopy
 from dataclasses import dataclass
@@ -13,6 +13,7 @@ from smonitor import signal
 from ._ackredit import record
 from ._private.arguments import invalid, mechanical_quantity
 from ._pyunitwizard import puw
+from .dynamics import ConformationalPath
 from .refinement import (
     RefinedModePath,
     _attach_restraint,
@@ -24,35 +25,45 @@ from .sampling import (
     ModeSamples,
     _chemical_states,
     _coordinates_nm,
+    _path_target_coordinates,
     _read_mapped_path,
     _source_atom_indices,
+    _target_atom_axes,
     _target_coordinates,
     _write_mapped_path,
 )
 
 _SCHEMA = "elastnetmt.guided_mode_path@1"
+_CARTESIAN_SCHEMA = "elastnetmt.guided_cartesian_path@1"
 _AXES = ("atom_map", "integration_steps", "stages")
-_UNITS = {
-    "coefficients": "nm",
-    "realized_coefficients": "nm",
+_CARTESIAN_UNITS = {
     "target_rms_error": "nm",
     "force_field_energy": "kJ/mol",
     "restraint_energy": "kJ/mol",
     "kinetic_energy": "kJ/mol",
 }
+_UNITS = {**_CARTESIAN_UNITS, "coefficients": "nm", "realized_coefficients": "nm"}
+_SCHEMAS = {
+    _SCHEMA: (_UNITS, ModeSamples),
+    _CARTESIAN_SCHEMA: (_CARTESIAN_UNITS, ConformationalPath),
+}
 
 
 @dataclass(frozen=True)
 class GuidedModePath:
-    """Timed MolSysMT structures, instantaneous restraint targets and diagnostics."""
+    """Timed MolSysMT structures, instantaneous restraint targets and diagnostics.
+
+    The coefficient fields describe prescribed fixed-basis traversals. They
+    are None for adaptive paths, which report Cartesian errors to their centers.
+    """
 
     molecular_system: object
-    targets: ModeSamples
+    targets: ModeSamples | ConformationalPath
     atom_map: np.ndarray
     integration_steps: np.ndarray
     stages: np.ndarray
-    coefficients: object
-    realized_coefficients: object
+    coefficients: object | None
+    realized_coefficients: object | None
     target_rms_error: object
     force_field_energy: object
     restraint_energy: object
@@ -72,7 +83,8 @@ class GuidedModePath:
 
     @property
     def node_indices_on_output(self):
-        return self.atom_map[self.targets.node_indices_on_output]
+        _, nodes = _target_atom_axes(self.targets)
+        return self.atom_map[nodes]
 
     @property
     def source_atom_indices(self):
@@ -86,26 +98,37 @@ class GuidedModePath:
     @property
     def target_coordinates(self):
         """Cartesian restraint centers in the declared node and structure order."""
+        if isinstance(self.targets, ConformationalPath):
+            centers = _adaptive_schedule(
+                self.targets, self.parameters, self.integration_steps, self.stages
+            )
+            return puw.quantity(centers, "nm")
         coefficients = puw.get_value(self.coefficients, to_unit="nm")
         return puw.quantity(_target_coordinates(self.targets, coefficients), "nm")
 
     def save(self, path):
-        """Save the native structures, schedule, mode basis and measurements."""
+        """Save the native structures, interpolation schedule and measurements."""
+        schema = (
+            _CARTESIAN_SCHEMA
+            if isinstance(self.targets, ConformationalPath)
+            else _SCHEMA
+        )
+        units, _ = _SCHEMAS[schema]
         arrays = {name: getattr(self, name) for name in _AXES}
         arrays.update(
             {
                 name: puw.get_value(getattr(self, name), to_unit=unit)
-                for name, unit in _UNITS.items()
+                for name, unit in units.items()
             }
         )
         _check_result(self.molecular_system, self.targets, arrays, self.parameters)
-        _write_mapped_path(path, self, _SCHEMA, _UNITS, arrays)
+        _write_mapped_path(path, self, schema, units, arrays)
 
     @classmethod
     def load(cls, path):
         """Reopen a guided path without invoking OpenMM."""
         molecular_system, targets, arrays, metadata = _read_mapped_path(
-            path, _SCHEMA, _AXES, _UNITS
+            path, _AXES, _SCHEMAS
         )
         _check_result(molecular_system, targets, arrays, metadata["parameters"])
         return cls(
@@ -114,7 +137,10 @@ class GuidedModePath:
             parameters=metadata["parameters"],
             attribution=metadata["attribution"],
             **{name: arrays[name] for name in _AXES},
-            **{name: puw.quantity(arrays[name], unit) for name, unit in _UNITS.items()},
+            **{
+                name: puw.quantity(arrays[name], unit) if name in arrays else None
+                for name, unit in _UNITS.items()
+            },
         )
 
 
@@ -138,7 +164,7 @@ def _check_result(system, targets, arrays, parameters):
         or not np.isfinite(xyz).all()
     ):
         invalid("path", "finite guided structures on an ordered integration step axis")
-    _mapped_atoms(targets, arrays["atom_map"], xyz.shape[1])
+    mapping = _mapped_atoms(targets, arrays["atom_map"], xyz.shape[1])
     step = parameters.get("time_step")
     if (
         not isinstance(step, dict)
@@ -167,7 +193,8 @@ def _check_result(system, targets, arrays, parameters):
         invalid(
             "path", "timed structures with velocities and the recorded chemical state"
         )
-    for name in _UNITS:
+    adaptive = isinstance(targets, ConformationalPath)
+    for name in _CARTESIAN_UNITS if adaptive else _UNITS:
         values = arrays[name]
         shape = (
             (len(steps), len(targets.mode_indices))
@@ -180,6 +207,30 @@ def _check_result(system, targets, arrays, parameters):
             or not np.isfinite(values).all()
         ):
             invalid("path", "finite guided measurements on the structure and mode axes")
+    if adaptive:
+        centers = _adaptive_schedule(targets, parameters, steps, stages)
+        squared_distance = np.sum((xyz[:, mapping] - centers) ** 2, axis=(1, 2))
+        strength = parameters.get("restraint_strength")
+        if (
+            not isinstance(strength, dict)
+            or strength.get("unit") != "kJ/mol/nm**2"
+            or type(strength.get("value")) not in (int, float)
+            or not 0 <= strength["value"] < float("inf")
+        ):
+            invalid("path", "a nonnegative guided restraint strength in kJ/mol/nm**2")
+        bias = np.where(
+            stages == "release", 0.0, 0.5 * strength["value"] * squared_distance
+        )
+        if not np.allclose(
+            arrays["target_rms_error"],
+            np.sqrt(squared_distance / len(mapping)),
+            rtol=1e-10,
+            atol=1e-12,
+        ) or not np.allclose(arrays["restraint_energy"], bias, rtol=1e-7, atol=1e-8):
+            invalid(
+                "path",
+                "guided errors and restraint energies consistent with the Cartesian centers",
+            )
 
 
 def _intervals(length, stride):
@@ -202,6 +253,52 @@ def _schedule(knots, steps, stride, hold, release):
     for stage, length in (("hold", hold), ("release", release)):
         for count, _ in _intervals(length, stride):
             yield count, stage, knots[-1]
+
+
+def _schedule_size(intervals, steps, stride, hold, release):
+    return 1 + sum(
+        repetitions * ((length + stride - 1) // stride)
+        for repetitions, length in ((intervals, steps), (1, hold), (1, release))
+    )
+
+
+def _adaptive_schedule(targets, parameters, steps, stages):
+    knots = _path_target_coordinates(targets)
+    reverse = parameters.get("reverse")
+    interval, stride, hold, release = (
+        parameters.get(name)
+        for name in (
+            "steps_per_interval",
+            "steps_per_update",
+            "hold_steps",
+            "release_steps",
+        )
+    )
+    if (
+        type(reverse) is not bool
+        or any(type(value) is not int for value in (interval, stride, hold, release))
+        or min(interval, stride) < 1
+        or min(hold, release) < 0
+        or _schedule_size(len(knots) - 1, interval, stride, hold, release) != len(steps)
+        or (len(knots) - 1) * interval + hold + release != int(steps[-1])
+        or parameters.get("source_structure_index")
+        != (len(knots) - 1 if reverse else 0)
+    ):
+        invalid(
+            "path",
+            "a guided schedule consistent with the adaptive path and its time axis",
+        )
+    increments, expected_stages, centers = zip(
+        *_schedule(knots[::-1] if reverse else knots, interval, stride, hold, release),
+        strict=True,
+    )
+    if not np.array_equal(
+        steps, np.cumsum(increments, dtype=np.int64)
+    ) or not np.array_equal(stages, expected_stages):
+        invalid(
+            "path", "the integration increments and stages of the adaptive schedule"
+        )
+    return np.asarray(centers)
 
 
 def _model_for_path(template, refined_path, supplied):
@@ -277,6 +374,10 @@ def drive_mode_path(
     for the next block of steps. The centers and measured coordinates of
     each saved structure refer to the end of that block.
 
+    For adaptive ANM, the knots are the saved Cartesian node coordinates
+    of the geometric path. For fixed-basis traversals, the schedule instead
+    interpolates coefficients before reconstructing the restraint centers.
+
     Optionally hold the terminal centers, then release the bias and continue
     from the same coordinates and velocities. Each phase has a declared
     integer number of integration steps. Repeatability is local to the engine
@@ -295,17 +396,15 @@ def drive_mode_path(
     if restraint_strength is None:
         restraint_strength = parameters["restraint_strength"]["value"]
     targets = refined_path.targets
-    knots = targets.coefficients_nm[::-1] if reverse else targets.coefficients_nm
+    adaptive = isinstance(targets, ConformationalPath)
+    knots = _path_target_coordinates(targets) if adaptive else targets.coefficients_nm
+    if reverse:
+        knots = knots[::-1]
     start_index = len(knots) - 1 if reverse else 0
     if not refined_path.converged[start_index]:
         invalid("refined_path", "a converged starting endpoint")
-    n_structures = 1 + sum(
-        repetitions * ((length + steps_per_update - 1) // steps_per_update)
-        for repetitions, length in (
-            (len(knots) - 1, steps_per_interval),
-            (1, hold_steps),
-            (1, release_steps),
-        )
+    n_structures = _schedule_size(
+        len(knots) - 1, steps_per_interval, steps_per_update, hold_steps, release_steps
     )
     if n_structures > max_structures:
         invalid(
@@ -323,18 +422,16 @@ def drive_mode_path(
             "steps_per_update",
             "integration blocks and equilibration fitting an OpenMM step count",
         )
-    increments, stages, coefficients = zip(
+    increments, stages, scheduled = zip(
         *_schedule(
             knots, steps_per_interval, steps_per_update, hold_steps, release_steps
         ),
         strict=True,
     )
     steps = np.cumsum(increments, dtype=np.int64)
-    coefficients = np.asarray(coefficients)
+    scheduled = np.asarray(scheduled)
     nodes = refined_path.node_indices_on_output
-    anchors = targets.reference_coordinates_nm[targets.node_indices_on_output]
-    basis = targets.mode_directions.reshape(len(targets.mode_indices), -1)
-    centers = _target_coordinates(targets, coefficients)
+    centers = scheduled if adaptive else _target_coordinates(targets, scheduled)
     if not np.isfinite(centers).all() or not np.isfinite(steps * time_step).all():
         invalid("refined_path", "finite restraint centers and integration times")
 
@@ -390,14 +487,21 @@ def drive_mode_path(
             velocities=puw.quantity(velocities, "nm/ps"),
             time=puw.quantity(steps * time_step, "ps"),
         ),
+        in_place=True,
     )
     if _chemical_states(system, n_structures) != [state] * n_structures:
         msm.set(system, structure_chemical_state_index=[state] * n_structures)
     node_coordinates = _coordinates_nm(system)[:, nodes]
-    moved = (node_coordinates - anchors).reshape(n_structures, -1)
-    fit, _, rank, _ = np.linalg.lstsq(basis.T, moved.T, rcond=None)
-    if rank != len(basis):
-        invalid("refined_path", "independent directions on the guided nodes")
+    coefficients, realized = None, None
+    if not adaptive:
+        anchors = targets.reference_coordinates_nm[targets.node_indices_on_output]
+        basis = targets.mode_directions.reshape(len(targets.mode_indices), -1)
+        moved = (node_coordinates - anchors).reshape(n_structures, -1)
+        fit, _, rank, _ = np.linalg.lstsq(basis.T, moved.T, rcond=None)
+        if rank != len(basis):
+            invalid("refined_path", "independent directions on the guided nodes")
+        coefficients = puw.quantity(scheduled, "nm")
+        realized = puw.quantity(fit.T, "nm")
     gap = (node_coordinates - centers).reshape(n_structures, -1)
     rms = np.linalg.norm(gap, axis=1) / np.sqrt(len(nodes))
     force_field, bias, kinetic = energies.T
@@ -415,14 +519,15 @@ def drive_mode_path(
         refined_path.atom_map,
         steps,
         np.asarray(stages),
-        puw.quantity(coefficients, "nm"),
-        puw.quantity(fit.T, "nm"),
+        coefficients,
+        realized,
         puw.quantity(rms, "nm"),
         puw.quantity(force_field, "kJ/mol"),
         puw.quantity(bias, "kJ/mol"),
         puw.quantity(kinetic, "kJ/mol"),
         parameters={
             "source_refinement": deepcopy(parameters),
+            "source_refinement_attribution": deepcopy(refined_path.attribution),
             "source_structure_index": start_index,
             "chemical_state_index": state,
             "platform": context.getPlatform().getName(),

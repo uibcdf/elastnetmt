@@ -1,5 +1,6 @@
 """Analytic, independently assembled controls for the public numerical API."""
 
+import json
 from itertools import combinations
 from pathlib import Path
 from types import SimpleNamespace
@@ -8,10 +9,13 @@ import molsysmt as msm
 import numpy as np
 import pytest
 from molsysmt.native import MolSys, Structures
+from pyunitwizard.record import QuantityRecord, RecordError
+from scipy.spatial.distance import pdist
 
 from elastnetmt import (
     AnisotropicNetworkModel,
     ArgumentError,
+    ConformationalPath,
     DegenerateNetworkError,
     GaussianNetworkModel,
     GeneralizedAnisotropicNetworkModel,
@@ -1193,6 +1197,150 @@ def test_adaptive_path_and_seeded_sampling_preserve_the_full_node_axis():
     )
 
 
+@pytest.mark.parametrize(
+    ("max_steps", "reason"), [(1, "maximum_steps"), (30, "converged")]
+)
+def test_adaptive_path_archive_preserves_molecular_axes_and_rmsd(
+    tmp_path, max_steps, reason
+):
+    from elastnetmt import adaptive_anm
+
+    xyz = tetrahedron()
+    source_xyz = np.vstack([xyz, [0.1, 0.1, 0.1]])
+    source = system(source_xyz)
+    msm.append_structures(
+        source, puw.quantity([source_xyz + 0.25], "nm"), in_place=True
+    )
+    model = AnisotropicNetworkModel(
+        source, selection="atom_index < 4", structure_index=1, cutoff="all", pbc=False
+    )
+    target_xyz = xyz.copy()
+    target_xyz[3, 2] += 0.065
+    target = system(np.vstack([[1, 1, 1], xyz]))
+    msm.append_structures(
+        target, puw.quantity([np.vstack([[1, 1, 1], target_xyz])], "nm"), in_place=True
+    )
+    result = adaptive_anm(
+        model,
+        target,
+        target_selection=[1, 2, 3, 4],
+        target_structure_index=1,
+        n_modes=6,
+        step_size=".015 nm",
+        tolerance=".002 nm",
+        max_steps=max_steps,
+    )
+    archive = tmp_path / "adaptive-path.npz"
+    with puw.context(standard_units=["angstroms", "ps", "radians", "kJ/mol"]):
+        result.save(archive)
+        restored = ConformationalPath.load(archive)
+    assert restored.reason == result.reason == reason
+    assert restored.converged == (reason == "converged")
+    assert restored.parameters == result.parameters
+    assert restored.attribution == result.attribution
+    assert restored.parameters["source_structure_index"] == 1
+    assert restored.parameters["target_structure_index"] == 1
+    np.testing.assert_array_equal(restored.source_atoms, [0, 1, 2, 3])
+    np.testing.assert_array_equal(restored.target_atoms, [1, 2, 3, 4])
+    np.testing.assert_array_equal(restored.structure_indices, result.structure_indices)
+
+    path_xyz = puw.get_value(
+        msm.get(restored.molecular_system, coordinates=True), to_unit="nm"
+    )
+    aligned = puw.get_value(restored.aligned_target_coordinates, to_unit="nm")
+    rmsd = puw.get_value(restored.rmsd_to_target, to_unit="nm")
+    np.testing.assert_allclose(
+        path_xyz,
+        puw.get_value(msm.get(result.molecular_system, coordinates=True), to_unit="nm"),
+        atol=1e-14,
+    )
+    np.testing.assert_allclose(
+        rmsd, np.sqrt(np.mean(np.sum((path_xyz - aligned) ** 2, axis=-1), axis=1))
+    )
+    with pytest.raises(FileExistsError):
+        result.save(archive)
+
+    if not restored.converged:
+        return
+    with np.load(archive, allow_pickle=False) as file:
+        arrays = dict(file)
+    data = json.loads(arrays.pop("metadata").item())
+    field = "conformational_path.rmsd_to_target"
+    bad = tmp_path / "tampered.npz"
+    data["rmsd_to_target"] = QuantityRecord.from_quantity(
+        puw.quantity(rmsd + 0.01, "nm"), field=field, unit="nm"
+    ).to_dict()
+    np.savez(bad, metadata=json.dumps(data), **arrays)
+    with pytest.raises(ArgumentError, match="consistent with the coordinates"):
+        ConformationalPath.load(bad)
+    data["rmsd_to_target"] = QuantityRecord.from_quantity(
+        puw.quantity(rmsd, "ps"), field=field, unit="ps"
+    ).to_dict()
+    np.savez(bad, metadata=json.dumps(data), **arrays)
+    with pytest.raises(RecordError):
+        ConformationalPath.load(bad)
+
+
+@pytest.mark.parametrize(
+    ("strategy", "sides"),
+    [("alternating", [0, 1, 0, 1, 0, 1]), ("both_ways", [0, 0, 0, 1, 1, 1])],
+)
+def test_bidirectional_adaptive_paths_rebuild_both_branches(tmp_path, strategy, sides):
+    from elastnetmt import adaptive_anm
+
+    xyz = tetrahedron()
+    endpoint = xyz.copy()
+    endpoint[1, 0] += 0.14
+    endpoint[3, 2] += 0.10
+    # Explicit correspondence from nodes in the source to a reordered target.
+    target_order = [2, 0, 3, 1]
+    target_axis = np.argsort(target_order)
+    model = AnisotropicNetworkModel(system(xyz), selection="all", cutoff="all")
+    target = system(endpoint[target_order])
+    path = adaptive_anm(
+        model,
+        target,
+        strategy=strategy,
+        target_selection=target_axis,
+        max_steps=6,
+        n_modes=6,
+        step_size="0.005 nm",
+        tolerance="0.002 nm",
+    )
+    assert path.reason == "maximum_steps" and not path.converged
+    assert path.join_structure_index == 4
+    assert path.parameters["branch_attempts"] == [[side, "accepted"] for side in sides]
+    assert path.parameters["spectral_solves"] == 6
+
+    archive = tmp_path / "bidirectional.npz"
+    path.save(archive)
+    with puw.context(standard_units=["angstroms", "ps", "radians", "kJ/mol"]):
+        loaded = ConformationalPath.load(archive)
+    coords = puw.get_value(
+        msm.get(loaded.molecular_system, coordinates=True), to_unit="nm"
+    )
+    gaps = puw.get_value(loaded.rmsd_between_branches, to_unit="nm")
+    recorded_target = puw.get_value(loaded.aligned_target_coordinates, to_unit="nm")
+    np.testing.assert_array_equal(loaded.target_atoms, target_axis)
+    np.testing.assert_array_equal(coords[0], xyz)
+    np.testing.assert_array_equal(coords[-1], recorded_target)
+    np.testing.assert_allclose(pdist(recorded_target), pdist(endpoint), atol=1e-13)
+    assert np.all(np.diff(gaps) < 0)
+    assert puw.get_value(loaded.join_rmsd, to_unit="nm") > 0.005
+    assert loaded.attribution == path.attribution
+    assert {"doi:10.1371/journal.pcbi.1000360", "ref:prody:adaptive:cfbbacc6"} <= {
+        entry["id"] for entry in loaded.attribution["references"]
+    }
+    with np.load(archive, allow_pickle=False) as file:
+        arrays = dict(file)
+    metadata = json.loads(arrays.pop("metadata").item())
+    metadata["parameters"]["branch_attempts"][0][0] = 1
+    tampered = tmp_path / "branch-order.npz"
+    np.savez(tampered, metadata=json.dumps(metadata), **arrays)
+    with pytest.raises(ArgumentError, match="recorded order and outcomes"):
+        ConformationalPath.load(tampered)
+
+
 def test_sparse_conformational_workflows_on_181l(monkeypatch):
     from elastnetmt import adaptive_anm, sample_conformations
 
@@ -1316,7 +1464,7 @@ def test_conformational_reassembly_keeps_the_source_peptide_graph(
 
     source, selection = partial_peptide
     coordinates = msm.get(source, coordinates=True)
-    msm.append_structures(source, coordinates + puw.quantity("0.11 nm"))
+    msm.append_structures(source, coordinates + puw.quantity("0.11 nm"), in_place=True)
     model = AnisotropicNetworkModel(
         source,
         selection=selection,
