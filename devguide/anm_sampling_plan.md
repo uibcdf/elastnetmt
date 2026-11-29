@@ -8,6 +8,12 @@ route. The companion plan for reusable interpolation and Rust lives in
 `lindelint/devguide/interpolation_plan.md`. Adopt its prepared maps after the
 provider has qualified them. [LinDelInt #3](https://git.uibcdf.org/MolI/lindelint/issues/3)
 
+The active milestone delivers reusable sampling, reconstruction and analysis
+interfaces. The 181L cavity-opening and ensemble-screening research remains
+deferred, with its measurements and experimental inputs recorded below.
+Use small analytic controls and existing molecular examples to qualify the
+implementation. [Modernization priorities](modernization_plan.md#current-implementation-priority).
+
 ## Sampling interface and ownership
 
 Give users a sampling module for following a signed path, exploring an
@@ -439,6 +445,33 @@ spring units and the smallest principal cosine was `0.99999999999998`.
 The comparison covers the per-parent projection and clustering partition.
 [ProDy ClustRTB](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/clustenm.py#L1591)
 
+#### Short dynamics of cluster representatives
+
+`sample_conformations(dynamics_steps=...)` selects medoids or leaders from
+the proposals, independently minimizes the selected structures, and applies
+a bounded seeded Langevin interval. Its endpoints feed the next generation's
+local modes. The reference keeps its input geometry. The stage uses a single
+MolSysMT parameterized topology, with positions, velocities and RNG reset
+for each representative. Displacement reconstruction and cluster policy
+remain explicit. The archive records the assigned seeds, integration settings,
+last potential energy and minimization force RMS on the structure axis.
+
+ProDy ClustENMD similarly applies dynamics to selected structures before
+they become parents. ElastNetMT draws seeded thermal velocities directly and
+records a deterministic integration budget. MolSysMT constructs the context,
+assigns coordinates and minimizes it. A standalone provider operation for the
+remaining integration and observation is tracked in
+[MolSysMT #685](https://git.uibcdf.org/MolI/molsysmt/issues/685).
+
+The 181L control used the prepared 2,612-atom protein with 162 Cα nodes and
+an 8 Å cutoff. It proposed two signed mixtures of modes 0 and 2 per parent,
+kept one average-linkage representative per generation and ran 20 Langevin
+steps of 1 fs at 300 K. The AMBER14 vacuum calculations used OpenMM 8.6.1
+CPU with one thread. The two minimizations reached 11.36 and 11.46 kJ/mol/nm
+against a tolerance of 20 kJ/mol/nm. The second generation rebuilt its ENM
+on the first dynamics endpoint. The saved lineage was `[-1, 0, 1]` and the
+two velocity seeds were 33 and 35.
+
 ### Rebuild generalized, tensorial and implicit-membrane ANM
 
 `sample_conformations` and `adaptive_anm` now rebuild these models at each
@@ -556,6 +589,74 @@ run. Tests reopen RTB and mass-aware VSA results and reject a wrong parent,
 a duplicated atom index, an incompatible amplitude unit and a modified
 H5MSM payload.
 
+### Portable adaptive paths
+
+`adaptive_anm` selects the endpoint with `target_structure_index` and records
+the original source and target structure indices. `ConformationalPath.save`
+stores the ordered structures in a checksummed H5MSM 1.0 snapshot inside the
+NPZ archive. Both atom maps retain their input index spaces. The aligned
+target coordinates and per-structure RMSDs use sealed PyUnitWizard length
+records. The reader checks the axes, chemical state, observed step lengths,
+RMSDs against the saved target and consistency of the termination status.
+It reopens the result with its detached Ackredit bibliography.
+
+The local analytic controls cover both a converged path and one stopped by
+the step limit. The source and target each use structure 1 and different
+atom subsets. A fresh reader recovered the converged path and extracted its
+last structure under an angstrom policy with Ackredit unavailable. Tampering
+with the RMSD or replacing its length record with a time record is rejected.
+
+#### Bidirectional adaptive ANM
+
+`adaptive_anm` also supports `alternating` and `both_ways` strategies. The
+alternating strategy switches tips after each attempt and can retry a stalled
+tip after the other advances. The sequential strategy spends up to the
+first half of the total budget on the source branch before advancing the
+target branch. Each step projects onto the selected positive mode window,
+caps the Cartesian RMS displacement and requires the gap to decrease. Both
+branches are rebuilt under the source model on the MolSysMT-aligned atom axis.
+The join gap must satisfy both the requested tolerance and the step cap.
+An unfinished path retains both branches for inspection. Restrained refinement
+requires a converged join for bidirectional inputs.
+
+The version 2 archive stores the mapped endpoints, the first index of the
+reversed target branch, each attempted branch and its outcome, and the gap
+history as a PyUnitWizard length record. Branch numbers in `branch_attempts`
+are 0 for the source and 1 for the target. The loader replays the ordering,
+checks the computed gaps and step bounds, and validates the termination
+state. Version 1 archives remain readable. Ackredit records the paper and
+the ProDy scheduling reference. The fixed mode window and bounded Cartesian
+step define ElastNetMT's projection protocol.
+
+The comparison used the ten heavy atoms of alanine dipeptide, a 20 Å cutoff,
+a signed mixture of modes 0 and 2 at 0.2 Å nodal RMS, four positive modes,
+and a 0.025 Å gap tolerance. ElastNetMT used a 0.06 Å step cap and a shared
+40-attempt budget. ProDy 2.6.1 at `cfbbacc6` used its mode-overlap selection,
+a step fraction of 0.2 and up to 40 total solves. Replacing the ElastNetMT
+eigensolves with ProDy's ANM on the same geometries and applying the same
+ElastNetMT projection reproduced all structures within `1.25e-14 Å`.
+
+| Strategy | ElastNetMT gap (Å) | ElastNetMT solves | Largest heavy-atom bond change (Å) | ProDy gap (Å) | ProDy solves | Largest heavy-atom bond change (Å) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| One way | 0.03794 | 12 | 0.00864 | 0.04878 | 40 | 0.01051 |
+| Alternating | 0.04603 | 40 | 0.04644 | 0.05235 | 40 | 0.04241 |
+| Sequential | 0.03794 | 20 | 0.04157 | 0.04879 | 40 | 0.04159 |
+
+All six gaps exceeded the requested tolerance at this mode window. Bond
+changes are relative to the source and include the aligned target where the
+strategy stores it. A separate full-window peptide control converged at
+0.01 Å tolerance, reopened its joined archive, and refined its structures
+with LinDelInt and OpenMM using an independently reordered atom axis. All
+five refinements met their force tolerance, with target errors of 0.186 to
+0.196 Å. A fresh process read the one-way, unfinished bidirectional and
+converged bidirectional archives and the refined result with the optional
+engines and Ackredit unavailable.
+
+On 181L, the alternating dense and Rust sparse paths used the same five
+positive modes on 162 Cα nodes. Their largest coordinate difference was
+`8.28e-11 Å`. Both reached the six-attempt limit with a 0.107 Å join gap
+against the requested 0.008 Å tolerance.
+
 ### Local implementation of restrained refinement
 
 `refine_mode_path` accepts an ordered `traverse_modes` result and an optional
@@ -567,6 +668,43 @@ coefficients, the off-subspace residual and the initialization parent.
 Its NPZ archive embeds the mapped geometric targets, an H5MSM 1.0 snapshot
 of the refined path, units, settings and Ackredit attribution. Reloading
 uses MolSysMT without executing OpenMM.
+
+With `independent=True` each target starts from the same prepared reference
+using the chosen reconstruction. The zero-restraint, residue-extension
+route credits the ANMD paper and ProDy reference through Ackredit. The
+archive records the initialization policy and uses -1 for every parent
+index in this route. Modal amplitude is defined on the modeled nodes.
+
+The 181L comparison used the prepared 2,612-atom protein, 162 Cα nodes,
+an 8 Å cutoff and a signed mixture of modes 0 and 2 at 0.2 Å nodal RMS.
+ProDy 2.6.1 `extendModel(norm=False)` assigned the same displacements to
+all 2,600 atoms in anchored residues. The other 12 atoms were held at
+their reference positions during reconstruction and included in the
+minimization. The two displaced structures reproduced the coordinates
+and final energies of separate, unrestrained OpenMM minimizations from the
+same exact starts with the same AMBER14 model. All three structures reached
+the 20 kJ/mol/nm tolerance, with final force RMS from 9.17 to 11.19 kJ/mol/nm.
+
+The same entry point accepts an adaptive `ConformationalPath`. Its saved
+node coordinates define the Cartesian restraint centers in structure order.
+For paths on a node subset, pass the complete prepared system and the map
+from the adaptive path's node order to the prepared atom indices. Use the
+existing LinDelInt, residue and continuation initializations for that
+schedule. Bidirectional paths must have a converged join. The refined
+archive embeds the adaptive path and its original
+attribution. It retains the coordinate errors and mechanics diagnostics.
+The fixed-basis diagnostics belong to prescribed `ModeSamples` traversals.
+
+An adaptive tetrahedron control with equal physical and restraint springs
+reproduced the analytic midpoint and energy at each saved structure. The
+alanine dipeptide replay reopened the adaptive archive, mapped its heavy
+atoms to a reordered prepared topology and initialized five structures with
+LinDelInt. OpenMM Reference reached the force tolerance for all five, with
+Cartesian target RMS errors of 0.186 to 0.192 Å. A fresh process recovered the
+structures, atom maps and citations with OpenMM, LinDelInt and Ackredit
+unavailable. Structure assembly explicitly requests in-place append from
+MolSysMT. Atom-map composition uses `molsysmt.element.atom` when available
+and also supports the earlier top-level operation.
 
 The local analytic control used two particles in quadratic wells and an
 explicitly reversed atom map. Equal 1,000 kJ/mol/nm² physical and restraint
@@ -710,6 +848,19 @@ coefficients, Cartesian target error and separate restraint, force-field and
 kinetic energies. Repeating a separately parameterized run requires the
 OpenMM model whose fingerprint matches the source refinement.
 
+For a refined adaptive path, the same integrator follows piecewise linear
+Cartesian centers between the saved geometric knots. It retains the mapped
+error and the force-field, restraint and kinetic energies. The archive
+reconstructs the center schedule from the embedded path and validates it
+against the recorded integration steps, stages, errors and restraint
+energies. It also keeps the detached attribution of the source refinement.
+The mixed-mode alanine dipeptide control reopened a five-knot refined path
+with reordered prepared atoms. Both directions recovered all five knots
+exactly, with the expected interpolation between them. The recorded lag and
+harmonic energy matched the mapped coordinates, and release gave zero bias.
+The Reference and CPU results reopened in a fresh process without OpenMM,
+LinDelInt or Ackredit.
+
 The alanine dipeptide control checked an update stride that does not divide
 the pulling interval, both directions, a changed velocity seed and a
 repeat of the same seed on Reference. It observed one position assignment
@@ -767,6 +918,16 @@ The least-RMSDs use the same mapped ANM nodes and independent optimal
 superpositions. This defines a rigid-motion-invariant length coordinate
 and uses OpenMM's analytic RMSD forces. The archive records the starting
 structure index and production integration steps for each window.
+
+Adaptive paths use the same coordinate, calibrated from the saved geometric
+knots. A selected subset must give distinct centers in increasing order.
+The adaptive archive embeds those geometries and the source refinement
+attribution. Its reader rechecks the calibration with MolSysMT's least-RMSD
+calculation and verifies cross-window bias energies from the recorded
+reaction coordinate. The curved peptide control used structures 0, 2 and 4
+and recovered three samples per window. An independent MolSysMT calculation
+reproduced the stored reaction coordinate. A folded analytic sequence
+verified rejection of repeated and decreasing selected centers.
 
 The archive carries the observed coordinate, physical energy, all
 cross-window bias energies and original atom mapping. The
@@ -977,3 +1138,66 @@ prioritize candidates for a joint fit. Calculate the combined displacement
 explicitly because the vectors restricted to the F helix are generally
 nonorthogonal. Compare mode mixtures on held-out structures and remeasure the
 cavity using the same probe protocol.
+
+### Fitted mixtures and held-out crystal structures
+
+[`cavity_mixtures_181l.py`](../examples/cavity_mixtures_181l.py) reuses the
+exact site archive and calibration inputs. It jointly fits the signed
+coefficients to the F-helix displacement on the unit-nodal-RMS ANM basis.
+Test every pair and the triple in pools (1, 2, 3) for 4W57 and (3, 11, 13)
+for 4W59. Normalize the combined direction to a Cα RMS of 0.40, 0.80 or
+1.20 Å. Each of the eight LinDelInt paths keeps the 181L reference. The
+same 151 core Cα positions fit all structures, and the same nine F-helix
+positions define each RMSD against the calibration and held-out structures.
+
+Choose each pair and triple by training RMSD at 0.40 Å and across the sweep.
+The 7LOF and 7LX7 structures are loaded after this selection. They measure
+transfer to independently deposited intermediate and open geometries.
+[Kamenik et al. (2021), Table 1 and Figure 4](https://doi.org/10.1073/pnas.2106195118).
+
+| Target | Modes selected at 0.40 Å | Training F-helix RMSD (Å) | Held-out F-helix RMSD (Å) | Aligned core RMSD to 181L (Å) |
+| --- | --- | ---: | ---: | ---: |
+| Intermediate | 1, 3 | 1.351 | 1.238 | 0.396 |
+| Intermediate | 1, 2, 3 | 1.456 | 1.298 | 0.407 |
+| Open | 3, 13 | 2.207 | 2.216 | 0.405 |
+| Open | 3, 11, 13 | 2.243 | 2.239 | 0.408 |
+
+The 181L reference has held-out F-helix RMSDs of 1.386 Å against 7LOF and
+2.392 Å against 7LX7. Across the sweep, the training rule selects 0.80 Å
+for the intermediate pair (held-out RMSD 1.259 Å) and 1.20 Å for its triple
+(1.182 Å). The open pair and triple both select 1.20 Å, with held-out RMSDs
+of 1.971 and 1.998 Å. The aligned core moves by roughly 1.2 Å in those
+largest proposals. Use local fit and core motion together when comparing
+amplitudes. The reported structures remain geometric proposals for subsequent
+refinement.
+
+At the fixed 1.4 Å probe, all 24 proposals have zero DFND exterior links and
+28–33 resident tetrahedra. Their resident-component estimates span
+269.3–287.8 Å³, compared with 276.2 Å³ for the 181L reference, 340.7 Å³ for
+7LOF and 445.4 Å³ for 7LX7. Both held-out structures have zero graph links at
+this probe, including the crystallographically open 7LX7. The graph and the
+crystallographic F-helix assignment measure distinct observables. The
+physical boundary calculation reports `unresolved` at its selected-atom
+budget. [Kamenik et al. (2021)](https://doi.org/10.1073/pnas.2106195118).
+
+Reopening the eight paths verifies the four amplitudes and fixed benzene in
+every archive. The (3, 13) path reproduces all atomic coordinates within
+2 × 10⁻¹² nm under an angstrom/radian unit policy. At its 1.20 Å endpoint,
+that repeat recovers the same resident-cell count, exterior-link count and
+volume to 0.1 Å³. Ackredit captures the executed LinDelInt and DFND references,
+the original ANM paper and the crystal studies.
+
+A separate probe-size check covers all three crystallographically open
+complexes from Kamenik et al. and the same intermediate holdout. At 1.4 Å,
+one of the three open complexes has an exterior link. At 1.0 Å, all three
+open complexes and 7LOF have one. The (3, 13) proposals at 0.40 and 1.20 Å
+also each have one link at 1.0 Å and zero at 1.4 Å. The earlier 181L pilot
+already includes one proposal with a 1.0 Å link. This check leaves the
+primary 1.4 Å comparison and its independently selected mode mixtures intact.
+
+When the deferred 181L study resumes, carry forward the (3, 13) proposal at
+0.40 Å and use its 1.20 Å endpoint as an amplitude control. Track F-helix
+geometry and connectivity at both probe sizes before and after restrained
+relaxation. Include local side-chain geometry around Val111 and the shape
+change around Gly107, Thr109 and Ala112 described for the open structures.
+[Kamenik et al. (2021), Figure 4](https://doi.org/10.1073/pnas.2106195118).

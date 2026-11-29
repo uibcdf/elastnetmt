@@ -761,6 +761,32 @@ the targets and the prepared refined structures along with the measured
 modal coefficients, restraint energy, force-field energy and attribution.
 The refined `molecular_system` is available for MolSysMT and MolSysViewer.
 
+`refine_mode_path` also accepts an adaptive `ConformationalPath` loaded from
+disk. Each saved structure supplies its Cartesian restraint centers, in path
+order starting with structure 0. For a path computed on a node subset, supply
+the complete prepared system and the map from path nodes to prepared atoms.
+In this example, `prepared` retains the original atom order.
+
+```python
+adaptive = enm.ConformationalPath.load("adaptive-path.npz")
+refined = enm.refine_mode_path(
+    adaptive,
+    prepared,
+    atom_map=adaptive.source_atoms,
+    initialization="lindelint",
+    restraint_strength="5000 kJ/mol/nm**2",
+)
+refined.save("adaptive-refined.npz")
+reopened = enm.RefinedModePath.load("adaptive-refined.npz")
+```
+
+If preparation changed the atom order, index the original-to-prepared map
+with `adaptive.source_atoms` to obtain `atom_map`. For an adaptive path the
+result retains Cartesian target errors, energies and force RMS. Modal
+coefficients and off-subspace RMS describe the separate fixed-basis
+traversal route. The adaptive refinement archive embeds the original path
+and its attribution alongside the minimized structures.
+
 For a separately parameterized complex, pass an existing
 `openmm_system` with the particles in the order of `prepared_system` and the
 declared chemical state. Use a nonperiodic system with one particle per atom
@@ -768,13 +794,40 @@ and unconstrained bonds. ElastNetMT creates the context through MolSysMT
 from a copy and records the model's SHA-256 fingerprint with the result.
 Keep the original mechanical model to reproduce the minimization.
 
+### Minimize modal proposals independently
+
+For an ANMD-style sweep, reconstruct each proposal by residue and give
+every minimization the same prepared reference. Use zero positional
+restraint strength for an unrestrained relaxation. The force-field energies,
+convergence flags and Cartesian target errors are available for each structure.
+
+```python
+targets = enm.traverse_modes(
+    model, [0, 2], weights=[1, -0.5], amplitude="0.2 angstrom",
+    reconstruction="residue", steps_per_direction=2,
+)
+independent = enm.refine_mode_path(
+    targets, initialization="residue", independent=True,
+    restraint_strength="0 kJ/mol/nm**2",
+)
+independent.save("independent-refinement.npz")
+```
+
+For separate sweeps, call `traverse_modes` once per mode. You can scale
+each amplitude by the square root of the reference-to-selected eigenvalue
+ratio. ElastNetMT measures the requested amplitude on the modeled nodes.
+For an explicitly prepared system with a different atom order, provide the
+same `prepared_system` and `atom_map` as in restrained refinement.
+
 ### Drive a mode path with moving restraint centers
 
 Start from a `RefinedModePath` and advance the Cartesian restraint centers
 with Langevin dynamics. Each interval connects adjacent targets on the
-ordered path. The center update advances the prescribed coefficients, then
-OpenMM integrates at those centers for the current block. Every saved
-structure has its own target, time, coordinates and velocities.
+ordered path. With a prescribed traversal, interpolate the coefficients and
+evaluate the corresponding centers. With an adaptive path, interpolate the
+saved Cartesian node positions directly. OpenMM integrates at the updated
+centers for the current block. Every saved structure has its own target,
+time, coordinates and velocities.
 
 ```python
 guided = enm.drive_mode_path(
@@ -802,22 +855,27 @@ refined path. If you supplied `openmm_system` to refinement, pass that same
 model to dynamics. Its fingerprint must match the refinement metadata.
 
 `stages` identifies the initial structure, pulling, holding and release.
-During release, the terminal coefficients remain the reference for the
-reported lag and the restraint energy is zero. Compare
-`realized_coefficients` with the prescribed coefficients and use
-`target_rms_error` for the full Cartesian error on the anchored nodes.
+During release, the terminal centers remain the reference for the reported
+lag and the restraint energy is zero. Use `target_rms_error` for the full
+Cartesian error on the anchored nodes. For a prescribed traversal, also
+compare `realized_coefficients` with `coefficients`. These two fields are
+`None` for adaptive paths.
 Use `target_coordinates` and `node_indices_on_output` to compare prescribed
 and realized positions on the same node axis.
+The adaptive archive reconstructs the center schedule from its embedded
+geometric path and integration settings. It also retains the attribution
+from the refinement.
 This is a driven protocol. Equilibrium populations and free-energy
 profiles require a separate sampling protocol.
 
 ### Sample fixed umbrella windows
 
-Start with a `RefinedModePath`. Each window begins at a chosen converged
-structure and runs equilibration and production at one fixed restraint
-center. The umbrella coordinate uses the two prescribed endpoint
-geometries on the mapped ANM nodes. For an observed structure, compute each
-endpoint RMSD after optimal superposition and set
+Start with a `RefinedModePath` from a prescribed traversal or an adaptive
+path. Each window begins at a chosen converged structure and runs
+equilibration and production at one fixed restraint center. The umbrella
+coordinate uses the two geometric endpoints on the mapped ANM nodes. For an
+observed structure, compute each endpoint RMSD after optimal superposition
+and set
 
 ```{math}
 s = \frac{\operatorname{RMSD}_{-}^2 - \operatorname{RMSD}_{+}^2}{2D},
@@ -843,9 +901,12 @@ restored_windows.reduced_potentials
 ```
 
 Use `window_structure_indices` to select an increasing subset of the
-refined path. Supply the same `openmm_system` for a separately parameterized
-model. The saved structures are grouped by `window_indices`, and their
-times and integration steps are relative to production in each window.
+refined path. The selected targets must have strictly increasing values of
+the endpoint-distance coordinate. On a curved adaptive path, inspect the
+selected centers for distinct coverage along the motion. Supply the same
+`openmm_system` for a separately parameterized model. The saved structures
+are grouped by `window_indices`, and their times and integration steps are
+relative to production in each window.
 `bias_energies[k, n]` evaluates every window's bias on every saved
 structure. `reduced_potentials` adds the shared physical energy and
 divides by the thermal energy. `sample_counts` gives the raw counts per
@@ -863,6 +924,31 @@ structure and the selected conformers on the requested output atoms. Use
 `result.atom_indices` to map each output atom to the source and
 `result.parameters["node_indices_on_output"]` to locate the modeled nodes
 within the output, including when the output contains all atoms.
+
+#### Add short dynamics between generations
+
+Set `dynamics_steps` to minimize each chosen representative through MolSysMT
+and run a bounded OpenMM Langevin interval. The last structure of each
+interval becomes the parent of the next generation. Supply a prepared model
+whose molecular system contains all atoms needed for the force field.
+Clustering selects representatives before the physical stage. The input
+reference is stored as structure 0.
+
+```python
+ensemble = enm.sample_conformations(
+    model, mode_indices=[0, 2], relative_coefficients=[[1, -0.5], [1, 0.5]],
+    generations=2, max_parents=2, clustering="average",
+    interpolation_scope="component", dynamics_steps=20, seed=31,
+)
+ensemble.save("generational-ensemble.npz")
+```
+
+Use `temperature`, `time_step`, `friction`, `forcefield` and
+`implicit_solvent` to declare the physical model and simulation settings.
+`parameters["dynamics"]` stores these settings and one record per
+representative with its two seeds, minimization force RMS, convergence flag
+and final potential energy. A finite minimization that reaches the
+iteration cap still supplies the starting structure for dynamics.
 
 Set `interpolation_scope="chain"` or `"component"` to use anchors from the
 same MolSysMT group as each destination atom. A group without anchors stays
@@ -883,6 +969,51 @@ as its contact network changes. An implicit-membrane ANM keeps its slab,
 normal and scale in the original Cartesian axes. For `adaptive_anm` with an
 active slab, place the source and target in those same axes. Free rotational
 alignment applies to rotationally invariant models.
+
+Save an adaptive path to reuse its structures and mapped target in a separate
+process. The archive retains both atom maps, the aligned target coordinates on
+that axis, the RMSD of each structure, the termination reason and attribution.
+The loader verifies the mapped structures and recalculates their RMSD from the
+saved target. `target_structure_index` chooses the endpoint from a system with
+multiple structures and defaults to 0.
+
+```python
+path = enm.adaptive_anm(
+    model, endpoint, target_selection="atom_name == 'CA'", target_structure_index=1
+)
+path.save("adaptive-path.npz")
+restored = enm.ConformationalPath.load("adaptive-path.npz")
+last_structure = restored.structure_indices[-1]
+```
+
+Use `strategy="alternating"` to rebuild the network from both endpoints and
+move the branch tips toward each other in turn. `strategy="both_ways"` gives
+the source branch up to half the attempt budget, rounded up, then advances
+the target branch toward the source tip. `max_steps` bounds the total
+attempts in both strategies. Both branches use the source model and topology
+on the mapped node axis.
+
+```python
+joined = enm.adaptive_anm(
+    model, endpoint, target_selection="atom_name == 'CA'", target_structure_index=1,
+    strategy="alternating", step_size="0.2 angstrom", tolerance="0.05 angstrom",
+)
+joined.join_structure_index
+joined.join_rmsd
+joined.save("adaptive-joined.npz")
+```
+
+The result orders the source branch followed by the reversed target branch.
+`join_structure_index` is the first index on the reversed branch.
+`rmsd_between_branches` starts at the initial gap and follows the gap after
+each accepted step in calculation order. Use `converged` and `join_rmsd`
+to assess the join, since the last saved structure is the aligned target in
+both completed and unfinished bidirectional paths. The branches meet when
+their gap is at most both `tolerance` and `step_size`. A converged result
+can seed `refine_mode_path`. An unfinished result retains both branches
+for inspection, with the open join recorded explicitly. If the two join
+structures give the same umbrella center, select one of them with
+`window_structure_indices`.
 
 Partition one of these models with `rigid_blocks` to rebuild its RTB basis
 on every retained parent in `sample_conformations`. The finite proposals
@@ -1165,6 +1296,28 @@ in the DFND graph, physical boundary availability, and the estimated empty
 volume over each component's resident cells. When the cavity joins a larger
 region, that volume includes the full connected component. The report retains
 the probe radius, volume interval, input checksums and attribution.
+
+### Fit mixtures of modes and test them on held-out structures
+
+Add `7LOF.cif` and `7LX7.cif` to the same `l99a-controls` directory. These
+deposits supply independent intermediate and open structures for evaluation.
+[7LOF](https://www.rcsb.org/structure/7LOF) · [7LX7](https://www.rcsb.org/structure/7LX7) ·
+[Kamenik et al. (2021)](https://doi.org/10.1073/pnas.2106195118).
+
+```bash
+python -m examples.cavity_mixtures_181l \
+    181l-site-pilot 181l-calibration/report.json l99a-controls 181l-mixtures
+```
+
+For each target, the example fits the signed weights of all three pairs and
+the three-mode mixture to the nine F-helix Cα atoms in the calibration
+structure. LinDelInt reconstructs each path at 0.40, 0.80 and 1.20 Å Cα RMS
+displacement. The script selects the smallest training F-helix RMSD at 0.40 Å
+and across the sweep for each mode count before loading the held-out crystal
+structures. `geometry.json` reports the training and held-out RMSDs and the
+displacement of the aligned core. `topography.json` records the 1.4 Å DFND
+result for every proposal and both held-out controls. Each checksummed NPZ
+preserves the four structures on that path, including the reference.
 
 ## Follow ionic contacts across a sampled ensemble
 

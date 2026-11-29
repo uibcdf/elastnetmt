@@ -23,11 +23,19 @@ milestone. Component support and distribution evidence are tracked in the
 
 ## Current implementation priority
 
-Prioritize reusable model and analysis APIs. Use 1TCD to demonstrate the
-integrated workflow. The scientific acceptance cases for the core use small
+The active deliverable is the reusable ElastNetMT infrastructure. Continue
+the model family, numerical core, conformational tools and MolSysSuite
+interfaces in the local Linux/Python 3.14 checkout. Verify the core with small
 analytic networks, synthetic molecular inputs and independent calculations.
-See the [public analysis guide](../docs/contents/user/models/analysis_workflows.md)
-for the implemented routes and their declared scopes.
+Use 181L and 1TCD as bounded software examples when they exercise an affected
+contract. The 1TCD demonstration follows the reusable implementations.
+[Public analysis guide](../docs/contents/user/models/analysis_workflows.md).
+
+The scientific project on how protein flexibility affects binding-site
+analysis is deferred. The 181L cavity and screening results remain available
+as prior evidence. Use the sampling plan for the infrastructure contracts and
+reference comparisons. Resume the biological hypotheses in their own study.
+[Sampling and atomistic reconstruction plan](anm_sampling_plan.md).
 
 The source controls cover periodic image shifts, analytic force response and
 covariance, Schur relaxation with and without environment inertia, mapped
@@ -116,7 +124,7 @@ The sampling checkpoint includes Cartesian and scalar mode sampling,
 replayable ensembles, restrained minimization, guided dynamics and umbrella
 windows. The 181L examples exercise the handoffs to BindingMT,
 PharmacophoreMT and TopoMT. The sampling plan retains the experimental
-calibration and the projected mode candidates for the next comparison.
+calibration and the projected mode candidates for the deferred study.
 [Sampling and atomistic reconstruction plan](anm_sampling_plan.md).
 
 Development verification uses Linux with Python 3.14.10. The editable
@@ -126,6 +134,86 @@ checkout. The native resource inventory covers the new modules and retains
 the historical noarch inventory separately. Hosted matrices and public
 delivery remain tracked by the component qualification milestone.
 [ElastNetMT qualification](https://github.com/uibcdf/elastnetmt/issues/19).
+
+### Local closure evidence, 2026-11-28
+
+The working tree on `51d23498e8683ead7984b1c27a70268a656b0473` completed
+the local modernization checks on Ixtlilton. The source manifest SHA-256
+under the user unit was
+`bf84439b2917cd2191c1142449fd205ac9028be080aadf1aac996844f832a8f6`.
+Its per-file digests matched the preflight and 181L replay manifest. Locale
+ordering accounted for the differing whole-manifest hashes.
+
+The run used Linux x86_64, Python 3.14.10, pip 26.2.2, Rust 1.100.0,
+Clippy 0.1.100 and OpenMM 8.6.1. The editable prefix inherited the
+`MolI_dev@3.14` providers. These included MolSysMT `b8208fe8d`, LinDelInt
+`459f198` with local edits, and Ackredit `a95a95b`. Fresh Python package
+metadata resolved to the task-owned editable prefix. Imports from a clean
+directory resolved both the Python source and the newly built Rust extension
+to the candidate checkout. The rebuilt native SHA-256 was
+`64fd8de8420baf39822e9ff9e114b4ab3c72f0ffa12d88697c5b6cca038d84d7`.
+
+| Check | Outcome |
+| --- | --- |
+| `python -m pip install --no-deps --editable .` followed by import checks and `python -m pip check` | Passed in the task-owned prefix. |
+| `python -B -m pytest --receptor=llm tests devtools/tests` | All 347 tests in `tests/` passed. The combined invocation returned exit 1 because the developer tests needed the pinned shared SDK. |
+| `python -B -m pytest --receptor=llm devtools/tests` | All 62 passed after supplying the immutable MolSysSuite SDK at `c866f0aa85f5fa0aec91973421eb23080daefdcc`. The declared dependency routes and generated environments also passed. |
+| `cargo fmt --manifest-path rust/Cargo.toml --check` | Passed. |
+| `cargo clippy --locked --manifest-path rust/Cargo.toml --no-default-features -- -D warnings` | Passed. |
+| `cargo test --locked --manifest-path rust/Cargo.toml --no-default-features` | All three Rust tests passed. |
+| `python -m sphinx -n -W -b html -D nb_execution_mode=off docs OUTPUT_DIRECTORY` | Passed. |
+| Ruff, `git diff --check`, and the developer-guide index and reporting tests | Passed. |
+
+The first editable command placed an option between `--editable` and its
+path. Pip rejected it before the build. The corrected command in the table
+completed with build isolation. The controlled turn began at 23:32:03 CST
+and was released at 23:43:59 CST after all three owned units exited. The
+main build and test unit ran for 9 min 45 s, with a 1.9 GiB peak and zero unit
+swap. The developer-tool unit ran for 19 s with a 228 MiB peak. Both ran
+serially on one CPU with one numerical thread and the verified systemd site
+limits. [Ixtlilton turn record](https://git.uibcdf.org/MolI/MolI-Infraestructura/issues/1)
+
+#### 181L end-to-end replay
+
+Four independent processes produced and reopened a bidirectional path, a
+refined path and a guided path, in that order. The input was the minimized
+reference of the independent 181L control, with the complete 2,612-atom
+protein and 162 Cα nodes. The alternating path followed a signed mixture of
+modes 0 and 2 with weights 1 and -0.5, an 8 Å cutoff, 0.08 Å nodal amplitude,
+0.03 Å step cap and 0.01 Å join tolerance. It saved five structures with a
+join gap of `2.61e-14 Å`.
+
+LinDelInt initialized the reopened path for AMBER14/OpenMM CPU refinement
+with a 5,000 kJ/mol/nm² spring, a 25 kJ/mol/nm force tolerance and a cap of
+20 iterations. All five structures reached the stated tolerance. The
+force RMS ranged from 8.63 to 14.12 kJ/mol/nm. The third process reopened
+the refined archive and ran 24 Langevin steps of 1 fs, saving 11 structures.
+The maximum Cartesian target error was 0.111 Å. Checks recomputed the
+restraint energies from the mapped coordinates, including zero bias at
+release. The last process reopened all three archives under an angstrom
+policy and verified the exact target knots, atom mappings and detached
+attribution with OpenMM, LinDelInt and Ackredit unavailable.
+
+The same replay passed again with the new editable extension. The three
+archives, the Python JUnit records, native build and validation logs, and
+the source manifest are under `.cache/elastnetmt-close.58hmmogY` on
+Ixtlilton. The replay script and preflight logs are under
+`/tmp/elastnetmt-local-close.dYnhbyCC`.
+
+#### Development tag 0.2.0
+
+`0.2.0` identifies the development source checkpoint on the internal
+ElastNetMT Forgejo repository. The implementation is in `ce6804c` and the
+preserved 181L cavity controls are in `3198456`. The tagged commit also
+contains the workflow documentation, the local validation record and the
+version defaults used by a source checkout.
+
+The Ixtlilton evidence above covers the identical implementation, tests,
+examples and executable documentation inputs, with the version identifiers
+recorded separately at the tag. The
+[distribution plan](pending_proposals/noarch_distribution_adoption.md) and
+[installed qualification plan](pending_proposals/adopt_required_python_314.md)
+track the remaining delivery milestones.
 
 ## Scientific baseline
 
@@ -1325,11 +1413,12 @@ to its owning component. [Suite ownership](../MOLSYSSUITE_GUIDE.md#component-res
    Include chain breaks, repeated residue numbers, singular reductions,
    undefined normalizations and failed calculations that preserve prior
    valid results.
-2. Run the public 1TCD example with the recorded biological assembly,
-   fixed TopoMT pockets, reduced and isolated controls, stated cutoffs and
-   mapped responses and fluctuations. Exercise within-chain and cross-chain
-   queries on the full dimer. Save machine-readable results, the executable
-   notebook and bibliography from the same calculation.
+2. Verify portable model and sampling results with explicit atom and
+   structure correspondence, length units, chemical state and detached
+   attribution. Reopen representative outputs in an independent process and
+   exercise their downstream analysis. Use the recorded 1TCD assembly,
+   pockets and reduced and isolated controls when validating the integrated
+   demonstration.
 3. Measure time to first result, repeated results, full scans and peak memory
    on fixed inputs with bounded thread counts. Record timings by phase and
    keep scientific tolerances fixed when deciding whether a new solver
@@ -1338,9 +1427,9 @@ to its owning component. [Suite ownership](../MOLSYSSUITE_GUIDE.md#component-res
 4. Build and exercise the native extension from the working checkout in the
    existing Linux/Python 3.14 development environment. Verify the import
    origins of ElastNetMT and its native extension. Run the Python and Rust
-   tests, the strict Sphinx build, and the representative scientific notebook
-   with its MolSysViewer output. Record the source and provider versions
-   alongside the local results.
+   tests and the strict Sphinx build. Verify the representative scientific
+   notebook with its MolSysViewer output when changing that demonstration.
+   Record the source and provider versions alongside the local results.
 
 Use [ElastNetMT #10](https://git.uibcdf.org/MolI/elastnetmt/issues/10) to
 coordinate the provider delivery. Link the periodic regression, Rust solver
