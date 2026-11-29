@@ -1,11 +1,17 @@
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
-
-from examples.cavity_calibration_181l import _anchor_tetrahedra
+import pytest
 
 
 def test_anchor_identity_retains_every_containing_dfnd_tetrahedron():
+    source_root = Path(__file__).resolve().parents[2]
+    if not (source_root / "examples/cavity_calibration_181l.py").is_file():
+        pytest.skip("Requires the source-checkout 181L calibration example.")
+
+    from examples.cavity_calibration_181l import _anchor_tetrahedra
+
     mesh = SimpleNamespace(
         points=np.array(
             [

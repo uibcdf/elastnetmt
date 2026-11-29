@@ -59,12 +59,15 @@ _REFERENCES = (
 )
 
 
-def _credit_calibration(recorder, summary):
+def _credit_calibration(recorder, summary, *, additional_references=()):
     if recorder is None:
         return
     try:
         with recorder.scope("examples.cavity_calibration_181l"):
-            for doi, title, authors, year, usage in _REFERENCES:
+            for doi, title, authors, year, usage in (
+                *_REFERENCES,
+                *additional_references,
+            ):
                 item_id = f"elastnetmt:doi:{doi}"
                 recorder.register_item(
                     id=item_id,
@@ -185,27 +188,29 @@ def _measure_component(data, anchor_tetrahedra, probe):
     }
 
 
-def _measure_topography(topomt, system, index, anchor_nm):
+def _measure_topography(topomt, system, index, anchor_nm, *, probe_radii=_PROBES):
     topography = topomt.get_topography(
         system,
         method="dfnd",
         selection=_PROTEIN,
         structure_indices=index,
-        probe_radius=_PROBES[0],
+        probe_radius=probe_radii[0],
         radii_model="vdw",
         hydrogen_policy="exclude",
     )
     data = topography.dfnd
     tetrahedra = _anchor_tetrahedra(data.mesh.delaunay, anchor_nm)
+    probes = [_measure_component(data, tetrahedra, probe_radii[0])]
+    for probe in probe_radii[1:]:
+        probes.append(
+            _measure_component(
+                data.at_probe(puw.ensure_quantity(probe)), tetrahedra, probe
+            )
+        )
     return {
         "anchor_tetrahedron_ids": tetrahedra,
         "protein_heavy_atom_count": len(data.input_context.atom_indices),
-        "probes": [
-            _measure_component(data, tetrahedra, _PROBES[0]),
-            _measure_component(
-                data.at_probe(puw.ensure_quantity(_PROBES[1])), tetrahedra, _PROBES[1]
-            ),
-        ],
+        "probes": probes,
         "attribution": topomt.get_attribution(topography),
     }
 
@@ -290,6 +295,36 @@ def _calculate(topomt, sampled, experimental):
     }
 
 
+def _load_pilot(pilot_directory):
+    from elastnetmt import SampledConformations
+
+    pilot = Path(pilot_directory)
+    manifest = (pilot / "report.json").read_bytes()
+    report = json.loads(manifest)
+    if report.get("schema") != _SITE_PILOT_SCHEMA:
+        raise ValueError("The input must be a completed 181L site pilot.")
+    archive = _saved_file(pilot, report, report["ensemble"])
+    return SampledConformations.load(archive), {
+        "report_sha256": sha256(manifest).hexdigest(),
+        "ensemble_sha256": _checksum(archive),
+    }
+
+
+def _load_crystal(directory, pdb_id):
+    path = Path(directory) / f"{pdb_id}.cif"
+    system = msm.convert(path, to_form="molsysmt.MolSys")
+    if msm.get(system, n_structures=True) != 1:
+        raise ValueError(f"{pdb_id} must supply one deposited model.")
+    msm.build.solve_atoms_with_alternate_location(
+        system, selection=_PROTEIN, location_id="A"
+    )
+    return system, {
+        "pdb_id": pdb_id,
+        "sha256": _checksum(path),
+        "alternate_location": "A",
+    }
+
+
 @signal(tags=["example", "ensemble", "cavity", "calibration"])
 def run(pilot_directory, experimental_directory, directory):
     """Reopen a site pilot and compare it with the local experimental mmCIFs."""
@@ -300,28 +335,10 @@ def run(pilot_directory, experimental_directory, directory):
 
     import elastnetmt as enm
 
-    pilot = Path(pilot_directory)
-    manifest = (pilot / "report.json").read_bytes()
-    report = json.loads(manifest)
-    if report.get("schema") != _SITE_PILOT_SCHEMA:
-        raise ValueError("The input must be a completed 181L site pilot.")
-    archive = _saved_file(pilot, report, report["ensemble"])
-    sampled = enm.SampledConformations.load(archive)
+    sampled, pilot = _load_pilot(pilot_directory)
     inputs, systems = {}, {}
     for state, pdb_id in _EXPERIMENTAL.items():
-        path = Path(experimental_directory) / f"{pdb_id}.cif"
-        system = msm.convert(path, to_form="molsysmt.MolSys")
-        if msm.get(system, n_structures=True) != 1:
-            raise ValueError(f"{pdb_id} must supply one deposited model.")
-        msm.build.solve_atoms_with_alternate_location(
-            system, selection=_PROTEIN, location_id="A"
-        )
-        inputs[state] = {
-            "pdb_id": pdb_id,
-            "sha256": _checksum(path),
-            "alternate_location": "A",
-        }
-        systems[state] = system
+        systems[state], inputs[state] = _load_crystal(experimental_directory, pdb_id)
 
     output = Path(directory)
     output.mkdir(parents=True, exist_ok=False)
@@ -336,10 +353,7 @@ def run(pilot_directory, experimental_directory, directory):
         {
             "schema": "elastnetmt.example.181l_cavity_calibration@1",
             "producers": {p.__name__: p.__version__ for p in (enm, msm, topomt)},
-            "pilot": {
-                "report_sha256": sha256(manifest).hexdigest(),
-                "ensemble_sha256": _checksum(archive),
-            },
+            "pilot": pilot,
             "experimental_controls": inputs,
             "method": {
                 "fit": "molsysmt.Kabsch",
