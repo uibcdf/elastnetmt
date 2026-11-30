@@ -5,7 +5,7 @@ This roadmap outlines the evolution of **ElastNetMT** from its current state to 
 The [modernization plan](modernization_plan.md) defines the local Linux/Python
 3.14 acceptance criteria for the Rust core, ENM methods and the 1TCD workflow.
 The validated source snapshot is recorded in the
-[development checkpoint](modernization_plan.md#development-checkpoint-2026-11-25).
+[combined development checkpoint](modernization_plan.md#combined-development-checkpoint-2026-11-29).
 Installed-package qualification and publication are future distribution milestones.
 
 ## Modernization priority, reviewed 2026-10-10

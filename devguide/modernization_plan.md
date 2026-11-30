@@ -215,6 +215,30 @@ recorded separately at the tag. The
 [installed qualification plan](pending_proposals/adopt_required_python_314.md)
 track the remaining delivery milestones.
 
+### Combined development checkpoint, 2026-11-29
+
+The source checkpoint integrates the AlloMT handoff at `1416d4e`, the
+mapped sampling and refinement work at `c4384bb`, and the Studio workbench
+at `e65983c`. It records development progress on top of `0.2.0`. See the
+[sampling plan](anm_sampling_plan.md) for the prepared-map and atomistic
+contracts and the [Studio plan](elastnetmt_addon_plan.md) for the add-on.
+
+The combined source candidate passed local Linux/Python 3.14 checks.
+
+| Check | Scope |
+| --- | --- |
+| Physical regressions | 31 selected tests on mapped sampling, force response, refinement, subsystem comparison and pocket scoring |
+| MolSysViewer integration | All 24 tests in the Studio and add-on integration files |
+| Runtime inventory | Coverage of both Python packages, including the new Studio modules, and compilation of the owned Python files |
+| Developer-guide consistency | Generated indexes and all three reporting protocol tests |
+| Source documentation and quality | Strict Sphinx HTML build with notebook execution disabled, repository-wide Ruff lint and format, and Git whitespace checks |
+
+The checks loaded the local native extension with SHA-256
+`64fd8de8420baf39822e9ff9e114b4ab3c72f0ffa12d88697c5b6cca038d84d7`.
+The separately recorded 1TCD run qualifies the AlloMT handoff. The Studio
+visual review and installed-package qualification retain their own evidence
+and schedules.
+
 ## Scientific baseline
 
 The recorded baseline used Rust for matrix assembly and NumPy for
