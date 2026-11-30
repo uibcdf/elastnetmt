@@ -1050,6 +1050,66 @@ largest absolute errors in normalized PRS were `5.74e-9` (full),
 [Reproducible run](../examples/subsystem_prs_1tcd.py) ·
 [Notebook and MolSysViewer example](../examples/subsystem_prs_1tcd.ipynb)
 
+#### Provider handoff for TopoMT and AlloMT
+
+The 1TCD example detects pockets once on the A+B dimer. It retains their
+contacts and group membership on the original MolSysMT axis and projects
+that same set onto the isolated chains. Use these public entry points to
+reproduce the requested operations.
+
+| Requirement | ElastNetMT entry points |
+| --- | --- |
+| GNM, ANM and subsystem relaxation | `GaussianNetworkModel`, `AnisotropicNetworkModel`, `reduce`, `get_relaxed_modes`, `compare_subsystem_response` |
+| Mechanical response | `perturbation_response`, `PerturbationResponse.dfi` and `.dci`, `respond_to_force`, `project_displacement` |
+| ESSA and ESSA2 | `scan_residues`, `ModeShiftScan.aggregate_essa`, `scan_essa2` and `scan_rotamers` |
+| Fixed-pocket ranking | `scan_pockets` with attached TopoMT pockets or explicit node memberships and hydrophobicity |
+| Mechanical descriptors and equivalent-structure comparisons | `get_cross_correlations`, `get_distance_fluctuations`, `get_pair_stiffness`, `hinge_candidates`, `compare_modes`, `family_signatures` |
+| Sequence-dependent generalized ANM terms | `GeneralizedAnisotropicNetworkModel` with `HarmonicTerm(..., backbone=True)` for paths of MolSysMT-assigned peptide links |
+| Geometric exploration with molecular correspondence | `adaptive_anm`, `sample_conformations`, `traverse_modes` and `sample_modes` with native mapped archives |
+
+The example uses an 8 Å GNM for both pocket methods. ESSA certifies sparse
+windows and averages the available per-residue scores in each pocket.
+The result keeps the mean raw shift, mean residue z score and missing
+groups. APOP uses five reference modes, nine candidate modes, independent
+matching and the original fpocket hydrophobicity measured on the dimer.
+Each context standardizes shifts and hydrophobicity over its mapped
+pockets. Raw shifts and memberships support comparisons across contexts.
+Rank and z scores are relative to their recorded comparison cohorts.
+
+| Context | ESSA groups | APOP pockets | Pockets without mapped nodes | First APOP rank |
+| --- | ---: | ---: | ---: | --- |
+| A+B | 209 | 23 | 0 | POC-1 |
+| A | 107 | 14 | 9 | POC-3 |
+| B | 102 | 14 | 9 | POC-1 |
+
+```bash
+python -m examples.subsystem_prs_1tcd OUTPUT_DIRECTORY --cutoffs 12 --mode-counts 5
+```
+
+The bounded local Linux/Python 3.14 run reopened all eight PRS and six
+scoring archives in a separate process. The expanded 8, 10 and 12 Å
+run with 5, 10 and 20 positive modes certified all 18 chain and
+configuration combinations. It reopened 72 PRS archives and the same
+six scoring archives. The reader independently checked the APOP score
+composition, ESSA means, fixed hydrophobicity and original atom indices.
+The expanded `report.json` has SHA-256
+`0dd69a027d59a6f2260ccdb95babad2858785a0071714d985789288e33220b35`.
+A synthetic case repeats residue IDs across chains, includes
+partially and entirely unscored pockets, and rejects duplicate group
+indices. A peptide control admits angular, torsional and curvature terms
+along the assigned path and rejects within-chain gaps and interchain terms.
+The 1TCD run used the existing optimized native binary from the
+modernization checkpoint. The sparse ESSA and PRS kernels used for
+this example are shared with the current source.
+
+The outputs describe mechanical response and prioritize candidate pockets.
+AlloMT owns the comparison with independent site references and the
+functional interpretation. Further radial interpolation and bounded
+mechanics integration retain their provider milestones.
+[ElastNetMT #10](https://git.uibcdf.org/MolI/elastnetmt/issues/10) ·
+[LinDelInt #5](https://git.uibcdf.org/MolI/lindelint/issues/5) ·
+[MolSysMT #685](https://git.uibcdf.org/MolI/molsysmt/issues/685)
+
 #### Receiver robustness across paired PRS configurations
 
 `summarize_prs_robustness` reads saved or in-memory responses and uses the

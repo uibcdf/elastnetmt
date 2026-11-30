@@ -1,4 +1,4 @@
-"""Compare fixed TopoMT pocket sources in full, relaxed and isolated 1TCD ANMs."""
+"""Compare ENM responses and pocket rankings on one fixed 1TCD pocket set."""
 
 import argparse
 import csv
@@ -19,6 +19,7 @@ _PROTEIN = 'group_type == "amino acid" and (chain_id == "A" or chain_id == "B")'
 _NODES = f'({_PROTEIN}) and atom_name == "CA"'
 _CUTOFFS = (8, 10, 12)
 _MODES = (5, 10, 20)
+_SCORE_CUTOFF = "8 angstrom"
 
 
 def _map_pockets(source, nodes, topography):
@@ -52,7 +53,104 @@ def _pocket_rms(reference, response, rows, field):
     return float(np.sqrt(np.mean(deltas**2)))
 
 
-def _compare(output, source, nodes, node_chains, memberships, fluctuations):
+def _score_pockets(output, source, nodes, pocket_atoms, topography):
+    """Evaluate ESSA and APOP on projected memberships of one dimer pocket set."""
+    atom_groups, atom_chains = (
+        np.asarray(values)
+        for values in msm.get(source, element="atom", group_index=True, chain_id=True)
+    )
+    pockets = dict(topography.items())
+    hydrophobicity = {}
+    results = {}
+    for context in ("A+B", *_CHAINS):
+        selection = (
+            _NODES if context == "A+B" else f'({_NODES}) and chain_id == "{context}"'
+        )
+        model = enm.GaussianNetworkModel(
+            source, selection=selection, cutoff=_SCORE_CUTOFF, pbc=False
+        )
+        expected = nodes if context == "A+B" else nodes[atom_chains[nodes] == context]
+        if not np.array_equal(model.atom_indices, expected):
+            raise ValueError("The scoring GNM must preserve the declared atom axis.")
+        groups = atom_groups[model.atom_indices]
+        memberships = {}
+        axes = {}
+        records = {}
+        for label, atoms in pocket_atoms.items():
+            contacts = np.asarray(atoms, dtype=np.int64)
+            if context != "A+B":
+                contacts = contacts[atom_chains[contacts] == context]
+            pocket_groups = np.unique(atom_groups[contacts])
+            axis = np.flatnonzero(np.isin(groups, pocket_groups))
+            records[label] = {
+                "group_indices": pocket_groups.tolist(),
+                "source_atom_indices": model.atom_indices[axis].tolist(),
+                "status": (
+                    "unmapped"
+                    if not len(axis)
+                    else "scored"
+                    if len(axis) == len(pocket_groups)
+                    else "partially_mapped"
+                ),
+            }
+            if len(axis):
+                memberships[label] = pocket_groups
+                axes[label] = axis
+        essa = enm.scan_residues(
+            model, np.unique(np.concatenate(list(axes.values()))), sparse=True
+        )
+        summaries = essa.aggregate_essa(memberships)
+        score_inputs = (
+            {label: pockets[label] for label in axes} if context == "A+B" else axes
+        )
+        apop = enm.scan_pockets(
+            model,
+            score_inputs,
+            hydrophobicity=(
+                None
+                if context == "A+B"
+                else {label: hydrophobicity[label] for label in axes}
+            ),
+            reference_modes=5,
+            candidate_modes=9,
+            matching="independent",
+        )
+        if context == "A+B":
+            if apop.hydrophobicity is None:
+                raise ValueError(
+                    "The fixed 1TCD pocket set must provide fpocket hydrophobicity."
+                )
+            hydrophobicity = dict(
+                zip(apop.targets, apop.hydrophobicity.tolist(), strict=True)
+            )
+        rank = {label: position for position, label in enumerate(apop.ranking, 1)}
+        for row, label in enumerate(apop.targets):
+            records[label]["essa"] = summaries[label]
+            records[label]["apop"] = {
+                "mean_shift_percent": float(apop.mean_shift_percent[row]),
+                "mechanical_z": float(apop.mechanical_z[row]),
+                "hydrophobic_z": float(apop.hydrophobic_z[row]),
+                "score": float(apop.score[row]),
+                "rank": rank[label],
+            }
+        archives = {
+            method: f"{context.replace('+', '')}-{method}.npz"
+            for method in ("essa", "apop")
+        }
+        essa.save(output / archives["essa"])
+        apop.save(output / archives["apop"])
+        results[context] = {
+            "archives": archives,
+            "essa_cohort_size": len(essa.targets),
+            "apop_cohort_size": len(apop.targets),
+            "pockets": records,
+        }
+    return results, hydrophobicity
+
+
+def _compare(
+    output, source, nodes, node_chains, memberships, fluctuations, cutoffs, mode_counts
+):
     retained = {chain: np.flatnonzero(node_chains == chain) for chain in _CHAINS}
     opposite = dict(zip(_CHAINS, reversed(_CHAINS), strict=True))
     groups = msm.get(source, element="atom", selection=nodes, group_id=True)
@@ -65,13 +163,13 @@ def _compare(output, source, nodes, node_chains, memberships, fluctuations):
         )
         for chain in _CHAINS
     }
-    for cutoff in _CUTOFFS:
+    for cutoff in cutoffs:
         model = enm.AnisotropicNetworkModel(
             source, selection=_NODES, cutoff=f"{cutoff} angstrom", pbc=False
         )
         if not np.array_equal(model.atom_indices, nodes):
             raise ValueError("The 1TCD ANM must preserve the declared source axis.")
-        for count in _MODES:
+        for count in mode_counts:
             try:
                 dimer = model.get_low_modes(count)
             except (enm.DegenerateNetworkError, enm.InvalidSpectrumError) as error:
@@ -224,10 +322,14 @@ def pocket_receiver_robustness(
     )
 
 
-def run(directory):
-    """Write certified PRS archives, pocket sensitivity summaries and citations."""
+def run(directory, *, cutoffs=_CUTOFFS, mode_counts=_MODES):
+    """Write certified PRS, ESSA and APOP results with mappings and citations."""
     import topomt as topo
 
+    cutoffs, mode_counts = tuple(cutoffs), tuple(mode_counts)
+    for axis in (cutoffs, mode_counts):
+        if not axis or min(axis) <= 0 or len(set(axis)) != len(axis):
+            raise ValueError("Use distinct positive cutoffs and mode counts.")
     capture = nullcontext()
     if is_installed("ackredit"):
         capture = import_module("ackredit").capture("1TCD subsystem PRS")
@@ -265,8 +367,20 @@ def run(directory):
                 )
             )
             cases = list(
-                _compare(output, source, nodes, node_chains, memberships, fluctuations)
+                _compare(
+                    output,
+                    source,
+                    nodes,
+                    node_chains,
+                    memberships,
+                    fluctuations,
+                    cutoffs,
+                    mode_counts,
+                )
             )
+        scores, hydrophobicity = _score_pockets(
+            output, source, nodes, pocket_atoms, topography
+        )
     report = {
         "input": {"file": path.name, "sha256": sha256, "structure_index": 0},
         "producers": {
@@ -278,8 +392,8 @@ def run(directory):
             "selection": _NODES,
             "spring": 1.0,
             "pbc": False,
-            "cutoffs_angstrom": _CUTOFFS,
-            "positive_mode_windows": _MODES,
+            "cutoffs_angstrom": cutoffs,
+            "positive_mode_windows": mode_counts,
         },
         "pockets": {
             "selection": _PROTEIN,
@@ -305,6 +419,24 @@ def run(directory):
             "quantity": "mean-square displacement in normalized spring units",
             "spectrum": "same certified positive modes as the corresponding PRS",
         },
+        "pocket_scoring": {
+            "network": "isolated-boundary uniform-spring C-alpha GNM",
+            "cutoff": {"value": 8, "unit": "angstrom"},
+            "essa": "equal-weight mean of mapped residue shifts and residue z scores",
+            "apop": {
+                "pocket_spring": 10.0,
+                "reference_modes": 5,
+                "candidate_modes": 9,
+                "matching": "independent",
+                "hydrophobic_descriptor": "local_hydrophobic_density_score",
+                "hydrophobicity_from_dimer": hydrophobicity,
+            },
+            "standardization": (
+                "within each model context: ESSA over the union of scanned pocket "
+                "residues, APOP over its mapped pockets"
+            ),
+            "contexts": scores,
+        },
         "configurations": cases,
     }
     if bibliography is not None:
@@ -321,4 +453,19 @@ def run(directory):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="new output directory")
-    run(parser.parse_args().directory)
+    parser.add_argument(
+        "--cutoffs",
+        type=int,
+        nargs="+",
+        default=_CUTOFFS,
+        help="PRS cutoffs in angstroms",
+    )
+    parser.add_argument(
+        "--mode-counts",
+        type=int,
+        nargs="+",
+        default=_MODES,
+        help="positive PRS mode counts",
+    )
+    args = parser.parse_args()
+    run(args.directory, cutoffs=args.cutoffs, mode_counts=args.mode_counts)

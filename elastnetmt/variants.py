@@ -33,19 +33,22 @@ class HarmonicTerm:
     nodes are ordered model node positions. Weight multiplies the square of
     the coordinate displacement in the model's normalized energy. Distances
     use nm, angles and torsions use radians, and curvature uses inverse nm.
+    Set ``backbone=True`` to require a directed path of assigned peptide
+    bonds from N to C across consecutive selected groups.
     """
 
     kind: str
     nodes: tuple[int, ...]
     weight: float = 1.0
+    backbone: bool = False
 
 
 class GeneralizedAnisotropicNetworkModel(AnisotropicNetworkModel):
     """Combine central springs with harmonic internal-coordinate terms.
 
     Angle, torsion and curvature terms are confined to one chain when chain
-    identities are available. For backbone terms, supply consecutive nodes
-    along each segment.
+    identities are available. Terms declared with ``backbone=True`` also
+    follow peptide links within each connected segment.
     The Hessian uses exact derivatives at the reference conformation. A
     linear angle restrains bends in both transverse directions. Torsion
     requires two defined bond planes.
@@ -76,6 +79,7 @@ class GeneralizedAnisotropicNetworkModel(AnisotropicNetworkModel):
             selection=self.atom_indices,
             chain_index=True,
         )
+        peptide_links = None
         result = []
         for term in self.terms:
             if not isinstance(term, HarmonicTerm) or term.kind not in _TERM_TYPES:
@@ -92,6 +96,19 @@ class GeneralizedAnisotropicNetworkModel(AnisotropicNetworkModel):
                 and len(set(np.asarray(chains)[axis])) != 1
             ):
                 invalid("terms", "one chain for each angle, torsion or curvature term")
+            if type(term.backbone) is not bool:
+                invalid("terms", "a boolean backbone flag on each harmonic term")
+            if term.backbone:
+                if peptide_links is None:
+                    groups, links = _peptide_group_links(self.molecular_system, "terms")
+                    node_groups = groups[self.atom_indices]
+                    peptide_links = set(map(tuple, links.tolist()))
+                path = node_groups[axis]
+                if any(pair not in peptide_links for pair in zip(path[:-1], path[1:])):
+                    invalid(
+                        "terms",
+                        "a backbone term along consecutive assigned N-to-C peptide links",
+                    )
             weight = scalar(term.weight, "weight")
             if weight <= 0:
                 invalid("terms", "positive harmonic weights")
@@ -116,12 +133,19 @@ class GeneralizedAnisotropicNetworkModel(AnisotropicNetworkModel):
             methods.append("generalized")
         if any(term.kind in ("angle", "torsion") for term in self.terms):
             methods.append("tensorial")
+        if any(term.backbone for term in self.terms):
+            methods.append(f"molsysmt:{msm.__version__}")
         return methods
 
     def _model_metadata(self):
         metadata = super()._model_metadata()
         metadata["internal_terms"] = [
-            {"kind": term.kind, "node_indices": nodes, "weight": weight}
+            {
+                "kind": term.kind,
+                "node_indices": nodes,
+                "weight": weight,
+                **({"backbone": True} if term.backbone else {}),
+            }
             for term, (_, nodes, weight) in zip(
                 self.terms, self._internal_terms(), strict=True
             )

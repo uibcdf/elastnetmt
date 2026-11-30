@@ -227,15 +227,18 @@ view
 | Contact bending and backbone twist | `TensorialNetworkModel(..., bending_ratio=..., twist_ratio=...)` |
 | Oriented implicit slab or prepared explicit environment | `ImplicitMembraneANM(..., slab="[-13, 13] angstrom")`, `explicit_environment(model, environment)` |
 | APOP-style scoring on fixed pockets | `scan_pockets(gnm, pockets)` takes labeled node selections or an attached TopoMT Topography |
-| Residue essentiality | `scan_residues(model)` adds observed heavy atoms and relaxes back onto the Cα axis |
+| Residue and pocket essentiality | `scan_residues(model)` scores residues, and `result.aggregate_essa(pockets)` summarizes scores by source group indices |
 | ESSA2 tryptophan perturbations | `scan_essa2(gnm, nodes)` prepares and scores proposals, and `scan_rotamers(model, variants)` accepts prepared reduced networks |
 | Compare modes or inspect hinge candidates | `compare_modes(model, other)`, `hinge_candidates(gnm)` |
 | Compare homologous proteins | `family_signatures(members, n_modes=10)` |
 | Explore selected modes | `traverse_modes(model, [0, 2], weights=[1, -0.5])`, `sample_modes(model, [0, 2], coefficients=...)` |
 | Explore conformations | `adaptive_anm(model, target, target_selection=...)`, `sample_conformations(model, seed=...)` |
 
-For generalized ANM, provide ordered node tuples and use consecutive nodes for
-backbone terms. Local angle, torsion and curvature terms require unwrapped
+For generalized ANM, give ordered node tuples. Mark a sequence-dependent
+term with `HarmonicTerm(..., backbone=True)` to require consecutive
+MolSysMT-assigned peptide links in N-to-C order. The check rejects terms
+that span a break within a chain or cross into another chain.
+Local angle, torsion and curvature terms require unwrapped
 coordinates. Linear angle terms restrain bends in both transverse directions.
 Torsion terms require two defined bond planes. Implicit slab directions follow
 the declared normal. Explicit environment models accept caller-prepared nodes
@@ -397,6 +400,33 @@ and `essa2.preparation`.
 The dense route is the default and is useful for smaller networks or the
 complete ESSA2 spectrum. Both routes use the same MolSysMT preparation
 and retain the original group and atom indices.
+
+### Summarize ESSA by pocket
+
+Pass each pocket's distinct MolSysMT `group_index` values on the original
+scan source, including any groups you want to count toward coverage.
+Use `group_index` to keep residues with identical PDB identifiers on
+different chains distinct.
+
+```python
+pocket_groups = {"site-a": [52, 70], "site-b": [125, 151]}
+pocket_essa = essa.aggregate_essa(pocket_groups)
+```
+
+Each scored group contributes equally. `mean_shift_percent` averages
+the raw residue shifts. `mean_residue_z` averages the z scores from the
+original residue scan. The result lists both scored and missing group
+indices and reports `None` for both means when no group was scored.
+Reopen an ESSA archive with `ModeShiftScan.load` to apply the same
+aggregation without rebuilding the models.
+
+Run `python -m examples.subsystem_prs_1tcd OUTPUT_DIRECTORY` from the
+repository root to reuse one TopoMT pocket set for PRS, ESSA and APOP.
+The rankings use the dimer and isolated chains on their original atom axes.
+APOP keeps the hydrophobicity
+measured on the dimer and standardizes the scores within each context's
+mapped pocket cohort. Use raw shifts to compare across cohorts, and use
+the recorded pocket memberships when assessing changes in rank.
 
 ### Compare prepared rotamers with ESSA2
 

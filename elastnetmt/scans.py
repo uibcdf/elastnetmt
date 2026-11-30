@@ -23,6 +23,7 @@ from ._private.low_modes import (
 from ._private.network_analysis import (
     NetworkAnalysis,
     coordinates_axis,
+    positions,
     write_result_archive,
 )
 from ._private.smonitor import DegenerateNetworkError, InvalidSpectrumError
@@ -73,6 +74,49 @@ class ModeShiftScan:
         if target not in self.targets or len(self.target_atoms) != len(self.targets):
             invalid("target", "a target with mapped atoms in this scan")
         return self.target_atoms[self.targets.index(target)]
+
+    @signal(tags=["enm", "residues", "pockets"])
+    @arg_digest()
+    def aggregate_essa(self, pockets):
+        """Summarize an ESSA scan over labeled sets of original group indices.
+
+        Give a mapping from pocket labels to MolSysMT ``group_index`` values
+        on the scan's source system. Each matching group has equal weight.
+        Report the mean percent shift, the mean of the existing residue
+        z scores, the scored group indices and any missing group indices.
+        A pocket with no scored groups has None for both means. The original
+        residue standardization is retained. This works on a reopened scan.
+        """
+        if self.attribution.get("operation") != "essa":
+            invalid("scan", "an ESSA residue scan")
+        if not isinstance(pockets, Mapping) or not pockets:
+            invalid("pockets", "a nonempty mapping of labels to source group indices")
+        rows = {int(group): row for row, group in enumerate(self.targets)}
+        result = {}
+        for label, membership in pockets.items():
+            groups = positions(membership, "pockets")
+            if (
+                not isinstance(groups, np.ndarray)
+                or not len(groups)
+                or np.any(groups < 0)
+                or len(set(groups)) != len(groups)
+            ):
+                invalid("pockets", "distinct nonnegative group indices for each pocket")
+            scored, missing = [], []
+            for group in groups.tolist():
+                (scored if group in rows else missing).append(group)
+            selected = [rows[group] for group in scored]
+            result[label] = {
+                "mean_shift_percent": (
+                    float(self.mean_shift_percent[selected].mean()) if scored else None
+                ),
+                "mean_residue_z": float(self.score[selected].mean())
+                if scored
+                else None,
+                "scored_group_indices": scored,
+                "missing_group_indices": missing,
+            }
+        return result
 
     @signal(tags=["enm", "pockets", "response"])
     def perturbation_response(self, target=None, *, receivers=None, normalize=True):
@@ -456,9 +500,14 @@ def scan_pockets(
                 matching,
             )
         )
-        fields = getattr(pocket, "external_measurements", {})
-        measure = fields.get("local_hydrophobic_density_score")
-        inferred_hydro.append(measure.original_value if measure is not None else None)
+        field = "local_hydrophobic_density_score"
+        measurements = getattr(pocket, "external_measurements", {})
+        measure = measurements.get(field)
+        inferred_hydro.append(
+            measure.original_value
+            if measure is not None
+            else getattr(pocket, field, None)
+        )
     labels = [label for label, _ in items]
     descriptor = None
     if hydrophobicity is not None:

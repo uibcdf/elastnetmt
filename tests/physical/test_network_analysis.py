@@ -520,6 +520,42 @@ def test_linear_angles_restrain_both_transverse_directions(end):
         )
 
 
+def test_generalized_backbone_terms_follow_assigned_peptide_segments():
+    points = np.vstack((tetrahedron(), [[0.4, 0.3, 0.5], [0.7, 0.2, 0.35]]))
+    source = peptide_system(
+        points,
+        [(0, 1), (1, 2), (2, 3), (4, 5)],
+        chains={"A": [0, 1, 2, 3, 4], "B": [5]},
+    )
+    terms = [
+        HarmonicTerm("angle", (0, 1, 2), backbone=True),
+        HarmonicTerm("torsion", (0, 1, 2, 3), backbone=True),
+        HarmonicTerm("curvature", (1, 2, 3), backbone=True),
+    ]
+    guarded = GeneralizedAnisotropicNetworkModel(source, cutoff="all", terms=terms)
+    explicit = GeneralizedAnisotropicNetworkModel(
+        source,
+        cutoff="all",
+        terms=[HarmonicTerm(term.kind, term.nodes) for term in terms],
+    )
+    np.testing.assert_array_equal(
+        guarded.get_force_constant_matrix(), explicit.get_force_constant_matrix()
+    )
+    assert all(term["backbone"] for term in guarded._model_metadata()["internal_terms"])
+    with pytest.raises(ArgumentError, match="assigned N-to-C peptide links"):
+        GeneralizedAnisotropicNetworkModel(
+            source,
+            cutoff="all",
+            terms=[HarmonicTerm("angle", (2, 3, 4), backbone=True)],
+        )
+    with pytest.raises(ArgumentError, match="one chain"):
+        GeneralizedAnisotropicNetworkModel(
+            source,
+            cutoff="all",
+            terms=[HarmonicTerm("curvature", (3, 4, 5), backbone=True)],
+        )
+
+
 def test_apop_adds_internal_springs_and_matches_modes(network_pdb):
     model = GaussianNetworkModel(network_pdb, cutoff="4.1 angstroms", pbc=False)
     # Ensure the reference graph is connected while the pocket endpoints are separated.
@@ -627,10 +663,15 @@ def test_apop_compares_the_requested_pocket_structure_in_a_pdb(network_pdb, tmp_
         molecular_system=source,
         atom_indices=[1, 3],
         topography=SimpleNamespace(input_context=context),
+        local_hydrophobic_density_score=2.5,
     )
     opts = dict(reference_modes=2, candidate_modes=3, sparse=True)
     scan = scan_pockets(model, {"attached": pocket}, **opts)
     assert scan.atom_indices_for("attached") == (1, 3)
+    np.testing.assert_array_equal(scan.hydrophobicity, [2.5])
+    assert (
+        scan.parameters["hydrophobic_descriptor"] == "local_hydrophobic_density_score"
+    )
     context.structure_index = 0
     with pytest.raises(ArgumentError, match="reference structure"):
         scan_pockets(model, {"attached": pocket}, **opts)
@@ -756,6 +797,27 @@ def test_essa_uses_group_identity_across_chains(tmp_path):
     result = scan_residues(model, [2, 0], reference_modes=2)
     assert result.targets == (2, 0)
     assert (result.mean_shift_percent > 0).all()
+
+    pockets = {"both_chains": [0, 2, 1], "chain_b": [2], "unscored": [1, 3]}
+    summary = result.aggregate_essa(pockets)
+    assert summary["both_chains"] == {
+        "mean_shift_percent": pytest.approx(np.mean(result.mean_shift_percent)),
+        "mean_residue_z": pytest.approx(np.mean(result.score)),
+        "scored_group_indices": [0, 2],
+        "missing_group_indices": [1],
+    }
+    assert summary["chain_b"]["mean_shift_percent"] == result.mean_shift_percent[0]
+    assert summary["unscored"] == {
+        "mean_shift_percent": None,
+        "mean_residue_z": None,
+        "scored_group_indices": [],
+        "missing_group_indices": [1, 3],
+    }
+    archive = tmp_path / "essa.npz"
+    result.save(archive)
+    assert ModeShiftScan.load(archive).aggregate_essa(pockets) == summary
+    with pytest.raises(ArgumentError, match="distinct nonnegative group indices"):
+        result.aggregate_essa({"duplicate": [0, 0]})
 
 
 def test_sparse_essa_matches_dense_and_preserves_group_order(monkeypatch):
