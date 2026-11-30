@@ -2,186 +2,55 @@ from __future__ import annotations
 
 from typing import Any
 
-from molsysviewer import AddonPanelWidget
+import molsysmt as msm
+import numpy as np
 
-from ..runtime import ensure_runtime, record_event
+from elastnetmt import pyunitwizard as puw
+from elastnetmt._private.arguments import invalid
 
-_ESM = """
-export function render({ model, el }) {
-  let state = {
-    mode_index: 0,
-    n_modes: null,
-    model_kind: "gnm",
-    status: "idle",
-    error: null,
-  };
+from ..adapters.anisotropy import build_local_anisotropy_eigendecomposition
+from ..adapters.response import _paint_receivers
+from ..runtime import (
+    DEFAULT_ARROW_AMPLITUDE,
+    ensure_runtime,
+    record_event,
+    set_overlay_visibility,
+    update_overlay_parameters,
+)
+from ..studio import active_model
+from .studio import StudioPanel, panel_script
 
-  el.innerHTML = `
-    <div class="enm-modes-panel">
-      <div class="enm-field">
-        <label class="enm-label">Mode index</label>
-        <div class="enm-mode-row">
-          <button class="enm-icon-btn" id="enm-prev" title="Previous mode">&#8592;</button>
-          <input class="enm-input enm-input--num" type="number" id="enm-mode-idx" min="0" step="1" />
-          <button class="enm-icon-btn" id="enm-next" title="Next mode">&#8594;</button>
-        </div>
-        <div class="enm-mode-count" id="enm-mode-count"></div>
-      </div>
-      <button class="enm-btn enm-btn--primary" id="enm-show">Show Vectors</button>
-      <div class="enm-status" id="enm-status"></div>
-    </div>
-  `;
+_CONTACTS_TAG = "elastnetmt:contacts"
 
-  const idxInput = el.querySelector("#enm-mode-idx");
-  const prevBtn = el.querySelector("#enm-prev");
-  const nextBtn = el.querySelector("#enm-next");
-  const showBtn = el.querySelector("#enm-show");
-  const countEl = el.querySelector("#enm-mode-count");
-  const statusEl = el.querySelector("#enm-status");
-
-  function applyState(s) {
-    state = { ...state, ...s };
-
-    if (document.activeElement !== idxInput) {
-      idxInput.value = state.mode_index;
-    }
-    idxInput.max = state.n_modes !== null ? state.n_modes - 1 : "";
-
-    countEl.textContent =
-      state.n_modes !== null ? `of ${state.n_modes} modes (${state.model_kind.toUpperCase()})` : "";
-
-    showBtn.disabled = state.status === "rendering";
-    showBtn.textContent = state.status === "rendering" ? "Rendering…" : "Show Vectors";
-
-    if (state.status === "done") {
-      statusEl.textContent = `Mode ${state.mode_index} rendered`;
-      statusEl.className = "enm-status enm-status--ok";
-    } else if (state.status === "error" && state.error) {
-      statusEl.textContent = `Error: ${state.error}`;
-      statusEl.className = "enm-status enm-status--error";
-    } else if (state.status === "rendering") {
-      statusEl.textContent = "Rendering…";
-      statusEl.className = "enm-status enm-status--busy";
-    } else {
-      statusEl.textContent = "";
-      statusEl.className = "enm-status";
-    }
-  }
-
-  idxInput.addEventListener("change", () => {
-    const idx = parseInt(idxInput.value, 10);
-    if (!isNaN(idx) && idx >= 0) {
-      model.send({ type: "action", id: "set_mode_index", payload: { mode_index: idx } });
-    }
-  });
-
-  prevBtn.addEventListener("click", () => {
-    const idx = Math.max(0, state.mode_index - 1);
-    model.send({ type: "action", id: "set_mode_index", payload: { mode_index: idx } });
-  });
-
-  nextBtn.addEventListener("click", () => {
-    const max = state.n_modes !== null ? state.n_modes - 1 : Infinity;
-    const idx = Math.min(max, state.mode_index + 1);
-    model.send({ type: "action", id: "set_mode_index", payload: { mode_index: idx } });
-  });
-
-  showBtn.addEventListener("click", () => {
-    model.send({ type: "action", id: "show_mode_vectors", payload: { mode_index: state.mode_index } });
-  });
-
-  model.on("msg:custom", (msg) => {
-    if (msg?.type === "state") applyState(msg.state);
-  });
-
-  model.send({ type: "query", id: "viewer.context" });
-
-  applyState(state);
-}
-"""
-
-_CSS = """
-.enm-modes-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-  font-size: 13px;
-  font-family: sans-serif;
-}
-.enm-field {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.enm-label {
-  font-size: 11px;
-  opacity: 0.7;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.enm-mode-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.enm-icon-btn {
-  width: 28px;
-  height: 28px;
-  border: 1px solid #555;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  border-radius: 4px;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.enm-input {
-  padding: 4px 6px;
-  border: 1px solid #555;
-  background: transparent;
-  color: inherit;
-  border-radius: 4px;
-  font-size: 13px;
-}
-.enm-input--num {
-  width: 64px;
-}
-.enm-mode-count {
-  font-size: 11px;
-  opacity: 0.6;
-  min-height: 14px;
-}
-.enm-btn--primary {
-  padding: 5px 10px;
-  background: #3a7bd5;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 13px;
-}
-.enm-btn--primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.enm-status {
-  font-size: 11px;
-  min-height: 16px;
-}
-.enm-status--ok { color: #4caf50; }
-.enm-status--error { color: #f44336; }
-.enm-status--busy { opacity: 0.7; }
-"""
+_ESM = panel_script(
+    """
+<form data-action="draw">
+  <label>Positive mode index <input name="mode_index" type="number" min="0" value="0" required></label>
+  <label>Arrow length (RMS)
+    <input name="amplitude" value="__ARROW_AMPLITUDE__" aria-describedby="enm-arrow-help" required>
+  </label>
+  <small id="enm-arrow-help">Larger values make the arrows longer. A negative value reverses
+  them. Click Show mode to apply the change. This controls the drawing scale.</small>
+  <button type="submit" data-primary>Show mode</button>
+  <div>
+    <button type="submit" value="spectrum_plot">Plot spectrum</button>
+    <button type="submit" value="fluctuations">Fluctuations</button>
+    <button type="submit" value="ellipsoids">Anisotropy</button>
+    <button type="submit" value="contacts" data-toggle="contacts" aria-pressed="false" formnovalidate>Contacts</button>
+  </div>
+  <small>Mode indices are zero-based. Select an eigenvalue row to draw its mode.</small>
+  <small>Right-click the molecule or a drawn layer and open Add-ons for canvas shortcuts.
+  Minimize Studio if it covers the molecule.</small>
+</form>
+""".replace("__ARROW_AMPLITUDE__", DEFAULT_ARROW_AMPLITUDE)
+)
 
 
-class ElastNetMTModesPanel(AddonPanelWidget):
+class ElastNetMTModesPanel(StudioPanel):
     _esm: str = _ESM
-    _css: str = _CSS
 
     def on_mount(self, view: Any) -> None:
+        super().on_mount(view)
         runtime = ensure_runtime(view)
         self.push_state(self._build_state(runtime, view))
 
@@ -212,19 +81,14 @@ class ElastNetMTModesPanel(AddonPanelWidget):
                         "error": str(exc),
                     }
                 )
+        else:
+            super().handle_action(view, action_id, payload)
 
     def _run_show_vectors(self, view: Any, runtime: Any, mode_index: int) -> int:
         from ..adapters.modes import render_mode_vectors
 
-        molsys = getattr(view, "_molsys", None) or getattr(
-            view, "molecular_system", None
-        )
-        if molsys is None:
-            raise RuntimeError("No molecular system loaded in the viewer.")
-
-        _, model, vectors = render_mode_vectors(
+        _, _, vectors = render_mode_vectors(
             view,
-            molecular_system=molsys,
             selection=runtime.selection,
             cutoff=runtime.cutoff,
             mode_index=mode_index,
@@ -244,12 +108,197 @@ class ElastNetMTModesPanel(AddonPanelWidget):
 
     @staticmethod
     def _get_n_modes(runtime: Any, view: Any) -> int | None:
-        cache_key = f"anm:{runtime.selection}:{runtime.cutoff}:0:MolSysMT"
-        model = runtime.cached_models.get(cache_key)
-        if model is None:
-            return None
-        try:
-            modes = model.get_modes()
-            return int(modes.shape[0])
-        except Exception:
-            return None
+        if runtime.current_model is not None:
+            return len(runtime.results[runtime.current_model].data.eigenvalues)
+        return None
+
+    def act(self, view, action_id, payload):
+        runtime = ensure_runtime(view)
+        if action_id == "refresh" and runtime.current_model is None:
+            self.report(
+                message="Calculate a spectrum in Model first.",
+                toggles={"contacts": _contacts_are_visible(view)},
+                summary={},
+                rows=[],
+                columns=[],
+            )
+            return
+        if action_id not in (
+            "refresh",
+            "draw",
+            "fluctuations",
+            "ellipsoids",
+            "contacts",
+            "spectrum_plot",
+        ):
+            return
+        run = active_model(view)
+        index = run.recipe["structure_index"]
+        mode = runtime.active_mode_index
+        if action_id == "draw":
+            mode = int(payload.get("key", payload.get("mode_index", mode)))
+        summary = run.summary
+        message = "Select a positive mode to inspect it."
+        if action_id == "spectrum_plot":
+            model_key = runtime.current_model
+
+            def inspect(event):
+                if runtime.current_model != model_key:
+                    return {
+                        "message": "Activate the model that produced this spectrum."
+                    }
+                self.act(view, "draw", {**payload, "key": event["key"]})
+
+            view.addons.manager.result_plots.show(
+                "elastnetmt",
+                [
+                    {"key": str(i), "label": f"Mode {i}", "value": value}
+                    for i, value in enumerate(summary["eigenvalues"])
+                ],
+                inspect,
+                title="Positive spectrum",
+                tag="elastnetmt-spectrum",
+            )
+        elif action_id != "refresh":
+            message = render_mode_overlay(
+                view,
+                run,
+                action_id,
+                mode=mode,
+                amplitude=payload.get("amplitude"),
+                toggle_contacts=True,
+            )
+        self.report(
+            message=message,
+            toggles={"contacts": _contacts_are_visible(view)},
+            fields={
+                "mode_index": runtime.active_mode_index,
+                "amplitude": runtime.arrow_amplitude,
+            },
+            table_action="draw",
+            columns=["Mode", "Eigenvalue"],
+            rows=[
+                {"key": i, "cells": [i, f"{value:.6g}"]}
+                for i, value in enumerate(summary["eigenvalues"])
+            ],
+            focus_key=mode if "key" in payload else None,
+            summary={
+                "Structure": index,
+                "Solver": summary["solver"],
+                "Null modes": run.nullity,
+                "Positive modes": f"{summary['n_modes']} / {summary['total_modes']}",
+                "Eigenvalue units": "Normalized model units",
+            },
+        )
+
+
+def _contacts_are_visible(view):
+    shape = view.shapes.get(_CONTACTS_TAG)
+    return bool(shape is not None and shape.info()["visible"])
+
+
+def render_mode_overlay(
+    view, run, action_id, *, mode, amplitude=None, toggle_contacts=False
+):
+    runtime = ensure_runtime(view)
+    structure_index = run.recipe["structure_index"]
+    tag = f"elastnetmt:{action_id}"
+    shape = view.shapes.get(tag)
+    amplitude = runtime.arrow_amplitude if amplitude is None else amplitude
+    if action_id == "draw" and not 0 <= mode < len(run.eigenvalues):
+        invalid("mode_index", f"a mode index in 0–{len(run.eigenvalues) - 1}")
+    if action_id == "contacts" and shape is not None:
+        if toggle_contacts and shape.info()["visible"]:
+            view.shapes.hide(tag)
+            set_overlay_visibility(runtime, tag, False)
+            return "Contacts hidden."
+        settings = runtime.overlay_parameters.get(tag, {})
+        if settings.get("result") == runtime.current_model:
+            view.set_structure(structure_index)
+            view.shapes.show(tag)
+            set_overlay_visibility(runtime, tag, True)
+            return "Contacts shown."
+    view.set_structure(structure_index)
+    atoms = run.model.atom_indices.tolist()
+    with view.attributed_to("elastnetmt"), view.shapes.derived_from([structure_index]):
+        if shape is not None:
+            view.shapes.delete(tag)
+        message = _draw(
+            view, run, atoms, structure_index, mode, action_id, tag, amplitude
+        )
+    if action_id == "draw":
+        runtime.active_mode_index = mode
+        if run.recipe["kind"] != "gnm":
+            runtime.arrow_amplitude = amplitude
+    set_overlay_visibility(runtime, tag, True)
+    update_overlay_parameters(
+        runtime,
+        tag,
+        kind=action_id,
+        mode_index=mode,
+        structure_index=structure_index,
+        result=runtime.current_model,
+        amplitude=amplitude if action_id == "draw" else None,
+    )
+    return message
+
+
+def _draw(view, run, atoms, structure_index, mode, action_id, tag, amplitude):
+    if action_id == "contacts":
+        edges = run.model._network.edges
+        if run.recipe["kind"] in ("vsa", "rtb"):
+            invalid("model", "the unreduced parent network for contact links")
+        pairs = np.asarray(atoms)[edges].tolist()
+        view.shapes.add_links(atom_pairs=pairs, radius="0.2 angstrom", tag=tag)
+        return f"{len(pairs)} contact links"
+    if action_id == "fluctuations":
+        values = run.spectrum.get_fluctuations()
+        _paint_receivers(view, np.asarray(atoms), values, "viridis", tag)
+        return f"Fluctuations {min(values):.4g} to {max(values):.4g} in normalized model units"
+    if action_id == "ellipsoids":
+        if run.recipe["kind"] == "gnm":
+            invalid("model", "a Cartesian model for anisotropy")
+        count = min(len(run.eigenvalues), 20)
+        values, vectors = build_local_anisotropy_eigendecomposition(run.spectrum, count)
+        coordinates = msm.get(
+            view.molsys,
+            element="atom",
+            selection=atoms,
+            structure_indices=structure_index,
+            coordinates=True,
+        )
+        view.shapes.add_anisotropy_ellipsoids(
+            centers=coordinates[0],
+            eigenvalues=values,
+            eigenvectors=vectors,
+            tag=tag,
+        )
+        return f"Anisotropy from {count} positive modes"
+    if run.recipe["kind"] == "gnm" and run.spectrum is run.model:
+        vector = run.model.get_eigenvectors()[:, mode + run.nullity]
+    else:
+        vector = run.spectrum.get_modes()[mode]
+    if vector.ndim == 1:
+        limit = float(np.max(np.abs(vector)))
+        _paint_receivers(
+            view,
+            np.asarray(atoms),
+            vector,
+            ["#2166ac", "#f7f7f7", "#b2182b"],
+            tag,
+            [-limit, limit],
+        )
+        return f"Signed scalar mode {mode}, scale ±{limit:.4g}"
+    amplitude = puw.quantity(amplitude)
+    rms = np.sqrt(np.mean(np.sum(vector**2, axis=1)))
+    magnitude = float(puw.get_value(amplitude, to_unit="angstroms"))
+    if not np.isfinite(magnitude) or magnitude == 0:
+        invalid("amplitude", "a finite nonzero signed length")
+    view.shapes.add_displacement_vectors(
+        origins=None,
+        atom_indices=atoms,
+        vectors=puw.quantity(vector / rms * magnitude, "angstroms"),
+        tag=tag,
+    )
+    direction = " in reverse" if magnitude < 0 else ""
+    return f"Mode {mode} shown{direction} with {abs(magnitude):g} Å RMS arrow length."

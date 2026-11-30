@@ -32,6 +32,32 @@ MolSysMT selection expressions. Result objects retain their source atom indices
 and the original structure position. Set `pbc=False` for an isolated assembly.
 The default `pbc=True` applies minimum images when the input has a box.
 
+## Explore a network in MolSysViewer Studio
+
+Open **Studio → Add-ons → ElastNetMT** with a molecular system loaded.
+In Jupyter, display the `MolSysView` itself (put `view` on the last line
+of the cell) to make its independent result surface available.
+
+In **Model**, enter a MolSysMT node selection or use `active` for the
+current Studio selection. Use **Preview nodes** to confirm the count before
+calculating. **Modes** shows the positive spectrum and the structure index.
+Select an eigenvalue row to color a GNM mode or draw a Cartesian mode.
+**Arrow length (RMS)** defaults to 3 Å. Larger lengths make the arrows
+longer, and negative values reverse them. **Contacts** shows and hides
+the same mesh. For canvas shortcuts, right-click the molecule or a
+drawn layer and open **Add-ons**. Minimize Studio if it covers the molecule.
+
+In **Response**, pick a residue or enter a source selection, calculate PRS
+and select a source row to color the corresponding receivers.
+**Plot receiver profile** fits the receiver points to the card width.
+The horizontal labels identify residues by chain and `group_id`. Each
+point also reports its `group_index` and atom index. In **Sampling**,
+enter one to three mode indices and matching signed coefficients to generate
+structures in an independent view. GNM uses dimensionless fields on one
+reference structure. **Results** saves and opens the model recipe or a
+numerical archive. **Figures** delivers HTML, and Studio’s image export
+captures the live canvas as PNG.
+
 ## Compute a few low modes
 
 Use `model.get_low_modes(k)` for a finite-cutoff GNM or central-spring ANM.

@@ -1,275 +1,130 @@
-from __future__ import annotations
+"""Export a real figure from the current scene or an ElastNetMT preset."""
 
-from typing import Any
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from molsysviewer import AddonPanelWidget
+from molsysviewer import MolSysView
+
+from elastnetmt._private.arguments import invalid
 
 from ..runtime import ensure_runtime, record_event
+from .studio import StudioPanel, panel_script
 
-_PRESETS = [
-    {"id": "structure_network", "label": "Structure + Network"},
-    {"id": "structure_mode", "label": "Structure + Mode Vectors"},
-    {"id": "structure_anisotropy", "label": "Structure + Anisotropy"},
-    {"id": "full", "label": "All Active Overlays"},
-]
-
-_ESM = """
-const PRESETS = [
-  { id: "structure_network",    label: "Structure + Network" },
-  { id: "structure_mode",       label: "Structure + Mode Vectors" },
-  { id: "structure_anisotropy", label: "Structure + Anisotropy" },
-  { id: "full",                 label: "All Active Overlays" },
-];
-
-export function render({ model, el }) {
-  let state = {
-    active_preset: "structure_network",
-    format: "png",
-    overlays: [],
-    status: "idle",
-    error: null,
-  };
-
-  el.innerHTML = `
-    <div class="enm-fig-panel">
-      <div class="enm-field">
-        <label class="enm-label">Preset</label>
-        <select class="enm-select" id="enm-preset"></select>
-      </div>
-      <div class="enm-field">
-        <label class="enm-label">Format</label>
-        <div class="enm-tabs" id="enm-fmt-tabs" role="tablist">
-          <button class="enm-tab enm-tab--active" data-fmt="png" role="tab">PNG</button>
-          <button class="enm-tab" data-fmt="html" role="tab">HTML</button>
-        </div>
-      </div>
-      <div class="enm-overlays" id="enm-overlays"></div>
-      <button class="enm-btn enm-btn--primary" id="enm-export">Export Figure</button>
-      <div class="enm-status" id="enm-status"></div>
-    </div>
-  `;
-
-  const presetSel = el.querySelector("#enm-preset");
-  const fmtTabs = el.querySelectorAll(".enm-tab[data-fmt]");
-  const overlaysEl = el.querySelector("#enm-overlays");
-  const exportBtn = el.querySelector("#enm-export");
-  const statusEl = el.querySelector("#enm-status");
-
-  PRESETS.forEach(({ id, label }) => {
-    const opt = document.createElement("option");
-    opt.value = id;
-    opt.textContent = label;
-    presetSel.appendChild(opt);
-  });
-
-  function applyState(s) {
-    state = { ...state, ...s };
-
-    presetSel.value = state.active_preset;
-    fmtTabs.forEach((btn) => {
-      btn.classList.toggle("enm-tab--active", btn.dataset.fmt === state.format);
-    });
-
-    if (state.overlays.length > 0) {
-      overlaysEl.innerHTML =
-        `<div class="enm-label">Active overlays</div>` +
-        state.overlays.map((o) => `<div class="enm-overlay-tag">${o}</div>`).join("");
-    } else {
-      overlaysEl.innerHTML = "";
-    }
-
-    exportBtn.disabled = state.status === "exporting";
-    exportBtn.textContent = state.status === "exporting" ? "Exporting…" : "Export Figure";
-
-    if (state.status === "done") {
-      statusEl.textContent = "Figure exported";
-      statusEl.className = "enm-status enm-status--ok";
-    } else if (state.status === "error" && state.error) {
-      statusEl.textContent = `Error: ${state.error}`;
-      statusEl.className = "enm-status enm-status--error";
-    } else if (state.status === "exporting") {
-      statusEl.textContent = "Exporting…";
-      statusEl.className = "enm-status enm-status--busy";
-    } else {
-      statusEl.textContent = "";
-      statusEl.className = "enm-status";
-    }
-  }
-
-  presetSel.addEventListener("change", () => {
-    model.send({ type: "action", id: "set_preset", payload: { preset: presetSel.value } });
-  });
-
-  fmtTabs.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      model.send({ type: "action", id: "set_format", payload: { format: btn.dataset.fmt } });
-    });
-  });
-
-  exportBtn.addEventListener("click", () => {
-    model.send({
-      type: "action",
-      id: "export",
-      payload: { preset: state.active_preset, format: state.format },
-    });
-  });
-
-  model.on("msg:custom", (msg) => {
-    if (msg?.type === "state") applyState(msg.state);
-  });
-
-  model.send({ type: "query", id: "viewer.context" });
-
-  applyState(state);
+_PRESETS = {
+    "scene": None,
+    "structure_network": ("contacts",),
+    "structure_mode": ("mode-vectors", "draw"),
+    "structure_anisotropy": ("anisotropy-ellipsoids", "ellipsoids"),
 }
-"""
-
-_CSS = """
-.enm-fig-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-  font-size: 13px;
-  font-family: sans-serif;
-}
-.enm-field {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.enm-label {
-  font-size: 11px;
-  opacity: 0.7;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.enm-select {
-  padding: 4px 6px;
-  border: 1px solid #555;
-  background: transparent;
-  color: inherit;
-  border-radius: 4px;
-  font-size: 13px;
-}
-.enm-tabs {
-  display: flex;
-  gap: 4px;
-}
-.enm-tab {
-  flex: 1;
-  padding: 4px 8px;
-  border: 1px solid #555;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  border-radius: 4px;
-}
-.enm-tab--active {
-  background: #3a7bd5;
-  border-color: #3a7bd5;
-  color: #fff;
-}
-.enm-overlays {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.enm-overlay-tag {
-  font-size: 11px;
-  opacity: 0.8;
-  padding: 2px 4px;
-  border-left: 2px solid #3a7bd5;
-}
-.enm-btn--primary {
-  padding: 5px 10px;
-  background: #3a7bd5;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 13px;
-}
-.enm-btn--primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.enm-status {
-  font-size: 11px;
-  min-height: 16px;
-}
-.enm-status--ok { color: #4caf50; }
-.enm-status--error { color: #f44336; }
-.enm-status--busy { opacity: 0.7; }
-"""
 
 
-class ElastNetMTFiguresPanel(AddonPanelWidget):
-    _esm: str = _ESM
-    _css: str = _CSS
+class ElastNetMTFiguresPanel(StudioPanel):
+    _esm = panel_script("""
+<form data-action="export">
+  <label>Layers
+    <select name="preset">
+      <option value="scene">Current scene</option>
+      <option value="structure_network">Contact network</option>
+      <option value="structure_mode">Mode displacements</option>
+      <option value="structure_anisotropy">Anisotropy</option>
+    </select>
+  </label>
+  <input type="hidden" name="format" value="html">
+  <button type="submit" data-primary>Download HTML</button>
+  <small>Use Studio’s image export for a PNG of the live canvas.
+  To save numerical results and model recipes, open Results.</small>
+</form>
+""")
+    _active_preset = "structure_network"
+    _active_format = "png"
 
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self._active_preset: str = "structure_network"
-        self._active_format: str = "png"
+    def on_mount(self, view):
+        super().on_mount(view)
+        self.refresh(view)
 
-    def on_mount(self, view: Any) -> None:
+    def refresh(self, view):
+        self.report(
+            status="idle",
+            active_preset=self._active_preset,
+            format=self._active_format,
+            overlays=list(ensure_runtime(view).visible_overlays),
+        )
+
+    def act(self, view, action_id, payload):
+        if action_id == "set_preset" and payload.get("preset") in _PRESETS:
+            self._active_preset = payload["preset"]
+        if action_id == "set_format" and payload.get("format") in ("png", "html"):
+            self._active_format = payload["format"]
+        if action_id in ("set_preset", "set_format", "refresh"):
+            self.refresh(view)
+        if action_id != "export":
+            return
+        preset = payload.get("preset", self._active_preset)
+        fmt = payload.get("format", self._active_format)
+        if preset not in _PRESETS or fmt not in ("html", "png"):
+            invalid("figure", "a supported preset and an HTML or PNG format")
+        self.report(status="exporting", message="Preparing figure…")
+        content, n_overlays = self.export(view, preset, fmt)
+        self.download(
+            f"ElastNetMT.{fmt}", content, "text/html" if fmt == "html" else "image/png"
+        )
+        record_event(
+            view,
+            "panel_export_figure",
+            preset=preset,
+            format=fmt,
+            n_overlays=n_overlays,
+            n_bytes=len(content),
+        )
+        self.report(
+            message=f"Figure ready for download ({fmt.upper()}, {len(content):,} bytes)."
+        )
+
+    @staticmethod
+    def export(view, preset, fmt):
         runtime = ensure_runtime(view)
-        self.push_state(self._build_state(runtime))
+        kinds = _PRESETS[preset]
+        published = [
+            tag
+            for tag in runtime.visible_overlays
+            if view.shapes.get(tag) is not None or view.regions.get(tag) is not None
+        ]
+        visible = [
+            tag
+            for tag in published
+            if kinds is None
+            or runtime.overlay_parameters.get(tag, {}).get("kind") in kinds
+        ]
+        if kinds is not None and not visible:
+            invalid("preset", "an overlay already drawn in Modes or on the canvas")
 
-    def handle_action(self, view: Any, action_id: str, payload: dict) -> None:
-        runtime = ensure_runtime(view)
-
-        if action_id == "set_preset":
-            preset = payload.get("preset", self._active_preset)
-            if isinstance(preset, str):
-                self._active_preset = preset
-                self.push_state(self._build_state(runtime))
-
-        elif action_id == "set_format":
-            fmt = payload.get("format", self._active_format)
-            if fmt in ("png", "html"):
-                self._active_format = fmt
-                self.push_state(self._build_state(runtime))
-
-        elif action_id == "export":
-            preset = payload.get("preset", self._active_preset)
-            fmt = payload.get("format", self._active_format)
-            self.push_state({**self._build_state(runtime), "status": "exporting"})
-            try:
-                result = self._run_export(view, runtime, preset, fmt)
-                record_event(
-                    view, "panel_export_figure", preset=preset, format=fmt, **result
+        figure = view
+        try:
+            if kinds is not None:
+                figure = MolSysView()
+                figure.load(view.molsys)
+                figure.import_state(view.export_state())
+                structure_index = runtime.overlay_parameters[visible[-1]].get(
+                    "structure_index", 0
                 )
-                self.push_state({**self._build_state(runtime), "status": "done"})
-            except Exception as exc:
-                self.push_state(
-                    {**self._build_state(runtime), "status": "error", "error": str(exc)}
-                )
-
-    def _run_export(self, view: Any, runtime: Any, preset: str, fmt: str) -> dict:
-        from ..export import build_figure_export_payload
-
-        payload = build_figure_export_payload(view)
-        payload["selected_preset"] = preset
-        payload["selected_format"] = fmt
-
-        overlays = list(runtime.visible_overlays)
-        if preset == "structure_network":
-            overlays = [o for o in overlays if "contacts" in o]
-        elif preset == "structure_mode":
-            overlays = [o for o in overlays if "mode" in o]
-        elif preset == "structure_anisotropy":
-            overlays = [o for o in overlays if "anisotropy" in o]
-
-        payload["figure_recipe"]["visible_overlays"] = overlays
-        return {"n_overlays": len(overlays)}
-
-    def _build_state(self, runtime: Any) -> dict:
-        return {
-            "active_preset": self._active_preset,
-            "format": self._active_format,
-            "overlays": list(runtime.visible_overlays),
-            "status": "idle",
-            "error": None,
-        }
+                figure.set_structure(structure_index)
+                camera = view.get_camera_snapshot()
+                if camera:
+                    figure.set_camera_snapshot(camera)
+                for tag in set(published) - set(visible):
+                    shape = figure.shapes.get(tag)
+                    if shape is not None:
+                        shape.hide()
+                    region = figure.regions.get(tag)
+                    if region is not None:
+                        region.hide()
+            with TemporaryDirectory(prefix="elastnetmt-figure-") as scratch:
+                path = Path(scratch, f"figure.{fmt}")
+                if fmt == "html":
+                    figure.export.html(str(path), title="ElastNetMT")
+                else:
+                    figure.export.figure(str(path))
+                return path.read_bytes(), len(visible)
+        finally:
+            if figure is not view:
+                figure.close()

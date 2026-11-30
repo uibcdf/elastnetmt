@@ -48,9 +48,7 @@ def _paint_receivers(view, atoms, values, palette, tag, value_range=None):
     if not len(order):
         invalid("response", "at least one finite response to color")
     region = _region(view, atoms[order].tolist(), tag)
-    region.set_color_by_values(
-        values[order], palette=palette, value_range=value_range, replace=True
-    )
+    region.set_color_by_values(values[order], palette=palette, value_range=value_range)
     return region
 
 
@@ -83,6 +81,7 @@ def render_response(
     frame=0,
     palette="viridis",
     tag="elastnetmt:response",
+    value_range=None,
 ):
     """Color receiver atoms from one source row or the aggregate sensitivity.
 
@@ -98,7 +97,9 @@ def render_response(
         if not len(sources):
             invalid("source_atom", "an atom on the saved response's source axis")
         values = response.matrix[sources[0]]
-    return _paint_receivers(view, response.receiver_atoms, values, palette, tag)
+    return _paint_receivers(
+        view, response.receiver_atoms, values, palette, tag, value_range
+    )
 
 
 def render_prs_robustness(

@@ -1,171 +1,84 @@
 from __future__ import annotations
 
+import json
 from typing import Any
 
-from molsysviewer import AddonPanelWidget
+import molsysmt as msm
 
 from ..runtime import ensure_runtime, record_event
+from ..studio import (
+    add_result,
+    build_model,
+    copy_source,
+    make_request,
+    source_fingerprint,
+)
+from .studio import StudioPanel, panel_script
 
-_ESM = """
-export function render({ model, el }) {
-  let state = {
-    model_kind: "gnm",
-    cutoff: "12 angstroms",
-    status: "idle",
-    error: null,
-    n_nodes: null,
-  };
-
-  el.innerHTML = `
-    <div class="enm-panel">
-      <div class="enm-tabs" role="tablist">
-        <button class="enm-tab enm-tab--active" data-kind="gnm" role="tab">GNM</button>
-        <button class="enm-tab" data-kind="anm" role="tab">ANM</button>
-      </div>
-      <div class="enm-field">
-        <label class="enm-label">Cutoff</label>
-        <input class="enm-input" type="text" id="enm-cutoff" />
-      </div>
-      <button class="enm-btn enm-btn--primary" id="enm-compute">Compute</button>
-      <div class="enm-status" id="enm-status"></div>
-    </div>
-  `;
-
-  const tabBtns = el.querySelectorAll(".enm-tab");
-  const cutoffInput = el.querySelector("#enm-cutoff");
-  const computeBtn = el.querySelector("#enm-compute");
-  const statusEl = el.querySelector("#enm-status");
-
-  function applyState(s) {
-    state = { ...state, ...s };
-
-    tabBtns.forEach((btn) => {
-      btn.classList.toggle("enm-tab--active", btn.dataset.kind === state.model_kind);
-    });
-
-    if (document.activeElement !== cutoffInput) {
-      cutoffInput.value = state.cutoff;
-    }
-
-    computeBtn.disabled = state.status === "computing";
-    computeBtn.textContent = state.status === "computing" ? "Computing…" : "Compute";
-
-    if (state.status === "done" && state.n_nodes !== null) {
-      statusEl.textContent = `Done — ${state.n_nodes} nodes`;
-      statusEl.className = "enm-status enm-status--ok";
-    } else if (state.status === "error" && state.error) {
-      statusEl.textContent = `Error: ${state.error}`;
-      statusEl.className = "enm-status enm-status--error";
-    } else if (state.status === "computing") {
-      statusEl.textContent = "Computing…";
-      statusEl.className = "enm-status enm-status--busy";
-    } else {
-      statusEl.textContent = "";
-      statusEl.className = "enm-status";
-    }
-  }
-
-  tabBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      model.send({ type: "action", id: "set_model_kind", payload: { model_kind: btn.dataset.kind } });
-    });
-  });
-
-  cutoffInput.addEventListener("change", () => {
-    model.send({ type: "action", id: "set_cutoff", payload: { cutoff: cutoffInput.value.trim() } });
-  });
-
-  computeBtn.addEventListener("click", () => {
-    model.send({ type: "action", id: "compute", payload: {} });
-  });
-
-  model.on("msg:custom", (msg) => {
-    if (msg?.type === "state") applyState(msg.state);
-    else if (msg?.type === "context") {
-      /* context received — nothing to do for model panel */
-    }
-  });
-
-  model.send({ type: "query", id: "viewer.context" });
-
-  applyState(state);
-}
-"""
-
-_CSS = """
-.enm-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-  font-size: 13px;
-  font-family: sans-serif;
-}
-.enm-tabs {
-  display: flex;
-  gap: 4px;
-}
-.enm-tab {
-  flex: 1;
-  padding: 4px 8px;
-  border: 1px solid #555;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  border-radius: 4px;
-}
-.enm-tab--active {
-  background: #3a7bd5;
-  border-color: #3a7bd5;
-  color: #fff;
-}
-.enm-field {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.enm-label {
-  font-size: 11px;
-  opacity: 0.7;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.enm-input {
-  padding: 4px 6px;
-  border: 1px solid #555;
-  background: transparent;
-  color: inherit;
-  border-radius: 4px;
-  font-size: 13px;
-}
-.enm-btn--primary {
-  padding: 5px 10px;
-  background: #3a7bd5;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 13px;
-}
-.enm-btn--primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.enm-status {
-  font-size: 11px;
-  min-height: 16px;
-}
-.enm-status--ok { color: #4caf50; }
-.enm-status--error { color: #f44336; }
-.enm-status--busy { opacity: 0.7; }
-"""
+_ESM = panel_script("""
+<form data-action="solve">
+  <label>Network
+    <select name="kind">
+      <option value="anm">Anisotropic network (ANM)</option>
+      <option value="gnm">Gaussian network (GNM)</option>
+      <option value="vsa">Relaxed subsystem (VSA)</option>
+      <option value="rtb">Rigid blocks (RTB)</option>
+      <option value="generalized">Generalized ANM</option>
+      <option value="tensorial">Tensorial ANM</option>
+      <option value="membrane">Implicit membrane ANM</option>
+    </select>
+  </label>
+  <label>Nodes <input name="selection" value='atom_name == "CA"' required></label>
+  <small>Enter a MolSysMT selection, <code>active</code> for the current selection
+  or <code>saved:NAME</code> for a saved Studio selection.</small>
+  <label>Reference structure index <input type="number" name="structure_index" min="0" value="0" required></label>
+  <label>Cutoff <input name="cutoff" value="12 angstroms" required></label>
+  <details>
+    <summary>Solver and model options</summary>
+    <label>Solver
+      <select name="solver">
+        <option value="auto">Automatic</option>
+        <option value="dense">Complete spectrum</option>
+        <option value="shift-invert">Certified low modes (shift-invert)</option>
+        <option value="lanczos">Certified low modes (Lanczos)</option>
+      </select>
+    </label>
+    <label>Requested low modes <input type="number" name="mode_count" min="1" value="12" required></label>
+    <label><span>Use periodic box <input type="checkbox" name="pbc"></span></label>
+    <label>Spring law
+      <select name="spring_law">
+        <option value="">Uniform</option><option value="inverse_power">Inverse distance squared</option>
+        <option value="sequence">Strengthen peptide neighbors</option>
+        <option value="secondary_structure">Secondary-structure weights</option>
+      </select>
+    </label>
+    <label data-model="vsa">Retained nodes
+      <input name="retained" placeholder='chain_id == "A"'>
+    </label>
+    <label data-model="rtb">Rigid blocks by model node index (JSON)
+      <textarea name="blocks" placeholder="[[0, 1, 2], [3, 4, 5]]" rows="2"></textarea>
+    </label>
+    <label data-model="generalized">Harmonic terms (JSON)
+      <textarea name="terms" placeholder='[{"kind":"angle","nodes":[0,1,2],"weight":1.0}]' rows="2"></textarea>
+    </label>
+    <label data-model="tensorial">Bending ratio <input name="bending_ratio" value="0.1 nm^2"></label>
+    <label data-model="tensorial">Twist ratio <input name="twist_ratio" value="0.1 nm^2"></label>
+    <label data-model="membrane">Oriented membrane slab along z <input name="slab" placeholder="[-1.5, 1.5] nm"></label>
+    <label>Additional model options (JSON) <textarea name="options" rows="2">{}</textarea></label>
+  </details>
+  <div>
+    <button type="submit" value="preview">Preview nodes</button>
+    <button type="submit" value="solve" data-primary>Calculate spectrum</button>
+  </div>
+</form>
+""")
 
 
-class ElastNetMTModelPanel(AddonPanelWidget):
+class ElastNetMTModelPanel(StudioPanel):
     _esm: str = _ESM
-    _css: str = _CSS
 
     def on_mount(self, view: Any) -> None:
+        super().on_mount(view)
         runtime = ensure_runtime(view)
         self.push_state(self._build_state(runtime))
 
@@ -203,6 +116,125 @@ class ElastNetMTModelPanel(AddonPanelWidget):
                 self.push_state(
                     {**self._build_state(runtime), "status": "error", "error": str(exc)}
                 )
+        else:
+            super().handle_action(view, action_id, payload)
+
+    def act(self, view, action_id, payload):
+        runtime = ensure_runtime(view)
+        if action_id == "refresh":
+            if runtime.current_model is not None:
+                self.show_result(
+                    runtime.results[runtime.current_model], refresh_fields=True
+                )
+            else:
+                self.report(
+                    message="Choose nodes and calculate a spectrum."
+                    if view.molsys is not None
+                    else "Load a molecular system to start.",
+                    fields={"structure_index": view.player.index}
+                    if view.molsys is not None
+                    else {},
+                )
+            return
+        if action_id not in ("preview", "solve"):
+            return
+        options = payload.get("options")
+        if isinstance(options, str):
+            options = json.loads(options or "{}")
+        options = {} if options is None else dict(options)
+        for field in ("retained", "bending_ratio", "twist_ratio", "slab"):
+            if payload.get(field):
+                options.setdefault(field, payload[field])
+        for field in ("blocks", "terms"):
+            if payload.get(field):
+                options.setdefault(field, json.loads(payload[field]))
+        if payload.get("spring_law"):
+            options.setdefault("spring", {"kind": payload["spring_law"]})
+        payload = {**payload, "options": options}
+        request = make_request(view, payload)
+
+        if action_id == "preview":
+            indices = msm.select(
+                view.molsys,
+                selection=request["selection"],
+                structure_indices=request["structure_index"],
+            )
+            self.report(
+                summary={
+                    "Selected nodes": len(indices),
+                    "Structure index": request["structure_index"],
+                    "Cutoff": request["cutoff"],
+                }
+            )
+            if len(indices):
+                view.zoom(selection=list(indices))
+            return
+
+        if runtime.current_model is not None:
+            current = runtime.results[runtime.current_model]
+            if all(
+                current.data.recipe.get(key) == value for key, value in request.items()
+            ):
+                self.show_result(current)
+                return
+        system = copy_source(view)
+
+        def receive(run):
+            if (
+                source_fingerprint(view.molsys, request["structure_index"])
+                != request["source"]
+            ):
+                self.report(
+                    status="error",
+                    message="The molecular input changed during calculation.",
+                )
+                return
+            result = add_result(
+                view, "model", f"{request['kind'].upper()} spectrum", run, run.recipe
+            )
+            runtime.current_model = result.key
+            runtime.model_kind = request["kind"]
+            runtime.cutoff = request["cutoff"]
+            runtime.selection = request["selection"]
+            runtime.active_mode_index = 0
+            self.show_result(result)
+
+        self.work(view, lambda: build_model(system, request), receive)
+
+    def show_result(self, result, *, refresh_fields=False):
+        summary = result.data.summary
+        recipe = result.data.recipe
+        fields = {}
+        if refresh_fields:
+            fields = {
+                key: recipe[key]
+                for key in (
+                    "kind",
+                    "structure_index",
+                    "cutoff",
+                    "selection",
+                    "solver",
+                    "mode_count",
+                    "pbc",
+                )
+            }
+            fields["options"] = json.dumps(recipe["options"])
+        self.report(
+            fields=fields,
+            message="Spectrum ready. Open Modes or Response to use it.",
+            summary={
+                "Network": result.label,
+                "Structure": summary["structure_index"],
+                "Nodes": summary["n_nodes"],
+                "Boundary": summary["boundary"],
+                "Cutoff": result.data.recipe["cutoff"],
+                "Solver": summary["solver"],
+                "Null modes": summary["nullity"],
+                "Positive modes": f"{summary['n_modes']} / {summary['total_modes']}",
+                "Maximum residual": summary["residual"],
+                "Calculation time": f"{summary['wall_seconds']:.3f} s",
+            },
+        )
 
     def _run_compute(self, view: Any, runtime: Any) -> int:
         from ..adapters.contacts import get_or_build_contact_model

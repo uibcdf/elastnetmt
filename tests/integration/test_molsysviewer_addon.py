@@ -15,8 +15,18 @@ def test_molsysviewer_elastnetmt_module_exposes_valid_addon_contract():
 
     assert isinstance(module.addon, molsysviewer.AddonSpec)
     assert module.addon.name == "elastnetmt"
-    assert [item.id for item in module.addon.workspaces] == ["elastnetmt"]
-    assert [item.id for item in module.addon.panels] == ["model", "modes", "figures"]
+    assert [(item.id, item.title) for item in module.addon.workspaces] == [
+        ("elastnetmt", "ElastNetMT")
+    ]
+    assert [item.id for item in module.addon.panels] == [
+        "model",
+        "modes",
+        "response",
+        "sampling",
+        "results",
+        "compare",
+        "figures",
+    ]
     model_panel = next(p for p in module.addon.panels if p.id == "model")
     assert (
         model_panel.widget_class
@@ -526,12 +536,17 @@ def test_elastnetmt_figures_panel_set_preset_and_export_actions(reference_pdb):
     assert sent[-1]["state"]["active_preset"] == "structure_mode"
 
     sent.clear()
-    widget.handle_action(view, "export", {"preset": "structure_mode", "format": "png"})
+    widget.handle_action(view, "export", {"preset": "structure_mode", "format": "html"})
     molsysviewer.addons.clear()
 
     states = [m for m in sent if m.get("type") == "state"]
     assert states[0]["state"]["status"] == "exporting"
     assert states[-1]["state"]["status"] == "done"
+    from base64 import b64decode
+
+    download = next(message for message in sent if message.get("type") == "download")
+    assert download["name"] == "ElastNetMT.html"
+    assert b"<!doctype html" in b64decode(download["data"]).lower()[:200]
 
     runtime = view._elastnetmt_addon_runtime
     assert any(e["event"] == "panel_export_figure" for e in runtime.event_log)

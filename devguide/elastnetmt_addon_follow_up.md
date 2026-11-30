@@ -63,15 +63,10 @@ The comparison includes cache-input validation and excludes cold preparation
 and rendering; it is not a cross-platform performance claim. Raw timings are
 in `devguide/benchmarks/addon_cache_2026_10_10.json`.
 
-## What Remains Open
+## November 2026 visual review
 
-The most relevant open items are:
-
-1. Improve the MolSysViewer workbench UI so enriched `runtime_payload` data is shown more explicitly.
-2. Add broader end-to-end export and replay checks across both repositories.
-3. Decide whether `molsysviewer_elastnetmt` remains in-tree or becomes a separate distribution.
-4. Design a richer parameter-editing surface once the current Python-driven flow is considered stable.
-
-## Current Recommendation
-
-Do not widen scope yet. The correct next step is to polish host presentation and replay reliability before attempting a richer frontend or extraction into a separate package.
+The [current Studio plan](elastnetmt_addon_plan.md) supersedes the original
+MVP follow-up. It records the visual workflow gaps, the naming and export
+work, and the order for adding spectra, response analysis and sampling. The
+add-on remains in this repository under MolSysViewer's in-tree integration
+contract.

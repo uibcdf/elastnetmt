@@ -4,6 +4,8 @@ from copy import deepcopy
 from dataclasses import dataclass, field, fields
 from typing import Any
 
+DEFAULT_ARROW_AMPLITUDE = "3 angstrom"
+
 
 @dataclass
 class ElastNetMTAddonRuntime:
@@ -13,19 +15,27 @@ class ElastNetMTAddonRuntime:
     cutoff: str = "12 angstroms"
     selection: str = 'atom_name=="CA"'
     active_mode_index: int = 0
+    arrow_amplitude: str = DEFAULT_ARROW_AMPLITUDE
     visible_overlays: list[str] = field(default_factory=list)
     overlay_parameters: dict[str, dict[str, Any]] = field(default_factory=dict)
     last_context_action: dict[str, Any] | None = None
     event_log: list[dict[str, Any]] = field(default_factory=list)
     cached_models: dict[str, Any] = field(default_factory=dict, repr=False)
     _cached_source: Any = field(default=None, repr=False)
+    results: dict[str, Any] = field(default_factory=dict, repr=False)
+    current_model: str | None = None
+    revision: int = 0
+    _molecular_callback: Any = field(default=None, repr=False)
+    _job: Any = field(default=None, repr=False)
+    _mode_interpolation_cache: Any = field(default=None, repr=False)
 
     def snapshot(self) -> dict[str, Any]:
         # Molecular systems and dense model caches are runtime objects, not UI state.
         return {
             item.name: deepcopy(getattr(self, item.name))
             for item in fields(self)
-            if item.name not in {"cached_models", "_cached_source"}
+            if not item.name.startswith("_")
+            and item.name not in {"cached_models", "results"}
         }
 
 
@@ -146,7 +156,7 @@ def _model_matches_source(model, source, selection, structure_index, cutoff, syn
     )
 
 
-def ensure_runtime(view: Any) -> ElastNetMTAddonRuntime:
+def runtime_for_view(view: Any) -> ElastNetMTAddonRuntime:
     runtime = getattr(view, "_elastnetmt_addon_runtime", None)
     if runtime is None:
         runtime = ElastNetMTAddonRuntime()
@@ -154,9 +164,52 @@ def ensure_runtime(view: Any) -> ElastNetMTAddonRuntime:
     return runtime
 
 
+def ensure_runtime(view: Any) -> ElastNetMTAddonRuntime:
+    addons = getattr(view, "addons", None)
+    if addons is not None and addons.is_enabled("elastnetmt"):
+        runtime = getattr(addons, "elastnetmt", None)
+        if isinstance(runtime, ElastNetMTAddonRuntime):
+            return runtime
+    return runtime_for_view(view)
+
+
+def observe_molecular_input(view: Any, runtime: ElastNetMTAddonRuntime) -> None:
+    if runtime._molecular_callback is not None:
+        return
+
+    def invalidate(event):
+        runtime.revision += 1
+        runtime.current_model = None
+        runtime._mode_interpolation_cache = None
+        affected = event["structure_indices"]
+        for tag, settings in list(runtime.overlay_parameters.items()):
+            if affected is not None and settings.get("structure_index") not in affected:
+                continue
+            with view.history.suspended():
+                if view.shapes.get(tag) is not None:
+                    view.shapes.delete(tag)
+                if view.regions.get(tag) is not None:
+                    view.regions.delete(tag)
+            set_overlay_visibility(runtime, tag, False)
+            del runtime.overlay_parameters[tag]
+
+    view.on_molecular_change(invalidate)
+    runtime._molecular_callback = invalidate
+
+
+def stop_observing_molecular_input(view: Any, runtime: ElastNetMTAddonRuntime) -> None:
+    if runtime._molecular_callback is not None:
+        view.off_molecular_change(runtime._molecular_callback)
+        runtime._molecular_callback = None
+    runtime.revision += 1
+    runtime.current_model = None
+    runtime._mode_interpolation_cache = None
+
+
 def record_event(view: Any, event: str, **payload: Any) -> ElastNetMTAddonRuntime:
     runtime = ensure_runtime(view)
     runtime.event_log.append({"event": event, **payload})
+    del runtime.event_log[:-100]
     return runtime
 
 

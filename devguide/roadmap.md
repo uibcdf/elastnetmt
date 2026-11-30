@@ -114,9 +114,11 @@ and [the reproducible samples](benchmarks/rust_enm_2026_10_10.md).
 - [x] **Add-on Skeleton:** `molsysviewer_elastnetmt` exists in-tree and is discoverable by MolSysViewer.
 - [x] **Viewer Runtime:** Cached runtime for ENM state, overlays, and parameters is implemented.
 - [x] **Overlay Adapters:** Contact links, normal mode vectors, and anisotropy ellipsoids are rendered through MolSysViewer shape primitives.
-- [x] **Reproducible Controls:** Actions, workbench helpers, runtime snapshots, and export helpers capture explicit ENM parameters.
-- [ ] **Extraction Readiness:** Keep the package layout compatible with a future split into `molsysviewer-elastnetmt`.
-- [ ] **Host Presentation:** Improve MolSysViewer UI presentation of enriched add-on workbench and export payloads.
+- [x] **Recipe Metadata:** Runtime snapshots and export helpers capture the parameters used by the original overlay workflows.
+- [x] **Studio Foundations:** Local 181L verification covers the display title, bound results, HTML delivery and separation from scientific archives.
+- [x] **Interactive Analysis:** Model spectra and perturbation response are available in the Studio interface with mapped selections.
+- [x] **Ensembles and Comparison:** Signed mode mixtures, independent result views, mapped comparisons and portable handoff are implemented.
+- [ ] **Advanced Qualification:** Evaluate prepared atomistic cases and end-to-end downstream consumers on the current local stack.
 
 See [ElastNetMT Add-on Plan](elastnetmt_addon_plan.md) for the execution order and scope boundaries.
 
