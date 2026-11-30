@@ -18,12 +18,51 @@ def interpolate_displacements(nodes, displacements, targets, engine):
     return interpolator.do_your_thing(targets), interpolator.engine_type
 
 
+@dep_digest("lindelint")
+def _prepared_map_type():
+    import lindelint
+
+    return getattr(lindelint, "PreparedMap", None)
+
+
+def _prepare_interpolation_map(nodes, targets, *, coordinate_unit):
+    prepared_map = _prepared_map_type()
+    if prepared_map is None:
+        invalid("interpolation_cache", "a LinDelInt installation with PreparedMap")
+    return prepared_map(nodes, targets, coordinate_unit=coordinate_unit)
+
+
+def _matching_interpolation_map(previous, nodes, targets, *, coordinate_unit):
+    if previous is not None and previous.matches_geometry(
+        nodes, targets, coordinate_unit=coordinate_unit
+    ):
+        return previous
+    return _prepare_interpolation_map(nodes, targets, coordinate_unit=coordinate_unit)
+
+
 def interpolation_references(executed_engine):
     if executed_engine is None:
         return ()
     from lindelint import __version__
 
     return (f"lindelint:{__version__}",)
+
+
+class ModeInterpolationCache:
+    """Reuse LinDelInt maps across mode samples with the same ordered geometry.
+
+    The caller can share an instance between sample_modes and traverse_modes.
+    It keeps one map per group from the latest interpolated projection. A map
+    is reused only if its atom axes, source and target coordinates and unit
+    match. Create a new instance to keep maps for another reference geometry.
+
+    With ``fallback=True``, an installed LinDelInt without PreparedMap uses
+    ordinary vectorized interpolation. The result records the executed engine.
+    """
+
+    def __init__(self, *, fallback=False):
+        self._fallback = fallback
+        self._maps = {}
 
 
 @dataclass(frozen=True)
@@ -33,25 +72,66 @@ class DisplacementProjection:
     anchor_nodes: np.ndarray
     anchor_targets: np.ndarray
     groups: tuple[tuple[np.ndarray, np.ndarray], ...]
+    node_atoms: np.ndarray
+    target_atoms: np.ndarray
+    scope: str
 
-    def apply(self, nodes, displacements, targets, engine):
+    def apply(self, nodes, displacements, targets, engine, *, interpolation_cache=None):
         """Project any number of value columns together."""
         projected = np.zeros((len(targets), displacements.shape[1]), dtype=float)
         projected[self.anchor_targets] = displacements[self.anchor_nodes]
-        if not projected.shape[1]:
+        if not projected.shape[1] or not self.groups:
             return projected, None
+        if (
+            interpolation_cache is not None
+            and interpolation_cache._fallback
+            and _prepared_map_type() is None
+        ):
+            interpolation_cache = None
+        previous_maps = (
+            None if interpolation_cache is None else interpolation_cache._maps
+        )
+        prepared_maps = {}
         executed_engine = None
         for node_positions, target_positions in self.groups:
-            values, executed_engine = interpolate_displacements(
-                nodes[node_positions],
-                displacements[node_positions],
-                targets[target_positions],
-                engine,
-            )
+            source = nodes[node_positions]
+            destination = targets[target_positions]
+            fields = displacements[node_positions]
+            if previous_maps is None:
+                values, executed_engine = interpolate_displacements(
+                    source, fields, destination, engine
+                )
+            else:
+                key = (
+                    self.scope,
+                    tuple(self.node_atoms[node_positions]),
+                    tuple(self.target_atoms[target_positions]),
+                )
+                prepared = _matching_interpolation_map(
+                    previous_maps.get(key), source, destination, coordinate_unit="nm"
+                )
+                values = prepared.apply(fields)
+                executed_engine = "prepared_map"
+                prepared_maps[key] = prepared
             if not np.isfinite(values).all():
                 invalid("interpolation", "finite projected values")
             projected[target_positions] = values
+        if interpolation_cache is not None:
+            interpolation_cache._maps = prepared_maps
         return projected, executed_engine
+
+    def apply_cartesian(
+        self, nodes, fields, targets, engine, *, interpolation_cache=None
+    ):
+        """Extend a batch of Cartesian fields in one interpolation."""
+        count = len(fields)
+        columns = fields.transpose(1, 0, 2).reshape(len(nodes), 3 * count)
+        result, executed_engine = self.apply(
+            nodes, columns, targets, engine, interpolation_cache=interpolation_cache
+        )
+        return result.reshape(len(targets), count, 3).transpose(
+            1, 0, 2
+        ), executed_engine
 
 
 def _group_labels(system, atoms, attribute, chemical_state):
@@ -78,6 +158,7 @@ def prepare_projection(
     system, node_atoms, target_atoms, scope, *, chemical_state="reference"
 ):
     """Resolve source and target groups through public MolSysMT atom indices."""
+    node_atoms = np.asarray(node_atoms)
     target_atoms = np.asarray(target_atoms)
     node_positions = {atom: i for i, atom in enumerate(node_atoms)}
     copied = np.isin(target_atoms, node_atoms)
@@ -117,4 +198,6 @@ def prepare_projection(
         invalid(
             "interpolation_scope", "at least four 3D anchors in each interpolated group"
         )
-    return DisplacementProjection(anchor_nodes, anchor_targets, groups)
+    return DisplacementProjection(
+        anchor_nodes, anchor_targets, groups, node_atoms, target_atoms, scope
+    )

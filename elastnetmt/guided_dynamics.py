@@ -15,10 +15,10 @@ from ._private.arguments import invalid, mechanical_quantity
 from ._pyunitwizard import puw
 from .dynamics import ConformationalPath
 from .refinement import (
-    RefinedModePath,
     _attach_restraint,
     _mapped_atoms,
     _mechanical_fingerprint,
+    _ordered_refinement_targets,
     _set_restraint_centers,
 )
 from .sampling import (
@@ -387,15 +387,13 @@ def drive_mode_path(
     import openmm
     from molsysmt.native import Structures
 
-    if not isinstance(refined_path, RefinedModePath):
-        invalid("refined_path", "a RefinedModePath result")
+    targets = _ordered_refinement_targets(refined_path)
     if seed > 2**31 - 3:
         invalid("seed", "a value allowing two distinct positive OpenMM random seeds")
     temperature = mechanical_quantity(temperature, "temperature", "kelvin")
     parameters = refined_path.parameters
     if restraint_strength is None:
         restraint_strength = parameters["restraint_strength"]["value"]
-    targets = refined_path.targets
     adaptive = isinstance(targets, ConformationalPath)
     knots = _path_target_coordinates(targets) if adaptive else targets.coefficients_nm
     if reverse:

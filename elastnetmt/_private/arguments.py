@@ -113,6 +113,15 @@ def digest_modes(modes):
     return indices
 
 
+def digest_grid_shape(value):
+    if value is None:
+        return None
+    counts = np.atleast_1d(np.asarray(value, dtype=object))
+    if counts.ndim != 1 or not 1 <= len(counts) <= 3:
+        invalid("grid_shape", "one to three positive integer axis sizes")
+    return tuple(integer(count, "grid_shape", minimum=1) for count in counts)
+
+
 def digest_clustering(clustering):
     if not isinstance(clustering, str) or clustering not in ("leader", "average"):
         invalid("clustering", "leader or average")
@@ -209,8 +218,13 @@ def mechanical_quantity(value, name, unit, *, allow_zero=False):
 
 
 def digest_initialization(value):
-    if not isinstance(value, str) or value not in ("lindelint", "residue", "previous"):
-        invalid("initialization", "lindelint, residue or previous")
+    if not isinstance(value, str) or value not in (
+        "lindelint",
+        "residue",
+        "previous",
+        "rigid_blocks",
+    ):
+        invalid("initialization", "lindelint, residue, previous or rigid_blocks")
     return value
 
 
@@ -255,6 +269,16 @@ def digest_interpolation_engine(interpolation_engine):
     ):
         invalid("interpolation_engine", "one of auto, vectorized, parallel or gpu")
     return interpolation_engine
+
+
+def digest_interpolation_cache(interpolation_cache):
+    from .interpolation import ModeInterpolationCache
+
+    if interpolation_cache is not None and not isinstance(
+        interpolation_cache, ModeInterpolationCache
+    ):
+        invalid("interpolation_cache", "a ModeInterpolationCache instance")
+    return interpolation_cache
 
 
 def digest_interpolation_scope(interpolation_scope):
@@ -376,11 +400,14 @@ ARGUMENT_DIGESTERS = {
     "sources": lambda value: node_axis(value, "sources"),
     "receivers": lambda value: node_axis(value, "receivers"),
     "forces": lambda value: value,
+    "amplitudes": lambda value: length_array(value, "amplitudes"),
     "displacement": lambda value: value,
+    "target_displacement": lambda value: length_array(value, "target_displacement"),
     "temperature": lambda value: value,
     "spring_constant": lambda value: value,
     "pairs": lambda value: value,
     "model": lambda value: value,
+    "spectrum": lambda value: value,
     "other": lambda value: value,
     "other_nodes": lambda value: node_axis(value, "other_nodes"),
     "target": molecular_system,
@@ -433,6 +460,7 @@ ARGUMENT_DIGESTERS = {
     "candidate_modes": lambda value: integer(value, "candidate_modes", 1),
     "normalize": lambda value: boolean(value, "normalize"),
     "interpolation_engine": digest_interpolation_engine,
+    "interpolation_cache": digest_interpolation_cache,
     "interpolation_scope": digest_interpolation_scope,
     "stiffness": digest_stiffness,
     "n_modes": digest_n_modes,
@@ -444,6 +472,7 @@ ARGUMENT_DIGESTERS = {
     "modal_coefficients": digest_modal_coefficients,
     "scalar_values": digest_scalar_values,
     "bounds": lambda value: length_array(value, "bounds"),
+    "grid_shape": digest_grid_shape,
     "distribution": digest_distribution,
     "mean_rms": lambda value: length(value, "mean_rms", allow_none=True),
     "n_samples": lambda value: (

@@ -32,6 +32,7 @@ from depdigest import dep_digest
 
 # 4. Import Core Models
 from ._ackredit import attribution as attribution
+from ._private.interpolation import ModeInterpolationCache as ModeInterpolationCache
 from ._private.low_modes import LowModeSpectrum as LowModeSpectrum
 from ._private.low_modes import SparseDiagnostics as SparseDiagnostics
 from ._private.network_analysis import ModeProjection as ModeProjection
@@ -80,6 +81,7 @@ from .dynamics import (
     hinge_candidates,
     sample_conformations,
 )
+from .force_sampling import ForceResponseSamples, sample_force_response
 from .guided_dynamics import GuidedModePath, drive_mode_path
 from .model import (
     AnisotropicNetworkModel,
@@ -90,7 +92,7 @@ from .refinement import RefinedModePath, refine_mode_path
 from .robustness import PRSRobustness as PRSRobustness
 from .robustness import summarize_prs_robustness as summarize_prs_robustness
 from .rotamers import scan_essa2
-from .sampling import ModeSamples, sample_modes, traverse_modes
+from .sampling import ModeSamples, fit_mode_samples, sample_modes, traverse_modes
 from .scalar_sampling import (
     ScalarField,
     ScalarModeSamples,
@@ -140,6 +142,7 @@ __all__ = [
     "ModeProjection",
     "LowModeSpectrum",
     "ModeSamples",
+    "ModeInterpolationCache",
     "ScalarField",
     "ScalarModeSamples",
     "sample_scalar_modes",
@@ -152,6 +155,9 @@ __all__ = [
     "sample_umbrella",
     "refine_mode_path",
     "sample_modes",
+    "fit_mode_samples",
+    "ForceResponseSamples",
+    "sample_force_response",
     "traverse_modes",
     "SparseDiagnostics",
     "ReducedNetwork",

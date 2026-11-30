@@ -47,12 +47,16 @@ def write_snapshot_archive(path, molecular_system, metadata, **arrays):
     )
 
 
-def read_snapshot_archive(path, schema, array_names, *, unit=None):
-    """Read a versioned snapshot archive with its detached attribution."""
-    schemas = (schema,) if isinstance(schema, str) else schema
+def read_snapshot_archive(path, schema, array_names=(), *, unit=None):
+    """Read a snapshot and attribution, with array names shared or keyed by schema."""
+    if isinstance(schema, dict):
+        fields = schema
+    else:
+        schemas = (schema,) if isinstance(schema, str) else schema
+        fields = dict.fromkeys(schemas, array_names)
     with np.load(path, allow_pickle=False) as archive:
-        if set(archive.files) != {"metadata", "h5msm", *array_names}:
-            invalid("path", f"the fields of {schema}")
+        if "metadata" not in archive.files:
+            invalid("path", "metadata for a molecular snapshot archive")
         metadata_array = archive["metadata"]
         if metadata_array.ndim != 0 or metadata_array.dtype.kind != "U":
             invalid("path", f"JSON metadata for {schema}")
@@ -60,9 +64,10 @@ def read_snapshot_archive(path, schema, array_names, *, unit=None):
             metadata = json.loads(metadata_array.item())
         except json.JSONDecodeError:
             invalid("path", f"JSON metadata for {schema}")
+        recorded_schema = metadata.get("schema") if isinstance(metadata, dict) else None
         if (
-            not isinstance(metadata, dict)
-            or metadata.get("schema") not in schemas
+            not isinstance(recorded_schema, str)
+            or recorded_schema not in fields
             or (unit is not None and metadata.get("unit") != unit)
             or not all(
                 isinstance(metadata.get(key), dict)
@@ -70,6 +75,9 @@ def read_snapshot_archive(path, schema, array_names, *, unit=None):
             )
         ):
             invalid("path", f"metadata and recorded units for {schema}")
+        array_names = fields[recorded_schema]
+        if set(archive.files) != {"metadata", "h5msm", *array_names}:
+            invalid("path", f"the fields of {recorded_schema}")
         snapshot = archive["h5msm"]
         arrays = {name: archive[name] for name in array_names}
     return (

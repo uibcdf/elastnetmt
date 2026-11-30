@@ -19,6 +19,7 @@ from ._private.network_analysis import ReducedNetwork
 from ._pyunitwizard import puw
 from .dynamics import _mode_columns, _modeled_structure, _source_chemical_state
 from .model import GaussianNetworkModel
+from .sampling import _sampling_spectrum
 
 _SCHEMA = "elastnetmt.scalar_mode_samples@1"
 _ARRAYS = (
@@ -263,6 +264,7 @@ def sample_scalar_modes(
     interpolation_scope="global",
     interpolation_engine="vectorized",
     sparse=False,
+    spectrum=None,
     eigen_tolerance=1e-8,
     max_iterations=100,
     skip_digestion=False,
@@ -277,6 +279,7 @@ def sample_scalar_modes(
     default to the modeled nodes in their original order. A scalar reduction
     with ``retain_environment=True`` can harmonically recover environment nodes.
     Use ``sparse=True`` for a certified low-mode window of an ordinary GNM.
+    Pass ``spectrum`` to reuse a certified window of the same model.
     """
     _check_model(model)
     indices = np.asarray(modes, dtype=int)
@@ -303,7 +306,7 @@ def sample_scalar_modes(
     if count > max_samples:
         invalid("max_samples", f"at least {count} for the requested sampling design")
 
-    spectrum = model
+    spectrum = _sampling_spectrum(model, spectrum, sparse)
     with _without_tracking():
         if sparse:
             if type(model) is not GaussianNetworkModel:

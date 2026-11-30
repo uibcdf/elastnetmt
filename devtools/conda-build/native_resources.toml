@@ -32,6 +32,7 @@ required_paths = [
   "site-packages/elastnetmt/config/__init__.py",
   "site-packages/elastnetmt/config/logging_setup.py",
   "site-packages/elastnetmt/dynamics.py",
+  "site-packages/elastnetmt/force_sampling.py",
   "site-packages/elastnetmt/guided_dynamics.py",
   "site-packages/elastnetmt/model/__init__.py",
   "site-packages/elastnetmt/model/anisotropic_network_model.py",

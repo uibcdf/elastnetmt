@@ -604,23 +604,43 @@ class NetworkAnalysis:
         Forces are a vector for GNM or an (n_sources, 3) array for ANM.
         Contributions from multiple sources are superposed in the same solve.
         """
-        from .. import _rust
-
         source = self._axis(sources, "sources")
         receiver = self._axis(receivers, "receivers")
+        values = self._force_values(forces, source)
+        result, _, _ = self._force_response(values, source, receiver, n_modes)
+        self._credit("respond_to_force", "PRS")
+        return result
+
+    def _force_values(self, forces, source):
         components = self._components
         shape = (len(source),) if components == 1 else (len(source), components)
-        values = np.asarray(forces, dtype=float)
-        if values.shape != shape or not np.isfinite(values).all():
-            invalid("forces", f"finite normalized forces with shape {shape}")
+        requirement = f"finite real normalized forces with shape {shape}"
+        try:
+            values = np.asarray(forces)
+            if not np.iscomplexobj(values):
+                values = values.astype(float, copy=False)
+        except (TypeError, ValueError, OverflowError):
+            invalid("forces", requirement)
+        if (
+            values.shape != shape
+            or values.dtype.kind != "f"
+            or not np.isfinite(values).all()
+        ):
+            invalid("forces", requirement)
+        return values
+
+    def _force_response(self, values, source, receiver, n_modes):
+        from .. import _rust
+
+        components = self._components
         full = np.zeros((self.n_nodes * components, 1))
         full[coordinates_axis(source, components), 0] = values.ravel()
-        factors, _ = self._spectral_factors(n_modes)
+        factors, total = self._spectral_factors(n_modes)
         result = _rust.force_response(factors, full)[
             coordinates_axis(receiver, components), 0
         ]
-        self._credit("respond_to_force", "PRS")
-        return result if components == 1 else result.reshape(-1, components)
+        result = result if components == 1 else result.reshape(-1, components)
+        return result, factors.shape[1], total
 
     @arg_digest()
     def get_distance_fluctuations(self, pairs, *, n_modes="all"):
@@ -983,6 +1003,7 @@ class ReducedNetwork(NetworkAnalysis):
         self._method = method
         self._source_methods = tuple(source._citations())
         self.mass_matrix = mass_matrix
+        self._minimum_effective_mass = 1.0
         self.operator.flags.writeable = False
         self._eigenvalues = None
         self._eigenvectors = None
@@ -1040,6 +1061,7 @@ class ReducedNetwork(NetworkAnalysis):
                         "reason": "mass metric is not positive definite",
                     }
                 )
+            self._minimum_effective_mass = float(mass_values.min())
             factors = mass_vectors / np.sqrt(np.sqrt(mass_values))
             whitening = _rust.covariance(factors, factors)
             matrix = _rust.project(matrix, whitening)

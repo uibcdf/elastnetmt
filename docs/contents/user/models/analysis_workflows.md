@@ -626,9 +626,35 @@ restored = enm.ModeSamples.load("181l-mode-path.npz")
 restored.nodal_rms
 ```
 
+If your LinDelInt installation exposes `PreparedMap`, share a
+`ModeInterpolationCache` across sweeps on the same reference geometry.
+The first call constructs one map per interpolated group. Later calls
+reuse those maps across weights, modes or coefficient tables when the
+ordered source and target atom indices, coordinates and unit match.
+
+```python
+cache = enm.ModeInterpolationCache()
+settings = dict(interpolation_scope="component", interpolation_cache=cache)
+opening = enm.traverse_modes(model, [0, 2], weights=[1, -0.5], **settings)
+closing = enm.sample_modes(
+    model, [0, 2], coefficients="[[-0.5, 0.25], [-0.25, 0.125]] angstroms",
+    **settings,
+)
+```
+
+The cache applies to LinDelInt reconstruction with the default
+`interpolation_engine="vectorized"`. Use a separate cache for each
+reference geometry you want to keep ready. The sampled structures and
+attribution can be saved with `ModeSamples.save`, and reloaded without
+the cache. The saved parameters record `prepared_map` when a map ran.
+
 Use `sample_modes` for independently chosen coefficients or for seeded draws
 within explicit bounds. A coefficient is a signed length multiplying a mode
 direction of unit nodal RMS. Each row generates one structure.
+The result records `coverage="geometric"` and the counts of proposed,
+accepted and rejected structures in `parameters["proposal_counts"]`.
+Acceptance at this stage means the sampler generated and mapped the
+structure. A failed reconstruction raises an error for the call.
 
 ```python
 from elastnetmt import sample_modes
@@ -648,6 +674,26 @@ seeded = sample_modes(
     interpolation_scope="component",
 )
 ```
+
+Use a regular grid when you want to cover every combination of points at
+fixed intervals. The final mode varies fastest, so in this example the first
+three structures share the same coefficient for mode 0.
+
+```python
+grid = sample_modes(
+    model,
+    [0, 2],
+    bounds="[[-0.6, 0.6], [-0.3, 0.3]] angstrom",
+    grid_shape=(5, 3),
+    interpolation_scope="component",
+)
+```
+
+This returns 15 structures. Give an integer grid size for one mode or one
+axis size per mode. Each axis includes both bounds. An axis of size one
+uses the midpoint, so a fixed coefficient can be represented by equal
+bounds on that axis. The archive records the grid shape, bounds and
+coefficient rows in structure order.
 
 Use the Gaussian design to vary the coefficients with a relative standard
 deviation proportional to the inverse square root of each selected
@@ -690,7 +736,97 @@ default LinDelInt reconstruction to interpolate across a declared scope.
 Each interpolated group needs at least four three-dimensional anchors. The
 sampler projects the selected basis once and reuses it for every coefficient
 row. `max_structures` bounds the requested design before structures are
-allocated. These ordered paths and seeded draws describe the chosen geometry.
+allocated. These designs describe the chosen proposal geometry.
+
+### Fit a mode mixture to a mapped displacement
+
+Use `fit_mode_samples` to fit the coefficients of one to three selected
+modes jointly. For an experimental target, align it with MolSysMT and
+subtract the reference coordinates on the corresponding nodes. Pass the
+displacements as a length quantity in the reference Cartesian axes.
+`nodes` sets the model-node order for the fit. Leaving it unset uses all
+modeled nodes. The result contains one structure per input displacement.
+
+`project_displacement` can rank the modes by signed overlap. The joint
+fit accounts for the fact that mode directions restricted to a local
+selection can overlap one another. The example sets a 0.2 Å nodal RMS
+amplitude for the normalized response to two forces and fits three modes
+using five observed nodes.
+
+```python
+import numpy as np
+
+observed_nodes = [33, 9, 48, 25, 41]
+response = model.respond_to_force([[1, 0, 0], [-1, 0, 0]], sources=[15, 99], n_modes=3)
+rms = np.sqrt(np.mean(np.sum(response**2, axis=1)))
+target = enm.pyunitwizard.quantity(0.02 * response[observed_nodes] / rms, "nm")
+fitted = enm.fit_mode_samples(
+    model, [2, 0, 1], target, nodes=observed_nodes, interpolation_scope="component",
+)
+fitted.fit_rms_error
+fitted.save("181l-fitted-modes.npz")
+```
+
+The saved result keeps the observed displacement on `fit_atom_indices`,
+the fitted length coefficients and the rank and singular values of the
+local basis. Rank below the number of modes indicates multiple mixtures
+with the same residual. The solver chooses the one with minimum
+coefficient norm. `fit_rms_error` measures the linear residual only on
+the observed nodes. For RTB, the fit uses tangent directions and the
+generated structures use finite block rotations.
+
+### Generate structures from a force response
+
+`sample_force_response` superposes the applied forces and uses all positive
+modes, or the lowest `n_modes`, to compute a single directional response.
+Give one Cartesian force vector per selected model node, in normalized spring
+units. Supply a signed length or an array of signed lengths to set the nodal
+RMS amplitudes. Positive amplitudes follow the response, negative amplitudes
+reverse it and a zero amplitude reproduces the reference structure.
+
+```python
+response = enm.sample_force_response(
+    model,
+    [[1, 0, 0], [-1, 0, 0]],
+    sources=[99, 15],
+    amplitudes="[-0.3, 0, 0.2] angstrom",
+    n_modes=10,
+    sparse=True,
+)
+response.save("181l-force-response.npz")
+reopened = enm.ForceResponseSamples.load("181l-force-response.npz")
+reopened.nodal_displacements
+```
+
+The example uses the certified sparse solver on an isolated finite-cutoff
+ANM. By default, each residue with one modeled node follows its displacement.
+Set `reconstruction="lindelint"` for scoped interpolation or
+`output_selection=None` for modeled atoms only. In the archive, `forces`
+follows `source_atom_indices` and the raw `response` follows
+`node_atom_indices`. The signed lengths specify the scale of these geometric
+proposals. For a prescribed nonzero amplitude the force must have a resolved
+response in the selected spectrum.
+
+For a Cartesian VSA model, specify forces and amplitudes on the retained
+nodes. A reduction with `retain_environment=True` reconstructs the other
+modeled nodes by harmonic relaxation. The saved result reports their
+displacements on `recovered_environment_atom_indices`, with corresponding
+positions in the returned system on `environment_indices_on_output`.
+
+```python
+vsa = model.reduce([25, 2, 137, 16, 78, 45, 156, 12], retain_environment=True)
+relaxed_response = enm.sample_force_response(
+    vsa, [[1, 0, 0], [-1, 0, 0]], sources=[5, 2],
+    amplitudes="[-0.2, 0, 0.2] angstrom", n_modes=10,
+)
+relaxed_response.environment_displacements
+```
+
+In this example the sources are positions within the eight retained nodes.
+The requested RMS is measured on those eight nodes. The same procedure
+works for an explicitly merged environment built with
+`explicit_environment(..., retain_environment=True)`. A reduction that
+discards the harmonic map returns the retained nodes by default.
 
 ### Sample rigid blocks and relaxed subsystems
 
@@ -718,6 +854,24 @@ when all modeled atoms in the group belong to that block. Groups without
 modeled atoms remain fixed. The requested amplitude refers to the mode
 directions at the reference geometry. Use `rigid_path.nodal_rms` to read
 the RMS displacement after the finite rotations.
+
+Use the same RTB model with `sample_force_response` to combine forces
+through the block spectrum and reconstruct finite block motions. The
+signed amplitudes specify the tangent nodal RMS. Read `nodal_rms` for
+the realized value and `nodal_displacements` for the finite Cartesian
+changes used as geometric targets.
+
+```python
+block_response = enm.sample_force_response(
+    rtb, [[1, 0, 0], [-1, 0, 0]], sources=[99, 15],
+    amplitudes="[-0.3, 0, 0.2] angstrom",
+)
+block_response.nodal_rms
+block_response.save("181l-rtb-response.npz")
+```
+
+The archive records the raw tangent response and block partitions on the
+modeled and output atom axes.
 
 For VSA, `nodes` are indices in the source model. With
 `retain_environment=True`, the reduced model keeps the harmonic displacement
@@ -813,8 +967,8 @@ reopened = enm.RefinedModePath.load("adaptive-refined.npz")
 If preparation changed the atom order, index the original-to-prepared map
 with `adaptive.source_atoms` to obtain `atom_map`. For an adaptive path the
 result retains Cartesian target errors, energies and force RMS. Modal
-coefficients and off-subspace RMS describe the separate fixed-basis
-traversal route. The adaptive refinement archive embeds the original path
+coefficients and off-subspace RMS are available for fixed-basis samples
+and traversals. The adaptive refinement archive embeds the original path
 and its attribution alongside the minimized structures.
 
 For a separately parameterized complex, pass an existing
@@ -848,6 +1002,75 @@ each amplitude by the square root of the reference-to-selected eigenvalue
 ratio. ElastNetMT measures the requested amplitude on the modeled nodes.
 For an explicitly prepared system with a different atom order, provide the
 same `prepared_system` and `atom_map` as in restrained refinement.
+
+You can also independently refine proposals from `sample_modes` or
+`fit_mode_samples`. The example combines two modes of 181L with a
+different coefficient pair in each structure.
+
+```python
+data = msm.systems["T4 lysozyme L99A"]["t4_lysozyme_L99A.h5msm"]
+prepared = msm.convert(data, selection='molecule_type == "protein"')
+model = enm.AnisotropicNetworkModel(prepared, cutoff="8 angstrom", pbc=False)
+targets = enm.sample_modes(
+    model, [0, 2], coefficients="[[-0.12, 0.08], [0.18, -0.04]] angstrom",
+    reconstruction="residue",
+)
+refined_samples = enm.refine_mode_path(
+    targets, initialization="residue", independent=True,
+    restraint_strength="5000 kJ/mol/nm**2",
+)
+refined_samples.save("refined-samples.npz")
+reopened = enm.RefinedModePath.load("refined-samples.npz")
+```
+
+The refinement uses the saved reference coordinates as the common starting
+geometry unless you supply a prepared system. Each output structure
+corresponds to the same row in `reopened.targets.coefficients`.
+`reopened.parameters["reference_structure_index"]` is `None` for these
+proposals. To refine node-only proposals on the complete protein, pass
+`prepared_system=prepared` and `atom_map=targets.atom_indices` for the
+original atom order shown here. Moving-restraint dynamics and umbrella
+sampling require an ordered traversal or adaptive path.
+
+### Refine structures from a force response
+
+Use a prepared, isolated system for the force response and its refinement.
+Each proposal uses the same starting geometry for reconstruction. The
+prescribed node positions set the Cartesian restraint centers.
+
+```python
+data = msm.systems["T4 lysozyme L99A"]["t4_lysozyme_L99A.h5msm"]
+protein = msm.convert(data, selection='molecule_type == "protein"')
+model = enm.AnisotropicNetworkModel(protein, cutoff="8 angstrom", pbc=False)
+proposals = enm.sample_force_response(
+    model, [[1, 0, 0], [-1, 0, 0]], sources=[99, 15],
+    amplitudes="[-0.3, 0.2] angstrom", n_modes=10, sparse=True,
+)
+refined_force = enm.refine_mode_path(
+    proposals, initialization="residue", independent=True,
+    restraint_strength="5000 kJ/mol/nm**2",
+)
+refined_force.save("181l-refined-force-response.npz")
+```
+
+Repeat with `restraint_strength="0 kJ/mol/nm**2"` for the free-minimization
+control. The result retains the original `ForceResponseSamples` in
+`targets` and reports `target_rms_error`, both energy terms and the
+measured force convergence in amplitude order. For node-only proposals
+on a larger prepared topology, pass `prepared_system` and its
+sample-to-prepared `atom_map`.
+
+When a VSA response includes a recovered environment, refinement uses
+its mapped coordinates to initialize those atoms. The restraints act
+on the retained model nodes.
+
+For RTB force responses use `initialization="rigid_blocks"` and
+`independent=True`. The prepared topology must give the mapped model
+nodes the same reference geometry as the RTB result. Even when the
+geometric archive contains only modeled nodes, the mapped prepared
+structure supplies the atoms of each block. MolSysMT applies finite
+transforms to those blocks at initialization and uses the resulting
+nodal positions as the restraint centers.
 
 ### Drive a mode path with moving restraint centers
 

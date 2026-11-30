@@ -853,6 +853,15 @@ def test_selected_modes_reproduce_independent_signed_displacements(
         selected_state
     ] * len(requests)
 
+    with np.load(path, allow_pickle=False) as archive:
+        arrays = dict(archive)
+    metadata = json.loads(arrays["metadata"].item())
+    metadata["parameters"]["source_chemical_state_index"] = 0
+    arrays["metadata"] = np.asarray(json.dumps(metadata))
+    np.savez_compressed(path, **arrays)
+    with pytest.raises(enm.ArgumentError, match="recorded chemical state"):
+        enm.ModeSamples.load(path)
+
 
 def test_traversal_and_seeded_bounds_have_declared_amplitudes(network_pdb):
     model = enm.AnisotropicNetworkModel(network_pdb, pbc=False)
@@ -875,6 +884,361 @@ def test_traversal_and_seeded_bounds_have_declared_amplitudes(network_pdb):
     assert np.all(first.coefficients_nm <= [0.2, 0.1])
 
 
+def test_regular_grid_matches_explicit_coefficients_after_reopening(
+    network_pdb, tmp_path
+):
+    model = enm.AnisotropicNetworkModel(network_pdb, pbc=False)
+    modes = (5, 0, 2)
+    result = enm.sample_modes(
+        model,
+        modes,
+        bounds="[[-1, 1], [0.2, 0.6], [-0.4, 0.4]] angstrom",
+        grid_shape=(3, 1, 2),
+        max_structures=6,
+    )
+    coefficients = [
+        [first, 0.04, third] for first in (-0.1, 0.0, 0.1) for third in (-0.04, 0.04)
+    ]
+    explicit = enm.sample_modes(model, modes, puw.quantity(coefficients, "nm"))
+    path = tmp_path / "grid.npz"
+    result.save(path)
+    with puw.context(standard_units=["angstroms", "ps", "radians", "kJ/mol"]):
+        reopened = enm.ModeSamples.load(path)
+    assert reopened.parameters["design"] == "grid"
+    assert reopened.parameters["grid_shape"] == [3, 1, 2]
+    np.testing.assert_allclose(
+        reopened.parameters["bounds_nm"], [[-0.1, 0.1], [0.02, 0.06], [-0.04, 0.04]]
+    )
+    np.testing.assert_allclose(reopened.coefficients_nm, coefficients, atol=1e-15)
+    np.testing.assert_allclose(
+        coordinates(reopened.molecular_system),
+        coordinates(explicit.molecular_system),
+        rtol=0,
+        atol=1e-14,
+    )
+    assert reopened.attribution == result.attribution
+    singleton = enm.sample_modes(model, 0, bounds="[-1, 1] angstrom", grid_shape=1)
+    np.testing.assert_array_equal(singleton.coefficients_nm, [[0]])
+
+
+def test_fit_mode_samples_uses_the_joint_basis_on_ordered_nodes(
+    compact_model, tmp_path
+):
+    model = compact_model
+    modes = [5, 0, 2]
+    nodes = np.array([7, 2, 0, 5])
+    vectors = model.get_modes()[modes]
+    norm = np.linalg.norm(vectors.reshape(len(modes), -1), axis=1)
+    directions = vectors * (np.sqrt(model.n_nodes) / norm)[:, None, None]
+    local = directions[:, nodes].reshape(len(modes), -1).T
+    overlaps = local.T @ local
+    assert np.max(np.abs(overlaps - np.diag(np.diag(overlaps)))) > 0.01
+
+    coefficients = [[0.04, -0.02, 0.01], [-0.01, 0.03, 0.02]]
+    target = (coefficients @ local.T).reshape(2, len(nodes), 3)
+    orthogonal = np.linalg.qr(local, mode="complete")[0][:, -1]
+    target[0] += 0.02 * orthogonal.reshape(len(nodes), 3)
+    with enm.attribution():
+        fitted = enm.fit_mode_samples(
+            model, modes, puw.quantity(10 * target, "angstrom"), nodes=nodes
+        )
+    explicit = enm.sample_modes(model, modes, puw.quantity(coefficients, "nm"))
+
+    np.testing.assert_allclose(fitted.coefficients_nm, coefficients, atol=1e-14)
+    np.testing.assert_allclose(
+        puw.get_value(fitted.fit_rms_error, to_unit="nm"), [0.01, 0.0], atol=1e-14
+    )
+    np.testing.assert_array_equal(fitted.fit_atom_indices, model.atom_indices[nodes])
+    assert fitted.parameters["fit"]["rank"] == 3
+    assert explicit.fit_target_displacements is None
+    np.testing.assert_allclose(
+        coordinates(fitted.molecular_system),
+        coordinates(explicit.molecular_system),
+        atol=1e-14,
+        rtol=0,
+    )
+    assert any(
+        ref["id"].startswith("software:molsysmt:")
+        for ref in fitted.attribution["references"]
+    )
+
+    path = tmp_path / "fit.npz"
+    fitted.save(path)
+    with puw.context(standard_units=["angstroms", "ps", "radians", "kJ/mol"]):
+        reopened = enm.ModeSamples.load(path)
+    np.testing.assert_allclose(
+        puw.get_value(reopened.fit_target_displacements, to_unit="nm"),
+        target,
+        atol=1e-14,
+    )
+    np.testing.assert_array_equal(reopened.fit_atom_indices, fitted.fit_atom_indices)
+    np.testing.assert_array_equal(
+        reopened.fit_target_displacements_nm, fitted.fit_target_displacements_nm
+    )
+    assert not reopened.fit_target_displacements_nm.flags.writeable
+    assert reopened.parameters == fitted.parameters
+    assert reopened.attribution == fitted.attribution
+    with np.load(path, allow_pickle=False) as archive:
+        damaged = dict(archive)
+    damaged["fit_target_displacements_nm"] = fitted.fit_target_displacements_nm[:, :-1]
+    wrong_shape = tmp_path / "damaged-fit.npz"
+    np.savez_compressed(wrong_shape, **damaged)
+    with pytest.raises(enm.ArgumentError, match="fit axes"):
+        enm.ModeSamples.load(wrong_shape)
+
+
+def test_fit_mode_samples_reports_nonunique_local_coefficients(
+    compact_model, monkeypatch
+):
+    model = compact_model
+    vectors = model.get_modes().copy()
+    vectors[:2] = 0
+    vectors[:2, 4, 1] = 1
+    vectors[0, 0, 2] = vectors[1, 1, 2] = 1
+    monkeypatch.setattr(model, "get_modes", lambda: vectors)
+    result = enm.fit_mode_samples(model, [0, 1], "[[0.01, 0.04, 0]] nm", nodes=[4])
+    assert result.parameters["fit"]["rank"] == 1
+    coefficient = 0.02 * np.sqrt(2 / model.n_nodes)
+    np.testing.assert_allclose(result.coefficients_nm, [[coefficient, coefficient]])
+    np.testing.assert_allclose(
+        puw.get_value(result.fit_rms_error, to_unit="nm"), [0.01]
+    )
+
+
+def test_full_force_sampling_matches_the_cartesian_pseudoinverse(compact_model):
+    model = compact_model
+    sources = [7, 1]
+    forces = [[1.0, 0.0, -0.25], [-0.3, 0.4, 0.0]]
+    applied = np.zeros((model.n_nodes, 3))
+    applied[sources] = forces
+    inverse = np.linalg.pinv(model.get_force_constant_matrix(), hermitian=True)
+    response = (inverse @ applied.ravel()).reshape(-1, 3)
+    rms = np.linalg.norm(response) / np.sqrt(len(response))
+    samples = enm.sample_force_response(
+        model, forces, sources, amplitudes="[-0.2, 0, 0.5] angstrom"
+    )
+    with pytest.raises(enm.ArgumentError, match="normalized spring units"):
+        enm.sample_force_response(
+            model, puw.quantity(forces, "kJ/mol/nm"), sources, amplitudes="0.5 angstrom"
+        )
+    assert samples.parameters["n_modes"] == samples.parameters["total_modes"] > 3
+    np.testing.assert_allclose(samples.response, response, atol=1e-12)
+    np.testing.assert_array_equal(
+        samples.source_atom_indices, model.atom_indices[sources]
+    )
+    displacements = np.array([-0.02, 0.0, 0.05])[:, None, None] * response / rms
+    np.testing.assert_allclose(
+        coordinates(samples.molecular_system),
+        coordinates(model.molecular_system) + displacements,
+        rtol=0,
+        atol=1e-13,
+    )
+
+    translation = np.tile([1, 0, 0], (model.n_nodes, 1))
+    with pytest.raises(enm.ArgumentError, match="resolved directional response"):
+        enm.sample_force_response(model, translation, amplitudes="0.5 angstrom")
+    reference = enm.sample_force_response(model, translation, amplitudes="0 nm")
+    np.testing.assert_array_equal(
+        coordinates(reference.molecular_system), coordinates(model.molecular_system)
+    )
+
+
+def test_rtb_force_sampling_matches_the_projected_inverse_and_finite_blocks(
+    compact_model, tmp_path
+):
+    blocks = {"body": [0, 2, 4, 5], "pair_a": [1, 3], "pair_b": [6, 8], "atom": [7]}
+    model = enm.rigid_blocks(compact_model, blocks)
+    applied = np.zeros((compact_model.n_nodes, 3))
+    sources = [3, 7, 2]
+    applied[sources] = [[1, -0.2, 0], [-0.3, 0.4, 0.6], [0, -0.5, 0]]
+    inverse = np.linalg.pinv(model.get_force_constant_matrix(), hermitian=True)
+    expected = model.basis @ inverse @ model.basis.T @ applied.ravel()
+    direction = (
+        expected.reshape(-1, 3) * np.sqrt(model.n_nodes) / np.linalg.norm(expected)
+    )
+    eps = 1e-6
+    result = enm.sample_force_response(
+        model,
+        applied[sources],
+        sources,
+        amplitudes=puw.quantity([-eps, 0, eps, 0.3], "nm"),
+    )
+    np.testing.assert_allclose(result.response.ravel(), expected, atol=1e-12)
+    assert result.parameters["amplitude_metric"] == "tangent_cartesian_nodal_rms"
+    generated = coordinates(result.molecular_system)
+    np.testing.assert_allclose(
+        (generated[2] - generated[0]) / (2 * eps), direction, atol=1e-9
+    )
+    np.testing.assert_array_equal(generated[1], result.reference_coordinates_nm)
+    for block in blocks.values():
+        for row in generated:
+            np.testing.assert_allclose(
+                pdist(row[block]),
+                pdist(result.reference_coordinates_nm[block]),
+                atol=1e-13,
+                rtol=0,
+            )
+
+    path = tmp_path / "rtb-force.npz"
+    result.save(path)
+    with puw.context(standard_units=["angstroms", "ps", "radians", "kJ/mol"]):
+        reopened = enm.ForceResponseSamples.load(path)
+    displacement = generated - result.reference_coordinates_nm
+    np.testing.assert_allclose(
+        puw.get_value(reopened.nodal_displacements, to_unit="nm"),
+        displacement,
+        atol=1e-14,
+    )
+    rms = np.sqrt(np.mean(np.sum(displacement**2, axis=2), axis=1))
+    np.testing.assert_allclose(puw.get_value(reopened.nodal_rms, to_unit="nm"), rms)
+    assert abs(rms[-1] - 0.3) > 1e-4
+    assert reopened.attribution == result.attribution
+    assert "pmid:10944387" in {
+        item["id"] for item in reopened.attribution["references"]
+    }
+
+
+@pytest.mark.parametrize("mass_scale", [None, 1.0, 1e18])
+def test_vsa_force_sampling_recovers_the_harmonic_environment(
+    compact_model, tmp_path, mass_scale
+):
+    full = compact_model
+    retained = np.array([6, 0, 3, 1])
+    environment = np.setdiff1d(np.arange(full.n_nodes), retained)
+    masses = (
+        None if mass_scale is None else np.linspace(30, 200, full.n_nodes) * mass_scale
+    )
+    model = full.reduce(retained, masses=masses, retain_environment=True)
+    force = [[1.0, -0.5, 0.2], [-0.3, 0.4, 0.0]]
+    sources = [3, 0]
+    result = enm.sample_force_response(
+        model, force, sources, amplitudes="[-0.2, 0, 0.3] angstrom"
+    )
+
+    hessian = full.get_force_constant_matrix()
+    kept = (3 * retained[:, None] + np.arange(3)).ravel()
+    omitted = (3 * environment[:, None] + np.arange(3)).ravel()
+    lift = -np.linalg.solve(
+        hessian[np.ix_(omitted, omitted)], hessian[np.ix_(omitted, kept)]
+    )
+    stiffness = hessian[np.ix_(kept, kept)] + hessian[np.ix_(kept, omitted)] @ lift
+    metric = None
+    if masses is not None:
+        metric = (
+            np.diag(np.repeat(masses[retained], 3))
+            + (lift.T * np.repeat(masses[environment], 3)) @ lift
+        )
+    eigenvalues, vectors = eigh(stiffness, metric)
+    positive = eigenvalues > 1e-12 * np.max(eigenvalues)
+    positive_vectors = vectors[:, positive]
+    applied = np.zeros((len(retained), 3))
+    applied[sources] = force
+    expected = positive_vectors @ (
+        (positive_vectors.T @ applied.ravel()) / eigenvalues[positive]
+    )
+    np.testing.assert_allclose(result.response.ravel(), expected, atol=1e-12)
+    np.testing.assert_array_equal(result.node_atom_indices, retained)
+    np.testing.assert_array_equal(result.source_atom_indices, retained[sources])
+    np.testing.assert_array_equal(
+        result.recovered_environment_atom_indices, environment
+    )
+
+    archive = tmp_path / "vsa-force.npz"
+    result.save(archive)
+    with puw.context(standard_units=["angstroms", "ps", "radians", "kJ/mol"]):
+        reopened = enm.ForceResponseSamples.load(archive)
+    displacement = (
+        coordinates(reopened.molecular_system) - reopened.reference_coordinates_nm
+    )
+    flat = displacement.reshape(3, -1)
+    np.testing.assert_allclose(flat[:, omitted], flat[:, kept] @ lift.T, atol=1e-14)
+    np.testing.assert_allclose((flat @ hessian.T)[:, omitted], 0, atol=1e-13)
+    np.testing.assert_allclose(
+        puw.get_value(reopened.environment_displacements, to_unit="nm"),
+        displacement[:, environment],
+        atol=1e-14,
+    )
+    np.testing.assert_allclose(
+        np.sqrt(np.mean(np.sum(displacement[:, retained] ** 2, axis=2), axis=1)),
+        [0.02, 0, 0.03],
+        atol=1e-14,
+    )
+    assert reopened.attribution == result.attribution
+    assert "doi:10.1063/1.3013558" in {
+        item["id"] for item in reopened.attribution["references"]
+    }
+
+    retained_model = full.reduce(retained, masses=masses)
+    retained_only = enm.sample_force_response(
+        retained_model, force, sources, amplitudes="0.3 angstrom"
+    )
+    np.testing.assert_array_equal(retained_only.atom_indices, retained)
+    assert retained_only.environment_displacements is None
+    with pytest.raises(enm.ArgumentError, match="retain_environment=True"):
+        enm.sample_force_response(
+            retained_model,
+            force,
+            sources,
+            amplitudes="0.3 angstrom",
+            output_selection="all",
+        )
+
+
+def test_181l_force_sampling_reopens_an_extended_sparse_response(tmp_path):
+    data = msm.systems["T4 lysozyme L99A"]["t4_lysozyme_L99A.h5msm"]
+    protein = msm.convert(data, selection='molecule_type == "protein"')
+    model = enm.AnisotropicNetworkModel(protein, cutoff="8 angstrom", pbc=False)
+    forces = [[1, 0, 0], [-1, 0, 0]]
+    source_nodes = [99, 15]
+    with enm.attribution():
+        samples = enm.sample_force_response(
+            model,
+            forces,
+            source_nodes,
+            amplitudes="[-0.3, 0, 0.2] angstrom",
+            n_modes=10,
+            sparse=True,
+        )
+    path = tmp_path / "force-181l.npz"
+    samples.save(path)
+    with puw.context(standard_units=["angstroms", "ps", "radians", "kJ/mol"]):
+        reopened = enm.ForceResponseSamples.load(path)
+    expected = model.respond_to_force(forces, sources=source_nodes, n_modes=10)
+    np.testing.assert_allclose(reopened.response, expected, rtol=0, atol=1e-9)
+    np.testing.assert_array_equal(reopened.response, samples.response)
+    np.testing.assert_array_equal(
+        reopened.source_atom_indices, model.atom_indices[source_nodes]
+    )
+    np.testing.assert_array_equal(reopened.forces, forces)
+    assert reopened.parameters["n_modes"] == 10
+    assert reopened.parameters["model"]["spectrum"] == "partial"
+    assert reopened.parameters["reconstruction"] == "residue"
+    assert reopened.attribution == samples.attribution
+
+    output = coordinates(reopened.molecular_system)
+    assert output.shape == (3, 2612, 3)
+    assert len(reopened.node_atom_indices) == 162
+    moved = output - reopened.reference_coordinates_nm
+    nodal = puw.get_value(reopened.nodal_displacements, to_unit="nm")
+    np.testing.assert_allclose(
+        moved[:, reopened.node_indices_on_output], nodal, atol=1e-14
+    )
+    np.testing.assert_allclose(
+        np.sqrt(np.mean(np.sum(nodal**2, axis=-1), axis=1)),
+        [0.03, 0, 0.02],
+        atol=1e-14,
+    )
+    groups = np.asarray(msm.get(protein, element="atom", group_index=True))
+    for i, atom in enumerate(reopened.node_atom_indices):
+        positions = np.flatnonzero(groups == groups[atom])
+        np.testing.assert_allclose(
+            moved[:, positions],
+            np.broadcast_to(nodal[:, i, None], (3, len(positions), 3)),
+            rtol=0,
+            atol=1e-14,
+        )
+
+
 def test_invalid_sampling_designs_fail_before_solving(network_pdb, monkeypatch):
     model = enm.AnisotropicNetworkModel(network_pdb, pbc=False)
 
@@ -884,6 +1248,25 @@ def test_invalid_sampling_designs_fail_before_solving(network_pdb, monkeypatch):
     monkeypatch.setattr(model, "get_modes", unexpected)
     with pytest.raises(enm.ArgumentError, match="max_structures"):
         enm.sample_modes(model, 0, bounds="[-1, 1] nm", n_samples=4, max_structures=3)
+    bounds = "[[-1, 1], [0, 1]] nm"
+    with pytest.raises(enm.ArgumentError, match="max_structures"):
+        enm.sample_modes(model, (0, 2), bounds=bounds, grid_shape=(10**20, 2))
+    with pytest.raises(enm.ArgumentError, match="grid_shape"):
+        enm.sample_modes(model, (0, 2), bounds=bounds, grid_shape=2)
+    with pytest.raises(enm.ArgumentError, match="grid_shape"):
+        enm.sample_modes(model, (0, 2), bounds=bounds, grid_shape=(2, 2), n_samples=4)
+    with pytest.raises(enm.ArgumentError, match="bounds"):
+        enm.sample_modes(model, 0, bounds="[0.1, 0.1] nm", grid_shape=2)
+    with pytest.raises(enm.ArgumentError, match="target_displacement"):
+        enm.fit_mode_samples(model, [0, 2], "[0.1, 0.0, 0.0] nm", nodes=[0])
+    with pytest.raises(enm.ArgumentError, match="max_structures"):
+        enm.fit_mode_samples(
+            model,
+            [0, 2],
+            "[[[0.1, 0, 0]], [[0, 0, 0]]] nm",
+            nodes=[0],
+            max_structures=1,
+        )
     with pytest.raises(enm.ArgumentError, match="modes"):
         enm.sample_modes(model, (0, 0), "[0, 0] nm")
     with pytest.raises(enm.ArgumentError, match="coefficients"):
@@ -1101,3 +1484,99 @@ def test_component_projection_uses_the_selected_structure_chemistry(monkeypatch)
     np.testing.assert_array_equal(xyz, np.broadcast_to(xyz[1], xyz.shape))
     assert result.parameters["component_chemical_state"] == state
     assert result.parameters["interpolation_engine"] is None
+
+
+def _require_prepared_map():
+    lindelint = pytest.importorskip("lindelint")
+    if not hasattr(lindelint, "PreparedMap"):
+        pytest.skip("LinDelInt does not provide PreparedMap")
+
+
+def test_181l_prepared_mode_interpolation_reuses_maps_and_preserves_results(
+    monkeypatch, tmp_path
+):
+    _require_prepared_map()
+    source = msm.systems["T4 lysozyme L99A"]["181l.pdb"]
+    model = enm.AnisotropicNetworkModel(source, pbc=False, engine="rust")
+    options = {"interpolation_scope": "component", "spectrum": model.get_low_modes(6)}
+    modes = (0, 2, 5)
+    path_options = {"weights": [1, -0.5, 0.25], "steps_per_direction": 4}
+    direct = enm.traverse_modes(model, modes, **path_options, **options)
+    build = interpolation._prepare_interpolation_map
+    builds = []
+
+    def counted(*args, **kwargs):
+        prepared = build(*args, **kwargs)
+        builds.append(prepared)
+        return prepared
+
+    monkeypatch.setattr(interpolation, "_prepare_interpolation_map", counted)
+    cache = enm.ModeInterpolationCache()
+    cached = enm.traverse_modes(
+        model, modes, interpolation_cache=cache, **path_options, **options
+    )
+    sampled = enm.sample_modes(
+        model, modes, direct.coefficients, interpolation_cache=cache, **options
+    )
+    assert len(builds) == 1
+    xyz = coordinates(direct.molecular_system)
+    for result in (cached, sampled):
+        assert result.parameters["interpolation_engine"] == "prepared_map"
+        np.testing.assert_array_equal(coordinates(result.molecular_system), xyz)
+        np.testing.assert_array_equal(result.atom_indices, direct.atom_indices)
+        np.testing.assert_array_equal(result.mode_directions, direct.mode_directions)
+        np.testing.assert_array_equal(
+            result.realized_coefficients_nm, direct.realized_coefficients_nm
+        )
+
+    filename = tmp_path / "prepared-path.npz"
+    cached.save(filename)
+    reopened = enm.ModeSamples.load(filename)
+    np.testing.assert_array_equal(coordinates(reopened.molecular_system), xyz)
+    assert reopened.parameters == cached.parameters
+    assert reopened.parameters["coverage"] == "geometric"
+    assert reopened.parameters["proposal_counts"] == {
+        "proposed": 9,
+        "accepted": 9,
+        "rejected": 0,
+    }
+    assert reopened.attribution == cached.attribution == direct.attribution
+
+    zero = enm.traverse_modes(
+        model, modes, amplitude="0 nm", interpolation_cache=cache, **options
+    )
+    assert len(builds) == 1
+    assert zero.parameters["interpolation_engine"] is None
+    assert all(
+        not reference["id"].startswith("software:lindelint:")
+        for reference in zero.attribution["references"]
+    )
+
+
+@pytest.mark.parametrize(
+    "changed", ["source", "target", "source_order", "target_order", "unit"]
+)
+def test_prepared_map_rebuilds_when_ordered_geometry_changes(changed):
+    _require_prepared_map()
+    source = np.vstack(([0, 0, 0], np.eye(3)))
+    target = np.array([[0.2, 0.1, 0.3], [0.1, 0.4, 0.3]])
+    match = interpolation._matching_interpolation_map
+    original = match(None, source, target, coordinate_unit="nm")
+    assert (
+        match(original, source.copy(), target.copy(), coordinate_unit="nm") is original
+    )
+
+    unit = "nm"
+    if changed == "source":
+        source[1, 0] += 0.1
+    elif changed == "target":
+        target[0, 0] += 0.1
+    elif changed == "source_order":
+        source = source[::-1]
+    elif changed == "target_order":
+        target = target[::-1]
+    else:
+        unit = "angstrom"
+    rebuilt = match(original, source, target, coordinate_unit=unit)
+    assert rebuilt is not original
+    assert rebuilt.matches_geometry(source, target, coordinate_unit=unit)

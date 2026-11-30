@@ -106,6 +106,10 @@ class LowModeSpectrum(_ModeWindow):
     solver_used = SPARSE_SOLVER_NAMES["shift-invert"]
 
     def __init__(self, model, result, tolerance, max_iterations, *, axis=None):
+        from weakref import ref
+
+        self._source_model = ref(model)
+        self._full_node_axis = axis is None
         self._method = result["solver"]
         super().__init__(
             model,

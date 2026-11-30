@@ -15,7 +15,7 @@ from ._private.arguments import invalid, mechanical_quantity
 from ._pyunitwizard import puw
 from .dynamics import ConformationalPath
 from .guided_dynamics import _model_for_path
-from .refinement import RefinedModePath, _mapped_atoms
+from .refinement import _mapped_atoms, _ordered_refinement_targets
 from .sampling import (
     ModeSamples,
     _chemical_states,
@@ -360,9 +360,7 @@ def sample_umbrella(
     import openmm
     from molsysmt.native import Structures
 
-    if not isinstance(refined_path, RefinedModePath):
-        invalid("refined_path", "a RefinedModePath result")
-    targets = refined_path.targets
+    targets = _ordered_refinement_targets(refined_path)
     target_count = len(targets.structure_indices)
     windows = _window_axis(window_structure_indices, target_count)
     if not np.all(refined_path.converged[windows]):

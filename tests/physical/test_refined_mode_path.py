@@ -104,6 +104,307 @@ def test_independent_refinement_starts_from_each_full_181l_proposal(
     }
 
 
+@pytest.mark.parametrize(
+    "design",
+    [
+        {"coefficients": "[[-0.12, 0.08], [0.18, -0.04], [0.05, 0.10]] angstrom"},
+        {"bounds": "[[-0.12, 0.18], [-0.04, 0.08]] angstrom", "grid_shape": (2, 2)},
+    ],
+    ids=["explicit", "grid"],
+)
+def test_independent_refinement_preserves_181l_coefficient_rows_without_reference(
+    prepared_181l_model, tmp_path, monkeypatch, design
+):
+    pytest.importorskip("openmm")
+    from elastnetmt import refinement
+
+    targets = enm.sample_modes(
+        prepared_181l_model,
+        [0, 2],
+        reconstruction="residue",
+        **design,
+    )
+    proposed = _coordinates(targets.molecular_system).copy()
+    count = len(targets.coefficients_nm)
+    assert proposed.shape == (count, 2612, 3)
+    assert len(targets.node_indices_on_output) == 162
+    strength = "5000 kJ/mol/nm**2"
+    with pytest.raises(enm.ArgumentError, match="True for proposals from sample_modes"):
+        enm.refine_mode_path(targets, restraint_strength=strength)
+
+    starts, minimize = [], refinement._minimize
+
+    def observe(context, restraint, positions, *args):
+        starts.append(positions.copy())
+        return minimize(context, restraint, positions, *args)
+
+    monkeypatch.setattr(refinement, "_minimize", observe)
+    result = enm.refine_mode_path(
+        targets,
+        initialization="residue",
+        independent=True,
+        restraint_strength=strength,
+        max_iterations=5,
+    )
+    np.testing.assert_allclose(starts, proposed, atol=1e-14, rtol=0)
+    np.testing.assert_array_equal(_coordinates(targets.molecular_system), proposed)
+    assert result.parameters["reference_structure_index"] is None
+    np.testing.assert_array_equal(result.parent_structure_indices, np.full(count, -1))
+    nodes = targets.node_indices_on_output
+    xyz = _coordinates(result.molecular_system)
+    squared = np.sum(
+        (xyz[:, result.node_indices_on_output] - proposed[:, nodes]) ** 2, axis=(1, 2)
+    )
+    np.testing.assert_allclose(
+        puw.get_value(result.target_rms_error, to_unit="nm"),
+        np.sqrt(squared / len(nodes)),
+    )
+    np.testing.assert_allclose(
+        puw.get_value(result.restraint_energy, to_unit="kJ/mol"), 2500 * squared
+    )
+    assert np.all(squared > 0)
+
+    archive = tmp_path / "refined-samples.npz"
+    result.save(archive)
+    with puw.context(standard_units=["angstroms", "ps", "radians", "kJ/mol"]):
+        reopened = enm.RefinedModePath.load(archive)
+    assert reopened.parameters["reference_structure_index"] is None
+    assert reopened.attribution == result.attribution
+    np.testing.assert_array_equal(
+        reopened.targets.coefficients_nm, targets.coefficients_nm
+    )
+    np.testing.assert_array_equal(reopened.parent_structure_indices, np.full(count, -1))
+    np.testing.assert_allclose(_coordinates(reopened.molecular_system), xyz, atol=1e-14)
+    with pytest.raises(enm.ArgumentError, match="ordered refinement"):
+        enm.drive_mode_path(reopened, steps_per_interval=2, steps_per_update=2)
+    with pytest.raises(enm.ArgumentError, match="ordered refinement"):
+        enm.sample_umbrella(
+            reopened, equilibration_steps=0, production_steps=2, sample_stride=1
+        )
+
+
+def test_181l_force_response_refines_independently_with_molsysmt(
+    prepared_181l_model, tmp_path, monkeypatch
+):
+    pytest.importorskip("openmm")
+    proposals = enm.sample_force_response(
+        prepared_181l_model,
+        [[1, 0, 0], [-1, 0, 0]],
+        [99, 15],
+        amplitudes="[-0.3, 0.2] angstrom",
+        n_modes=10,
+        sparse=True,
+    )
+    targets = tmp_path / "force-targets.npz"
+    proposals.save(targets)
+    proposals = enm.ForceResponseSamples.load(targets)
+    geometric_xyz = _coordinates(proposals.molecular_system)
+    assert geometric_xyz.shape == (2, 2612, 3)
+    assert len(proposals.node_indices_on_output) == 162
+    with pytest.raises(
+        enm.ArgumentError, match="True for proposals from sample_force_response"
+    ):
+        enm.refine_mode_path(proposals, restraint_strength="5000 kJ/mol/nm**2")
+
+    initialize = []
+    minimize = msm.molecular_mechanics.potential_energy_minimization
+
+    def observe(system, **kwargs):
+        assert msm.get_form(system) == "openmm.Context"
+        assert kwargs["in_place"] and kwargs["max_iterations"] == 30
+        initialize.append(_coordinates(system)[0].copy())
+        return minimize(system, **kwargs)
+
+    monkeypatch.setattr(
+        msm.molecular_mechanics, "potential_energy_minimization", observe
+    )
+    rms_errors = {}
+    for strength in (0, 5000):
+        result = enm.refine_mode_path(
+            proposals,
+            initialization="residue",
+            independent=True,
+            restraint_strength=puw.quantity(strength, "kJ/mol/nm**2"),
+            max_iterations=30,
+        )
+        result_path = tmp_path / f"refined-force-{strength}.npz"
+        result.save(result_path)
+        with puw.context(standard_units=["angstroms", "ps", "radians", "kJ/mol"]):
+            reopened = enm.RefinedModePath.load(result_path)
+        assert isinstance(reopened.targets, enm.ForceResponseSamples)
+        np.testing.assert_array_equal(reopened.targets.response, proposals.response)
+        np.testing.assert_array_equal(reopened.targets.forces, proposals.forces)
+        np.testing.assert_array_equal(
+            reopened.targets.amplitudes_nm, proposals.amplitudes_nm
+        )
+        np.testing.assert_array_equal(
+            reopened.source_atom_indices, proposals.atom_indices
+        )
+        assert reopened.targets.attribution == proposals.attribution
+        assert reopened.parameters["reference_structure_index"] is None
+        np.testing.assert_array_equal(reopened.parent_structure_indices, [-1, -1])
+        assert (
+            reopened.realized_coefficients is None and reopened.off_subspace_rms is None
+        )
+
+        nodes = reopened.node_indices_on_output
+        delta = (
+            _coordinates(reopened.molecular_system)[:, nodes] - geometric_xyz[:, nodes]
+        )
+        squared = np.sum(delta**2, axis=(1, 2))
+        rms_errors[strength] = puw.get_value(reopened.target_rms_error, to_unit="nm")
+        np.testing.assert_allclose(rms_errors[strength], np.sqrt(squared / len(nodes)))
+        np.testing.assert_allclose(
+            puw.get_value(reopened.restraint_energy, to_unit="kJ/mol"),
+            0.5 * strength * squared,
+        )
+        np.testing.assert_array_equal(
+            reopened.converged,
+            puw.get_value(reopened.force_rms, to_unit="kJ/mol/nm") <= 10,
+        )
+
+    np.testing.assert_allclose(
+        initialize, np.tile(geometric_xyz, (2, 1, 1)), atol=1e-14, rtol=0
+    )
+    assert np.all(rms_errors[5000] < rms_errors[0])
+    with pytest.raises(enm.ArgumentError, match="ordered refinement"):
+        enm.drive_mode_path(reopened, steps_per_interval=2, steps_per_update=2)
+
+
+def test_181l_vsa_force_refinement_initializes_the_recovered_environment(
+    prepared_181l_model,
+    monkeypatch,
+    tmp_path,
+):
+    pytest.importorskip("openmm")
+    from elastnetmt import refinement
+
+    full = prepared_181l_model
+    kept = [25, 2, 137, 16, 78, 45, 156, 12]
+    model = full.reduce(kept, retain_environment=True)
+    targets = enm.sample_force_response(
+        model,
+        [[1, 0, 0], [-1, 0, 0]],
+        sources=[5, 2],
+        amplitudes="0.2 angstrom",
+        n_modes=10,
+    )
+    positions = _coordinates(targets.molecular_system)
+    assert positions.shape == (1, 2612, 3)
+    environment = targets.environment_indices_on_output
+    assert len(environment) == 154
+    delta = positions - targets.reference_coordinates_nm
+    source_nodes = delta[0, full.atom_indices].ravel()
+    omitted = np.flatnonzero(~np.isin(full.atom_indices, model.atom_indices))
+    gradient = (full.get_force_constant_matrix() @ source_nodes).reshape(-1, 3)
+    np.testing.assert_allclose(gradient[omitted], 0, atol=1e-13)
+
+    starts, minimize = [], refinement._minimize
+
+    def observe(context, restraint, start, centers, *args):
+        starts.append(start.copy())
+        assert centers.shape == (len(kept), 3)
+        return minimize(context, restraint, start, centers, *args)
+
+    monkeypatch.setattr(refinement, "_minimize", observe)
+    result = enm.refine_mode_path(
+        targets,
+        initialization="residue",
+        independent=True,
+        restraint_strength="5000 kJ/mol/nm**2",
+        max_iterations=3,
+    )
+    np.testing.assert_allclose(starts, positions, atol=1e-14, rtol=0)
+    np.testing.assert_array_equal(
+        result.parameters["initialization_environment_atom_indices"], environment
+    )
+    path = tmp_path / "vsa-force-refined.npz"
+    result.save(path)
+    reopened = enm.RefinedModePath.load(path)
+    np.testing.assert_array_equal(
+        reopened.targets.environment_direction, targets.environment_direction
+    )
+    np.testing.assert_array_equal(reopened.node_indices_on_output, model.atom_indices)
+
+
+def test_181l_rtb_force_refinement_reuses_finite_prepared_blocks(
+    prepared_181l_model,
+    tmp_path,
+    monkeypatch,
+):
+    pytest.importorskip("openmm")
+    from scipy.spatial.distance import pdist
+
+    from elastnetmt import refinement
+
+    full = prepared_181l_model
+    half = full.n_nodes // 2
+    model = enm.rigid_blocks(
+        full, {"first": list(range(half)), "second": list(range(half, full.n_nodes))}
+    )
+    options = dict(amplitudes="[-0.3, 0.2] angstrom", n_modes="all")
+    forces, sources = [[1, 0, 0], [-1, 0, 0]], [99, 15]
+    full_targets = enm.sample_force_response(model, forces, sources, **options)
+    expected = _coordinates(full_targets.molecular_system)
+    assert expected.shape == (2, 2612, 3)
+    for block in full_targets.parameters["rigid_block_indices_on_output"]:
+        distances = pdist(full_targets.reference_coordinates_nm[block])
+        for row in expected:
+            np.testing.assert_allclose(pdist(row[block]), distances, atol=1e-14, rtol=0)
+
+    targets = enm.sample_force_response(
+        model, forces, sources, output_selection=None, **options
+    )
+    target_path = tmp_path / "rtb-force-targets.npz"
+    targets.save(target_path)
+    targets = enm.ForceResponseSamples.load(target_path)
+    different_reference = msm.copy(full.molecular_system)
+    shifted = _coordinates(different_reference).copy()
+    shifted[0, targets.atom_indices[0], 0] += 0.001
+    msm.set(different_reference, coordinates=puw.quantity(shifted, "nm"))
+    with pytest.raises(enm.ArgumentError, match="mapped RTB nodes matching"):
+        enm.refine_mode_path(
+            targets,
+            different_reference,
+            atom_map=targets.atom_indices,
+            initialization="rigid_blocks",
+            independent=True,
+            restraint_strength="5000 kJ/mol/nm**2",
+        )
+    observed, minimize = [], refinement._minimize
+
+    def observe(context, restraint, start, centers, *args):
+        observed.append(start.copy())
+        np.testing.assert_allclose(
+            start[targets.atom_indices], centers, atol=1e-14, rtol=0
+        )
+        return minimize(context, restraint, start, centers, *args)
+
+    monkeypatch.setattr(refinement, "_minimize", observe)
+    result = enm.refine_mode_path(
+        targets,
+        full.molecular_system,
+        atom_map=targets.atom_indices,
+        initialization="rigid_blocks",
+        independent=True,
+        restraint_strength="5000 kJ/mol/nm**2",
+        max_iterations=3,
+    )
+    np.testing.assert_allclose(observed, expected, atol=1e-14, rtol=0)
+    path = tmp_path / "rtb-force-refined.npz"
+    result.save(path)
+    reopened = enm.RefinedModePath.load(path)
+    assert reopened.parameters["initialization"] == "rigid_blocks"
+    target_nodes = expected[:, targets.atom_indices]
+    attained = _coordinates(reopened.molecular_system)[
+        :, reopened.node_indices_on_output
+    ]
+    np.testing.assert_allclose(
+        puw.get_value(reopened.target_rms_error, to_unit="nm"),
+        np.linalg.norm(attained - target_nodes, axis=(1, 2)) / np.sqrt(model.n_nodes),
+    )
+
+
 def test_short_dynamics_produce_next_generation_parents_on_181l(
     prepared_181l_model, tmp_path, monkeypatch
 ):
