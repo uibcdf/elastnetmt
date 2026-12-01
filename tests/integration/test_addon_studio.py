@@ -17,6 +17,8 @@ def test_181l_studio_response_roundtrip_and_signed_mode_path(tmp_path):
     from elastnetmt import pyunitwizard as puw
 
     msv = pytest.importorskip("molsysviewer")
+    from molsysviewer_elastnetmt.studio import add_result
+
     msv.addons.discover(modules=["molsysviewer_elastnetmt"])
     view = msv.MolSysView(debug_js=True)
     source = str(files("molsysmt").joinpath("data/pdb/181l.pdb"))
@@ -46,7 +48,18 @@ def test_181l_studio_response_roundtrip_and_signed_mode_path(tmp_path):
         assert runtime.current_model == model_key
         run = runtime.results[runtime.current_model].data
         assert len(run.eigenvalues) == 12
-        act("modes", "draw", mode_index=1)
+        assert act("modes", "pick", key="1")["expanded_key"] == 1
+        assert act("modes", "pick", key="1")["expanded_key"] is None
+        assert view.shapes.get("elastnetmt:draw") is None
+        state = act("modes", "toggle_mode", key="1")
+        assert state["rows"][1]["action"]["label"] == "Hide"
+        assert state["rows"][1]["visible"]
+        assert state["expanded_key"] is None
+        state = act("modes", "toggle_mode", key="1")
+        assert state["rows"][1]["action"]["label"] == "Show"
+        assert not state["rows"][1]["visible"]
+        assert not view.shapes.get("elastnetmt:draw").info()["visible"]
+        act("modes", "toggle_mode", key="1")
         assert view.shapes.get("elastnetmt:draw") is not None
         vectors = next(
             message["options"]["vectors"]
@@ -54,6 +67,65 @@ def test_181l_studio_response_roundtrip_and_signed_mode_path(tmp_path):
             if message["op"] == "add_displacement_vectors"
         )
         np.testing.assert_allclose(np.linalg.norm(vectors) / np.sqrt(162), 3.0)
+        act("modes", "pick", key="1")
+        act(
+            "modes",
+            "settings",
+            arrow_rms="4",
+            reverse_arrows=True,
+            arrow_scheme="solid",
+            arrow_color="#3355cc",
+            color_groups=True,
+            group_palette="blue-white-red",
+        )
+        mode = act("modes", "refresh")
+        assert mode["selected_key"] == 1
+        assert mode["fields"]["arrow_rms"] == pytest.approx(4)
+        assert mode["fields"]["reverse_arrows"]
+        reversed_arrows = next(
+            message["options"]
+            for message in reversed(view._shape_history)
+            if message["op"] == "add_displacement_vectors"
+        )
+        assert reversed_arrows["palette"] == [0x3355CC, 0x3355CC]
+        np.testing.assert_allclose(
+            reversed_arrows["vectors"], np.asarray(vectors) * (-4 / 3)
+        )
+        assert act("modes", "pick", key="2")["fields"]["arrow_rms"] == 3
+        assert act("modes", "pick", key="1")["fields"]["arrow_rms"] == 4
+        colors = view.regions.get("elastnetmt:mode-colors")
+        assert colors.visible
+        assert 162 < len(colors.atom_indices) < msm.get(view.molsys, n_atoms=True)
+        act("modes", "toggle_mode", key="1")
+        assert not colors.visible
+        act("modes", "toggle_mode", key="1")
+        coordinates = msm.get(view.molsys, coordinates=True)
+        original = view.molsys
+        swing = act("modes", "swing", arrow_rms="0.3", reverse_arrows=True)
+        child = view.addons.manager.presentations.get(swing["presentation"])
+        assert child.player.n_structures == 32 and child.player.is_playing
+        assert view.player.n_structures == 1 and runtime.current_model == model_key
+        np.testing.assert_array_equal(
+            puw.get_value(msm.get(view.molsys, coordinates=True), to_unit="nm"),
+            puw.get_value(coordinates, to_unit="nm"),
+        )
+        samples = next(reversed(runtime.results.values())).data
+        coefficients = puw.get_value(samples.coefficients, to_unit="angstrom")
+        np.testing.assert_allclose(coefficients[[0, 8, 24], 0], [0, -0.3, 0.3])
+        state = act("modes", "swing_canvas")
+        assert child.closed
+        assert state["swing_active"] and state["rows"][1]["visible"]
+        assert view.player.n_structures == 33 and view.player.index == 1
+        assert runtime.current_model == model_key
+        state = act("modes", "stop_swing")
+        assert not state["swing_active"]
+        assert view.molsys is original and view.player.index == 0
+        assert view.player.n_structures == 1 and runtime.current_model == model_key
+        assert view.shapes.get("elastnetmt:draw").info()["visible"]
+        swing = act("modes", "swing", arrow_rms="0.3")
+        child = view.addons.manager.presentations.get(swing["presentation"])
+        act("modes", "stop_swing")
+        assert child.closed
         contacts = "elastnetmt:contacts"
         assert act("modes", "contacts")["toggles"]["contacts"]
         reference = view.shapes.get(contacts).reference
@@ -76,7 +148,82 @@ def test_181l_studio_response_roundtrip_and_signed_mode_path(tmp_path):
         assert view.shapes.get(contacts).reference == reference
         assert view.shapes.get(contacts).info()["visible"]
 
-        act("response", "calculate", sources="group_id == 99")
+        act("modes", "overlay_settings", contact_radius="0.45", contact_color="#ff8877")
+        links = next(
+            item["options"]
+            for item in reversed(view._shape_history)
+            if item["op"] == "add_network_links"
+        )
+        np.testing.assert_allclose(links["radii"], 0.45)
+        assert set(links["colors"]) == {0xFF8877}
+
+        whole_representation = view.whole.representation
+        ellipsoids = "elastnetmt:ellipsoids"
+        assert act("modes", "ellipsoids")["toggles"]["ellipsoids"]
+        ellipsoid = view.shapes.get(ellipsoids)
+        glyphs = next(
+            item["options"]
+            for item in reversed(view._shape_history)
+            if item["op"] == "add_anisotropy_ellipsoids"
+        )
+        assert np.median(np.asarray(glyphs["eigenvalues"])[:, 0]) == pytest.approx(1)
+        assert not act("modes", "ellipsoids")["toggles"]["ellipsoids"]
+        assert not ellipsoid.info()["visible"]
+        act("modes", "overlay_settings", ellipsoid_scale="2")
+        assert act("modes", "ellipsoids")["toggles"]["ellipsoids"]
+        glyphs = next(
+            item["options"]
+            for item in reversed(view._shape_history)
+            if item["op"] == "add_anisotropy_ellipsoids"
+        )
+        assert glyphs["scale"] == 2
+
+        state = act("modes", "fluctuations")
+        assert state["toggles"]["fluctuations"]
+        assert "Mean-square motion from 12 positive modes" in state["message"]
+        fluctuation_colors = view.regions.get("elastnetmt:fluctuations")
+        assert fluctuation_colors.visible and fluctuation_colors.representation is None
+        assert not act("modes", "fluctuations")["toggles"]["fluctuations"]
+        assert not fluctuation_colors.enabled
+        assert act("modes", "fluctuations")["toggles"]["fluctuations"]
+        assert view.regions.get("elastnetmt:fluctuations") is fluctuation_colors
+        assert view.whole.visible and view.whole.representation == whole_representation
+
+        for quantity, label, expected_values in (
+            ("eigenvalue", "Eigenvalue (model units)", run.eigenvalues),
+            (
+                "frequency",
+                "Frequency (cycles per model time unit)",
+                np.sqrt(run.eigenvalues) / (2 * np.pi),
+            ),
+        ):
+            act("modes", "spectrum_plot", spectrum_quantity=quantity)
+            spectrum = next(
+                card
+                for message in view.build_popup_scene_snapshot("canvas")
+                if message["op"] == "set_result_plots"
+                for card in message["cards"]
+                if card["tag"] == "elastnetmt-spectrum"
+            )
+            assert spectrum["y_label"] == label
+            np.testing.assert_allclose(
+                [point["value"] for point in spectrum["points"]], expected_values
+            )
+
+        for overlay in ("ellipsoids", "fluctuations"):
+            act("modes", overlay)
+
+        view.selections.add_selection("Site 99", "group_id == 99")
+        options = act("response", "refresh")["options"]["source_input"]
+        assert {"value": "saved:Site 99", "label": "Site 99"} in options
+        state = act("response", "calculate", sources="saved:Site 99")
+        assert state["receiver_range"] == "1–64 of 162 receivers"
+        assert "A:99" in state["summary"]["Profile"]
+        state = act("response", "next_page")
+        assert state["receiver_range"] == "65–128 of 162 receivers"
+        assert state["previous_page"]
+        state = act("response", "previous_page")
+        assert state["receiver_range"] == "1–64 of 162 receivers"
         result = next(reversed(runtime.results.values()))
         expected = run.spectrum.perturbation_response(sources="group_id == 99")
         np.testing.assert_allclose(result.data.matrix, expected.matrix)
@@ -146,7 +293,8 @@ def test_181l_studio_response_roundtrip_and_signed_mode_path(tmp_path):
             assert summary["Structures"] == 3
             assert summary["Selected modes"] == "0, 1"
             assert summary["Method"] == "explicit"
-            assert json.loads(summary["Parameters"])["coverage"] == "geometric"
+            assert messages[-1]["state"]["parameters"]["Coverage"] == "geometric"
+            assert messages[-1]["state"]["references"]
             restored = next(reversed(fresh.addons.elastnetmt.results.values()))
             assert restored.data.parameters == samples.parameters
             assert restored.data.attribution == samples.attribution
@@ -207,10 +355,52 @@ def test_181l_studio_response_roundtrip_and_signed_mode_path(tmp_path):
         finally:
             fresh.close()
 
+        target = msm.extract(samples.molecular_system, structure_indices=2)
+        adaptive = enm.adaptive_anm(
+            run.model,
+            target,
+            target_selection=samples.node_indices_on_output.tolist(),
+            n_modes=2,
+            max_steps=3,
+            sparse=True,
+        )
+        adaptive_result = add_result(
+            view, "adaptive", "Adaptive ANM path", adaptive, run.recipe
+        )
+        state = act("results", "pick", key=adaptive_result.key)
+        assert state["summary"]["Path converged"] == (
+            "Yes" if adaptive.converged else "No"
+        )
+        state = act("results", "show")
+        child = view.addons.manager.presentations.get(state["presentation"])
+        assert child.player.n_structures == state["summary"]["Structures"]
+        view.addons.manager.presentations.close(state["presentation"])
+
+        state = act(
+            "sampling",
+            "sample",
+            design="generational",
+            modes="0,1",
+            weights="1,-0.5",
+            path_rms="0.35 angstrom",
+        )
+        generations = next(reversed(runtime.results.values())).data
+        assert generations.parameters["relative_coefficients"] == [[1, -0.5], [-1, 0.5]]
+        assert generations.parameters["samples_per_parent"] == 2
+        child = view.addons.manager.presentations.get(state["presentation"])
+        assert 2 <= child.player.n_structures <= 7
+        view.addons.manager.presentations.close(state["presentation"])
+
         act("model", "solve", kind="gnm", solver="dense")
+        first_gnm = runtime.current_model
         state = act("modes", "draw", mode_index=0)
         assert "Signed scalar mode" in state["message"]
-        assert view.regions.get("elastnetmt:draw") is not None
+        assert state["can_swing"] is False
+        assert view.regions.get("elastnetmt:draw").visible
+        act("modes", "toggle_mode", key="0")
+        assert not view.regions.get("elastnetmt:draw").visible
+        act("modes", "toggle_mode", key="0")
+        assert view.regions.get("elastnetmt:draw").visible
         state = act(
             "sampling", "scalar", modes="0,1", scalar_coefficients="1,-0.5", count=3
         )
@@ -231,14 +421,140 @@ def test_181l_studio_response_roundtrip_and_signed_mode_path(tmp_path):
         act("compare", "draw_scan", key="0")
         assert view.regions.get("elastnetmt:scan") is not None
         act("model", "solve", kind="gnm", solver="dense", cutoff="13 angstroms")
-        state = act("compare", "spectra", count=3)
+        choices = act("compare", "refresh", comparison="spectra")["options"]
+        assert choices["reference_result"][0]["value"] == runtime.current_model
+        state = act(
+            "compare",
+            "spectra",
+            count=3,
+            reference_result=first_gnm,
+            member_result=runtime.current_model,
+        )
         assert state["summary"]["Shared nodes"] == 162
         assert len(state["rows"]) == 3
+
+        state = act("response", "calculate", sources="all")
+        assert state["summary"]["Profile"] == "Mean sensitivity"
+        assert state["receiver_range"] == "1–64 of 162 receivers"
+        assert state["source_range"] == "1–64 of 162 sources"
+        state = act("response", "next_sources")
+        assert state["source_range"] == "65–128 of 162 sources"
+        chosen = state["options"]["profile_source"][0]
+        state = act("response", "select_source", profile_source=chosen["value"])
+        assert state["summary"]["Profile"] == chosen["label"]
+        assert state["receiver_range"] == "1–64 of 162 receivers"
 
         view.load(source)
         assert runtime.current_model is None
         assert view.shapes.get("elastnetmt:draw") is None
         assert reopened.key in runtime.results
+    finally:
+        view.close()
+        msv.addons.clear()
+
+
+def test_181l_compare_validates_response_sources_and_pages_receivers():
+    from copy import deepcopy
+
+    import molsysmt as msm
+
+    msv = pytest.importorskip("molsysviewer")
+    from molsysviewer_elastnetmt.studio import add_result, source_fingerprint
+
+    msv.addons.discover(modules=["molsysviewer_elastnetmt"])
+    view = msv.MolSysView(debug_js=True)
+    view.load(str(files("molsysmt").joinpath("data/pdb/181l.pdb")))
+    view.addons.enable("elastnetmt")
+    runtime = view.addons.elastnetmt
+    messages = []
+    panels = {
+        kind: view.addons.resolve_panel_widget("elastnetmt", kind)
+        for kind in ("model", "response", "compare")
+    }
+    for panel in panels.values():
+        panel.send = messages.append
+
+    def act(kind, action, *, status="done", **payload):
+        messages.clear()
+        panels[kind].handle_action(view, action, payload)
+        state = messages[-1]["state"]
+        assert state["status"] == status, state
+        return state
+
+    try:
+        act("model", "solve", cutoff="12 angstrom", mode_count=12)
+        act("response", "calculate", sources='group_id == "99"')
+        reference = next(reversed(runtime.results.values()))
+        act("model", "solve", cutoff="11 angstrom", mode_count=8)
+        act("response", "calculate", sources='group_id == "99"')
+        member = next(reversed(runtime.results.values()))
+        pair = {"reference_result": reference.key, "member_result": member.key}
+        state = act("compare", "robustness", **pair)
+        assert state["summary"]["Measure"] == "Self-response ratio"
+        assert state["summary"]["Reference modes"].startswith("12 of ")
+        assert state["summary"]["Comparison modes"].startswith("8 of ")
+        assert state["receiver_range"] == "1–64 of 162 receivers"
+        region = view.regions.get("elastnetmt:prs-robustness")
+        assert region.visible and region.representation is None
+        state = act("compare", "next_receivers")
+        assert "A:99 · CA 768" in [row["cells"][0] for row in state["rows"]]
+        state = act("compare", "next_receivers")
+        assert state["receiver_range"] == "129–162 of 162 receivers"
+        expected = member.data.sensitivity[-1] - reference.data.sensitivity[-1]
+        assert state["rows"][-1]["cells"][1] == f"{expected:.5g}"
+        assert not state["next_receivers"]
+
+        act("response", "calculate", sources='group_id == "99"', normalize=False)
+        raw = next(reversed(runtime.results.values()))
+        state = act("compare", "refresh", comparison="robustness", measure="normalized")
+        assert raw.key not in {
+            entry["value"] for entry in state["options"]["member_result"]
+        }
+        state = act(
+            "compare", "robustness", **{**pair, "member_result": raw.key}, measure="raw"
+        )
+        assert state["summary"]["Measure"] == "Mean-square response"
+        expected_raw = raw.data.raw_sensitivity[0] - reference.data.raw_sensitivity[0]
+        assert state["rows"][0]["cells"][1] == f"{expected_raw:.5g}"
+
+        # Older archives can identify the source through ordered geometry and labels.
+        native = add_result(
+            view, "response", "Native archive", member.data, {"structure_index": 0}
+        )
+        act(
+            "compare",
+            "robustness",
+            **{**pair, "member_result": native.key},
+            measure="normalized",
+        )
+        relabelled = msm.copy(view.molsys)
+        groups = msm.get(relabelled, element="group", n_groups=True)
+        msm.set(
+            relabelled, element="group", group_id=[f"other-{i}" for i in range(groups)]
+        )
+        other = deepcopy(member.data)
+        other.metadata["node_map"]["group_id"] = [
+            f"other-{i}" for i in other.metadata["node_map"]["group_index"]
+        ]
+        for source in ({"source": source_fingerprint(relabelled, 0)}, {}):
+            unrelated = add_result(
+                view,
+                "response",
+                "Unrelated source",
+                other,
+                {"structure_index": 0, **source},
+            )
+            state = act(
+                "compare",
+                "robustness",
+                **{**pair, "member_result": unrelated.key},
+                status="error",
+            )
+            assert (
+                "molecular input" in state["error"]
+                or "identifiers matching" in state["error"]
+            )
+        assert view.regions.get("elastnetmt:prs-robustness") is region
     finally:
         view.close()
         msv.addons.clear()

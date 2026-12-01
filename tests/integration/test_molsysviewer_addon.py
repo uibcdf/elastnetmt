@@ -37,10 +37,7 @@ def test_molsysviewer_elastnetmt_module_exposes_valid_addon_contract():
         "show-mode-vectors",
         "show-anisotropy-ellipsoids",
     ]
-    assert [item.id for item in module.addon.workbench_sections] == [
-        "modes",
-        "network-overlays",
-    ]
+    assert not module.addon.workbench_sections
     assert [item.id for item in module.addon.export_helpers] == ["enm-figure"]
     assert [item.id for item in module.addon.shape_providers] == [
         "contact-links",
@@ -550,3 +547,59 @@ def test_elastnetmt_figures_panel_set_preset_and_export_actions(reference_pdb):
 
     runtime = view._elastnetmt_addon_runtime
     assert any(e["event"] == "panel_export_figure" for e in runtime.event_log)
+
+
+def test_figure_preset_disables_excluded_region_without_masking_atoms(
+    reference_pdb, monkeypatch
+):
+    msv = pytest.importorskip("molsysviewer")
+    from molsysviewer_elastnetmt.panels import figures
+    from molsysviewer_elastnetmt.runtime import (
+        ensure_runtime,
+        set_overlay_visibility,
+        update_overlay_parameters,
+    )
+
+    msv.addons.discover(modules=["molsysviewer_elastnetmt"])
+    view = msv.MolSysView(debug_js=True)
+    view.load(reference_pdb)
+    view.addons.enable("elastnetmt")
+    try:
+        assert view.addons.handle_context_action(
+            "elastnetmt", "show-contact-network", {"kind": "structure"}
+        )
+        tag = "elastnetmt:mode-colors"
+        region = view.regions.add(atom_indices=[0, 1], tag=tag)
+        region.set_color("red")
+        runtime = ensure_runtime(view)
+        update_overlay_parameters(runtime, tag, kind="mode-colors", structure_index=0)
+        set_overlay_visibility(runtime, tag, True)
+
+        def figure_with_inspection():
+            figure = msv.MolSysView()
+            original_export = figure.export.html
+
+            def export_html(path, **kwargs):
+                excluded = figure.regions.get(tag)
+                assert not excluded.enabled
+                assert figure.whole.visible
+                snapshot = figure.build_popup_scene_snapshot("canvas")
+                assert not any(
+                    item.get("op") == "hide_region" and item.get("tag") == tag
+                    for item in snapshot
+                )
+                return original_export(path, **kwargs)
+
+            monkeypatch.setattr(figure.export, "html", export_html)
+            return figure
+
+        monkeypatch.setattr(figures, "MolSysView", figure_with_inspection)
+        content, count = figures.ElastNetMTFiguresPanel.export(
+            view, "structure_network", "html"
+        )
+        assert b"<!doctype html" in content.lower()[:200]
+        assert count == 1
+        assert region.enabled and region.visible
+    finally:
+        view.close()
+        msv.addons.clear()

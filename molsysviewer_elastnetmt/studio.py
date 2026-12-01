@@ -337,7 +337,7 @@ def add_result(view, kind, label, data, recipe=None, *, require_binding=False):
     return result
 
 
-def nodes_for_selection(view, run, selection, *, receivers=False):
+def nodes_for_selection(view, run, selection, *, receivers=False, allow_empty=False):
     if selection == "all" and receivers:
         return None
     if not selection or selection == "active":
@@ -353,7 +353,7 @@ def nodes_for_selection(view, run, selection, *, receivers=False):
             structure_indices=run.recipe["structure_index"],
         )
         nodes = np.flatnonzero(np.isin(run.model.atom_indices, atoms))
-    if not nodes.size:
+    if not nodes.size and not allow_empty:
         invalid("selection", "a selection containing model nodes")
     return nodes.tolist()
 

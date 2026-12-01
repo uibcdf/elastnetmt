@@ -42,12 +42,21 @@ def _region(view, atoms, tag, representation="ball-and-stick"):
     return region
 
 
-def _paint_receivers(view, atoms, values, palette, tag, value_range=None):
+def _paint_receivers(
+    view,
+    atoms,
+    values,
+    palette,
+    tag,
+    value_range=None,
+    *,
+    representation="ball-and-stick",
+):
     order = np.argsort(atoms)
     order = order[np.isfinite(values[order])]
     if not len(order):
         invalid("response", "at least one finite response to color")
-    region = _region(view, atoms[order].tolist(), tag)
+    region = _region(view, atoms[order].tolist(), tag, representation)
     region.set_color_by_values(values[order], palette=palette, value_range=value_range)
     return region
 
@@ -110,6 +119,7 @@ def render_prs_robustness(
     structure_index=0,
     value_range=None,
     tag="elastnetmt:prs-robustness",
+    representation="ball-and-stick",
 ):
     """Color mapped reference receivers by median change or top-k frequency.
 
@@ -117,6 +127,7 @@ def render_prs_robustness(
     configuration. Median change uses a symmetric scale by default.
     Top-k frequency defaults to the common interval from zero to one.
     Pass the same `value_range` to compare multiple scenes on one scale.
+    Set `representation=None` to color the existing molecular representation.
     """
     _check_geometry(view, summary.reference_metadata, structure_index)
     if metric == "median_delta":
@@ -133,5 +144,11 @@ def render_prs_robustness(
     else:
         invalid("metric", "median_delta or top_k_fraction")
     return _paint_receivers(
-        view, summary.reference_atoms, values, palette, tag, value_range
+        view,
+        summary.reference_atoms,
+        values,
+        palette,
+        tag,
+        value_range,
+        representation=representation,
     )

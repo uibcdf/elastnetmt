@@ -48,37 +48,73 @@ _LOADERS = {
 }
 
 
+def _parameter_text(value):
+    if isinstance(value, dict):
+        if "value" in value and "unit" in value:
+            return f"{value['value']} {value['unit']}"
+        return " · ".join(
+            f"{key.replace('_', ' ')}: {_parameter_text(item)}"
+            for key, item in value.items()
+            if item is not None
+        )
+    if isinstance(value, (list, tuple)):
+        return ", ".join(map(_parameter_text, value))
+    return str(value)
+
+
 class ElastNetMTResultsPanel(StudioPanel):
     _esm = panel_script("""
-<form data-action="save">
-  <div>
-    <button type="submit" value="show" data-primary>Use selected result</button>
-    <button type="submit" value="save">Download selected result</button>
+<form data-action="show">
+  <div class="enm-toolbar">
+    <h3>Saved results</h3>
+    <details>
+      <summary>Open archive</summary>
+      <label>Model recipe or scientific archive <input type="file" accept=".json,.npz"></label>
+      <button type="button" data-load-file>Open file</button>
+    </details>
   </div>
-  <label>Field index for GNM results <input name="sample_index" type="number" min="0" value="0"></label>
-  <details>
-    <summary>Open a saved result</summary>
-    <label>Model recipe or scientific archive <input type="file" accept=".json,.npz"></label>
-    <button type="button" data-load-file>Open file</button>
-  </details>
-  <details>
-    <summary>Atomistic mechanics (OpenMM through MolSysMT)</summary>
-    <p>Use a prepared molecular system with a force field compatible with its chemistry.
-    Guided dynamics and umbrella windows need a refined ordered traversal or adaptive path.</p>
-    <label><span>The selected geometric result has prepared topology
-      <input type="checkbox" name="prepared"></span></label>
-    <label>Force field (MolSysMT name) <input name="forcefield" placeholder="Default AMBER14"></label>
-    <label>Restraint strength <input name="restraint" value="5000 kJ/mol/nm^2"></label>
-    <label>Force RMS tolerance <input name="force_tolerance" value="10 kJ/mol/nm"></label>
-    <label>Maximum minimization iterations per structure
-      <input name="max_iterations" type="number" min="1" max="500" value="500"></label>
-    <label>Steps per interval or window <input name="steps" type="number" min="1" max="1000" value="20"></label>
-    <button type="submit" value="minimize">Restrained minimization</button>
-    <button type="submit" value="dynamics">Guided dynamics</button>
-    <button type="submit" value="umbrella">Fixed umbrella windows</button>
-  </details>
+  {{status}}
+  {{table}}
+  <div hidden>
+    <section class="enm-inspector" data-inspector>
+      {{summary}}
+      <label data-when="result_kind=scalar">Field index
+        <input name="sample_index" type="number" min="0" value="0">
+      </label>
+      <div class="enm-actions">
+        <button type="submit" value="show" data-primary data-enable="can_show=true"
+          data-label-when="result_kind=model|Activate spectrum|Show result">Show result</button>
+        <button type="submit" value="save">Download result</button>
+      </div>
+      <div data-open-result></div>
+      <details>
+        <summary>Scientific metadata</summary>
+        <dl data-parameters></dl>
+        <ul data-references></ul>
+      </details>
+      <details data-when="result_kind=samples force adaptive refined">
+        <summary>Atomistic mechanics</summary>
+        <div class="enm-fields" data-when="result_kind=samples force adaptive">
+          <label class="enm-check"><input type="checkbox" name="prepared"> Confirm prepared topology</label>
+          <label>Force field <input name="forcefield" placeholder="AMBER14"></label>
+          <label>Restraint strength <input name="restraint" value="5000 kJ/mol/nm^2"></label>
+          <label>Force RMS tolerance <input name="force_tolerance" value="10 kJ/mol/nm"></label>
+          <label>Iterations per structure
+            <input name="max_iterations" type="number" min="1" max="500" value="500">
+          </label>
+        </div>
+        <button type="submit" value="minimize" data-when="result_kind=samples force adaptive">Restrained minimization</button>
+        <div class="enm-actions" data-when="result_kind=refined">
+          <label>Steps per interval or window
+            <input name="steps" type="number" min="1" max="1000" value="20">
+          </label>
+          <button type="submit" value="dynamics">Guided dynamics</button>
+          <button type="submit" value="umbrella">Fixed umbrella windows</button>
+        </div>
+      </details>
+    </section>
+  </div>
 </form>
-<div data-open-result></div>
 """)
     _selected = None
     _handle = None
@@ -104,6 +140,7 @@ class ElastNetMTResultsPanel(StudioPanel):
             self.load(view, payload)
             return
         if action_id == "pick":
+            self.release_presentation(view)
             self._selected = payload["key"]
         if self._selected not in runtime.results:
             self._selected = next(reversed(runtime.results), None)
@@ -234,6 +271,8 @@ class ElastNetMTResultsPanel(StudioPanel):
                 summary={},
                 rows=[],
                 columns=[],
+                selected_key=None,
+                presentation=None,
             )
             return
         data = selected.data
@@ -245,10 +284,9 @@ class ElastNetMTResultsPanel(StudioPanel):
             metadata = getattr(data, "metadata", getattr(data, "parameters", {}))
         attribution = metadata.get("attribution") or getattr(data, "attribution", None)
         diagnostic = {}
+        matched = selected.fingerprint is None or matches_binding(view, selected)
         if selected.fingerprint is not None:
-            diagnostic["Molecular input"] = (
-                "Matched" if matches_binding(view, selected) else "Detached"
-            )
+            diagnostic["Molecular input"] = "Matched" if matched else "Detached"
         if hasattr(data, "molecular_system"):
             diagnostic.setdefault("Molecular input", "Unbound")
             diagnostic["Structures"] = msm.get(data.molecular_system, n_structures=True)
@@ -264,7 +302,9 @@ class ElastNetMTResultsPanel(StudioPanel):
             if quantity is not None:
                 values = enm.pyunitwizard.get_value(quantity, to_unit=unit)
                 diagnostic[label] = f"{values.min():.4g} to {values.max():.4g} {unit}"
-        if hasattr(data, "converged"):
+        if selected.kind == "adaptive":
+            diagnostic["Path converged"] = "Yes" if data.converged else "No"
+        elif hasattr(data, "converged"):
             diagnostic["Converged structures"] = (
                 f"{int(data.converged.sum())} / {len(data.converged)}"
             )
@@ -276,40 +316,43 @@ class ElastNetMTResultsPanel(StudioPanel):
             diagnostic["Samples per window"] = ", ".join(map(str, data.sample_counts))
         self.report(
             message=message or f"Selected {selected.label}.",
+            result_kind=selected.kind,
+            can_show=matched or hasattr(data, "molecular_system"),
             summary={
-                "Result": selected.label,
                 "Structure": selected.structure_index,
                 "Method": metadata.get("type")
                 or metadata.get("kind")
                 or metadata.get("design")
                 or metadata.get("operation")
                 or (attribution or {}).get("operation"),
-                "Parameters": json.dumps(
-                    {
-                        key: metadata[key]
-                        for key in (
-                            "solver",
-                            "cutoff",
-                            "boundary",
-                            "spring",
-                            "reconstruction",
-                            "interpolation_scope",
-                            "interpolation_engine",
-                            "coverage",
-                            "proposal_counts",
-                            "source_chemical_state_index",
-                            "platform",
-                            "restraint_strength",
-                            "force_tolerance",
-                            "max_iterations",
-                            "reaction_coordinate",
-                        )
-                        if key in metadata
-                    }
-                ),
-                "Attribution": json.dumps(attribution) if attribution else None,
                 **diagnostic,
             },
+            parameters={
+                key.replace("_", " ").capitalize(): _parameter_text(metadata[key])
+                for key in (
+                    "solver",
+                    "cutoff",
+                    "boundary",
+                    "spring",
+                    "reconstruction",
+                    "interpolation_scope",
+                    "interpolation_engine",
+                    "coverage",
+                    "proposal_counts",
+                    "source_chemical_state_index",
+                    "platform",
+                    "restraint_strength",
+                    "force_tolerance",
+                    "max_iterations",
+                    "reaction_coordinate",
+                )
+                if metadata.get(key) is not None
+            },
+            references=[
+                {key: item[key] for key in ("title", "doi", "version") if key in item}
+                for item in (attribution or {}).get("references", [])
+                if item.get("title")
+            ],
             table_action="pick",
             columns=["Result", "Kind"],
             rows=[
@@ -317,7 +360,8 @@ class ElastNetMTResultsPanel(StudioPanel):
                 for item in list(reversed(runtime.results.values()))[:128]
             ],
             focus_key=selected.key,
-            **extra,
+            selected_key=selected.key,
+            **{"presentation": None, **extra},
         )
 
     def use_result(self, view, result, *, sample_index=0):

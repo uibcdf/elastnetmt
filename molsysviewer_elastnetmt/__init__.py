@@ -5,7 +5,6 @@ from molsysviewer import (
     AddonExportHelperSpec,
     AddonLifecycleSpec,
     AddonPanelSpec,
-    AddonSectionSpec,
     AddonShapeProviderSpec,
     AddonSpec,
     AddonWorkspaceSpec,
@@ -131,22 +130,6 @@ addon = AddonSpec(
             target_kinds=("structure", "shape"),
             group="elastnetmt",
             order=30,
-        ),
-    ),
-    addon_sections=(
-        AddonSectionSpec(
-            id="modes",
-            title="Modes",
-            entry="molsysviewer_elastnetmt.workbench.modes",
-            target_panel="addons",
-            order=10,
-        ),
-        AddonSectionSpec(
-            id="network-overlays",
-            title="Network Overlays",
-            entry="molsysviewer_elastnetmt.workbench.network_overlays",
-            target_panel="addons",
-            order=20,
         ),
     ),
     shape_providers=(

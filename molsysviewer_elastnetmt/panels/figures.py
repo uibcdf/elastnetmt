@@ -13,7 +13,7 @@ from .studio import StudioPanel, panel_script
 _PRESETS = {
     "scene": None,
     "structure_network": ("contacts",),
-    "structure_mode": ("mode-vectors", "draw"),
+    "structure_mode": ("mode-vectors", "draw", "mode-colors"),
     "structure_anisotropy": ("anisotropy-ellipsoids", "ellipsoids"),
 }
 
@@ -21,7 +21,8 @@ _PRESETS = {
 class ElastNetMTFiguresPanel(StudioPanel):
     _esm = panel_script("""
 <form data-action="export">
-  <label>Layers
+  <section class="enm-card">
+  <label>Layers in the HTML view
     <select name="preset">
       <option value="scene">Current scene</option>
       <option value="structure_network">Contact network</option>
@@ -30,9 +31,13 @@ class ElastNetMTFiguresPanel(StudioPanel):
     </select>
   </label>
   <input type="hidden" name="format" value="html">
-  <button type="submit" data-primary>Download HTML</button>
-  <small>Use Studio’s image export for a PNG of the live canvas.
-  To save numerical results and model recipes, open Results.</small>
+  <div class="enm-actions">
+    <button type="submit" data-primary data-enable="has_scene=true">Download HTML</button>
+    {{status}}
+  </div>
+  </section>
+  <small>For a PNG of the live canvas, use Studio → Export → Download PNG Image.
+  For scientific data and model recipes, use Results.</small>
 </form>
 """)
     _active_preset = "structure_network"
@@ -48,6 +53,7 @@ class ElastNetMTFiguresPanel(StudioPanel):
             active_preset=self._active_preset,
             format=self._active_format,
             overlays=list(ensure_runtime(view).visible_overlays),
+            has_scene=view.molsys is not None,
         )
 
     def act(self, view, action_id, payload):
@@ -84,16 +90,23 @@ class ElastNetMTFiguresPanel(StudioPanel):
     def export(view, preset, fmt):
         runtime = ensure_runtime(view)
         kinds = _PRESETS[preset]
-        published = [
-            tag
-            for tag in runtime.visible_overlays
-            if view.shapes.get(tag) is not None or view.regions.get(tag) is not None
-        ]
+        published = {
+            tag: (view.shapes.get(tag), view.regions.get(tag))
+            for tag in dict.fromkeys(
+                (*runtime.overlay_parameters, *runtime.visible_overlays)
+            )
+        }
         visible = [
             tag
-            for tag in published
-            if kinds is None
-            or runtime.overlay_parameters.get(tag, {}).get("kind") in kinds
+            for tag, (shape, region) in published.items()
+            if (
+                (shape is not None and shape.info()["visible"])
+                or (region is not None and region.visible)
+            )
+            and (
+                kinds is None
+                or runtime.overlay_parameters.get(tag, {}).get("kind") in kinds
+            )
         ]
         if kinds is not None and not visible:
             invalid("preset", "an overlay already drawn in Modes or on the canvas")
@@ -117,7 +130,7 @@ class ElastNetMTFiguresPanel(StudioPanel):
                         shape.hide()
                     region = figure.regions.get(tag)
                     if region is not None:
-                        region.hide()
+                        region.disable()
             with TemporaryDirectory(prefix="elastnetmt-figure-") as scratch:
                 path = Path(scratch, f"figure.{fmt}")
                 if fmt == "html":

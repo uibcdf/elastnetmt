@@ -40,23 +40,63 @@ of the cell) to make its independent result surface available.
 
 In **Model**, enter a MolSysMT node selection or use `active` for the
 current Studio selection. Use **Preview nodes** to confirm the count before
-calculating. **Modes** shows the positive spectrum and the structure index.
-Select an eigenvalue row to color a GNM mode or draw a Cartesian mode.
-**Arrow length (RMS)** defaults to 3 Å. Larger lengths make the arrows
-longer, and negative values reverse them. **Contacts** shows and hides
-the same mesh. For canvas shortcuts, right-click the molecule or a
-drawn layer and open **Add-ons**. Minimize Studio if it covers the molecule.
+calculating. In **Modes**, use the row's **Show** or **Hide** button to
+toggle its arrows or signed GNM colors. The dot is green when the mode is
+visible and gray when it is hidden. Select the mode index to open or collapse
+its settings. For Cartesian modes, choose an arrow palette or solid color,
+set **Arrow length (Å RMS)** and use **Reverse arrows** to change the sign.
+**Color protein groups** assigns each modeled protein group a color from the
+RMS displacement of its modeled atoms and applies it to the whole group.
 
-In **Response**, pick a residue or enter a source selection, calculate PRS
-and select a source row to color the corresponding receivers.
-**Plot receiver profile** fits the receiver points to the card width.
-The horizontal labels identify residues by chain and `group_id`. Each
-point also reports its `group_index` and atom index. In **Sampling**,
-enter one to three mode indices and matching signed coefficients to generate
-structures in an independent view. GNM uses dimensionless fields on one
-reference structure. **Results** saves and opens the model recipe or a
-numerical archive. **Figures** delivers HTML, and Studio’s image export
-captures the live canvas as PNG.
+In **Spectrum details**, choose which quantity **Plot spectrum** shows.
+Eigenvalues are in normalized model units. For ANM, the vibrational frequency
+is `sqrt(eigenvalue) / (2π)` with equal unit masses, in cycles per model time
+unit. Converting it to hertz requires physically calibrated spring stiffness
+and a nodal mass scale.
+
+**Swing** generates a sinusoidal cycle with the chosen peak nodal RMS
+for isolated Cartesian models. Choose **Open in window**, **Open below
+notebook** or **Play on this canvas**. **Stop swing** closes the result view
+or removes the temporary structures from the source canvas and returns to
+its original structure. Use **Show contacts** and **Hide contacts** in the
+toolbar to toggle the mesh. **Overlay settings** controls the contact link
+radius and color and the anisotropy ellipsoid scale. **Show anisotropy** draws
+ellipsoids from up to 20 low modes. Their orientation follows the principal
+axes of the local displacement covariance and their semiaxis lengths are
+proportional to its principal standard deviations. At scale 1 the median
+nonzero major semiaxis is 1 Å for display. **Show fluctuations** colors the
+existing molecular representation from purple to yellow by mean-square
+motion in model units. It uses the solved positive modes and averages the
+modeled nodes of each group. Hide either overlay from the same toolbar.
+For canvas shortcuts, right-click the molecule or an overlay and open **Add-ons**.
+
+In **Response**, choose the active selection, a saved selection, a MolSysMT
+expression or all model nodes, then use **Calculate PRS**. With multiple
+sources, switch between mean sensitivity and individual sources under
+**Profile**. Browse receiver pages and select a row to focus the corresponding
+residue. **Show plot on canvas** collapses Studio to reveal the chart, which
+fits the points to its card width. The horizontal labels identify residues by
+chain and `group_id`. Each point also reports its `group_index` and atom index.
+
+In **Sampling**, choose a task to see its inputs. A Cartesian traversal takes
+one to three mode indices and matching signed coefficients. The generated
+structures can open in an independent view. **Two generations with RMSD
+clustering** tests both signs of the specified mode mixture at each parent
+and keeps representative structures after clustering. GNM uses dimensionless
+fields on one reference structure. In **Results**, select a run to see its
+available actions, scientific metadata and citations.
+
+In **Compare**, choose **Perturbation responses** and two saved responses
+whose structures are loaded and whose source and receiver atoms correspond.
+Choose **Self-response ratio** for normalized results or **Mean-square
+response** for results with matching model types and spring units. The summary
+shows both mode windows. Browse the receiver pages and use the symmetric
+color scale to read changes on the reference structure. Positive values
+mean greater sensitivity in the comparison result.
+
+**Figures** exports the current scene or a selected overlay preset as HTML.
+The presets preserve the underlying molecular representation. Studio's
+image export captures the live canvas as PNG.
 
 ## Compute a few low modes
 

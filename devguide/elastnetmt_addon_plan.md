@@ -14,6 +14,14 @@ with their source bindings. MolSysViewer owns rendering, independent result
 views, the Studio card title and image capture. The add-on delivers portable
 HTML and native scientific archives through separate actions.
 
+The subpanels share Studio-style cards, compact controls and disclosure
+sections. Mode controls and result actions open under the selected row.
+Studio uses the workspace tabs as the add-on's main navigation.
+Response has independent source and receiver navigation. Its native plot
+focuses the selected receiver in the canvas and in the receiver table.
+Sampling reveals the inputs required by the chosen task, and Compare
+lets the user select the reference and member explicitly.
+
 Models include GNM and ANM, spring laws, VSA, RTB, generalized and tensorial
 ANM, and implicit membranes. A VSA request can select environment atoms from
 the same molecular system and then retain a specified subsystem. Merging a
@@ -69,6 +77,59 @@ request to visible spectrum was 5.295 seconds in the full notebook run
 and 5.960 seconds in the focused window run. These software-rendered
 observations include browser and notebook transport. The panel separately
 reports calculation time.
+
+## December 2026 local Compare and Figures check
+
+The 181L Studio check used two Cα ANMs with 12 Å and 11 Å cutoffs and
+12 and 8 solved modes, respectively. **Compare** matched five modes across
+all 162 nodes. For PRS with Ala99 as the source, it showed the two modal
+windows, paged through all 162 receivers, and checked both response measures.
+A PRS result sourced at Met102 was rejected with an explanation of the
+incompatible atom axes. The Python regression checks a different source with
+coincident numeric indices and accepts native PRS metadata by checking its
+ordered geometry and atom labels.
+
+**Figures** downloaded the contact preset from a scene containing contacts,
+arrows and residue colors. The self-contained HTML opened in Chrome and
+showed the contact links and the protein cartoon. The preset disables
+excluded add-on regions in the copied scene, preserving the underlying
+atoms. The regression checks the source view and the serialized replay.
+All 26 tests in the Studio and add-on integration files passed.
+
+The local check used Linux and Python 3.14.10 with the ElastNetMT worktree
+based on `435161f` and the MolSysViewer worktree based on `d3e7e144`. Both
+working trees contain the local add-on changes under review. The native
+ElastNetMT extension has SHA-256
+`64fd8de8420baf39822e9ff9e114b4ab3c72f0ffa12d88697c5b6cca038d84d7` at the
+time of the browser and integration checks. The editable installation still
+reported `0.1.0` during those checks.
+
+On 2026-12-01, the approved Ixtlilton turn ran
+`python -m pip install --no-deps --editable .` in `MolI_dev@3.14` and installed
+`0.2.0`. A fresh Python 3.14.10 process outside the checkout confirmed the
+editable metadata and loaded both the Python module and the native extension
+from the development source tree. A new 181L Studio model recipe recorded
+`producer_version=0.2.0` and 162 Cα nodes. `pip check` passed. The rebuilt
+native extension has SHA-256
+`4fe5ba7719da0d0e22586df6ccbaccb1c0fe969572c573cb1be5be09239e6d51`.
+The unit exited successfully after 2 min 6 s and reached a peak of 1.2 GiB
+without swap. [Ixtlilton turn record](https://git.uibcdf.org/MolI/MolI-Infraestructura/issues/1)
+
+With that extension, the two Studio and add-on integration modules passed
+all 26 tests in 71.48 s in `MolI_dev@3.14`, with one worker and one thread
+per numerical backend. Inside the agent sandbox the worker completed, but
+the stale-result test did not receive its owner-loop callback within five
+seconds. The focused regression and the complete two-module run passed
+outside the sandbox with the original timeout.
+
+The matching MolSysViewer presentation tests passed all nine cases. The
+provider fixes for arrow geometry and pending Swing presentation closure
+are in Forgejo main at
+[`3d817eae`](https://git.uibcdf.org/MolI/molsysviewer/commit/3d817eae0ef1da7cba31e593c9805c97de0793b8).
+The paired local integration run used MolSysViewer `acf2edd2`, which
+merges that fix into the local development history. This checkpoint records
+local integration evidence. The interactive review and complete weekly suite
+retain their own validation scope.
 
 ## November 2026 review baseline
 
@@ -262,10 +323,9 @@ and rendering separately on the same settings. Record how many steps the
 user needs for each workflow. Include the advanced sampling controls in the
 next visual review.
 
-The next local checkpoint should validate the exact candidate and record
-the evidence for Studio and prepared-map reuse. The visual retest remains
-scheduled separately. Track the provider's bounded context integration
-and optional radial interpolation in their existing issues.
+The local checkpoint above records the evidence for Studio and prepared-map
+reuse. The visual retest remains scheduled separately. Track bounded context
+integration and optional radial interpolation in their existing issues.
 [ElastNetMT #12](https://git.uibcdf.org/MolI/elastnetmt/issues/12) ·
 [MolSysMT #685](https://git.uibcdf.org/MolI/molsysmt/issues/685) ·
-[LinDelInt #5](https://git.uibcdf.org/MolI/lindelint/issues/5)
+[ElastNetMT #14](https://git.uibcdf.org/MolI/elastnetmt/issues/14)

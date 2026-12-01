@@ -28,6 +28,7 @@ class ElastNetMTAddonRuntime:
     _molecular_callback: Any = field(default=None, repr=False)
     _job: Any = field(default=None, repr=False)
     _mode_interpolation_cache: Any = field(default=None, repr=False)
+    _swing_transition: Any = field(default=None, repr=False)
 
     def snapshot(self) -> dict[str, Any]:
         # Molecular systems and dense model caches are runtime objects, not UI state.
@@ -178,6 +179,10 @@ def observe_molecular_input(view: Any, runtime: ElastNetMTAddonRuntime) -> None:
         return
 
     def invalidate(event):
+        if runtime._swing_transition is not None:
+            target, runtime._swing_transition = runtime._swing_transition, None
+            if view.molsys is target:
+                return
         runtime.revision += 1
         runtime.current_model = None
         runtime._mode_interpolation_cache = None

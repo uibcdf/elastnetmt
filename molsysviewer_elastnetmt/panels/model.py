@@ -17,6 +17,7 @@ from .studio import StudioPanel, panel_script
 
 _ESM = panel_script("""
 <form data-action="solve">
+  <section class="enm-card">
   <label>Network
     <select name="kind">
       <option value="anm">Anisotropic network (ANM)</option>
@@ -29,12 +30,13 @@ _ESM = panel_script("""
     </select>
   </label>
   <label>Nodes <input name="selection" value='atom_name == "CA"' required></label>
-  <small>Enter a MolSysMT selection, <code>active</code> for the current selection
-  or <code>saved:NAME</code> for a saved Studio selection.</small>
-  <label>Reference structure index <input type="number" name="structure_index" min="0" value="0" required></label>
-  <label>Cutoff <input name="cutoff" value="12 angstroms" required></label>
+  <div class="enm-fields">
+    <label>Reference structure <input type="number" name="structure_index" min="0" value="0" required></label>
+    <label>Cutoff <input name="cutoff" value="12 angstroms" required></label>
+  </div>
   <details>
-    <summary>Solver and model options</summary>
+    <summary>Advanced options</summary>
+    <div class="enm-fields">
     <label>Solver
       <select name="solver">
         <option value="auto">Automatic</option>
@@ -44,7 +46,7 @@ _ESM = panel_script("""
       </select>
     </label>
     <label>Requested low modes <input type="number" name="mode_count" min="1" value="12" required></label>
-    <label><span>Use periodic box <input type="checkbox" name="pbc"></span></label>
+    <label class="enm-check"><input type="checkbox" name="pbc"> Use periodic box</label>
     <label>Spring law
       <select name="spring_law">
         <option value="">Uniform</option><option value="inverse_power">Inverse distance squared</option>
@@ -52,24 +54,35 @@ _ESM = panel_script("""
         <option value="secondary_structure">Secondary-structure weights</option>
       </select>
     </label>
-    <label data-model="vsa">Retained nodes
+    </div>
+    <label data-when="kind=vsa">Retained nodes
       <input name="retained" placeholder='chain_id == "A"'>
     </label>
-    <label data-model="rtb">Rigid blocks by model node index (JSON)
+    <label data-when="kind=rtb">Rigid blocks by model node index (JSON)
       <textarea name="blocks" placeholder="[[0, 1, 2], [3, 4, 5]]" rows="2"></textarea>
     </label>
-    <label data-model="generalized">Harmonic terms (JSON)
+    <label data-when="kind=generalized">Harmonic terms (JSON)
       <textarea name="terms" placeholder='[{"kind":"angle","nodes":[0,1,2],"weight":1.0}]' rows="2"></textarea>
     </label>
-    <label data-model="tensorial">Bending ratio <input name="bending_ratio" value="0.1 nm^2"></label>
-    <label data-model="tensorial">Twist ratio <input name="twist_ratio" value="0.1 nm^2"></label>
-    <label data-model="membrane">Oriented membrane slab along z <input name="slab" placeholder="[-1.5, 1.5] nm"></label>
+    <div class="enm-fields" data-when="kind=tensorial">
+      <label>Bending ratio <input name="bending_ratio" value="0.1 nm^2"></label>
+      <label>Twist ratio <input name="twist_ratio" value="0.1 nm^2"></label>
+    </div>
+    <label data-when="kind=membrane">Oriented membrane slab along z <input name="slab" placeholder="[-1.5, 1.5] nm"></label>
     <label>Additional model options (JSON) <textarea name="options" rows="2">{}</textarea></label>
   </details>
-  <div>
-    <button type="submit" value="preview">Preview nodes</button>
-    <button type="submit" value="solve" data-primary>Calculate spectrum</button>
+  <details>
+    <summary>Selection examples</summary>
+    <small><code>atom_name == "CA"</code> selects Cα atoms.
+    Use <code>active</code> for the current selection or <code>saved:NAME</code> for a saved selection.</small>
+  </details>
+  <div class="enm-actions">
+    <button type="submit" value="solve" data-primary data-enable="loaded=true">Calculate spectrum</button>
+    <button type="submit" value="preview" data-enable="loaded=true">Preview nodes</button>
+    {{status}}
   </div>
+  </section>
+  {{summary}}
 </form>
 """)
 
@@ -134,6 +147,7 @@ class ElastNetMTModelPanel(StudioPanel):
                     fields={"structure_index": view.player.index}
                     if view.molsys is not None
                     else {},
+                    loaded=view.molsys is not None,
                 )
             return
         if action_id not in ("preview", "solve"):
@@ -221,6 +235,7 @@ class ElastNetMTModelPanel(StudioPanel):
             fields["options"] = json.dumps(recipe["options"])
         self.report(
             fields=fields,
+            loaded=True,
             message="Spectrum ready. Open Modes or Response to use it.",
             summary={
                 "Network": result.label,
