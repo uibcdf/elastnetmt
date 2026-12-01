@@ -1,0 +1,226 @@
+# Elastic network models in ElastNetMT
+
+Temporary study guide for the models and variants implemented in the current
+source tree. The seven Studio model choices are under **Add-ons → ElastNetMT →
+Model → Network**. All Python names below are public. [Analysis guide](docs/contents/user/models/analysis_workflows.md)
+
+## 1. Gaussian network model (GNM)
+
+GNM uses a weighted contact Laplacian with one scalar degree of freedom per
+node. It describes isotropic fluctuations, correlations and relative
+flexibility. With suitable experimental B factors, the model can fit the
+scale of its fluctuation profile.
+
+**Try it.** Select **Gaussian network (GNM)** in Studio or use
+`GaussianNetworkModel(...)` in Python. On 181L, inspect the scalar mode colors
+and the fluctuation profile. The cutoff defaults to 7 Å in the Python
+constructor, while the Studio form starts at 12 Å for both GNM and ANM.
+
+**Read.** Bahar, Atilgan and Erman (1997) derive the fluctuation model and
+compare it with crystallographic data. [GNM paper](https://doi.org/10.1016/S1359-0278(97)00024-2)
+
+## 2. Anisotropic network model (ANM)
+
+ANM uses central springs and a Cartesian Hessian with three coordinates per
+node. Its modes give the directions and relative amplitudes of collective
+motion. A well-constrained isolated network has six rigid-body zero modes.
+The default normalized springs give eigenvalues in model units.
+
+**Try it.** Select **Anisotropic network (ANM)** in Studio or use
+`AnisotropicNetworkModel(...)`. Draw the lowest modes and generate structures
+along a signed combination of modes.
+
+**Read.** Atilgan et al. (2001) derive the directional model and compare
+predicted fluctuation directions with experimental data. [ANM paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC1301252/)
+
+## 3. Relaxed subsystems and vibrational subsystem analysis (VSA)
+
+Partition a network into retained nodes and an environment. Eliminating the
+environment by Schur complement gives the effective stiffness felt by the
+retained nodes after the environment relaxes. Supplying per-node masses also
+accounts for the inertia of that displaced environment. Study how the same
+sites behave in the full, relaxed and isolated networks.
+
+**Try it.** Select **Relaxed subsystem (VSA)** to reduce an ANM in Studio. In
+Python, use `model.reduce(nodes, masses=...)` on GNM or ANM. For a few low modes
+with static relaxation on supported finite-cutoff networks, use
+`model.get_relaxed_modes(nodes, n_modes)`. [Subsystem examples](docs/contents/user/models/analysis_workflows.md#calculate-low-modes-of-a-relaxed-subsystem)
+
+**Read.** Woodcock et al. (2008) derive the effective force and mass matrices
+and explain the circumstances in which environmental inertia matters.
+[VSA paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC2676147/)
+
+## 4. Rotation and translation of blocks (RTB)
+
+Project an ANM onto rigid-body motions of defined groups of nodes. Each
+block contributes its independent translations and rotations. A rigid
+partition makes it possible to ask which low modes survive when internal
+deformation within each block is suppressed.
+
+**Try it.** Select **Rigid blocks (RTB)** and enter a partition of model node
+positions in Studio. In Python, call `rigid_blocks(model, blocks)` with an
+isolated ANM and a disjoint partition covering all nodes. Compare the
+low-mode subspaces of the full and block models on the same atom mapping.
+
+**Read.** Tama et al. (2000) evaluate how block size affects the low normal
+modes of proteins. [Building-Block Approach for Determining Low-Frequency Normal Modes of Macromolecules](https://web.stanford.edu/class/sbio228/public/readings/Molecular_Simulation_II_Lecture5/Tama_PRO_00_Normal_Modes.pdf)
+
+## 5. Generalized ANM
+
+Add harmonic distance, angle, torsion or curvature terms about their
+values in the reference structure. Each term specifies ordered model
+node positions and a weight. Setting `backbone=True` requires a
+consecutive peptide path assigned by MolSysMT. The model uses unwrapped,
+nonperiodic coordinates.
+
+**Try it.** Select **Generalized ANM** and enter the terms in Studio. In
+Python, pass `HarmonicTerm` objects to `GeneralizedAnisotropicNetworkModel`.
+Start by adding one term so its effect on the spectrum is easy to trace.
+
+**Read.** Srivastava et al. (2012) give a published example of adding angular
+and twist contributions to an ANM energy. ProDy's generalized ANM is the
+software reference for the configurable formulation. [Tensorial energy paper](https://doi.org/10.1002/prot.24153) · [Pinned ProDy reference](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/generalized_anm.py)
+
+## 6. Tensorial elastic network model
+
+Start from an isolated ANM with uniform central springs. Add bending
+terms for pairs of contacts sharing a Cα and twist terms along consecutive
+Cα quartets linked by assigned peptide bonds. The bending and twist ratios
+`B/γ` and `K/γ` have squared-length units. Setting both to zero recovers
+the underlying ANM on the same nodes.
+
+**Try it.** Select **Tensorial ANM** in Studio or use `TensorialNetworkModel`.
+On 181L, use the same 8 Å cutoff for the base ANM, bending-only model and
+bending-plus-twist model. Try a ratio of `1 angstrom**2` for each enabled
+term. Use the complete spectrum for this comparison.
+[Tensorial example](docs/contents/user/models/analysis_workflows.md#build-a-tensorial-network)
+
+**Read.** Srivastava et al. (2012) give the energy and discuss how the added
+terms affect the modes. Start with Eq. 1 when comparing formulations.
+[Tensorial elastic network model for protein dynamics](https://doi.org/10.1002/prot.24153)
+
+## 7. Implicit membrane ANM (imANM)
+
+Represent a membrane by an oriented slab. The model reinforces the
+in-plane components of springs whose endpoints are in the slab.
+The slab bounds, normal and reinforcement scale determine how the
+membrane changes the directional modes.
+
+**Try it.** Select **Implicit membrane ANM** in Studio or use
+`ImplicitMembraneANM(..., slab=..., normal=..., scale=...)` in Python.
+Use an oriented membrane protein and compare it with the corresponding
+ANM. A scale of 1 gives a reference with the reinforcement disabled.
+
+**Read.** Lezon and Bahar (2012) compare membrane models and examine how
+they change the motions of the glutamate transporter GltPh.
+[Membrane ANM paper](https://doi.org/10.1016/j.bpj.2012.02.028)
+
+## 8. GNM and ANM with explicit environments (exGNM and exANM)
+
+Add prepared environment nodes in the same Cartesian coordinates as the
+system of interest. Build contacts across the combined system, then reduce
+the network onto the original nodes while allowing the environment to
+relax. GNM gives scalar fluctuations, while ANM retains directional
+motions. Optional masses account for the inertia of the environment.
+
+**Try it.** Use `explicit_environment(model, environment, ...)` in Python
+with an isolated GNM or ANM and a built-in spring law. Prepare the
+environment with MolSysMT. For Cartesian sampling, set
+`retain_environment=True` to retain the harmonic displacement map.
+[Environment implementation](elastnetmt/variants.py#L520)
+
+**Read.** Lezon and Bahar describe explicit and implicit membrane modeling.
+The ProDy tutorial shows how the explicit membrane version is assembled and
+reduced. [Membrane ANM paper](https://doi.org/10.1016/j.bpj.2012.02.028) · [ProDy exANM tutorial](https://www.bahargroup.org/prody/tutorials/membrane_anm/exanm.html)
+
+## Spring-law variants of GNM and ANM
+
+### Uniform springs
+
+All contacts within the cutoff get the same relative weight. Use this as
+the baseline for testing distance, sequence or structure effects. Studio
+labels it **Uniform** and Python accepts a positive constant in `spring`.
+Tirion (1996) is a starting point for the single-parameter harmonic
+approximation. [Tirion's atomic elastic network](https://doi.org/10.1103/PhysRevLett.77.1905)
+
+### Distance-dependent springs with a finite cutoff
+
+`InversePowerSpring(exponent=...)` makes nearer contacts stiffer, with
+weight proportional to `(reference_distance / distance)**exponent`.
+The cutoff still determines which contacts exist. In Studio use **Inverse
+distance squared** for the default exponent of 2. Yang, Song and Jernigan
+(2009) discuss how the exponent changes the range of mechanical coupling.
+[Distance-weighted ENM paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC2718344/)
+
+### Parameter-free GNM and ANM (pfGNM and pfANM)
+
+Use all node pairs with inverse-square distance weighting. This removes
+the finite distance cutoff. In Python call `.parameter_free(...)` on either
+model class. In Studio combine **Cutoff** `all` with **Inverse distance squared**.
+Compare the low modes and fluctuation profiles with your finite-cutoff
+baseline. [Yang, Song and Jernigan (2009)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2718344/)
+
+### Sequence-dependent springs
+
+`SequenceSpring` reinforces contacts connected by short paths of assigned
+peptide bonds within the same chain. It uses the topology to follow chain
+breaks and by default reinforces directly linked residues by a factor of
+10. In Studio choose **Strengthen peptide neighbors**. Lezon and Bahar
+provide context for the effects of stronger local interactions. ProDy's
+spring code is the direct software reference for the weighting rule.
+[Lezon and Bahar (2010)](https://doi.org/10.1371/journal.pcbi.1000816) · [ProDy spring code](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/gamma.py#L35)
+
+### Secondary-structure-dependent springs
+
+`SecondaryStructureSpring` reinforces protein Cα contacts according to
+peptide links, continuous helices and contacts between distinct β strands.
+The peptide rule takes precedence. Other contacts keep the base weight.
+MolSysMT can assign DSSP on the reference structure, or Python can accept
+preassigned codes. In Studio choose **Secondary-structure weights**.
+Read Kabsch and Sander for the DSSP assignment and compare the
+spring rules with ProDy's `GammaStructureBased`.
+[DSSP paper](https://doi.org/10.1002/bip.360221211) · [ProDy spring code](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/gamma.py#L35)
+
+### Custom contact weights
+
+Python GNM and ANM accept a `spring` callable. It receives a quantity of
+contact distances and pairs of source atom indices, and returns one
+dimensionless weight per contact. Use this to test a proposed weighting
+rule on a fixed set of contacts. Lezon and Bahar give a published example
+of studying stiffness beyond native contact topology.
+[Lezon and Bahar (2010)](https://doi.org/10.1371/journal.pcbi.1000816)
+
+## Resolution and boundary variants
+
+### Cα or atomic nodes
+
+Use the `selection` argument or the Studio **Nodes** field to choose Cα
+atoms, a subset of atoms or an atomic representation. Each selected atom
+is a node. When comparing resolutions, evaluate the predictions on a
+shared set of sites. Tirion introduced the atomic single-parameter model.
+Atilgan et al. describe the Cα directional representation.
+[Tirion (1996)](https://doi.org/10.1103/PhysRevLett.77.1905) · [Atilgan et al. (2001)](https://pmc.ncbi.nlm.nih.gov/articles/PMC1301252/)
+
+### Isolated or periodic networks
+
+Set `pbc=False` for an isolated model. With `pbc=True` and a defined box,
+GNM and ANM use minimum-image contact distances, and ANM uses the
+corresponding vectors for its spring directions. In Studio use **Use
+periodic box**. Riccardi et al. discuss how crystal environments and
+boundary assumptions change the predicted fluctuations.
+[Riccardi, Cui and Phillips (2009)](https://doi.org/10.1016/j.bpj.2008.10.010)
+
+## Suggested study order
+
+1. Use 181L with one Cα selection and an explicit cutoff. Start with GNM
+   fluctuation profiles and ANM displacement directions.
+2. Hold the geometry and cutoff fixed while comparing spring laws.
+   Compare the all-pair variants in a separate pass.
+3. Add bending and twist to the same ANM. Then test how VSA and RTB
+   change the modes under different choices of subsystem or block partition.
+4. Compare implicit and explicit environments on an oriented membrane
+   protein such as the GltPh structure used in the membrane paper.
+
+The source records references with Ackredit during supported analyses.
+For the RTB and membrane papers, this guide uses the published titles
+associated with the catalog's existing PMIDs. [Attribution catalog](elastnetmt/_ackredit.py#L218)
