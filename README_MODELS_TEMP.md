@@ -32,6 +32,8 @@ along a signed combination of modes.
 
 **Read.** Atilgan et al. (2001) derive the directional model and compare
 predicted fluctuation directions with experimental data. [ANM paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC1301252/)
+Eyal, Yang and Bahar (2006) assess how ANM parameter choices, including
+the cutoff, affect predicted protein motions. [Systematic evaluation of ANM](https://academic.oup.com/bioinformatics/article/22/21/2619/251345)
 
 ## 3. Relaxed subsystems and vibrational subsystem analysis (VSA)
 
@@ -210,6 +212,77 @@ periodic box**. Riccardi et al. discuss how crystal environments and
 boundary assumptions change the predicted fluctuations.
 [Riccardi, Cui and Phillips (2009)](https://doi.org/10.1016/j.bpj.2008.10.010)
 
+## Applications and further reading
+
+### Perturbation-response scanning (PRS)
+
+PRS applies a force at one source node at a time and records the response
+at the receiver nodes. In Studio, **Response → Calculate PRS** uses the active
+network and its solved modes. On 181L, compare the receiver profiles for
+Ala99 and Met102. Inspect each source separately before interpreting their
+mean sensitivity. [Interpreting PRS results](docs/contents/user/models/analysis_workflows.md#interpret-the-response)
+
+- **Canan Atilgan and Ali Rana Atilgan (2009).** The original PRS paper
+  explains the residue-by-residue force scan, the magnitude and direction
+  of the response, and its application to iron release. *PLOS Computational
+  Biology* 5(10), e1000544. [Perturbation-Response Scanning Reveals Ligand Entry-Exit Mechanisms of Ferric Binding Protein](https://doi.org/10.1371/journal.pcbi.1000544)
+- **Ikeguchi et al. (2005).** Read this for the linear-response theory that
+  connects an applied perturbation to a structural displacement.
+  [Protein Structural Change Upon Ligand Binding](https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.94.078102)
+- **Atilgan et al. (2010).** Compare the predicted response with a measured
+  conformational change and see how its agreement depends on the source
+  residue and force direction.
+  [Manipulation of Conformational Change in Proteins by Single-Residue Perturbations](https://pmc.ncbi.nlm.nih.gov/articles/PMC2913187/)
+- **Abdizadeh et al. (2015).** A case study that uses PRS and molecular dynamics
+  to examine how subtilisin responds to inhibitor binding.
+  [Perturbation response scanning in subtilisin](https://www.tandfonline.com/doi/full/10.3109/14756366.2014.979345)
+
+### Dynamic flexibility and coupling (DFI and DCI)
+
+Use `response.dfi()` to study relative flexibility across the selected
+receivers. Use `response.dci(functional_atoms=...)` to compare a receiver's
+response to selected functional sources with its response across all
+included sources. [Interpretation and normalization](docs/contents/user/models/analysis_workflows.md#interpret-the-response)
+
+- **Gerek, Kumar and Ozkan (2013).** Introduces DFI and tests it against
+  functional and evolutionary patterns in human proteins.
+  [Structural dynamics flexibility informs function and evolution at a proteome scale](https://pmc.ncbi.nlm.nih.gov/articles/PMC3673471/)
+- **Kumar, Glembo and Ozkan (2015).** Uses DCI to examine the coupling of
+  ferritin residues to functional sites.
+  [The Role of Conformational Dynamics and Allostery in the Disease Development of Human Ferritin](https://pmc.ncbi.nlm.nih.gov/articles/PMC4576160/)
+
+### Residue and pocket perturbations (ESSA and APOP)
+
+`scan_residues` measures changes in the low-mode spectrum under local residue
+perturbations. `scan_pockets` evaluates how stiffening contacts at a candidate
+pocket changes low modes, and can use a pocket's local hydrophobic density in
+the ranking. [Pocket scan example](docs/contents/user/models/analysis_workflows.md#compare-pocket-perturbations)
+
+- **Kaynak, Bahar and Doruker (2020).** Introduces ESSA and shows how residue
+  scores can be aggregated over pockets.
+  [Essential site scanning analysis](https://doi.org/10.1016/j.csbj.2020.06.020)
+- **Kumar et al. (2023).** Introduces APOP for prioritizing candidate allosteric
+  pockets in proteins and their biological assemblies.
+  [Predicting allosteric pockets in protein biological assemblages](https://academic.oup.com/bioinformatics/article/39/5/btad275/7146498)
+
+### Conformational exploration with normal modes
+
+Use `traverse_modes` and `sample_modes` to explore displacements on one model.
+For iterative exploration with modes recalculated along the path, see
+`adaptive_anm` and `sample_conformations`.
+[Mode traversals and sampling](docs/contents/user/models/analysis_workflows.md#traverse-or-sample-selected-modes)
+
+- **Suhre and Sanejouand (2004).** ElNémo illustrates how low-frequency modes
+  can be visualized as motions or used to generate alternative structures.
+  [ElNémo](https://pmc.ncbi.nlm.nih.gov/articles/PMC441506/)
+- **Yang, Májek and Bahar (2009).** Introduces adaptive ANM and illustrates
+  successive updates to the normal modes along a path between known structures
+  of GroEL. [Allosteric Transitions of Supramolecular Systems Explored by Network Models](https://doi.org/10.1371/journal.pcbi.1000360)
+- **Kurkcuoglu et al. (2016).** ClustENM provides a reference for generating
+  structures from combinations of low modes and using clustering and energy
+  minimization to carry representatives into later generations.
+  [ClustENM](https://pubs.acs.org/doi/10.1021/acs.jctc.6b00319)
+
 ## Suggested study order
 
 1. Use 181L with one Cα selection and an explicit cutoff. Start with GNM
@@ -220,6 +293,8 @@ boundary assumptions change the predicted fluctuations.
    change the modes under different choices of subsystem or block partition.
 4. Compare implicit and explicit environments on an oriented membrane
    protein such as the GltPh structure used in the membrane paper.
+5. Return to the 181L ANM to compare PRS receiver profiles and explore a
+   signed combination of low modes on the same reference structure.
 
 The source records references with Ackredit during supported analyses.
 For the RTB and membrane papers, this guide uses the published titles
