@@ -1259,6 +1259,33 @@ def test_adaptive_path_and_seeded_sampling_preserve_the_full_node_axis():
     )
 
 
+def test_mode_comparison_archive_retains_both_models_and_the_ordered_atom_map(tmp_path):
+    from elastnetmt import ModeComparison, compare_modes
+
+    xyz = tetrahedron()
+    model = AnisotropicNetworkModel(system(xyz), selection="all", cutoff="all")
+    member = AnisotropicNetworkModel(
+        system(xyz[[3, 2, 1, 0]]), selection="all", cutoff="8 angstrom"
+    )
+    with puw.context(standard_units=["angstroms", "ps", "kJ/mol"]):
+        result = compare_modes(
+            model, member, nodes=[3, 0, 1, 2], other_nodes=[0, 3, 2, 1], n_modes=3
+        )
+        path = tmp_path / "mode-comparison.npz"
+        result.save(path)
+        restored = ModeComparison.load(path)
+    np.testing.assert_array_equal(restored.first_atoms, [3, 0, 1, 2])
+    np.testing.assert_array_equal(restored.second_atoms, [0, 3, 2, 1])
+    np.testing.assert_array_equal(restored.overlaps, result.overlaps)
+    np.testing.assert_array_equal(restored.principal_cosines, result.principal_cosines)
+    assert restored.rmsip == result.rmsip
+    assert restored.parameters == result.parameters
+    assert restored.parameters["reference"]["model"]["cutoff"] == {"kind": "all_pairs"}
+    assert restored.parameters["member"]["model"]["cutoff"]["unit"] == "nm"
+    assert restored.parameters["reference"]["n_modes"] == 3
+    assert restored.attribution == result.attribution
+
+
 @pytest.mark.parametrize(
     ("max_steps", "reason"), [(1, "maximum_steps"), (30, "converged")]
 )

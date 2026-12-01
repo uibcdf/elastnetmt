@@ -477,7 +477,7 @@ def test_181l_compare_validates_response_sources_and_pages_receivers():
     messages = []
     panels = {
         kind: view.addons.resolve_panel_widget("elastnetmt", kind)
-        for kind in ("model", "response", "compare")
+        for kind in ("model", "response", "compare", "results")
     }
     for panel in panels.values():
         panel.send = messages.append
@@ -491,9 +491,11 @@ def test_181l_compare_validates_response_sources_and_pages_receivers():
 
     try:
         act("model", "solve", cutoff="12 angstrom", mode_count=12)
+        first_model = runtime.current_model
         act("response", "calculate", sources='group_id == "99"')
         reference = next(reversed(runtime.results.values()))
         act("model", "solve", cutoff="11 angstrom", mode_count=8)
+        second_model = runtime.current_model
         act("response", "calculate", sources='group_id == "99"')
         member = next(reversed(runtime.results.values()))
         pair = {"reference_result": reference.key, "member_result": member.key}
@@ -524,6 +526,52 @@ def test_181l_compare_validates_response_sources_and_pages_receivers():
         assert state["summary"]["Measure"] == "Mean-square response"
         expected_raw = raw.data.raw_sensitivity[0] - reference.data.raw_sensitivity[0]
         assert state["rows"][0]["cells"][1] == f"{expected_raw:.5g}"
+
+        raw_comparison = next(reversed(runtime.results.values()))
+        assert raw_comparison.kind == "prs_robustness"
+        act("results", "pick", key=raw_comparison.key)
+        act("results", "save")
+        archive = next(message for message in messages if message["type"] == "download")
+        state = act("results", "load", **archive)
+        reopened = next(reversed(runtime.results.values()))
+        assert state["summary"]["Molecular input"] == "Matched"
+        assert state["summary"]["Measure"] == "Mean-square response"
+        np.testing.assert_array_equal(reopened.data.deltas, raw_comparison.data.deltas)
+        assert reopened.data.parameters == raw_comparison.data.parameters
+        assert reopened.data.input_attribution == raw_comparison.data.input_attribution
+        act("results", "show")
+        assert view.regions.get("elastnetmt:prs-robustness") is region
+
+        act(
+            "compare",
+            "spectra",
+            reference_result=first_model,
+            member_result=second_model,
+        )
+        modes = next(reversed(runtime.results.values()))
+        assert modes.kind == "mode_comparison"
+        act("results", "pick", key=modes.key)
+        act("results", "save")
+        archive = next(message for message in messages if message["type"] == "download")
+        with msv.MolSysView() as fresh:
+            fresh.addons.enable("elastnetmt")
+            results = fresh.addons.resolve_panel_widget("elastnetmt", "results")
+            results.send = messages.append
+            results.handle_action(fresh, "load", archive)
+            state = messages[-1]["state"]
+            assert state["status"] == "done"
+            assert (
+                state["summary"]["Molecular input"] == "Detached" and state["can_show"]
+            )
+            restored = next(reversed(fresh.addons.elastnetmt.results.values()))
+            assert (
+                restored.data.parameters["studio_models"]
+                == modes.data.parameters["studio_models"]
+            )
+            np.testing.assert_array_equal(restored.data.overlaps, modes.data.overlaps)
+            results.handle_action(fresh, "show", {})
+            state = messages[-1]["state"]
+            assert state["inspecting_comparison"] and len(state["rows"]) == 5
 
         # Older archives can identify the source through ordered geometry and labels.
         native = add_result(

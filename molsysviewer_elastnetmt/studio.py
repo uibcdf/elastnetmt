@@ -26,6 +26,7 @@ _MODEL_TYPES = {
     "vsa": enm.AnisotropicNetworkModel,
     "rtb": enm.AnisotropicNetworkModel,
 }
+_COMPARISON_RESULT_KINDS = ("mode_comparison", "prs_robustness")
 
 
 @dataclass
@@ -328,7 +329,9 @@ def add_result(view, kind, label, data, recipe=None, *, require_binding=False):
     )
     if require_binding:
         check_binding(view, result)
-    if result.fingerprint is not None and hasattr(data, "molecular_system"):
+    if result.fingerprint is not None and (
+        hasattr(data, "molecular_system") or kind in _COMPARISON_RESULT_KINDS
+    ):
         data.parameters["studio_source"] = {
             "fingerprint": result.fingerprint,
             "structure_index": result.structure_index,

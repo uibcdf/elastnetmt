@@ -13,6 +13,23 @@ from .arguments import invalid
 from .network_analysis import write_result_archive
 
 
+def read_numeric_archive(path, schema, array_names):
+    """Read an exact NPZ payload and its JSON metadata with pickle disabled."""
+    with np.load(path, allow_pickle=False) as archive:
+        if set(archive.files) != {"metadata", *array_names}:
+            invalid("path", f"the fields of {schema}")
+        raw = archive["metadata"]
+        if raw.ndim != 0 or raw.dtype.kind != "U":
+            invalid("path", f"JSON metadata for {schema}")
+        try:
+            metadata = json.loads(raw.item())
+        except json.JSONDecodeError:
+            invalid("path", f"JSON metadata for {schema}")
+        if not isinstance(metadata, dict) or metadata.get("schema") != schema:
+            invalid("path", f"the {schema} result format")
+        return {name: archive[name] for name in array_names}, metadata
+
+
 def molecular_payload(molecular_system):
     with TemporaryDirectory() as directory:
         h5msm = Path(directory) / "structures.h5msm"

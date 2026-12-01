@@ -1,7 +1,7 @@
 """Mode comparison and conformational exploration on explicit atom axes."""
 
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import molsysmt as msm
 import numpy as np
@@ -18,6 +18,7 @@ from ._private.archive import (
     _coordinates_nm,
     atom_axis,
     check_rigid_block_axes,
+    read_numeric_archive,
     read_snapshot_archive,
     write_snapshot_archive,
 )
@@ -29,7 +30,12 @@ from ._private.low_modes import (
     sparse_solver_citations,
     validate_sparse_window,
 )
-from ._private.network_analysis import NetworkAnalysis, ReducedNetwork, coordinates_axis
+from ._private.network_analysis import (
+    NetworkAnalysis,
+    ReducedNetwork,
+    coordinates_axis,
+    write_result_archive,
+)
 from ._private.rigid_sampling import output_blocks, rigid_coordinates
 from ._private.smonitor import DegenerateNetworkError
 from ._pyunitwizard import puw
@@ -57,6 +63,13 @@ _PATH_AXES = ("source_atoms", "target_atoms")
 _PATH_QUANTITIES = ("rmsd_to_target", "aligned_target_coordinates")
 _BRANCH_FAILURES = ("no_projected_progress", "underconstrained_network")
 _BIDIRECTIONAL_STRATEGIES = ("alternating", "both_ways")
+_MODE_COMPARISON_SCHEMA = "elastnetmt.mode_comparison@1"
+_MODE_COMPARISON_ARRAYS = (
+    "overlaps",
+    "principal_cosines",
+    "first_atoms",
+    "second_atoms",
+)
 
 
 @dataclass(frozen=True)
@@ -69,6 +82,56 @@ class ModeComparison:
     first_atoms: np.ndarray
     second_atoms: np.ndarray
     attribution: dict
+    parameters: dict = field(default_factory=dict)
+
+    def save(self, path):
+        """Write the signed overlaps, atom correspondence and input provenance."""
+        write_result_archive(
+            path,
+            {
+                "schema": _MODE_COMPARISON_SCHEMA,
+                "unit": "dimensionless",
+                "rmsip": self.rmsip,
+                "parameters": self.parameters,
+                "attribution": self.attribution,
+            },
+            **{name: getattr(self, name) for name in _MODE_COMPARISON_ARRAYS},
+        )
+
+    @classmethod
+    def load(cls, path):
+        """Read a comparison without rebuilding or solving the input models."""
+        arrays, metadata = read_numeric_archive(
+            path, _MODE_COMPARISON_SCHEMA, _MODE_COMPARISON_ARRAYS
+        )
+        overlaps, cosines = arrays["overlaps"], arrays["principal_cosines"]
+        first = atom_axis(arrays["first_atoms"], np.iinfo(np.int64).max)
+        second = atom_axis(arrays["second_atoms"], np.iinfo(np.int64).max)
+        rmsip = metadata.get("rmsip")
+        if (
+            metadata.get("unit") != "dimensionless"
+            or not isinstance(metadata.get("parameters"), dict)
+            or not isinstance(metadata.get("attribution"), dict)
+            or len(first) != len(second)
+            or overlaps.ndim != 2
+            or not overlaps.size
+            or overlaps.dtype.kind != "f"
+            or np.isinf(overlaps).any()
+            or np.any(np.abs(overlaps) > 1 + 1e-12)
+            or cosines.ndim != 1
+            or cosines.dtype.kind != "f"
+            or not 0 < len(cosines) <= min(overlaps.shape)
+            or not np.all((0 <= cosines) & (cosines <= 1))
+            or type(rmsip) not in (int, float)
+            or not np.isclose(rmsip, np.sqrt(np.mean(cosines**2)), rtol=1e-12, atol=0)
+        ):
+            invalid("path", "dimensionless mode overlaps on the recorded axes")
+        return cls(
+            **arrays,
+            rmsip=float(rmsip),
+            parameters=metadata["parameters"],
+            attribution=metadata["attribution"],
+        )
 
 
 def _mode_columns(model, n_modes):
@@ -105,8 +168,10 @@ def compare_modes(model, other, *, nodes=None, other_nodes=None, n_modes=10):
             "other_nodes", "an explicit node correspondence for different source axes"
         )
     components = model._components
-    u = _mode_columns(model, n_modes)[0][coordinates_axis(left, components)]
-    v = _mode_columns(other, n_modes)[0][coordinates_axis(right, components)]
+    first, _ = _mode_columns(model, n_modes)
+    second, _ = _mode_columns(other, n_modes)
+    u = first[coordinates_axis(left, components)]
+    v = second[coordinates_axis(right, components)]
     if u.shape[1] == 0 or v.shape[1] == 0:
         invalid("n_modes", "nonempty positive subspaces")
     unorm = np.linalg.norm(u, axis=0)
@@ -129,6 +194,26 @@ def compare_modes(model, other, *, nodes=None, other_nodes=None, n_modes=10):
         model.atom_indices[left],
         other.atom_indices[right],
         record("compare_modes", [*model._citations(), *other._citations(), "signdy"]),
+        {
+            "reference": {
+                "model": model._model_metadata(),
+                "n_modes": u.shape[1],
+                "total_modes": getattr(
+                    model,
+                    "n_available_modes",
+                    int(np.count_nonzero(model._eigenvalues > 0)),
+                ),
+            },
+            "member": {
+                "model": other._model_metadata(),
+                "n_modes": v.shape[1],
+                "total_modes": getattr(
+                    other,
+                    "n_available_modes",
+                    int(np.count_nonzero(other._eigenvalues > 0)),
+                ),
+            },
+        },
     )
 
 

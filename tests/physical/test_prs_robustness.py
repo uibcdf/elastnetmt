@@ -5,7 +5,12 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from elastnetmt import ArgumentError, PerturbationResponse, summarize_prs_robustness
+from elastnetmt import (
+    ArgumentError,
+    PerturbationResponse,
+    PRSRobustness,
+    summarize_prs_robustness,
+)
 
 
 def response(matrix, sources=(10, 20), receivers=(10, 20, 30, 40, 50)):
@@ -68,6 +73,22 @@ def test_prs_robustness_replays_explicitly_mapped_archives_and_handles_tied_rank
     assert result.input_attribution["short"]["reference"] == reference.attribution
     first.attribution["version"] = "changed"
     assert result.input_attribution["short"]["member"]["version"] == "original-producer"
+
+    saved = tmp_path / "comparison.npz"
+    result.save(saved)
+    restored = PRSRobustness.load(saved)
+    np.testing.assert_array_equal(restored.deltas, result.deltas)
+    np.testing.assert_array_equal(
+        restored.member_source_atoms, result.member_source_atoms
+    )
+    assert list(restored.rows()) == list(result.rows())
+    assert restored.configurations == result.configurations
+    assert restored.unavailable_configurations == ("missing",)
+    assert restored.parameters == result.parameters
+    assert restored.parameters["unit"] == "dimensionless"
+    assert restored.parameters["inputs"]["short"]["member"]["n_modes"] == 3
+    assert restored.input_attribution == result.input_attribution
+    assert restored.attribution == result.attribution
 
     selected = summarize_prs_robustness(
         {"short": archive},

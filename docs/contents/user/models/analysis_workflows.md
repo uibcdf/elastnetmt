@@ -94,6 +94,14 @@ shows both mode windows. Browse the receiver pages and use the symmetric
 color scale to read changes on the reference structure. Positive values
 mean greater sensitivity in the comparison result.
 
+Mode overlaps and paired PRS comparisons appear in **Results** when the
+calculation completes. Select the comparison and use **Download result**.
+The archive retains the atom correspondence, both input models and their
+mode windows, and the original attribution. For PRS it records the measure
+and configuration pairs. Open the archive in another Studio session to
+inspect signed mode overlaps or color the PRS changes on the matching
+reference structure.
+
 **Figures** exports the current scene or a selected overlay preset as HTML.
 The presets preserve the underlying molecular representation. Studio's
 image export captures the live canvas as PNG.
@@ -196,12 +204,14 @@ Pass two dictionaries of saved or in-memory PRS responses to
 `summarize_prs_robustness`. Give each pair the same configuration label.
 
 ```python
-from elastnetmt import summarize_prs_robustness
+from elastnetmt import PRSRobustness, summarize_prs_robustness
 
 reference = {"8 Å": "full-8A.npz", "10 Å": "full-10A.npz"}
 member = {"8 Å": "relaxed-8A.npz", "10 Å": "relaxed-10A.npz"}
 summary = summarize_prs_robustness(reference, member, top_k=10)
-rows = list(summary.rows())
+summary.save("paired-prs.npz")
+reopened = PRSRobustness.load("paired-prs.npz")
+rows = list(reopened.rows())
 ```
 
 Each receiver gets the member-minus-reference range and median, sign counts,

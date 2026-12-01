@@ -28,6 +28,28 @@ def _check_geometry(view, metadata, frame):
         invalid("view", "the saved result's mapped source geometry")
 
 
+def _check_mapped_input(view, metadata, structure_index):
+    _check_geometry(view, metadata, structure_index)
+    labels = metadata["node_map"]
+    fields = {
+        key: True
+        for key in ("atom_name", "chain_id", "group_id", "group_index")
+        if labels.get(key) is not None
+    }
+    if fields:
+        observed = msm.get(
+            view.molsys,
+            element="atom",
+            selection=labels["atom_index"],
+            output_type="dictionary",
+            **fields,
+        )
+        if any(not np.array_equal(observed[key], labels[key]) for key in fields):
+            invalid(
+                "result", "atom and residue identifiers matching the loaded structure"
+            )
+
+
 def _region(view, atoms, tag, representation="ball-and-stick"):
     region = view.regions.get(tag)
     if region is not None and (
@@ -129,7 +151,7 @@ def render_prs_robustness(
     Pass the same `value_range` to compare multiple scenes on one scale.
     Set `representation=None` to color the existing molecular representation.
     """
-    _check_geometry(view, summary.reference_metadata, structure_index)
+    _check_mapped_input(view, summary.reference_metadata, structure_index)
     if metric == "median_delta":
         values = summary.median_delta
         palette = ["#2166ac", "#f7f7f7", "#b2182b"]

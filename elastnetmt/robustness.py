@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from os import PathLike
 
 import numpy as np
@@ -10,8 +10,21 @@ from argdigest import arg_digest
 from smonitor import signal
 
 from ._ackredit import record
+from ._private.archive import read_numeric_archive
 from ._private.arguments import integer, invalid
-from ._private.network_analysis import PerturbationResponse, _prs_profiles, divide
+from ._private.network_analysis import (
+    PerturbationResponse,
+    _prs_profiles,
+    divide,
+    write_result_archive,
+)
+
+_ROBUSTNESS_SCHEMA = "elastnetmt.prs_robustness@1"
+_ATOM_AXES = ("reference_atoms", "member_atoms", "source_atoms", "member_source_atoms")
+_FLOAT_COLUMNS = ("delta_min", "delta_max", "median_delta", "rank_min", "rank_max")
+_COUNT_COLUMNS = ("positive", "negative", "zero", "top_k_count")
+_ROBUSTNESS_ARRAYS = (*_ATOM_AXES, "deltas", *_FLOAT_COLUMNS, *_COUNT_COLUMNS)
+_RESPONSE_UNITS = {"normalized": "dimensionless", "raw": "model response units"}
 
 
 @dataclass(frozen=True)
@@ -45,6 +58,101 @@ class PRSRobustness:
     reference_metadata: dict
     input_attribution: dict
     attribution: dict
+    parameters: dict = field(default_factory=dict)
+
+    def save(self, path):
+        """Write paired changes, summaries and both input contexts to an NPZ."""
+        write_result_archive(
+            path,
+            {
+                "schema": _ROBUSTNESS_SCHEMA,
+                "configurations": self.configurations,
+                "unavailable_configurations": self.unavailable_configurations,
+                "reference_configuration": self.reference_configuration,
+                "measure": self.measure,
+                "unit": _RESPONSE_UNITS[self.measure],
+                "top_k": self.top_k,
+                "reference_metadata": self.reference_metadata,
+                "input_attribution": self.input_attribution,
+                "attribution": self.attribution,
+                "parameters": self.parameters,
+            },
+            **{name: getattr(self, name) for name in _ROBUSTNESS_ARRAYS},
+        )
+
+    @classmethod
+    def load(cls, path):
+        """Read the original paired statistics and attribution without a model."""
+        arrays, metadata = read_numeric_archive(
+            path, _ROBUSTNESS_SCHEMA, _ROBUSTNESS_ARRAYS
+        )
+        labels = metadata.get("configurations")
+        missing = metadata.get("unavailable_configurations")
+        reference = metadata.get("reference_configuration")
+        measure = metadata.get("measure")
+        top_k = metadata.get("top_k")
+        dict_fields = (
+            "reference_metadata",
+            "input_attribution",
+            "attribution",
+            "parameters",
+        )
+        if (
+            not isinstance(labels, list)
+            or not labels
+            or not all(isinstance(label, str) and label.strip() for label in labels)
+            or len(set(labels)) != len(labels)
+            or not isinstance(missing, list)
+            or not all(isinstance(label, str) and label in labels for label in missing)
+            or len(set(missing)) != len(missing)
+            or reference not in labels
+            or reference in missing
+            or not isinstance(measure, str)
+            or measure not in _RESPONSE_UNITS
+            or metadata.get("unit") != _RESPONSE_UNITS[measure]
+            or type(top_k) is not int
+            or top_k < 1
+            or not all(isinstance(metadata.get(name), dict) for name in dict_fields)
+        ):
+            invalid(
+                "path",
+                "the original configuration, measure and units for PRS robustness",
+            )
+        for name in _ATOM_AXES:
+            _axis_index(arrays[name], "path")
+        n_receivers = len(arrays["reference_atoms"])
+        deltas = arrays["deltas"]
+        if (
+            len(arrays["member_atoms"]) != n_receivers
+            or len(arrays["source_atoms"]) != len(arrays["member_source_atoms"])
+            or deltas.shape != (len(labels), n_receivers)
+            or deltas.dtype.kind != "f"
+            or np.isinf(deltas).any()
+            or not np.isnan(deltas[[labels.index(label) for label in missing]]).all()
+            or any(
+                arrays[name].shape != (n_receivers,)
+                or arrays[name].dtype.kind != "f"
+                or np.isinf(arrays[name]).any()
+                for name in _FLOAT_COLUMNS
+            )
+            or any(
+                arrays[name].shape != (n_receivers,)
+                or arrays[name].dtype.kind not in "iu"
+                or np.any(arrays[name] < 0)
+                or np.any(arrays[name] > len(labels) - len(missing))
+                for name in _COUNT_COLUMNS
+            )
+        ):
+            invalid("path", "paired response statistics on the recorded atom axes")
+        return cls(
+            **arrays,
+            configurations=tuple(labels),
+            unavailable_configurations=tuple(missing),
+            reference_configuration=reference,
+            measure=measure,
+            top_k=top_k,
+            **{name: metadata[name] for name in dict_fields},
+        )
 
     @property
     def observed(self):
@@ -230,6 +338,7 @@ def summarize_prs_robustness(
     ref_receiver_axis = np.asarray(ref_receivers, dtype=np.int64)
     deltas = np.full((len(labels), len(ref_receivers)), np.nan)
     input_attribution = {}
+    inputs = {}
     attribute = "matrix" if measure == "normalized" else "raw"
     for i, label in available.items():
         ref = (
@@ -257,6 +366,14 @@ def summarize_prs_robustness(
         input_attribution[label] = {
             "reference": deepcopy(ref.attribution),
             "member": deepcopy(mem.attribution),
+        }
+        inputs[label] = {
+            role: {
+                "model": deepcopy(response.metadata),
+                "n_modes": response.n_modes,
+                "total_modes": response.total_modes,
+            }
+            for role, response in (("reference", ref), ("member", mem))
         }
 
     ranges, counts = _rust.summarize_response_deltas(
@@ -289,4 +406,5 @@ def summarize_prs_robustness(
         reference_metadata=deepcopy(first.metadata),
         input_attribution=input_attribution,
         attribution=record("summarize_prs_robustness", ["PRS"]),
+        parameters={"inputs": inputs, "unit": _RESPONSE_UNITS[measure]},
     )

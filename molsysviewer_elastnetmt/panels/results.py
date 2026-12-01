@@ -12,7 +12,11 @@ import numpy as np
 import elastnetmt as enm
 from elastnetmt._private.arguments import invalid
 
-from ..adapters.response import render_response, render_scan_target
+from ..adapters.response import (
+    render_prs_robustness,
+    render_response,
+    render_scan_target,
+)
 from ..runtime import ensure_runtime, set_overlay_visibility, update_overlay_parameters
 from ..studio import (
     add_result,
@@ -27,6 +31,8 @@ from .studio import StudioPanel, panel_script, uploaded_bytes
 
 _LOADERS = {
     "elastnetmt.prs@1": ("response", enm.PerturbationResponse),
+    "elastnetmt.mode_comparison@1": ("mode_comparison", enm.ModeComparison),
+    "elastnetmt.prs_robustness@1": ("prs_robustness", enm.PRSRobustness),
     "elastnetmt.mode_samples@1": ("samples", enm.ModeSamples),
     "elastnetmt.scalar_mode_samples@1": ("scalar", enm.ScalarModeSamples),
     "elastnetmt.fitted_mode_samples@1": ("samples", enm.ModeSamples),
@@ -67,6 +73,7 @@ class ElastNetMTResultsPanel(StudioPanel):
 <form data-action="show">
   <div class="enm-toolbar">
     <h3>Saved results</h3>
+    <button type="submit" value="refresh" data-when="inspecting_comparison=true">Back to results</button>
     <details>
       <summary>Open archive</summary>
       <label>Model recipe or scientific archive <input type="file" accept=".json,.npz"></label>
@@ -292,6 +299,30 @@ class ElastNetMTResultsPanel(StudioPanel):
             diagnostic["Structures"] = msm.get(data.molecular_system, n_structures=True)
         if hasattr(data, "mode_indices"):
             diagnostic["Selected modes"] = ", ".join(map(str, data.mode_indices))
+        can_show = matched or hasattr(data, "molecular_system")
+        if selected.kind == "mode_comparison":
+            diagnostic["Mapped nodes"] = len(data.first_atoms)
+            diagnostic["Subspace RMSIP"] = f"{data.rmsip:.5f}"
+            diagnostic["Reference and comparison modes"] = " × ".join(
+                map(str, data.overlaps.shape)
+            )
+            can_show = True
+        elif selected.kind == "prs_robustness":
+            diagnostic["Measure"] = (
+                "Self-response ratio"
+                if data.measure == "normalized"
+                else "Mean-square response"
+            )
+            diagnostic["Sources"] = len(data.source_atoms)
+            diagnostic["Receivers"] = len(data.reference_atoms)
+            diagnostic["Configurations"] = len(data.configurations) - len(
+                data.unavailable_configurations
+            )
+            can_show = (
+                view.molsys is not None
+                and matched
+                and selected.structure_index is not None
+            )
         for key, label, unit in (
             ("force_field_energy", "Force-field energy", "kJ/mol"),
             ("restraint_energy", "Restraint energy", "kJ/mol"),
@@ -317,7 +348,7 @@ class ElastNetMTResultsPanel(StudioPanel):
         self.report(
             message=message or f"Selected {selected.label}.",
             result_kind=selected.kind,
-            can_show=matched or hasattr(data, "molecular_system"),
+            can_show=can_show,
             summary={
                 "Structure": selected.structure_index,
                 "Method": metadata.get("type")
@@ -338,6 +369,7 @@ class ElastNetMTResultsPanel(StudioPanel):
                     "interpolation_scope",
                     "interpolation_engine",
                     "interpolation_settings",
+                    "unit",
                     "coverage",
                     "proposal_counts",
                     "source_chemical_state_index",
@@ -354,15 +386,19 @@ class ElastNetMTResultsPanel(StudioPanel):
                 for item in (attribution or {}).get("references", [])
                 if item.get("title")
             ],
-            table_action="pick",
-            columns=["Result", "Kind"],
-            rows=[
-                {"key": item.key, "cells": [item.label, item.kind]}
-                for item in list(reversed(runtime.results.values()))[:128]
-            ],
-            focus_key=selected.key,
             selected_key=selected.key,
-            **{"presentation": None, **extra},
+            **{
+                "presentation": None,
+                "table_action": "pick",
+                "columns": ["Result", "Kind"],
+                "rows": [
+                    {"key": item.key, "cells": [item.label, item.kind]}
+                    for item in list(reversed(runtime.results.values()))[:128]
+                ],
+                "focus_key": selected.key,
+                "inspecting_comparison": False,
+                **extra,
+            },
         )
 
     def use_result(self, view, result, *, sample_index=0):
@@ -397,11 +433,38 @@ class ElastNetMTResultsPanel(StudioPanel):
                 )
 
             self.work(view, lambda: build_model(system, request), receive)
-        elif result.kind in ("response", "scan"):
+        elif result.kind == "mode_comparison":
+            overlaps = result.data.overlaps
+            rows, columns = (min(size, 20) for size in overlaps.shape)
+            self.show_history(
+                view,
+                message=f"Signed overlaps. Showing {rows} of {overlaps.shape[0]} reference modes and "
+                f"{columns} of {overlaps.shape[1]} comparison modes.",
+                inspecting_comparison=True,
+                columns=["Reference mode", *map(str, range(columns))],
+                rows=[
+                    {
+                        "cells": [
+                            i,
+                            *(
+                                f"{value:.4f}" if np.isfinite(value) else None
+                                for value in row
+                            ),
+                        ]
+                    }
+                    for i, row in enumerate(overlaps[:rows, :columns])
+                ],
+                focus_key=None,
+                table_action=None,
+            )
+        elif result.kind in ("response", "scan", "prs_robustness"):
             check_binding(view, result)
             index = result.structure_index
-            view.set_structure(index)
-            tag = f"elastnetmt:{result.kind}"
+            if view.molsys is None or index is None:
+                invalid("result", "a loaded reference structure for this result")
+            if result.kind != "prs_robustness":
+                view.set_structure(index)
+            tag = f"elastnetmt:{result.kind.replace('_', '-')}"
             with view.attributed_to("elastnetmt"):
                 if result.kind == "response":
                     source_atoms = result.data.source_atoms
@@ -415,8 +478,17 @@ class ElastNetMTResultsPanel(StudioPanel):
                         else None,
                         value_range=result.data.metadata.get("studio_color_extent"),
                     )
-                else:
+                elif result.kind == "scan":
                     render_scan_target(view, result.data, frame=index, tag=tag)
+                else:
+                    render_prs_robustness(
+                        view,
+                        result.data,
+                        structure_index=index,
+                        tag=tag,
+                        representation=None,
+                    )
+                    view.set_structure(index)
             set_overlay_visibility(runtime, tag, True)
             update_overlay_parameters(
                 runtime, tag, kind=result.kind, structure_index=index, result=result.key
@@ -468,8 +540,13 @@ class ElastNetMTResultsPanel(StudioPanel):
                 if kind in ("response", "scan")
                 else None
             )
-            if hasattr(data, "molecular_system") and "studio_source" in data.parameters:
-                binding = data.parameters["studio_source"]
+            parameters = getattr(data, "parameters", {})
+            if kind == "prs_robustness" and "source_frame" in data.reference_metadata:
+                recipe = {
+                    "structure_index": int(data.reference_metadata["source_frame"])
+                }
+            if "studio_source" in parameters:
+                binding = parameters["studio_source"]
                 if not isinstance(binding, dict):
                     invalid("file", "a Studio molecular input binding")
                 fingerprint = binding.get("fingerprint")

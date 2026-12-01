@@ -2,14 +2,13 @@
 
 import json
 
-import molsysmt as msm
 import numpy as np
 
 import elastnetmt as enm
 from elastnetmt._private.arguments import invalid
 
 from ..adapters.response import (
-    _check_geometry,
+    _check_mapped_input,
     render_prs_robustness,
     render_response,
     render_scan_target,
@@ -55,26 +54,7 @@ def _check_response_source(view, item):
         return
     if item.structure_index is None:
         invalid("result", "the reference structure index of each response")
-    metadata = item.data.metadata
-    _check_geometry(view, metadata, item.structure_index)
-    labels = metadata["node_map"]
-    fields = {
-        key: True
-        for key in ("atom_name", "chain_id", "group_id", "group_index")
-        if labels.get(key) is not None
-    }
-    if fields:
-        observed = msm.get(
-            view.molsys,
-            element="atom",
-            selection=labels["atom_index"],
-            output_type="dictionary",
-            **fields,
-        )
-        if any(not np.array_equal(observed[key], labels[key]) for key in fields):
-            invalid(
-                "result", "atom and residue identifiers matching the loaded structure"
-            )
+    _check_mapped_input(view, item.data.metadata, item.structure_index)
 
 
 def _comparison_pair(runtime, kind, payload):
@@ -408,6 +388,16 @@ class ElastNetMTComparePanel(StudioPanel):
             )
 
         def receive(summary):
+            result = add_result(
+                view,
+                "prs_robustness",
+                "PRS sensitivity comparison",
+                summary,
+                {
+                    "source": reference.fingerprint,
+                    "structure_index": reference.structure_index,
+                },
+            )
             if self._detached or (self._task, self._measure) != ("robustness", measure):
                 return
             for item in pair:
@@ -425,7 +415,7 @@ class ElastNetMTComparePanel(StudioPanel):
                     value_range=[-bound, bound],
                     representation=None,
                 )
-            self.track(runtime, reference, tag)
+            self.track(runtime, result, tag)
             self._response_comparison = reference, member, summary, bound
             self._receiver_page = 0
             self.show_response_comparison()
@@ -501,6 +491,13 @@ class ElastNetMTComparePanel(StudioPanel):
             )
 
         def receive(value):
+            value.parameters["studio_models"] = {
+                "reference": left.recipe,
+                "member": right.recipe,
+            }
+            add_result(
+                view, "mode_comparison", "Mode and subspace overlap", value, left.recipe
+            )
             if self._task != "spectra" or self._detached:
                 return
             self.report(

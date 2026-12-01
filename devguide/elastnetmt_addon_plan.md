@@ -51,6 +51,11 @@ Compare accepts attached TopoMT pockets and named molecular selections.
 A BindingMT interface or binding site can be supplied as a saved Studio
 selection and reused by name. The native `molecular_system` and atom map on
 a saved ensemble form the handoff to TopoMT, BindingMT and PharmacophoreMT.
+Mode overlaps and paired PRS robustness enter Results as independent NPZ
+archives. Both retain the atom correspondence, model metadata, modal windows
+and original attribution. Studio includes the two model recipes with a mode
+comparison. Results shows signed overlaps without a loaded model and colors
+paired PRS changes after checking the original atom labels and geometry.
 The advanced OpenMM controls call the native ElastNetMT and MolSysMT
 workflows. Each prepared system still needs a qualified topology and
 case-specific convergence and sampling diagnostics.
@@ -133,6 +138,15 @@ The paired local integration run used MolSysViewer `acf2edd2`, which
 merges that fix into the local development history. This checkpoint records
 local integration evidence. The interactive review and complete weekly suite
 retain their own validation scope.
+
+With radial sampling and portable comparisons in place, the final selection
+passed all 29 Studio, add-on and comparison tests in 75.87 s in the same
+environment. The 181L Studio test reopened a five-by-five signed overlap
+table in an empty View and drew a saved mean-square PRS comparison on the
+matching structure with the original atom map. An independent Python
+process reopened both comparison archives outside the checkout and retained
+the input and result Ackredit records without tracking a new calculation.
+Strict Sphinx HTML generation passed with notebook execution disabled.
 
 ## November 2026 review baseline
 
