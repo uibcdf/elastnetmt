@@ -165,9 +165,9 @@ def digest_relative_coefficients(coefficients):
 def digest_reconstruction(reconstruction):
     if reconstruction is not None and (
         not isinstance(reconstruction, str)
-        or reconstruction not in ("lindelint", "residue", "rigid_blocks")
+        or reconstruction not in ("lindelint", "radial", "residue", "rigid_blocks")
     ):
-        invalid("reconstruction", "lindelint, residue or rigid_blocks")
+        invalid("reconstruction", "lindelint, radial, residue or rigid_blocks")
     return reconstruction
 
 

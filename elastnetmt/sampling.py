@@ -24,7 +24,12 @@ from ._private.archive import (
     write_snapshot_archive,
 )
 from ._private.arguments import invalid
-from ._private.interpolation import interpolation_references, prepare_projection
+from ._private.interpolation import (
+    check_interpolation_engine,
+    interpolation_references,
+    prepare_projection,
+    radial_interpolation_settings,
+)
 from ._private.low_modes import LowModeSpectrum
 from ._private.network_analysis import ReducedNetwork
 from ._private.rigid_sampling import output_blocks, rigid_coordinates
@@ -525,8 +530,9 @@ def _geometric_samples(
     if (reconstruction == "rigid_blocks") != rigid:
         invalid(
             "reconstruction",
-            "rigid_blocks for RTB, or lindelint or residue for Cartesian ANM",
+            "rigid_blocks for RTB, or lindelint, radial or residue for Cartesian ANM",
         )
+    check_interpolation_engine(reconstruction, interpolation_engine)
     if interpolation_cache is not None and (
         reconstruction != "lindelint" or interpolation_engine != "vectorized"
     ):
@@ -593,6 +599,7 @@ def _geometric_samples(
             projection_directions,
             reference,
             interpolation_engine,
+            reconstruction=reconstruction,
             interpolation_cache=interpolation_cache,
         )
         with np.errstate(over="ignore", invalid="ignore"):
@@ -660,6 +667,7 @@ def _geometric_samples(
             "reconstruction": reconstruction,
             "interpolation_scope": scope,
             "interpolation_engine": executed_engine,
+            **radial_interpolation_settings(executed_engine),
             "component_chemical_state": group_state if scope == "component" else None,
             **(
                 {
@@ -809,8 +817,11 @@ def sample_modes(
     reduction was created with ``retain_environment=True``. Other models
     default to the full structure. Other selections must include all model
     nodes. For Cartesian models, ``reconstruction='residue'`` translates
-    unmodeled atoms with the sole modeled atom in their residue. LinDelInt
-    uses the global, chain or component ``interpolation_scope``. RTB uses
+    unmodeled atoms with the sole modeled atom in their residue.
+    ``reconstruction='radial'`` uses SciPy's linear radial basis with an
+    affine tail and zero smoothing. It requires distinct, well-conditioned
+    3D anchors in each interpolated group. Both radial and LinDelInt use
+    the global, chain or component ``interpolation_scope``. RTB uses
     finite rigid motions, with amplitudes defined in the tangent subspace.
     Pass a shared :class:`~elastnetmt.ModeInterpolationCache` as
     ``interpolation_cache`` to reuse LinDelInt maps between calls with the

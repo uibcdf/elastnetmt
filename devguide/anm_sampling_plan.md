@@ -198,7 +198,7 @@ workflows. [ProDy sampling](https://github.com/prody/ProDy/blob/cfbbacc60722074c
 | `deformAtoms` and `traverseMode` | Expose one-command deformation and an ordered signed traversal of one mode or a fixed mixture. Check the signed endpoints, reference and displacement units at the requested RMS. The existing sinusoidal `trajectory_along_mode` keeps its sampled maximum-displacement convention. |
 | `sampleModes` | Add seeded Gaussian coefficient sampling on an explicitly selected subspace. Include eigenvalue-weighted draws with one RMS scale for the ensemble so that individual amplitudes can differ. Verify a shared coefficient table and statistics across seeds. The existing `sample_conformations` keeps its per-proposal RMS convention. |
 | `extendModel` and `extendMode` | Include per-residue translation as a reconstruction choice and a control. Reuse the residue and atom correspondence from MolSysMT. Compare it with scope-aware Delaunay and radial interpolation under identical Cα targets. |
-| `interpolateModel` | Include the ModeHunter-style spatial interpolator as an optional reconstruction route through LinDelInt after numerical qualification. Use a linear radial kernel and an affine tail. Compare raw Cartesian displacements with ProDy using `norm=False`. Retain the coarse basis and its weights in the result. [LinDelInt #5](https://git.uibcdf.org/MolI/lindelint/issues/5) · [ModeHunter](https://pmc.ncbi.nlm.nih.gov/articles/PMC12285575/) · [Stember and Wriggers 2009](https://doi.org/10.1063/1.3167410) |
+| `interpolateModel` | Provide `reconstruction="radial"` in ElastNetMT's fixed-geometry sampling using SciPy. Use a linear radial kernel, an affine tail and zero smoothing. Compare raw Cartesian displacements with ProDy using `norm=False`. Retain the coarse basis and its weights in the result. [ElastNetMT #14](https://git.uibcdf.org/MolI/elastnetmt/issues/14) · [LinDelInt #5](https://git.uibcdf.org/MolI/lindelint/issues/5) · [ModeHunter](https://pmc.ncbi.nlm.nih.gov/articles/PMC12285575/) · [Stember and Wriggers 2009](https://doi.org/10.1063/1.3167410) |
 | `calcAdaptiveANM` and `AdaptiveANM` | Keep the current one-way `adaptive_anm` as the baseline. Add alternating and two-direction paths between mapped structures. Evaluate adaptive step acceptance and mode selection with MolSysMT connectivity and alignment. Verify progress, bond distortion, termination states and the joined path. [Yang, Májek and Bahar 2009](https://doi.org/10.1371/journal.pcbi.1000360) |
 | `runANMD` | Sweep one or more selected mode directions, reconstruct the atomistic structures and minimize each through MolSysMT and OpenMM. Verify residue extension and independent minimization on a matched comparison. Apply the restrained workflow when the goal is to retain the target displacement. [ProDy ANMD](https://www.bahargroup.org/prody/anmd/) · [Cheng et al. 2022](https://doi.org/10.1016/j.isci.2022.103939) |
 | ClustENM and ClustENMD | Extend the existing generational sampler with bounded coefficient enumeration or stochastic proposals, explicit clustering and repeatable representative selection. Compare hierarchical clustering with the existing RMSD leader policy at matched proposal and solve budgets. Add short MD in the later physical refinement milestone. [ClustENM](https://doi.org/10.1021/acs.jctc.6b00319) · [ClustENMD](https://doi.org/10.1093/bioinformatics/btab496) |
@@ -391,6 +391,39 @@ ProDy 2.6.1 at `cfbbacc6`. The differences against the independent sum,
 `deformAtoms`, `traverseMode` and `extendVector` were bounded by
 `2.14e-14 Å`. The `traverseMode` control compensated for ProDy's internal
 `0.000004 Å` offset to match the requested terminal amplitude.
+
+### Optional radial reconstruction
+
+`sample_modes`, `traverse_modes`, `fit_mode_samples` and
+`sample_force_response` accept `reconstruction="radial"`. Studio exposes
+it in Sampling alongside the existing reconstruction choices. SciPy fits
+the linear radial kernel with an affine tail and zero smoothing to the
+selected displacement columns in a single solve per group. The existing
+MolSysMT correspondence determines the groups and the copied anchors. The
+radial fit checks three-dimensional rank, duplicate or near-coincident
+anchors, and each field's numerical residual at the anchors before the
+projection copies their prescribed values.
+
+The local Linux/Python 3.14 test used SciPy 1.18.1 and ProDy 2.6.1 at
+`cfbbacc6`, with one numerical thread. It used a 12 Å ANM, modes 0, 2 and
+5, and nine structures with terminal coefficients `[0.6, -0.3, 0.15] Å`
+and their negatives. The two methods received the same signed basis and
+ordered atoms. Times are medians of five warm calls using a precomputed
+spectrum and include reconstruction and MolSysMT assembly. Bond RMS
+measures changes from the central structure across stored bonds within
+the interpolated group and all nine structures.
+
+| System and scope | Cα anchors | Max displacement difference vs ProDy (`norm=False`) | Radial / LinDelInt time | Radial / LinDelInt bond RMS |
+| --- | ---: | ---: | ---: | ---: |
+| 181L, component | 162 | `1.62e-15 nm` | 59.47 / 71.75 ms | 0.0168 / 0.0238 Å |
+| 1TCD chain B, chain | 249 | `3.84e-15 nm` | 85.05 / 96.76 ms | 0.0224 / 0.0466 Å |
+
+The benzene component in 181L and the atoms outside chain B in 1TCD
+remained fixed. Fresh Python processes reopened both archives and
+recovered the executed SciPy method, original ModeHunter attribution and
+nine structures without recording another calculation.
+[ElastNetMT #14](https://git.uibcdf.org/MolI/elastnetmt/issues/14) ·
+[SciPy RBFInterpolator](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.RBFInterpolator.html)
 
 ### Gaussian proposals and Cartesian ANM variants
 

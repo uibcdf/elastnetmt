@@ -1128,8 +1128,10 @@ this example are shared with the current source.
 
 The outputs describe mechanical response and prioritize candidate pockets.
 AlloMT owns the comparison with independent site references and the
-functional interpretation. Further radial interpolation and bounded
-mechanics integration retain their provider milestones.
+functional interpretation. ElastNetMT's radial reconstruction is documented
+with the sampling controls. Bounded mechanics integration retains the
+MolSysMT provider milestone.
+[Radial reconstruction](anm_sampling_plan.md#optional-radial-reconstruction) ·
 [ElastNetMT #10](https://git.uibcdf.org/MolI/elastnetmt/issues/10) ·
 [LinDelInt #5](https://git.uibcdf.org/MolI/lindelint/issues/5) ·
 [MolSysMT #685](https://git.uibcdf.org/MolI/molsysmt/issues/685)

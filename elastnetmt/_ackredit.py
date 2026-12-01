@@ -18,6 +18,7 @@ _EXECUTED_SOFTWARE = {
     "openmm": ("OpenMM", "https://openmm.org"),
     "pymbar": ("PyMBAR", "https://github.com/choderalab/pymbar"),
     "pdbfixer": ("PDBFixer", "https://github.com/openmm/pdbfixer"),
+    "scipy": ("SciPy", "https://scipy.org"),
 }
 
 # Roles belong to a use. The bibliography is available offline in every result.
@@ -277,6 +278,29 @@ _REFERENCES = {
         None,
         [],
         2026,
+    ),
+    "radial_mode_interpolation": (
+        "doi:10.1063/1.3167410",
+        "Bend-twist-stretch model for coarse elastic network simulation of biomolecular motion",
+        "10.1063/1.3167410",
+        ["Stember, Joseph N.", "Wriggers, Willy"],
+        2009,
+    ),
+    "modehunter": (
+        "doi:10.1021/acs.jpcb.4c05077",
+        "ModeHunter: A Package for the Reductionist Analysis, Animation, and Application of Elastic Biomolecular Motion",
+        "10.1021/acs.jpcb.4c05077",
+        [
+            "Wriggers, Willy",
+            "Alshammari, Maytha",
+            "Stember, Joseph N.",
+            "Stolzenberg, Sebastian",
+            "Metwally, Essam",
+            "Auer, Manfred",
+            "He, Jing",
+            "Weinstein, Harel",
+        ],
+        2025,
     ),
     "gaussian_mode_sampling": (
         "ref:prody:sampling:cfbbacc6",

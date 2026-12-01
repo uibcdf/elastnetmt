@@ -337,6 +337,7 @@ class ElastNetMTResultsPanel(StudioPanel):
                     "reconstruction",
                     "interpolation_scope",
                     "interpolation_engine",
+                    "interpolation_settings",
                     "coverage",
                     "proposal_counts",
                     "source_chemical_state_index",

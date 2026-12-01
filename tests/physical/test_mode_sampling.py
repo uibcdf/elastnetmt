@@ -1,11 +1,13 @@
 """Numerical controls for selected-mode sampling and its molecular handoff."""
 
 import json
+from importlib.resources import files
 
 import molsysmt as msm
 import numpy as np
 import pytest
 from molsysmt.native import MolSys, Structures
+from scipy import __version__ as scipy_version
 from scipy.linalg import eigh
 from scipy.spatial.distance import pdist
 
@@ -13,6 +15,7 @@ import elastnetmt as enm
 from elastnetmt import dynamics
 from elastnetmt import pyunitwizard as puw
 from elastnetmt._private import interpolation
+from elastnetmt._private.smonitor import ArgumentError
 from elastnetmt.sampling import _target_coordinates
 
 
@@ -26,6 +29,103 @@ def compact_model():
     source = MolSys(n_atoms=xyz.shape[1])
     source.structures = Structures(coordinates=puw.quantity(xyz, "nm"))
     return enm.AnisotropicNetworkModel(source, selection="all", cutoff="all", pbc=False)
+
+
+def test_radial_interpolation_reproduces_multiple_affine_fields():
+    nodes = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [0.4, 0.2, 0.3]])
+    targets = np.array([[0.1, 0.2, 0.3], [-1, 0.5, 2], [1, 0, 0]])
+    gradient = np.arange(6).reshape(3, 2) / 4
+    offset = np.array([1.5, -2.0])
+    projected = interpolation.interpolate_radial_displacements(
+        nodes, nodes @ gradient + offset, targets
+    )
+    np.testing.assert_allclose(projected, targets @ gradient + offset, atol=1e-14)
+
+
+@pytest.mark.parametrize(
+    ("extra", "height", "diagnostic"),
+    [
+        ([0, 0, 0], 1, "distinct radial anchor"),
+        ([0.4, 0.3, 0], 0, "spanning three dimensions"),
+        ([1e-12, 0, 0], 1, "well-separated anchors"),
+    ],
+)
+def test_radial_interpolation_rejects_degenerate_anchors(extra, height, diagnostic):
+    nodes = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0.5, 0.4, height], extra])
+    fields = np.arange(10).reshape(5, 2)
+    with pytest.raises(ArgumentError, match=diagnostic):
+        interpolation.interpolate_radial_displacements(
+            nodes, fields, np.array([[0.25, 0.3, 0.1]])
+        )
+
+
+def test_radial_mode_samples_roundtrip_and_force_response(tmp_path):
+    system = str(files("molsysmt").joinpath("data/pdb/181l.pdb"))
+    with (
+        puw.context(standard_units=["angstroms", "ps", "kJ/mol"]),
+        enm.attribution(),
+    ):
+        model = enm.AnisotropicNetworkModel(system, pbc=False)
+        spectrum = model.get_low_modes(6)
+        samples = enm.sample_modes(
+            model,
+            [5, 0, 2],
+            "[[1, -0.4, 0.2], [0, 0, 0], [-1, 0.4, -0.2]] angstrom",
+            reconstruction="radial",
+            interpolation_scope="component",
+            spectrum=spectrum,
+        )
+        force = enm.sample_force_response(
+            model,
+            [[1, 0, 0]],
+            sources=[0],
+            amplitudes="[-0.2, 0.2] angstrom",
+            reconstruction="radial",
+            spectrum=spectrum,
+        )
+        destination = tmp_path / "radial.npz"
+        samples.save(destination)
+        restored = enm.ModeSamples.load(destination)
+    assert samples.parameters["reconstruction"] == "radial"
+    assert samples.parameters["interpolation_scope"] == "component"
+    assert samples.parameters["interpolation_engine"] == "scipy_rbf_linear"
+    assert samples.parameters["interpolation_settings"] == {
+        "kernel": "linear",
+        "degree": 1,
+        "smoothing": 0.0,
+        "scipy_version": scipy_version,
+    }
+    assert (
+        force.parameters["interpolation_settings"]
+        == samples.parameters["interpolation_settings"]
+    )
+    references = {record["id"] for record in samples.attribution["references"]}
+    assert {
+        "doi:10.1063/1.3167410",
+        "doi:10.1021/acs.jpcb.4c05077",
+        f"software:scipy:{scipy_version}",
+    } <= references
+    assert not any(key.startswith("software:lindelint:") for key in references)
+    np.testing.assert_array_equal(restored.atom_indices, samples.atom_indices)
+    np.testing.assert_array_equal(
+        restored.node_indices_on_output, samples.node_indices_on_output
+    )
+    np.testing.assert_array_equal(restored.coefficients_nm, samples.coefficients_nm)
+    np.testing.assert_array_equal(
+        samples.atom_indices[samples.node_indices_on_output], model.atom_indices
+    )
+    np.testing.assert_allclose(
+        samples.realized_coefficients_nm, samples.coefficients_nm, atol=1e-14
+    )
+    displacements = (
+        coordinates(samples.molecular_system) - samples.reference_coordinates_nm
+    )
+    np.testing.assert_allclose(displacements[0], -displacements[2], atol=1e-14)
+    benzene = np.isin(samples.atom_indices, msm.select(system, 'group_name == "BNZ"'))
+    assert benzene.any()
+    np.testing.assert_array_equal(displacements[:, benzene], 0)
+    assert restored.parameters == samples.parameters
+    assert restored.attribution == samples.attribution
 
 
 def test_gnm_sample_covariance_maps_amplitudes_before_squaring(tmp_path):

@@ -35,6 +35,9 @@ share one interpolation cache per view. The cache is cleared on molecular
 input changes and validates ordered geometry before reusing each map. The
 panel and saved results identify the executed interpolation engine.
 Installations of LinDelInt that lack PreparedMap use vectorized interpolation.
+Sampling also offers radial reconstruction with SciPy and a choice of
+interpolation scope. Its archives identify the executed method and version.
+[Radial controls](anm_sampling_plan.md#optional-radial-reconstruction)
 
 Sampling downloads preserve the molecular input binding in the native
 archive. Results reports when the source structure and chemical-state

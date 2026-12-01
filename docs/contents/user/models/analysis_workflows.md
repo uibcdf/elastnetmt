@@ -797,12 +797,37 @@ relative standard deviations and random seed.
 
 For modeled atoms only, use `output_selection=None`. Other selections must
 include all modeled nodes. `reconstruction="residue"` copies the displacement
-of each residue's modeled atom to the other atoms in that residue. Use the
-default LinDelInt reconstruction to interpolate across a declared scope.
-Each interpolated group needs at least four three-dimensional anchors. The
-sampler projects the selected basis once and reuses it for every coefficient
-row. `max_structures` bounds the requested design before structures are
-allocated. These designs describe the chosen proposal geometry.
+of each residue's modeled atom to the other atoms in that residue. LinDelInt
+is the default geometric reconstruction. Both LinDelInt and radial
+interpolation can use all anchors or fit each chain or component separately.
+Each interpolated group needs at least four anchors spanning three
+dimensions. The sampler projects the selected basis once and reuses it for
+every coefficient row. `max_structures` bounds the requested design before
+structures are allocated.
+
+To use a linear radial basis with an affine tail and zero smoothing, set
+`reconstruction="radial"`. For example, extend three signed modes to the
+protein in 181L and keep components without anchors fixed.
+
+```python
+samples = enm.sample_modes(
+    model,
+    [0, 2, 5],
+    "[[0, 0, 0], [0.5, -0.25, 0.1]] angstroms",
+    reconstruction="radial",
+    interpolation_scope="component",
+    sparse=True,
+)
+samples.parameters["interpolation_settings"]
+```
+
+In Studio, open **Sampling → Advanced options**, select **Radial (SciPy)**,
+and choose the interpolation scope. The archive records the executed SciPy
+version and the ModeHunter references. Distinct anchor coordinates and a
+stable fit are required in each interpolated group. The generated
+structures describe the chosen geometric proposal.
+[SciPy RBFInterpolator](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.RBFInterpolator.html) ·
+[ModeHunter](https://doi.org/10.1021/acs.jpcb.4c05077)
 
 ### Fit a mode mixture to a mapped displacement
 
@@ -866,7 +891,7 @@ reopened.nodal_displacements
 
 The example uses the certified sparse solver on an isolated finite-cutoff
 ANM. By default, each residue with one modeled node follows its displacement.
-Set `reconstruction="lindelint"` for scoped interpolation or
+Set `reconstruction="lindelint"` or `"radial"` for scoped interpolation, or use
 `output_selection=None` for modeled atoms only. In the archive, `forces`
 follows `source_atom_indices` and the raw `response` follows
 `node_atom_indices`. The signed lengths specify the scale of these geometric

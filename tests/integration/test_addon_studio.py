@@ -257,10 +257,18 @@ def test_181l_studio_response_roundtrip_and_signed_mode_path(tmp_path):
         act("results", "show")
 
         state = act(
-            "sampling", "sample", modes="0,1", coefficients="0.5,-0.25", count=3
+            "sampling",
+            "sample",
+            modes="0,1",
+            coefficients="0.5,-0.25",
+            count=3,
+            reconstruction="radial",
+            interpolation_scope="component",
         )
         sampling_result = next(reversed(runtime.results.values()))
         samples = sampling_result.data
+        assert samples.parameters["interpolation_engine"] == "scipy_rbf_linear"
+        assert samples.parameters["interpolation_scope"] == "component"
         np.testing.assert_allclose(
             puw.get_value(samples.coefficients, to_unit="angstroms")[-1], [0.5, -0.25]
         )

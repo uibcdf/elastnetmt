@@ -8,6 +8,9 @@ from depdigest import dep_digest
 
 from .arguments import invalid
 
+_RADIAL_ENGINE = "scipy_rbf_linear"
+_RADIAL_SETTINGS = {"kernel": "linear", "degree": 1, "smoothing": 0.0}
+
 
 @dep_digest("lindelint")
 def interpolate_displacements(nodes, displacements, targets, engine):
@@ -16,6 +19,59 @@ def interpolate_displacements(nodes, displacements, targets, engine):
 
     interpolator = Interpolator(nodes, displacements, engine=engine)
     return interpolator.do_your_thing(targets), interpolator.engine_type
+
+
+def interpolate_radial_displacements(nodes, displacements, targets):
+    """Fit the linear radial basis and affine tail to all columns together."""
+    from scipy.interpolate import RBFInterpolator
+    from scipy.spatial import cKDTree
+
+    if not np.isfinite(nodes).all():
+        invalid("reconstruction", "finite radial anchor coordinates")
+    span = np.ptp(nodes, axis=0).max()
+    if span == 0:
+        invalid("reconstruction", "distinct radial anchor coordinates")
+    if not np.isfinite(span):
+        invalid("reconstruction", "radial anchor coordinates within numerical range")
+    scaled = (nodes - nodes[0]) / span
+    nearest = cKDTree(scaled).query(scaled, k=2)[0][:, 1]
+    if np.any(nearest == 0):
+        invalid("reconstruction", "distinct radial anchor coordinates")
+    centered = scaled - scaled.mean(axis=0)
+    if np.linalg.matrix_rank(centered) < 3:
+        invalid("reconstruction", "radial anchors spanning three dimensions")
+    # Near-coincident anchors make the zero-smoothing system sensitive to roundoff.
+    if np.any(nearest < np.sqrt(np.finfo(float).eps)):
+        invalid("reconstruction", "well-separated anchors for a stable radial fit")
+    try:
+        interpolator = RBFInterpolator(nodes, displacements, **_RADIAL_SETTINGS)
+    except np.linalg.LinAlgError:
+        invalid("reconstruction", "a nonsingular radial interpolation system")
+
+    # Check the fit before the projection restores the exact prescribed anchors.
+    recovered = interpolator(nodes)
+    tolerance = 1e-9 * np.max(np.abs(displacements), axis=0)
+    if not np.isfinite(recovered).all() or np.any(
+        np.abs(recovered - displacements) > tolerance
+    ):
+        invalid("reconstruction", "a stable radial fit that reproduces its anchors")
+    return interpolator(targets)
+
+
+def radial_interpolation_settings(executed_engine):
+    """Record the configuration only when a radial interpolation was executed."""
+    if executed_engine != _RADIAL_ENGINE:
+        return {}
+    from scipy import __version__
+
+    return {
+        "interpolation_settings": {**_RADIAL_SETTINGS, "scipy_version": __version__}
+    }
+
+
+def check_interpolation_engine(reconstruction, engine):
+    if reconstruction == "radial" and engine != "vectorized":
+        invalid("interpolation_engine", "the default value with radial reconstruction")
 
 
 @dep_digest("lindelint")
@@ -43,6 +99,10 @@ def _matching_interpolation_map(previous, nodes, targets, *, coordinate_unit):
 def interpolation_references(executed_engine):
     if executed_engine is None:
         return ()
+    if executed_engine == _RADIAL_ENGINE:
+        from scipy import __version__
+
+        return ("radial_mode_interpolation", "modehunter", f"scipy:{__version__}")
     from lindelint import __version__
 
     return (f"lindelint:{__version__}",)
@@ -76,7 +136,16 @@ class DisplacementProjection:
     target_atoms: np.ndarray
     scope: str
 
-    def apply(self, nodes, displacements, targets, engine, *, interpolation_cache=None):
+    def apply(
+        self,
+        nodes,
+        displacements,
+        targets,
+        engine,
+        *,
+        reconstruction="lindelint",
+        interpolation_cache=None,
+    ):
         """Project any number of value columns together."""
         projected = np.zeros((len(targets), displacements.shape[1]), dtype=float)
         projected[self.anchor_targets] = displacements[self.anchor_nodes]
@@ -97,7 +166,10 @@ class DisplacementProjection:
             source = nodes[node_positions]
             destination = targets[target_positions]
             fields = displacements[node_positions]
-            if previous_maps is None:
+            if reconstruction == "radial":
+                values = interpolate_radial_displacements(source, fields, destination)
+                executed_engine = _RADIAL_ENGINE
+            elif previous_maps is None:
                 values, executed_engine = interpolate_displacements(
                     source, fields, destination, engine
                 )
@@ -121,13 +193,25 @@ class DisplacementProjection:
         return projected, executed_engine
 
     def apply_cartesian(
-        self, nodes, fields, targets, engine, *, interpolation_cache=None
+        self,
+        nodes,
+        fields,
+        targets,
+        engine,
+        *,
+        reconstruction="lindelint",
+        interpolation_cache=None,
     ):
         """Extend a batch of Cartesian fields in one interpolation."""
         count = len(fields)
         columns = fields.transpose(1, 0, 2).reshape(len(nodes), 3 * count)
         result, executed_engine = self.apply(
-            nodes, columns, targets, engine, interpolation_cache=interpolation_cache
+            nodes,
+            columns,
+            targets,
+            engine,
+            reconstruction=reconstruction,
+            interpolation_cache=interpolation_cache,
         )
         return result.reshape(len(targets), count, 3).transpose(
             1, 0, 2

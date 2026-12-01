@@ -110,6 +110,15 @@ class ElastNetMTSamplingPanel(StudioPanel):
             <option value="">Model default</option>
             <option value="residue">Residue translation</option>
             <option value="lindelint">LinDelInt</option>
+            <option value="radial">Radial (SciPy)</option>
+          </select>
+        </label>
+        <label data-when="design=path traverse gaussian uniform fit force;model_kind=anm generalized tensorial membrane vsa;reconstruction=lindelint radial">Interpolation scope
+          <select name="interpolation_scope">
+            <option value="">Task default</option>
+            <option value="component">By component</option>
+            <option value="chain">By chain</option>
+            <option value="global">All anchors</option>
           </select>
         </label>
         <label data-when="design=gaussian uniform">Random seed <input name="seed" type="number" min="0" value="0"></label>
@@ -180,6 +189,8 @@ class ElastNetMTSamplingPanel(StudioPanel):
         if count < 2 or count > 32:
             invalid("count", "two to 32 structures")
         reconstruction = payload.get("reconstruction") or None
+        scope = payload.get("interpolation_scope")
+        projection_options = {"interpolation_scope": scope} if scope else {}
 
         if action_id == "scalar":
             selection = payload.get("scalar_modes", payload.get("modes", "0"))
@@ -221,6 +232,7 @@ class ElastNetMTSamplingPanel(StudioPanel):
                     reconstruction=reconstruction,
                     max_structures=32,
                     spectrum=run.spectrum,
+                    **projection_options,
                 )
 
             kind, label = "force", "Directional force path"
@@ -344,6 +356,7 @@ class ElastNetMTSamplingPanel(StudioPanel):
                     reconstruction=reconstruction,
                     max_structures=32,
                     spectrum=run.spectrum,
+                    **projection_options,
                     **settings,
                 )
 
@@ -380,11 +393,10 @@ class ElastNetMTSamplingPanel(StudioPanel):
             }
             engine = samples.parameters.get("interpolation_engine")
             if engine is not None:
-                summary["Interpolation"] = (
-                    "LinDelInt prepared map"
-                    if engine == "prepared_map"
-                    else f"LinDelInt ({engine})"
-                )
+                summary["Interpolation"] = {
+                    "prepared_map": "LinDelInt prepared map",
+                    "scipy_rbf_linear": "Radial (SciPy)",
+                }.get(engine, f"LinDelInt ({engine})")
             if hasattr(samples, "nodal_rms"):
                 rms = enm.pyunitwizard.get_value(samples.nodal_rms, to_unit="angstroms")
                 summary["Maximum nodal RMS"] = f"{max(rms):.4g} Å"

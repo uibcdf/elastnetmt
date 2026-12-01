@@ -17,7 +17,12 @@ from ._private.archive import (
     write_snapshot_archive,
 )
 from ._private.arguments import invalid
-from ._private.interpolation import interpolation_references, prepare_projection
+from ._private.interpolation import (
+    check_interpolation_engine,
+    interpolation_references,
+    prepare_projection,
+    radial_interpolation_settings,
+)
 from ._private.network_analysis import ReducedNetwork
 from ._private.rigid_sampling import output_blocks, rigid_coordinates
 from ._pyunitwizard import puw
@@ -378,9 +383,11 @@ def sample_force_response(
     ``retain_environment=True``, or return the retained nodes otherwise.
     Use ``output_selection=None`` for modeled atoms only. By default each
     residue with one anchor follows that anchor and other residues stay fixed.
-    ``reconstruction="lindelint"`` uses the selected interpolation scope
-    and engine. The archive retains the original forces, selected spectrum,
-    full raw response and the generated structures in amplitude order.
+    Set ``reconstruction="radial"`` for linear radial interpolation with
+    an affine tail, or ``reconstruction="lindelint"`` for LinDelInt.
+    Both follow the selected interpolation scope. The archive retains the
+    original forces, selected spectrum, full raw response and the generated
+    structures in amplitude order.
 
     RTB uses finite rigid-block transforms by default. Its signed amplitudes
     refer to the tangent nodal RMS and ``nodal_rms`` reports the realized RMS
@@ -397,9 +404,10 @@ def sample_force_response(
         invalid("model", "an RTB model with the partition from rigid_blocks")
     if reconstruction is None:
         reconstruction = "rigid_blocks" if rigid else "residue"
-    choices = ("rigid_blocks",) if rigid else ("residue", "lindelint")
+    choices = ("rigid_blocks",) if rigid else ("residue", "lindelint", "radial")
     if reconstruction not in choices:
         invalid("reconstruction", f"{' or '.join(choices)} for this force response")
+    check_interpolation_engine(reconstruction, interpolation_engine)
     if puw.is_quantity(forces):
         invalid("forces", "numerical vectors in normalized spring units")
     if amplitudes is None or amplitudes.ndim > 1 or not amplitudes.size:
@@ -482,6 +490,7 @@ def sample_force_response(
             direction,
             reference,
             interpolation_engine,
+            reconstruction=reconstruction,
         )
         if scope == "residue" and len(projection.anchor_targets) > np.count_nonzero(
             np.isin(atoms, anchor_atoms)
@@ -522,6 +531,7 @@ def sample_force_response(
             "reconstruction": reconstruction,
             "interpolation_scope": scope,
             "interpolation_engine": engine,
+            **radial_interpolation_settings(engine),
             "component_chemical_state": group_state if scope == "component" else None,
             **(
                 {"recovered_environment_atom_indices": recovered.tolist()}
