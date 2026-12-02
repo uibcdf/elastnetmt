@@ -160,6 +160,15 @@ Native-package qualification remains tracked under the
 [distribution plan](pending_proposals/noarch_distribution_adoption.md).
 [MembraneMT source revision](https://git.uibcdf.org/MolI/membranemt/commit/605a7d57c21c101d6b75cb7a422958968699b1ef)
 
+The implementation at `f003d1b` was installed in an isolated editable
+environment on Linux x86_64 with Python 3.14.10 and Rust 1.100.0. The
+installed metadata and imported package both reported `0.3.0`. The Rust
+extension loaded from that checkout and had SHA-256
+`c492f71c90b87d7d461fab6939ca70af7d82bf2e7e13e7eeb32ed0f933a2cb76`.
+The 62 developer-tool tests passed with the reviewed MolSysSuite SDK
+`c866f0aa85f5fa0aec91973421eb23080daefdcc`. Sphinx built the documentation
+with warnings treated as errors and notebook execution disabled.
+
 ## 1. Pocket ranking with ESSA, ESSA2 and APOP
 
 The proposed `rank_essa_pockets(scan, pockets)` takes a `ModeShiftScan`

@@ -106,6 +106,8 @@ napoleon_type_aliases = {
     'True': '``True``',
     'False': '``False``',
 }
+# Autodoc generates class references from NumPy array annotations separately.
+nitpick_ignore = [('py:class', 'numpy.ndarray')]
 
 #napoleon_numpy_docstring = True 
 #napoleon_google_docstring = False
