@@ -30,6 +30,7 @@ from ._private.low_modes import (
     sparse_solver_citations,
     validate_sparse_window,
 )
+from ._private.mechanics import mechanical_fingerprint, minimization_report_record
 from ._private.network_analysis import (
     NetworkAnalysis,
     ReducedNetwork,
@@ -141,6 +142,12 @@ def _mode_columns(model, n_modes):
     return model._eigenvectors[:, axis], model._eigenvalues[axis]
 
 
+def _orthonormal_subspace(vectors):
+    basis, values, _ = np.linalg.svd(vectors, full_matrices=False)
+    tolerance = np.finfo(float).eps * max(vectors.shape) * values[0]
+    return basis[:, values > tolerance]
+
+
 @arg_digest()
 def compare_modes(model, other, *, nodes=None, other_nodes=None, n_modes=10):
     """Compare signed mode axes and their subspaces after caller-supplied alignment.
@@ -179,11 +186,7 @@ def compare_modes(model, other, *, nodes=None, other_nodes=None, n_modes=10):
     dot = u.T @ v
     scale = unorm[:, None] * vnorm
     overlaps = np.divide(dot, scale, out=np.full(dot.shape, np.nan), where=scale > 0)
-    bases = []
-    for vectors in (u, v):
-        basis, values, _ = np.linalg.svd(vectors, full_matrices=False)
-        tolerance = np.finfo(float).eps * max(vectors.shape) * values[0]
-        bases.append(basis[:, values > tolerance])
+    bases = [_orthonormal_subspace(vectors) for vectors in (u, v)]
     if any(basis.shape[1] == 0 for basis in bases):
         invalid("nodes", "mapped nodes with a nonzero mode projection on both models")
     principal = np.clip(np.linalg.svd(bases[0].T @ bases[1], compute_uv=False), 0, 1)
@@ -553,6 +556,12 @@ def _check_ensemble_archive(result):
         ):
             invalid("path", f"a finite positive {name} in nm")
 
+    if "representative" in params and (
+        params.get("clustering") != "average"
+        or params["representative"] not in ("medoid", "prody")
+    ):
+        invalid("path", "an average-linkage representative rule")
+
     if "relaxation" in params:
         relaxation = params["relaxation"]
         if not isinstance(relaxation, dict):
@@ -668,6 +677,20 @@ def _check_representative_dynamics(settings, count, seed):
     ):
         invalid("path", "positive short dynamics settings with their recorded units")
     tolerance = settings["force_tolerance"]["value"]
+    constraint_count = settings.get("constraint_count", 0)
+    if type(constraint_count) is not int or constraint_count < 0:
+        invalid("path", "a nonnegative short dynamics constraint count")
+    digest = settings.get("openmm_system_sha256")
+    if digest is not None and (
+        not isinstance(digest, str)
+        or len(digest) != 64
+        or any(character not in "0123456789abcdef" for character in digest)
+        or any(
+            settings.get(name) is not None
+            for name in ("forcefield", "implicit_solvent", "constraints")
+        )
+    ):
+        invalid("path", "a fingerprint for the supplied short dynamics model")
     for index, row in enumerate(records, start=1):
         if (
             not isinstance(row, dict)
@@ -676,12 +699,53 @@ def _check_representative_dynamics(settings, count, seed):
             or row.get("velocity_seed") != seed + 2 * index
         ):
             invalid("path", "short dynamics records in structure and seed order")
-        force = _dynamics_measure(row, "minimization_force_rms", "kJ/mol/nm")
         _dynamics_measure(row, "potential_energy", "kJ/mol")
-        if force < 0 or row.get("minimization_converged") is not (force <= tolerance):
+        if constraint_count:
+            _check_constrained_representative(row, settings, tolerance)
+        else:
+            force = _dynamics_measure(row, "minimization_force_rms", "kJ/mol/nm")
+            if (
+                "minimization_report" in row
+                or force < 0
+                or row.get("minimization_converged") is not (force <= tolerance)
+            ):
+                invalid(
+                    "path",
+                    "a minimization status consistent with the recorded force RMS",
+                )
+
+
+def _check_constrained_representative(record, settings, tolerance):
+    report = record.get("minimization_report")
+    if (
+        not isinstance(report, dict)
+        or report.get("schema") != "molsysmt.energy_minimization@1"
+        or report.get("force_measure")
+        != "last_objective_gradient_rms_including_constraint_penalties"
+        or report.get("force_tolerance") != settings["force_tolerance"]
+        or report.get("max_iterations") != settings["minimization_iterations"]
+        or "converged" not in report
+        or (report["converged"] is not None and type(report["converged"]) is not bool)
+        or "minimization_force_rms" not in record
+        or "force_rms" not in report
+        or record["minimization_force_rms"] != report["force_rms"]
+        or record.get("minimization_converged") is not (report["converged"] is True)
+    ):
+        invalid(
+            "path", "a constrained minimization report for the sampled representative"
+        )
+    final_error = report.get("final_constraint_error")
+    if type(final_error) not in (int, float) or not 0 <= final_error < float("inf"):
+        invalid("path", "a finite relative error after constraint projection")
+    if report["force_rms"] is not None:
+        force = _dynamics_measure(record, "minimization_force_rms", "kJ/mol/nm")
+        if force < 0 or (report["converged"] is True and force > tolerance):
             invalid(
-                "path", "a minimization status consistent with the recorded force RMS"
+                "path",
+                "a convergence flag consistent with the constrained objective gradient",
             )
+    elif report["converged"] is not None:
+        invalid("path", "a convergence flag supported by a measured objective gradient")
 
 
 def _modeled_structure(model, source_atoms=None):
@@ -705,6 +769,7 @@ class _AnmReassembly:
     blocks: dict | None = None
     reduction_axis: np.ndarray | None = None
     masses: object = None
+    environment_motion: str = "relaxed"
     rebuilt: object = None
 
     def at_coordinates(self, coordinates):
@@ -723,7 +788,10 @@ class _AnmReassembly:
             return rigid_blocks(self.rebuilt, self.blocks)
         if self.reduction_axis is not None:
             return self.rebuilt.reduce(
-                self.reduction_axis, masses=self.masses, retain_environment=True
+                self.reduction_axis,
+                masses=self.masses,
+                retain_environment=True,
+                environment_motion=self.environment_motion,
             )
         return self.rebuilt
 
@@ -731,6 +799,7 @@ class _AnmReassembly:
 def _prepare_reassembly(model, *, sampling=False):
     model_type = type(model)
     blocks, reduction_axis, masses = None, None, None
+    environment_motion = "relaxed"
     source_atoms = getattr(model, "atom_indices", None)
     if (
         sampling
@@ -743,6 +812,7 @@ def _prepare_reassembly(model, *, sampling=False):
             blocks = dict(zip(model.blocks, model._block_axes, strict=True))
         else:
             reduction_axis = model._source_positions
+            environment_motion = model._environment_motion
             source_atoms = model._source_atom_indices
             if model.mass_matrix is not None:
                 mass_record = model._source_masses
@@ -793,7 +863,15 @@ def _prepare_reassembly(model, *, sampling=False):
     )
     return (
         working,
-        _AnmReassembly(system, model_type, options, blocks, reduction_axis, masses),
+        _AnmReassembly(
+            system,
+            model_type,
+            options,
+            blocks,
+            reduction_axis,
+            masses,
+            environment_motion,
+        ),
         {
             "source_frame": source_frame,
             "spring": parameters,
@@ -1265,6 +1343,9 @@ def _prepare_representative_dynamics(
     forcefield,
     implicit_solvent,
     platform,
+    *,
+    constraints,
+    openmm_system,
 ):
     import openmm
 
@@ -1274,19 +1355,50 @@ def _prepare_representative_dynamics(
         invalid(
             "output_selection", "a prepared system in its mechanics reference state"
         )
-    context = msm.convert(
-        template,
-        to_form="openmm.Context",
-        forcefield=forcefield,
-        implicit_solvent=implicit_solvent,
-        non_bonded_method="no cutoff",
-        constraints="none",
-        platform=platform,
-        temperature=puw.quantity(temperature, "kelvin"),
-        friction=puw.quantity(friction, "1/ps"),
-        time_step=puw.quantity(time_step, "ps"),
-    )
-    if context.getSystem().getNumParticles() != msm.get(template, n_atoms=True):
+    settings = {
+        "to_form": "openmm.Context",
+        "platform": platform,
+        "temperature": puw.quantity(temperature, "kelvin"),
+        "friction": puw.quantity(friction, "1/ps"),
+        "time_step": puw.quantity(time_step, "ps"),
+    }
+    count = msm.get(template, n_atoms=True)
+    model_digest = None
+    if openmm_system is None:
+        forcefield = "AMBER14" if forcefield is None else forcefield
+        constraints = "none" if constraints is None else constraints
+        context = msm.convert(
+            template,
+            forcefield=forcefield,
+            implicit_solvent=implicit_solvent,
+            non_bonded_method="no cutoff",
+            constraints=constraints,
+            **settings,
+        )
+    else:
+        if (
+            not isinstance(openmm_system, openmm.System)
+            or openmm_system.getNumParticles() != count
+            or openmm_system.usesPeriodicBoundaryConditions()
+        ):
+            invalid(
+                "openmm_system", "one nonperiodic OpenMM particle per prepared atom"
+            )
+        if any(
+            value is not None for value in (forcefield, implicit_solvent, constraints)
+        ):
+            invalid(
+                "openmm_system",
+                "a complete mechanical model supplied without forcefield or constraint settings",
+            )
+        model_digest = mechanical_fingerprint(openmm_system)
+        context = msm.convert(
+            msm.copy(openmm_system),
+            coordinates=msm.get(template, coordinates=True),
+            **settings,
+        )
+    mechanics = context.getSystem()
+    if mechanics.getNumParticles() != count:
         invalid("output_selection", "one OpenMM particle per prepared atom")
     return context, {
         "steps": steps,
@@ -1297,6 +1409,9 @@ def _prepare_representative_dynamics(
         "minimization_iterations": minimization_iterations,
         "forcefield": forcefield,
         "implicit_solvent": implicit_solvent,
+        "constraints": constraints,
+        "constraint_count": mechanics.getNumConstraints(),
+        "openmm_system_sha256": model_digest,
         "platform": context.getPlatform().getName(),
         "integrator": type(context.getIntegrator()).__name__,
         "openmm_version": openmm.__version__,
@@ -1325,9 +1440,14 @@ def _evolve_representative(context, candidate, settings, structure_index, seed):
     integrator.step(settings["steps"])
     state = context.getState(getPositions=True, getEnergy=True)
     xyz = puw.get_value(state.getPositions(asNumpy=True), to_unit="nm")
-    force = float(puw.get_value(minimized["force_rms"], to_unit="kJ/mol/nm"))
+    report = minimization_report_record(minimized)
+    force = report["force_rms"]
     energy = float(puw.get_value(state.getPotentialEnergy(), to_unit="kJ/mol"))
-    if not np.isfinite(xyz).all() or not np.isfinite([force, energy]).all():
+    if (
+        not np.isfinite(xyz).all()
+        or not np.isfinite(energy)
+        or (force is not None and not np.isfinite(force["value"]))
+    ):
         invalid(
             "dynamics_steps",
             "finite coordinates, forces and energies after short dynamics",
@@ -1337,16 +1457,32 @@ def _evolve_representative(context, candidate, settings, structure_index, seed):
             "structure_index": structure_index,
             "integrator_seed": velocity_seed - 1,
             "velocity_seed": velocity_seed,
-            "minimization_force_rms": {"value": force, "unit": "kJ/mol/nm"},
-            "minimization_converged": bool(minimized["converged"]),
+            "minimization_force_rms": force,
+            "minimization_converged": report["converged"] is True,
+            **({"minimization_report": report} if settings["constraint_count"] else {}),
             "potential_energy": {"value": energy, "unit": "kJ/mol"},
         }
     )
     return xyz
 
 
-def _average_linkage_representatives(batch, node_positions, radius, maximum):
-    """Choose medoids by descending cluster size, breaking ties by proposal order."""
+def _cluster_representative(indices, distances, rule):
+    if len(indices) <= 2:
+        return indices[0]
+    block = distances[np.ix_(indices, indices)]
+    if rule == "medoid":
+        return indices[np.argmin(block.sum(axis=1))]
+    scale = np.std(squareform(block, checks=False))
+    if scale == 0:
+        return indices[0]
+    similarity = np.exp(-block / scale)
+    return indices[np.argmax(similarity.sum(axis=1))]
+
+
+def _average_linkage_representatives(
+    batch, node_positions, radius, maximum, rule="medoid"
+):
+    """Choose one proposal per cluster in descending population order."""
     if len(batch) < 2:
         return range(len(batch))
     nodes = np.stack([candidate[node_positions].ravel() for _, candidate in batch])
@@ -1357,8 +1493,7 @@ def _average_linkage_representatives(batch, node_positions, radius, maximum):
     members.sort(key=lambda indices: (-len(indices), indices[0]))
     matrix = squareform(distances)
     return [
-        indices[np.argmin(matrix[np.ix_(indices, indices)].sum(axis=1))]
-        for indices in members[:maximum]
+        _cluster_representative(indices, matrix, rule) for indices in members[:maximum]
     ]
 
 
@@ -1390,6 +1525,7 @@ def sample_conformations(
     amplitude="1 angstrom",
     cluster_radius="0.3 angstrom",
     clustering="leader",
+    representative=None,
     seed=0,
     refine=None,
     dynamics_steps=0,
@@ -1400,6 +1536,8 @@ def sample_conformations(
     minimization_iterations=1000,
     forcefield=None,
     implicit_solvent=None,
+    constraints=None,
+    openmm_system=None,
     output_selection=None,
     refinement_platform="CPU",
     interpolation_engine="vectorized",
@@ -1413,8 +1551,12 @@ def sample_conformations(
 
     Each generation samples every retained parent. In the common reference
     axes, select representatives by RMSD with ``clustering='leader'`` or
-    ``'average'``. Average linkage keeps actual proposals as medoids and
-    favors larger clusters if capped by ``max_parents``. The pairwise
+    ``'average'``. Average linkage keeps actual proposals and favors larger
+    clusters if capped by ``max_parents``. Its default ``representative='medoid'``
+    minimizes summed RMSD. ``representative='prody'`` maximizes summed
+    exponential RMSD similarity with the cluster's pairwise RMSD standard
+    deviation as the scale. Equal scores and zero-variance clusters use the
+    first proposal. The pairwise
     distances for average linkage require quadratic memory in the number
     of proposals per generation. Random modal coefficients have variance
     inverse to eigenvalue before each draw is normalized to the requested
@@ -1441,6 +1583,12 @@ def sample_conformations(
     reference remains structure 0. Each representative receives its own
     velocity and integrator seeds. See ``parameters['dynamics']`` for the
     settings, final potential energies and minimization diagnostics.
+    ``constraints`` selects the MolSysMT constraint recipe for this stage.
+    An explicit nonperiodic ``openmm_system`` supplies its own mechanics
+    and must use the prepared source atom order. ElastNetMT copies it and
+    records its fingerprint. Constrained representatives store their
+    MolSysMT minimization report, including the objective force measure
+    and projected distance error.
     Generalized, tensorial and implicit membrane ANM rebuild their own
     operators. Tensorial twist follows the original covalent topology.
     With RTB, partition an eligible base model with ``rigid_blocks``. Its
@@ -1460,6 +1608,10 @@ def sample_conformations(
     The cutoff must be finite and the requested window must contain its terminal
     eigenvalue cluster. A seed reproduces draws with the same eigensolver.
     """
+    if clustering == "average":
+        representative = "medoid" if representative is None else representative
+    elif representative is not None:
+        invalid("representative", "an average-linkage clustering rule")
     working, reassembly, provenance = _prepare_reassembly(model, sampling=True)
     rigid = type(model) is BlockNetwork
     reduced = type(model) is ReducedNetwork
@@ -1489,6 +1641,11 @@ def sample_conformations(
     )
     if refine is not None and refine != "molsysmt" and not callable(refine):
         invalid("refine", "None, molsysmt or a callable")
+    if not dynamics_steps and (constraints is not None or openmm_system is not None):
+        invalid(
+            "dynamics_steps",
+            "a positive step count for a supplied dynamics model or constraints",
+        )
     if dynamics_steps:
         if dynamics_steps > 2**31 - 1 or not np.isfinite(dynamics_steps * time_step):
             invalid(
@@ -1523,9 +1680,11 @@ def sample_conformations(
             time_step,
             force_tolerance,
             minimization_iterations,
-            "AMBER14" if forcefield is None else forcefield,
+            forcefield,
             implicit_solvent,
             refinement_platform,
+            constraints=constraints,
+            openmm_system=openmm_system,
         )
     target, target_indices, node_positions = output, output_indices, output_nodes
     output_positions = slice(None)
@@ -1557,6 +1716,7 @@ def sample_conformations(
                 np.isin(environment, output_indices)
             ].tolist(),
             "source_masses": deepcopy(model._source_masses),
+            "environment_motion": model._environment_motion,
         }
     target_blocks, projection = (), None
     if rigid:
@@ -1669,7 +1829,9 @@ def sample_conformations(
                 batch.append((parent, candidate))
         proposals_per_generation.append(len(batch))
         representatives = (
-            _average_linkage_representatives(batch, node_positions, radius, max_parents)
+            _average_linkage_representatives(
+                batch, node_positions, radius, max_parents, representative
+            )
             if clustering == "average"
             else _leader_representatives(
                 batch, rng.permutation(len(batch)), node_positions, radius, max_parents
@@ -1728,6 +1890,9 @@ def sample_conformations(
             "proposals_per_generation": proposals_per_generation,
             "clustering": clustering,
             **(
+                {"representative": representative} if representative is not None else {}
+            ),
+            **(
                 {"relative_coefficients": relative_coefficients.tolist()}
                 if relative_coefficients is not None
                 else {}
@@ -1762,6 +1927,7 @@ def sample_conformations(
             "sample_conformations",
             "clustenm",
             *(["clustrtb_reference"] if rigid or clustering == "average" else []),
+            *(["clustenmd"] if representative == "prody" else []),
             *sorted(spectrum.methods),
             *interpolation_references(resolved_engine),
             *dynamics_methods,

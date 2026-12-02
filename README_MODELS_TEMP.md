@@ -120,20 +120,47 @@ they change the motions of the glutamate transporter GltPh.
 ## 8. GNM and ANM with explicit environments (exGNM and exANM)
 
 Add prepared environment nodes in the same Cartesian coordinates as the
-system of interest. Build contacts across the combined system, then reduce
-the network onto the original nodes while allowing the environment to
-relax. GNM gives scalar fluctuations, while ANM retains directional
-motions. Optional masses account for the inertia of the environment.
+system of interest. Build contacts across the combined system and reduce
+the operator onto the original nodes with either fixed or relaxed environment
+motion. GNM gives scalar fluctuations and ANM retains directional motions.
+In the relaxed model optional masses account for displaced environment inertia.
 
 **Try it.** Use `explicit_environment(model, environment, ...)` in Python
 with an isolated GNM or ANM and a built-in spring law. Prepare the
 environment with MolSysMT. For Cartesian sampling, set
-`retain_environment=True` to retain the harmonic displacement map.
+`retain_environment=True` to retain the environment coordinates in the output.
+Set `environment_motion="fixed"` for a fixed-contact control.
 [Environment implementation](elastnetmt/variants.py#L520)
 
 **Read.** Lezon and Bahar describe explicit and implicit membrane modeling.
 The ProDy tutorial shows how the explicit membrane version is assembled and
 reduced. [Membrane ANM paper](https://doi.org/10.1016/j.bpj.2012.02.028) · [ProDy exANM tutorial](https://www.bahargroup.org/prody/tutorials/membrane_anm/exanm.html)
+Kondrashov et al. compare models of contacts and motion in protein crystals.
+[Crystal-environment ENMs](https://doi.org/10.1016/j.bpj.2008.10.010)
+
+## 9. Internal-coordinate ANM modes
+
+Project a Cartesian ANM onto the displacements induced by independently
+rotatable covalent torsions. The model uses MolSysMT to identify covalent
+blocks and to apply finite changes. Use `torsional_modes` followed by
+`sample_torsional_modes` to mix signed directions. Starting from prepared
+chemistry, `refine_mode_path(..., initialization="proposal", independent=True)`
+uses the finite structures as the actual initial coordinates.
+[iMod paper](https://doi.org/10.1093/bioinformatics/btr497)
+
+Use `masses=` for a kinetic metric and `modes.frequencies(spring_constant)`
+for frequencies calibrated in Hz. Finite structures use a Cartesian fit on
+the modeled atoms.
+
+## 10. Prepared-contact ENCoM
+
+`PreparedENCoM` combines peptide stretching, bending and torsion terms with
+longer-range interactions weighted by typed atomic contact surfaces. Use
+`encom_contact_coefficients` to aggregate prepared directed atomic areas to
+the Cα axis, or pass a B matrix prepared by a reference implementation. The
+contact convention and reference atom axis matter when comparing models.
+[Frappier and Najmanovich](https://doi.org/10.1371/journal.pcbi.1003569) ·
+[NRGTEN](https://doi.org/10.1093/bioinformatics/btab189)
 
 ## Spring-law variants of GNM and ANM
 
@@ -182,6 +209,21 @@ preassigned codes. In Studio choose **Secondary-structure weights**.
 Read Kabsch and Sander for the DSSP assignment and compare the
 spring rules with ProDy's `GammaStructureBased`.
 [DSSP paper](https://doi.org/10.1002/bip.360221211) · [ProDy spring code](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/gamma.py#L35)
+
+### ED-ENM, typed radii and multiscale kernels
+
+- `EDENMSpring` combines a short peptide-path law with a spatial
+  inverse-power law for more distant residue pairs.
+  [Orellana et al.](https://doi.org/10.1021/ct100208e)
+- `TypedRadiusSpring` admits pairs strictly inside the sum of their
+  atom-name radii. Use `candidate_cutoff` to cover the configured types.
+  [ProDy spring code](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/gamma.py)
+- `MultiscaleSpring` combines exponential or Lorentz kernels at several
+  lengths. Compare the prototype against the uniform and inverse-square
+  baselines on a common atom axis. [Xia, Opron and Wei](https://doi.org/10.1063/1.4936132)
+- `fit_heterogeneous_springs` is an experimental calibration to pair-distance
+  variances. Inspect the optimization status and sensitivity before using the
+  fitted weights. [Lyman, Pfaendtner and Voth](https://doi.org/10.1529/biophysj.108.139733)
 
 ### Custom contact weights
 

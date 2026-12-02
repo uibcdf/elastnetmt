@@ -312,7 +312,7 @@ def _model_for_path(template, refined_path, supplied):
             to_form="openmm.System",
             forcefield=parameters["forcefield"],
             implicit_solvent=parameters["implicit_solvent"],
-            constraints="none",
+            constraints=parameters.get("constraints", "none"),
             non_bonded_method="no cutoff",
         )
     if (

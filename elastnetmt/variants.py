@@ -16,7 +16,7 @@ from ._private.smonitor import InvalidSpectrumError
 from ._private.spectral import validate_spectrum
 from ._pyunitwizard import puw
 from .model import AnisotropicNetworkModel
-from .springs import _peptide_group_links, scalar
+from .springs import TypedRadiusSpring, _peptide_group_links, scalar
 
 _TERM_TYPES = {
     "distance": (0, 2),
@@ -524,13 +524,16 @@ def explicit_environment(
     environment_selection="all",
     masses=None,
     retain_environment=False,
+    environment_motion="relaxed",
 ):
-    """Incorporate explicit environment nodes and relax back to the model axis.
+    """Incorporate explicit environment nodes and return the retained model axis.
 
     Supply an oriented, prepared membrane or other environment in the common
     structure. Build contacts together using the model's existing cutoff. Peptide
     and secondary-structure spring laws retain the source topology and give
-    every environment contact the base weight. Result atom indices address
+    every environment contact the base weight. The default lets the
+    environment relax. Use ``environment_motion="fixed"`` to keep its nodes
+    stationary while including their contacts. Result atom indices address
     the merged molecular system, with model atoms first. Set
     ``retain_environment=True`` to recover the explicit environment when
     sampling the reduced Cartesian model.
@@ -555,7 +558,7 @@ def explicit_environment(
         invalid("environment_selection", "one or more explicit environment nodes")
     spring = model.spring
     context = model._network.spring_context
-    if context is not None:
+    if context is not None and not isinstance(spring, TypedRadiusSpring):
         spring = context.on_atom_axis(
             source_atoms, model._input_structure_index, extra_atoms=extra_atoms
         )
@@ -564,7 +567,10 @@ def explicit_environment(
     )
     retained = np.searchsorted(source_atoms, model.atom_indices)
     result = combined.reduce(
-        retained, masses=masses, retain_environment=retain_environment
+        retained,
+        masses=masses,
+        retain_environment=retain_environment,
+        environment_motion=environment_motion,
     )
     result._credit("explicit_environment")
     return result

@@ -32,6 +32,188 @@ MolSysMT selection expressions. Result objects retain their source atom indices
 and the original structure position. Set `pbc=False` for an isolated assembly.
 The default `pbc=True` applies minimum images when the input has a box.
 
+## Directional perturbations and dynamic domains
+
+Use `directional_response` for independent force trials at each source.
+`fit_directional_response` finds the minimum-norm force at each source for
+the specified receiver displacement. The fit also accepts a target system
+and an explicit reference-to-target atom map.
+
+```python
+import elastnetmt as enm
+
+with enm.attribution():
+    scan = enm.directional_response(
+        model, [[1, 0, 0], [0, 1, 0]], sources=[0, 8], n_modes=20,
+        include_vectors=True,
+    )
+    vector = enm.pyunitwizard.quantity(scan.displacements[0, 0], "nm")
+    fit = enm.fit_directional_response(model, vector, n_modes=20)
+
+print(fit.overlap, fit.residual_rms_nm)
+fit.save("force-fit.npz")
+
+domains = enm.dynamic_domains(model, 3, cutoff="10 angstroms", n_modes=20)
+rtb = domains.rigid_blocks(model)
+```
+
+Each scan vector is in receiver-node order and normalized model units. The
+example assigns a length scale to one vector as an inverse-fit target.
+The best-fit force uses the corresponding normalized force scale. Use
+`fit_contact_forces(model, vector, pairs=[[0, 8]])` when you want a balanced
+pair of forces on an active contact. A positive fitted coefficient pulls
+the two nodes apart along the reference contact vector. For a
+disconnected affinity graph, supply one domain count per component or use
+`n_domains="auto"` with a `max_domains` bound. The automatic count uses the
+largest normalized Laplacian eigengap in each component.
+
+## Compare models with observed structures
+
+Pass the ordered atom correspondence and, optionally, an alignment selection
+on the model axis. MolSysMT aligns the observed structures and computes their
+population PCA. ANM reports Cartesian principal angles and captured variance.
+Both ANM and GNM report scalar fluctuation profiles. The archive records the
+two atom axes, bases, units and citations.
+
+```python
+comparison = enm.compare_empirical_dynamics(
+    model, observed_system, atom_map=reference_to_observed, n_modes=20,
+    n_components=5,
+)
+comparison.save("empirical-comparison.npz")
+
+convergence = enm.mode_convergence(
+    model, [5, 10, 20, 40], pairs=[[0, 8], [0, 15]], relative_tolerance=0.05,
+)
+print(convergence["converged_windows"])
+print(convergence["parameters"]["reference_is_complete"])
+```
+
+The convergence reference is the largest supplied window. The report flags
+mode counts that split a near-degenerate group. For a pair of nodes,
+`model.get_pair_stiffness` returns inverse longitudinal compliance.
+`model.get_modal_pair_stiffness` returns the amplitude-weighted modal
+average of Eyal and Bahar. It returns NaN when the selected modes produce
+zero longitudinal motion. [Eyal and Bahar](https://doi.org/10.1529/biophysj.107.120733)
+
+## Choose spring laws and calibrate frequencies
+
+Pass `EDENMSpring()` to weight nearby peptide positions separately from
+spatial contacts. `MultiscaleSpring` combines positive distance kernels in
+one network. `TypedRadiusSpring` accepts an atom-name mapping and uses
+contacts strictly inside the sum of the two radii.
+
+```python
+spring = enm.TypedRadiusSpring({"P": "10 angstroms"}, default_radius="7.5 angstroms")
+mixed = enm.AnisotropicNetworkModel(
+    "protein-and-dna.pdb", selection='atom_name in ["CA", "P"]',
+    spring=spring, cutoff=spring.candidate_cutoff, pbc=False,
+)
+
+frequencies = enm.vibrational_modes(
+    model, nodal_masses, "2 kJ/mol/nm**2", n_modes=10,
+)
+print(frequencies.frequencies)
+```
+
+Set `nodal_masses` to one physical mass per ordered model node, for example
+as a PyUnitWizard quantity in dalton or g/mol. Use a stiffness calibrated
+for the chosen model when interpreting the resulting frequencies in Hz.
+
+`fit_heterogeneous_springs` is an experimental dense calibration. Pass one
+normalized target variance per active upper-triangle contact. The result
+records the fitted variance and singular values of the data sensitivity.
+You can pass the fitted result as `spring` when rebuilding the original
+network. Compare its `get_distance_fluctuations` predictions with independent
+observed structures to evaluate the calibration. [Lyman, Pfaendtner and Voth](https://doi.org/10.1529/biophysj.108.139733)
+
+## Build ENCoM with prepared atomic contacts
+
+Use the same prepared protein and original atom indices for the node
+selection, directed contact pairs and atom classes. Supply contact areas with
+units and a Sobolev class from 1 to 8 for each modeled contact endpoint.
+ElastNetMT aggregates the directed areas into residue coefficients and builds
+the ENCoM Hessian with MolSysMT-assigned peptide links. The model uses the
+reference contact preparation throughout its spectral analysis.
+
+```python
+import molsysmt as msm
+
+selection = 'atom_name == "CA"'
+nodes = msm.select(protein, selection=selection)
+coefficients = enm.encom_contact_coefficients(
+    protein, source_atoms=nodes, contact_pairs=atomic_pairs,
+    contact_areas=surface_areas, atom_classes=sobolev_classes,
+)
+chemical_model = enm.PreparedENCoM(
+    protein, selection=selection, source_atoms=nodes,
+    contact_coefficients=coefficients, surface_method=provider_and_version,
+)
+chemical_model.get_eigenvalues()
+```
+
+`atomic_pairs`, `surface_areas` and `sobolev_classes` come from the prepared
+contact calculation. You can also pass a precomputed symmetric B matrix
+directly. The Hessian is expressed in nanometer coordinates with the numeric
+energy convention of NRGTEN. Use the same convention for matrix comparisons.
+[ENCoM](https://doi.org/10.1371/journal.pcbi.1003569)
+
+## Sample internal-coordinate modes
+
+Provide source-system atom quartets with independently rotatable central
+bonds. The mode solver removes rigid motion on the modeled atom axis.
+MolSysMT applies finite torsions and returns the sampled molecular system.
+Each row of amplitudes may combine signed contributions from several modes.
+
+```python
+modes = enm.torsional_modes(model, chosen_dihedral_quartets, n_modes=3)
+amplitudes = enm.pyunitwizard.quantity(
+    [[0.01, -0.02, 0.0], [0.02, 0.0, -0.01]], "nm",
+)
+samples = enm.sample_torsional_modes(model, modes, amplitudes)
+print(samples.nodal_rms_nm, samples.tangent_rms_error_nm)
+samples.save("torsional-samples.npz")
+```
+
+Select quartets outside covalent cycles for this model. The length
+coefficients scale unit-norm Cartesian tangent modes. The result reports
+the realized nodal RMS after finite rotation and alignment. [iMod](https://doi.org/10.1093/bioinformatics/btr497)
+
+Pass `masses=nodal_masses` to `torsional_modes` for the kinetic metric, with
+a physical mass per ordered node. The weights are divided by the mean mass
+when normalizing mode amplitudes. For a calibrated stiffness, use
+`modes.frequencies("2 kJ/mol/nm**2")` to obtain frequencies in Hz.
+MolSysMT superposes the finite structures with an unweighted Cartesian fit.
+The positional error compares tangents in that same alignment convention.
+
+To keep those finite structures as the actual starts for restrained
+minimization, pass them directly to `refine_mode_path`. If you supply a
+separately prepared system, provide a complete atom correspondence.
+
+```python
+refined = enm.refine_mode_path(
+    samples, initialization="proposal", independent=True,
+    restraint_strength="5000 kJ/mol/nm**2",
+)
+refined.save("refined-torsional-samples.npz")
+```
+
+## Include an explicit environment
+
+Supply a prepared environmental structure in the same Cartesian coordinates
+as the model. To compare how contacts affect the retained model nodes, build
+both environmental responses from the same inputs.
+
+```python
+fixed = enm.explicit_environment(model, environment, environment_motion="fixed")
+relaxed = enm.explicit_environment(model, environment, environment_motion="relaxed")
+```
+
+Fixed nodes contribute contact stiffness and have zero modal displacement.
+Relaxed nodes respond harmonically. Use `retain_environment=True` to
+include their positions in Cartesian samples. Set up crystal neighbors or
+membrane nodes before merging them into the network.
+
 ## Explore a network in MolSysViewer Studio
 
 Open **Studio → Add-ons → ElastNetMT** with a molecular system loaded.
@@ -1074,9 +1256,10 @@ and its attribution alongside the minimized structures.
 
 For a separately parameterized complex, pass an existing
 `openmm_system` with the particles in the order of `prepared_system` and the
-declared chemical state. Use a nonperiodic system with one particle per atom
-and unconstrained bonds. ElastNetMT creates the context through MolSysMT
-from a copy and records the model's SHA-256 fingerprint with the result.
+declared chemical state. Use a nonperiodic system with one particle per atom.
+The supplied model's distance constraints apply during refinement.
+ElastNetMT creates the context through MolSysMT from a copy and records the
+model's SHA-256 fingerprint with the result.
 Keep the original mechanical model to reproduce the minimization.
 
 ### Minimize modal proposals independently
@@ -1093,10 +1276,27 @@ targets = enm.traverse_modes(
 )
 independent = enm.refine_mode_path(
     targets, initialization="residue", independent=True,
+    forcefield="AMBER99SBILDN", implicit_solvent="OBC2", constraints="hbonds",
     restraint_strength="0 kJ/mol/nm**2",
 )
 independent.save("independent-refinement.npz")
 ```
+
+Use `constraints="hbonds"` to constrain bonds involving hydrogen in the
+model built by MolSysMT. For constrained runs, `converged` follows the
+MolSysMT minimization report. The report records the objective gradient,
+relative constraint errors and optimizer stop reason for each structure in
+`parameters["minimization_reports"]`. The separate `force_rms` field
+reports the physical force components. An absent engine measurement is
+stored as `null` in the report and leaves the convergence flag false.
+
+For a model with distance constraints, set `max_restarts=1` to allow one
+continuation when MolSysMT reports an unconverged engine return after making
+progress. The continuation starts from the returned structure with the same
+restraint centers and force tolerance. All attempts for a structure share its
+`max_iterations` budget. The final attempt stays in `minimization_reports`,
+and earlier attempts appear in `parameters["preceding_minimization_reports"]`.
+The default `max_restarts=0` runs one minimization per structure.
 
 For separate sweeps, call `traverse_modes` once per mode. You can scale
 each amplitude by the square root of the reference-to-selected eigenvalue
@@ -1297,12 +1497,22 @@ ensemble = enm.sample_conformations(
 ensemble.save("generational-ensemble.npz")
 ```
 
-Use `temperature`, `time_step`, `friction`, `forcefield` and
-`implicit_solvent` to declare the physical model and simulation settings.
+Use `temperature`, `time_step`, `friction`, `forcefield`, `implicit_solvent`
+and `constraints` to declare the physical model and simulation settings.
+For example, `constraints="hbonds"` selects MolSysMT's constraints on bonds
+to hydrogen. An explicit `openmm_system` supplies the mechanical recipe in
+the full source atom order. Use an isolated system and omit the separate
+force-field and constraint settings. ElastNetMT copies that system through
+MolSysMT and records its SHA-256 fingerprint.
+
 `parameters["dynamics"]` stores these settings and one record per
 representative with its two seeds, minimization force RMS, convergence flag
-and final potential energy. A finite minimization that reaches the
-iteration cap still supplies the starting structure for dynamics.
+and potential energy after the interval. A constrained record includes
+`minimization_report` with the objective gradient, the raw and projected
+constraint errors and the optimizer stop reason. If the engine reports no
+gradient, the force field in the record carries a null measurement and the
+convergence flag is false. A finite minimization that reaches the iteration
+cap still supplies the starting structure for dynamics.
 
 Set `interpolation_scope="chain"` or `"component"` to use anchors from the
 same MolSysMT group as each destination atom. A group without anchors stays
@@ -1401,7 +1611,12 @@ Both clustering methods measure RMSD on the modeled nodes in their common
 Cartesian axes. The default `"leader"` visits proposals in seeded random
 order. `"average"` uses average linkage, selects the proposal with the lowest
 sum of distances to other members of its cluster, and keeps the largest
-clusters up to `max_parents`. Average linkage uses pairwise distances, so its
+clusters up to `max_parents`. Set `representative="prody"` with
+`clustering="average"` to follow ProDy's representative rule. Each cluster
+selects the proposal with the highest summed exponential similarity, using
+its pairwise RMSD standard deviation as the scale. Two-member clusters,
+ties and clusters with zero spread select the first proposal. Result archives
+record the selected rule. Average linkage uses pairwise distances, so its
 memory grows quadratically with the number of proposals in a generation.
 Use `ensemble.generations` and `ensemble.parents` to trace a structure's
 lineage. `ensemble.node_atom_indices` gives the modeled atoms in source order.

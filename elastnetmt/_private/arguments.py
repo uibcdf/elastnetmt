@@ -128,6 +128,14 @@ def digest_clustering(clustering):
     return clustering
 
 
+def digest_representative(representative):
+    if representative is not None and (
+        not isinstance(representative, str) or representative not in ("medoid", "prody")
+    ):
+        invalid("representative", "None, medoid or prody")
+    return representative
+
+
 def digest_weights(weights, *, argument="weights"):
     if weights is None:
         return None
@@ -217,14 +225,42 @@ def mechanical_quantity(value, name, unit, *, allow_zero=False):
     return float(magnitude)
 
 
+def nodal_molar_masses(value, n_nodes):
+    """Convert positive explicit particle or molar masses to g/mol."""
+    try:
+        quantity = puw.ensure_quantity(value)
+        if puw.are_compatible(quantity, puw.unit("g/mol")):
+            masses = puw.get_value(quantity, to_unit="g/mol")
+        elif puw.are_compatible(quantity, puw.unit("g")):
+            masses = puw.get_value(quantity, to_unit="g") * 6.02214076e23
+        else:
+            invalid(
+                "masses", "explicit particle or molar masses per ordered model node"
+            )
+    except (QuantityArgumentError, TypeError, ValueError):
+        invalid("masses", "explicit particle or molar masses per ordered model node")
+    masses = np.asarray(masses)
+    if (
+        masses.shape != (n_nodes,)
+        or masses.dtype.kind not in "iuf"
+        or not np.isfinite(masses).all()
+        or np.any(masses <= 0)
+    ):
+        invalid("masses", "one positive finite mass per ordered model node")
+    return masses.astype(float, copy=False)
+
+
 def digest_initialization(value):
     if not isinstance(value, str) or value not in (
         "lindelint",
         "residue",
         "previous",
         "rigid_blocks",
+        "proposal",
     ):
-        invalid("initialization", "lindelint, residue, previous or rigid_blocks")
+        invalid(
+            "initialization", "lindelint, residue, previous, rigid_blocks or proposal"
+        )
     return value
 
 
@@ -400,6 +436,19 @@ ARGUMENT_DIGESTERS = {
     "sources": lambda value: node_axis(value, "sources"),
     "receivers": lambda value: node_axis(value, "receivers"),
     "forces": lambda value: value,
+    "include_vectors": lambda value: boolean(value, "include_vectors"),
+    "batch_size": lambda value: integer(value, "batch_size", 1),
+    "rank_tolerance": eigen_tolerance,
+    "relative_tolerance": lambda value: value,
+    "target_pair_variance": lambda value: value,
+    "regularization": lambda value: value,
+    "target_system": lambda value: value,
+    "alignment_nodes": lambda value: node_axis(value, "alignment_nodes"),
+    "n_domains": lambda value: value,
+    "max_domains": lambda value: integer(value, "max_domains", 1),
+    "n_components": lambda value: integer(value, "n_components", 1),
+    "mode_windows": lambda value: value,
+    "structure_indices": lambda value: value,
     "amplitudes": lambda value: length_array(value, "amplitudes"),
     "displacement": lambda value: value,
     "target_displacement": lambda value: length_array(value, "target_displacement"),
@@ -418,6 +467,7 @@ ARGUMENT_DIGESTERS = {
     "tolerance": lambda value: length(value, "tolerance"),
     "cluster_radius": lambda value: length(value, "cluster_radius"),
     "clustering": digest_clustering,
+    "representative": digest_representative,
     "eigen_tolerance": eigen_tolerance,
     "solver": digest_solver,
     "max_iterations": lambda value: integer(value, "max_iterations", 1),
@@ -439,7 +489,11 @@ ARGUMENT_DIGESTERS = {
     "blocks": lambda value: value,
     "environment": molecular_system,
     "environment_selection": lambda value: node_axis(value, "environment_selection"),
+    "environment_motion": lambda value: text(value, "environment_motion"),
     "masses": lambda value: value,
+    "dihedral_quartets": lambda value: value,
+    "torsional_spectrum": lambda value: value,
+    "mode_amplitudes": lambda value: value,
     "retain_environment": lambda value: boolean(value, "retain_environment"),
     "hydrophobicity": lambda value: value,
     "sparse": lambda value: boolean(value, "sparse"),
@@ -450,6 +504,13 @@ ARGUMENT_DIGESTERS = {
     "member_responses": lambda value: value,
     "atom_map": lambda value: value,
     "source_atoms": lambda value: node_axis(value, "source_atoms"),
+    "contact_coefficients": lambda value: value,
+    "contact_pairs": lambda value: value,
+    "contact_areas": lambda value: value,
+    "atom_classes": lambda value: value,
+    "interaction_matrix": lambda value: value,
+    "surface_method": lambda value: text(value, "surface_method"),
+    "encom_parameters": lambda value: value,
     "measure": lambda value: text(value, "measure"),
     "top_k": lambda value: integer(value, "top_k", 1),
     "network_kind": digest_network_kind,
@@ -492,6 +553,7 @@ ARGUMENT_DIGESTERS = {
     "minimization_iterations": lambda value: integer(
         value, "minimization_iterations", 1
     ),
+    "max_restarts": lambda value: integer(value, "max_restarts"),
     "restraint_strength": lambda value: (
         mechanical_quantity(
             value, "restraint_strength", "kJ/mol/nm**2", allow_zero=True
@@ -503,6 +565,7 @@ ARGUMENT_DIGESTERS = {
         value, "force_tolerance", "kJ/mol/nm"
     ),
     "forcefield": lambda value: None if value is None else text(value, "forcefield"),
+    "constraints": lambda value: None if value is None else text(value, "constraints"),
     "openmm_system": lambda value: value,
     "refined_path": lambda value: value,
     "window_structure_indices": lambda value: value,

@@ -1,6 +1,5 @@
 """Physical refinement of mapped elastic-network samples."""
 
-import hashlib
 from dataclasses import dataclass
 
 import molsysmt as msm
@@ -13,6 +12,8 @@ from ._ackredit import record
 from ._private.archive import compose_atom_maps
 from ._private.arguments import invalid
 from ._private.interpolation import interpolation_references, prepare_projection
+from ._private.mechanics import mechanical_fingerprint as _mechanical_fingerprint
+from ._private.mechanics import minimization_report_record
 from ._private.rigid_sampling import output_blocks
 from ._pyunitwizard import puw
 from .dynamics import ConformationalPath, _trajectory
@@ -28,11 +29,13 @@ from .sampling import (
     _target_atom_axes,
     _write_mapped_path,
 )
+from .torsion import TorsionalSamples
 
 _SCHEMA = "elastnetmt.refined_mode_path@1"
 _CARTESIAN_SCHEMA = "elastnetmt.refined_cartesian_path@1"
 _INDEPENDENT_SCHEMA = "elastnetmt.refined_mode_samples@1"
 _FORCE_SCHEMA = "elastnetmt.refined_force_response_samples@1"
+_TORSION_SCHEMA = "elastnetmt.refined_torsional_samples@1"
 _AXES = ("atom_map", "parent_structure_indices", "converged")
 _CARTESIAN_UNITS = {
     "target_rms_error": "nm",
@@ -46,6 +49,7 @@ _SCHEMAS = {
     _CARTESIAN_SCHEMA: (_CARTESIAN_UNITS, ConformationalPath),
     _INDEPENDENT_SCHEMA: (_UNITS, ModeSamples),
     _FORCE_SCHEMA: (_CARTESIAN_UNITS, ForceResponseSamples),
+    _TORSION_SCHEMA: (_CARTESIAN_UNITS, TorsionalSamples),
 }
 
 
@@ -56,16 +60,20 @@ class RefinedModePath:
     ``atom_map`` maps the sampled atom axis to the prepared atom axis and uses
     -1 for absent atoms. ``parent_structure_indices`` records the initialization
     order. It uses -1 at the common starting structure and at every structure
-    in an independent run. Every finite result is retained, with
-    ``converged`` indicating whether its force RMS reached the
-    stated tolerance. Length diagnostics use the reference Cartesian axes.
+    in an independent run. Every finite result is retained. ``force_rms``
+    is the RMS of the physical force components on the mobile atoms. For
+    constrained minimization, ``converged`` uses the MolSysMT report with
+    the constraint penalties and distance errors, which is stored per
+    structure in ``parameters["minimization_reports"]``. A missing engine
+    convergence measurement leaves ``converged`` false. Length diagnostics
+    use the reference Cartesian axes.
     ``realized_coefficients`` and ``off_subspace_rms`` are available for
     fixed-basis mode samples and traversals. Cartesian targets have ``None``
     for these fields.
     """
 
     molecular_system: object
-    targets: ModeSamples | ConformationalPath | ForceResponseSamples
+    targets: ModeSamples | ConformationalPath | ForceResponseSamples | TorsionalSamples
     atom_map: np.ndarray
     parent_structure_indices: np.ndarray
     converged: np.ndarray
@@ -137,6 +145,8 @@ class RefinedModePath:
 
 
 def _refinement_schema(targets):
+    if isinstance(targets, TorsionalSamples):
+        return _TORSION_SCHEMA
     if isinstance(targets, ForceResponseSamples):
         return _FORCE_SCHEMA
     if isinstance(targets, ConformationalPath):
@@ -167,6 +177,8 @@ def _ordered_refinement_targets(refined_path):
 
 
 def _restraint_targets(samples):
+    if isinstance(samples, TorsionalSamples):
+        return _coordinates_nm(samples.molecular_system)[:, samples.atom_indices]
     if isinstance(samples, ForceResponseSamples):
         return samples._target_coordinates_nm()
     return _path_target_coordinates(samples)
@@ -214,6 +226,10 @@ def _check_result(molecular_system, samples, arrays, parameters):
     ):
         invalid("path", "finite refined coordinates on the saved structure axis")
     mapping = _mapped_atoms(samples, arrays["atom_map"], xyz.shape[1])
+    if parameters.get("initialization") == "proposal":
+        _proposal_atom_order(mapping, xyz.shape[1])
+    elif isinstance(samples, TorsionalSamples):
+        invalid("path", "initialization from the finite torsional proposals")
     if isinstance(samples, ForceResponseSamples):
         rigid = samples.parameters.get("reconstruction") == "rigid_blocks"
         if (parameters.get("initialization") == "rigid_blocks") != rigid:
@@ -241,6 +257,37 @@ def _check_result(molecular_system, samples, arrays, parameters):
         invalid(
             "path", "the reference, branch order and chemical state of the refinement"
         )
+    constraint_count = parameters.get("constraint_count", 0)
+    reports = parameters.get("minimization_reports")
+    if (
+        type(constraint_count) is not int
+        or constraint_count < 0
+        or bool(constraint_count) != (reports is not None)
+    ):
+        invalid("path", "a constraint count consistent with the minimization reports")
+    if reports is not None:
+        if (
+            not isinstance(reports, list)
+            or len(reports) != count
+            or any(
+                not isinstance(report, dict)
+                or report.get("schema") != "molsysmt.energy_minimization@1"
+                or "converged" not in report
+                or (
+                    report["converged"] is not None
+                    and type(report["converged"]) is not bool
+                )
+                for report in reports
+            )
+            or not np.array_equal(
+                arrays["converged"], [report["converged"] is True for report in reports]
+            )
+        ):
+            invalid(
+                "path",
+                "ordered constrained minimization reports matching the convergence flags",
+            )
+    _check_minimization_restarts(parameters, reports, count)
     modal = isinstance(samples, ModeSamples)
     for name in _UNITS if modal else _CARTESIAN_UNITS:
         values = arrays[name]
@@ -272,6 +319,10 @@ def _check_result(molecular_system, samples, arrays, parameters):
 
 
 def _reference_index(samples, *, independent):
+    if isinstance(samples, TorsionalSamples):
+        if not independent:
+            invalid("independent", "True for torsional proposals")
+        return None
     if isinstance(samples, ForceResponseSamples):
         if not independent:
             invalid("independent", "True for proposals from sample_force_response")
@@ -333,7 +384,7 @@ def _prepared_template(samples, source, atom_map, reference_index):
             samples.molecular_system,
             structure_indices=0 if reference_index is None else reference_index,
         )
-        if reference_index is None:
+        if reference_index is None and not isinstance(samples, TorsionalSamples):
             msm.set(
                 source,
                 coordinates=puw.quantity(samples.reference_coordinates_nm[None], "nm"),
@@ -371,6 +422,15 @@ def _mapped_atoms(samples, atom_map, count):
     if np.any(nodes < 0) or len(np.unique(covered)) != len(covered):
         invalid("atom_map", "a one-to-one mapping that covers every modeled node")
     return indices.astype(int, copy=False)
+
+
+def _proposal_atom_order(mapping, n_atoms):
+    order = np.argsort(mapping)
+    if not np.array_equal(mapping[order], np.arange(n_atoms)):
+        invalid(
+            "atom_map", "a complete atom correspondence for proposal initialization"
+        )
+    return order
 
 
 def _attach_restraint(context, template, nodes, strength, *, preserve_state=True):
@@ -413,25 +473,84 @@ def _set_restraint_centers(context, restraint, centers):
     set_pinned_atom_centers(context, index, nodes, puw.quantity(centers, "nm"))
 
 
-def _mechanical_fingerprint(system):
-    from openmm import XmlSerializer
+def _restartable_minimization(report):
+    return (
+        report.get("converged") is False
+        and report.get("stop_reason") == "engine_returned"
+        and report["iterations"] > 0
+    )
 
-    return hashlib.sha256(XmlSerializer.serialize(system).encode("utf-8")).hexdigest()
+
+def _check_minimization_restarts(parameters, final_reports, count):
+    limit = parameters.get("max_restarts", 0)
+    histories = parameters.get("preceding_minimization_reports")
+    if type(limit) is not int or limit < 0 or bool(limit) != (histories is not None):
+        invalid("path", "restart reports consistent with the minimization policy")
+    if histories is None:
+        return
+    budget = parameters.get("max_iterations")
+    if (
+        final_reports is None
+        or not isinstance(histories, list)
+        or len(histories) != count
+        or type(budget) is not int
+        or budget < 1
+    ):
+        invalid("path", "a constrained restart schedule with one history per structure")
+    for history, final in zip(histories, final_reports, strict=True):
+        if not isinstance(history, list) or len(history) > limit:
+            invalid("path", "a restart history within the declared count")
+        remaining = budget
+        for index, report in enumerate([*history, final]):
+            iterations = report.get("iterations") if isinstance(report, dict) else None
+            if (
+                type(iterations) is not int
+                or remaining < 1
+                or not 0 <= iterations <= remaining
+                or report.get("schema") != "molsysmt.energy_minimization@1"
+                or report.get("max_iterations") != remaining
+            ):
+                invalid(
+                    "path", "minimization attempts within one shared iteration budget"
+                )
+            if index < len(history) and not _restartable_minimization(report):
+                invalid("path", "restarts following an inconclusive optimizer return")
+            remaining -= iterations
 
 
 def _minimize(
-    context, restraint, positions, centers, tolerance, max_iterations, mobile
+    context,
+    restraint,
+    positions,
+    centers,
+    tolerance,
+    max_iterations,
+    mobile,
+    constraint_reports=None,
+    max_restarts=0,
 ):
     msm.set(context, coordinates=puw.quantity(positions[None], "nm"))
     if restraint is not None:
         _set_restraint_centers(context, restraint, centers)
     mechanics = msm.molecular_mechanics
-    mechanics.potential_energy_minimization(
-        context,
-        in_place=True,
-        force_tolerance=puw.quantity(tolerance, "kJ/mol/nm"),
-        max_iterations=max_iterations,
-    )
+    report_options = {"return_report": True} if constraint_reports is not None else {}
+    threshold = puw.quantity(tolerance, "kJ/mol/nm")
+    remaining = max_iterations
+    for _ in range(max_restarts + 1):
+        result = mechanics.potential_energy_minimization(
+            context,
+            in_place=True,
+            force_tolerance=threshold,
+            max_iterations=remaining,
+            **report_options,
+        )
+        if constraint_reports is None:
+            break
+        report = minimization_report_record(result["report"])
+        constraint_reports.append(report)
+        remaining -= report["iterations"]
+        if remaining <= 0 or not _restartable_minimization(report):
+            break
     xyz = _coordinates_nm(context)[0]
     forces = puw.get_value(
         mechanics.get_forces(context, selection=mobile), to_unit="kJ/mol/nm"
@@ -466,10 +585,12 @@ def refine_mode_path(
     interpolation_engine="vectorized",
     forcefield=None,
     implicit_solvent=None,
+    constraints=None,
     openmm_system=None,
     refinement_platform="CPU",
     force_tolerance="10 kJ/mol/nm",
     max_iterations=2000,
+    max_restarts=0,
     skip_digestion=False,
 ):
     """Minimize an isolated mode path or a set of independent proposals.
@@ -498,6 +619,12 @@ def refine_mode_path(
     prepared blocks before minimization. Their mapped nodes must match the
     original reference geometry.
 
+    Use ``initialization="proposal"`` with ``independent=True`` to minimize
+    each complete structure from a torsional or Cartesian sampling result.
+    The stored structure supplies the starting coordinates. For torsional
+    samples its modeled atoms also supply the restraint centers. If a prepared
+    system is given, the atom map must cover both systems completely.
+
     By default the sampled system supplies the prepared atom axis. To pass
     an explicitly prepared system, give a one-structure MolSysMT input in the
     same Cartesian axes and a source-to-prepared atom map on the sample's
@@ -511,12 +638,21 @@ def refine_mode_path(
     and modal coefficients for fixed-basis samples and traversals.
     Bidirectional adaptive paths require a converged join before refinement.
 
-    MolSysMT builds the mechanics with AMBER14 by default. To use a model
-    parameterized separately, supply ``prepared_system`` and an
-    ``openmm_system`` with one particle per prepared atom in the same order,
-    no periodic interactions and no distance constraints. The caller
-    specifies this exact correspondence by supplying the two aligned inputs.
-    The supplied model is copied and its XML fingerprint is recorded.
+    MolSysMT builds isolated mechanics with AMBER14 and unconstrained bonds
+    by default. Pass ``constraints="hbonds"`` to constrain bonds to hydrogen.
+    To use a model parameterized separately, supply ``prepared_system`` and
+    an ``openmm_system`` with one particle per prepared atom in the same
+    order and with nonperiodic interactions. Its own settings, including
+    distance constraints, are authoritative. The supplied model is copied
+    and its XML fingerprint is recorded.
+
+    For constrained refinement, ``max_restarts`` limits the number of
+    continuations after an inconclusive engine return that used at least
+    one iteration. MolSysMT starts each continuation from the current
+    structure with the same tolerance and restraint centers. Every call for
+    a structure shares its ``max_iterations`` budget. The default is one
+    minimization per structure. When enabled, preceding attempts are saved
+    in ``parameters["preceding_minimization_reports"]`` on the structure axis.
 
     Minimization uses the RMS of the Cartesian force components on mobile
     particles and a per-structure iteration cap. A finite result above the
@@ -537,7 +673,14 @@ def refine_mode_path(
     if initialization == "rigid_blocks" and not rigid:
         invalid("samples", "RTB force-response targets for rigid_blocks initialization")
     if independent and initialization == "previous":
-        invalid("initialization", "lindelint or residue for independent refinement")
+        invalid(
+            "initialization",
+            "lindelint, residue or proposal for independent refinement",
+        )
+    if initialization == "proposal" and not independent:
+        invalid("initialization", "independent refinement for each stored proposal")
+    if isinstance(samples, TorsionalSamples) and initialization != "proposal":
+        invalid("initialization", "proposal for finite torsional samples")
     reference_index = _reference_index(samples, independent=independent)
     modal = isinstance(samples, ModeSamples)
     centers = _restraint_targets(samples)
@@ -565,8 +708,19 @@ def refine_mode_path(
     )
     scope = "residue" if initialization == "residue" else interpolation_scope
     rigid_starts = None
+    proposal_starts = None
     if rigid:
         rigid_starts = _rigid_initialization(samples, template, nodes, initial)
+    elif initialization == "proposal":
+        order = _proposal_atom_order(mapping, len(initial))
+        proposal_starts = _coordinates_nm(samples.molecular_system)[:, order]
+        if (
+            proposal_starts.shape != (len(centers), *initial.shape)
+            or not np.isfinite(proposal_starts).all()
+        ):
+            invalid(
+                "samples", "finite complete proposal coordinates for each structure"
+            )
     elif initialization != "previous":
         state = (
             chemical_state
@@ -584,12 +738,13 @@ def refine_mode_path(
     mechanical_digest = None
     if openmm_system is None:
         forcefield = "AMBER14" if forcefield is None else forcefield
+        constraints = "none" if constraints is None else constraints
         context = msm.convert(
             template,
             to_form="openmm.Context",
             forcefield=forcefield,
             implicit_solvent=implicit_solvent,
-            constraints="none",
+            constraints=constraints,
             non_bonded_method="no cutoff",
             platform=refinement_platform,
         )
@@ -598,19 +753,22 @@ def refine_mode_path(
             invalid(
                 "openmm_system", "an OpenMM System with a prepared_system and atom_map"
             )
-        if forcefield is not None or implicit_solvent is not None:
+        if (
+            forcefield is not None
+            or implicit_solvent is not None
+            or constraints is not None
+        ):
             invalid(
                 "openmm_system",
-                "a complete mechanical model supplied without forcefield settings",
+                "a complete mechanical model supplied without forcefield or constraint settings",
             )
         if (
             openmm_system.getNumParticles() != len(initial)
-            or openmm_system.getNumConstraints()
             or openmm_system.usesPeriodicBoundaryConditions()
         ):
             invalid(
                 "openmm_system",
-                "one particle per prepared atom and isolated, unconstrained mechanics",
+                "one particle per prepared atom and isolated mechanics",
             )
         mechanical_digest = _mechanical_fingerprint(openmm_system)
         context = msm.convert(
@@ -620,11 +778,14 @@ def refine_mode_path(
             platform=refinement_platform,
         )
     system = context.getSystem()
-    if system.getNumParticles() != len(initial) or system.getNumConstraints():
+    if system.getNumParticles() != len(initial):
         invalid(
             "prepared_system",
-            "one OpenMM particle per atom and unconstrained bond lengths",
+            "one OpenMM particle per atom",
         )
+    constraint_count = system.getNumConstraints()
+    if max_restarts and not constraint_count:
+        invalid("max_restarts", "a mechanical model with distance constraints")
     from openmm.unit import dalton
 
     mobile = [
@@ -641,17 +802,27 @@ def refine_mode_path(
     structures = np.empty((len(centers), *initial.shape), dtype=float)
     energies = np.empty((len(centers), 3), dtype=float)
     parents = np.full(len(centers), -1, dtype=int)
-    if reference_index is None:
-        branches = (range(len(centers)),)
-    else:
-        structures[reference_index], energies[reference_index] = _minimize(
+    attempts = [[] for _ in centers] if constraint_count else None
+
+    def minimize_structure(index, start):
+        structures[index], energies[index] = _minimize(
             context,
             restraint,
-            initial,
-            centers[reference_index],
+            start,
+            centers[index],
             force_tolerance,
             max_iterations,
             mobile,
+            attempts[index] if attempts is not None else None,
+            max_restarts,
+        )
+
+    if reference_index is None:
+        branches = (range(len(centers)),)
+    else:
+        minimize_structure(
+            reference_index,
+            initial if proposal_starts is None else proposal_starts[reference_index],
         )
         branches = (
             range(reference_index - 1, -1, -1),
@@ -664,6 +835,8 @@ def refine_mode_path(
             start = initial if independent else structures[parent]
             if rigid_starts is not None:
                 start = rigid_starts[index]
+            elif proposal_starts is not None:
+                start = proposal_starts[index]
             elif projection is not None:
                 projected, engine = projection.apply(
                     start[initialization_nodes],
@@ -675,15 +848,7 @@ def refine_mode_path(
                 executed_engine = engine or executed_engine
             if independent and (reference_index is not None or index > 0):
                 context.reinitialize(preserveState=False)
-            structures[index], energies[index] = _minimize(
-                context,
-                restraint,
-                start,
-                centers[index],
-                force_tolerance,
-                max_iterations,
-                mobile,
-            )
+            minimize_structure(index, start)
             if not independent:
                 parents[index] = parent
             parent = index
@@ -712,6 +877,12 @@ def refine_mode_path(
             np.linalg.norm(moved - fitted.T @ basis, axis=1) / scale, "nm"
         )
     energy, restraint_energy, force_rms = energies.T
+    reports = None if attempts is None else [history[-1] for history in attempts]
+    converged = (
+        force_rms <= force_tolerance
+        if reports is None
+        else np.array([report["converged"] is True for report in reports])
+    )
     methods = [
         "lbfgs",
         f"molsysmt:{msm.__version__}",
@@ -738,7 +909,7 @@ def refine_mode_path(
         targets=samples,
         atom_map=mapping,
         parent_structure_indices=parents,
-        converged=force_rms <= force_tolerance,
+        converged=converged,
         target_rms_error=puw.quantity(error, "nm"),
         realized_coefficients=realized,
         off_subspace_rms=off_subspace,
@@ -761,6 +932,19 @@ def refine_mode_path(
             "interpolation_engine": executed_engine,
             "forcefield": forcefield,
             "implicit_solvent": implicit_solvent,
+            "constraints": constraints,
+            "constraint_count": constraint_count,
+            **({"minimization_reports": reports} if reports is not None else {}),
+            **(
+                {
+                    "max_restarts": max_restarts,
+                    "preceding_minimization_reports": [
+                        history[:-1] for history in attempts
+                    ],
+                }
+                if max_restarts
+                else {}
+            ),
             "non_bonded_method": "no cutoff" if mechanical_digest is None else None,
             "openmm_system_sha256": mechanical_digest,
             "reference_structure_index": reference_index,

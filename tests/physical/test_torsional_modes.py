@@ -1,0 +1,173 @@
+from importlib.resources import files
+
+import molsysmt as msm
+import numpy as np
+import pytest
+
+import elastnetmt as enm
+
+
+def test_torsional_projection_and_sampling_preserve_geometry_on_181l(tmp_path):
+    path = str(files("molsysmt").joinpath("data/pdb/181l.pdb"))
+    model = enm.AnisotropicNetworkModel(path, pbc=False)
+    system = model.molecular_system
+    phi = msm.chemical_states.get_dihedral_quartets(system, phi=True)
+    quartets = np.asarray(phi)[[7, 10, 17]]
+    modes = enm.torsional_modes(model, quartets)
+    jacobian = modes.jacobian_nm_per_rad
+    hessian = model.get_force_constant_matrix()
+    np.testing.assert_allclose(
+        modes.projected_hessian, jacobian.T @ hessian @ jacobian, atol=1e-12
+    )
+    cartesian = modes.cartesian_modes
+    np.testing.assert_allclose(cartesian.T @ cartesian, np.eye(3), atol=1e-12)
+    np.testing.assert_allclose(
+        jacobian @ modes.angular_modes_rad_per_nm, cartesian, atol=1e-12
+    )
+
+    amplitudes = np.array(
+        [[0, 0, 0], [1e-4, -2e-4, 3e-4], [-1e-4, 2e-4, -3e-4], [0.05, -0.02, 0.03]]
+    )
+    puw = enm.pyunitwizard
+    samples = enm.sample_torsional_modes(model, modes, puw.quantity(amplitudes, "nm"))
+    assert msm.get(samples.molecular_system, n_structures=True) == 4
+    assert samples.nodal_rms_nm[0] < 1e-12
+    assert np.max(samples.tangent_rms_error_nm[1:3]) < 1e-8
+    np.testing.assert_allclose(
+        samples.realized_angles_rad, samples.requested_angles_rad, atol=1e-10
+    )
+    positions = puw.get_value(
+        msm.get(samples.molecular_system, coordinates=True), to_unit="nm"
+    )
+    reference = positions[0, model.atom_indices]
+    displacements = (positions[1:3, model.atom_indices] - reference).reshape(2, -1)
+    energy_second_difference = 0.5 * np.einsum(
+        "si,ij,sj->", displacements, hessian, displacements
+    )
+    angle_step = modes.angular_modes_rad_per_nm @ amplitudes[1]
+    np.testing.assert_allclose(
+        energy_second_difference,
+        angle_step @ modes.projected_hessian @ angle_step,
+        rtol=3e-6,
+    )
+    bonds = np.asarray(msm.get(system, element="atom", inner_bonded_atom_pairs=True))
+    i, j = bonds.T
+    lengths = np.linalg.norm(positions[:, i] - positions[:, j], axis=-1)
+    np.testing.assert_allclose(
+        lengths, np.broadcast_to(lengths[0], lengths.shape), atol=1e-12
+    )
+    triplets = np.vstack((quartets[:, :3], quartets[:, 1:]))
+    bond_angles = puw.get_value(
+        msm.structure.get_angles(
+            samples.molecular_system, triplets=triplets, pbc=False
+        ),
+        to_unit="radian",
+    )
+    np.testing.assert_allclose(
+        bond_angles, np.broadcast_to(bond_angles[0], bond_angles.shape), atol=1e-12
+    )
+    path = tmp_path / "torsional-samples.npz"
+    samples.save(path)
+    reopened = enm.TorsionalSamples.load(path)
+    np.testing.assert_array_equal(reopened.dihedral_quartets, quartets)
+    np.testing.assert_array_equal(reopened.mode_amplitudes_nm, amplitudes)
+    assert msm.get(reopened.molecular_system, n_structures=True) == 4
+    assert reopened.attribution == samples.attribution
+
+    prolines = set(
+        msm.select(system, selection='group_name=="PRO" and atom_name=="CA"')
+    )
+    ring = next(quartet for quartet in phi if quartet[2] in prolines)
+    with pytest.raises(enm.ArgumentError, match="acyclic rotation bonds"):
+        enm.torsional_modes(model, ring)
+
+
+def test_torsional_axes_respect_disulfide_loops_and_chain_boundaries():
+    data = files("molsysmt").joinpath("data/pdb")
+    model = enm.AnisotropicNetworkModel(str(data.joinpath("5xjh.pdb")), pbc=False)
+    system = model.molecular_system
+    phi = {q[2]: q for q in msm.chemical_states.get_dihedral_quartets(system, phi=True)}
+    outside = msm.select(system, selection='group_id == 200 and atom_name == "CA"')[0]
+    inside = msm.select(system, selection='group_id == 280 and atom_name == "CA"')[0]
+    assert len(enm.torsional_modes(model, phi[outside]).eigenvalues) == 1
+    with pytest.raises(enm.ArgumentError, match="acyclic rotation bonds"):
+        enm.torsional_modes(model, phi[inside])
+
+    model = enm.AnisotropicNetworkModel(str(data.joinpath("1k4c.pdb")), pbc=False)
+    system = model.molecular_system
+    chain_a_carbon = msm.select(
+        system,
+        selection='chain_id == "A" and group_type == "amino acid" and atom_name == "C"',
+    )[-1]
+    chain_b_group = msm.select(
+        system,
+        element="group",
+        selection='chain_id == "B" and group_type == "amino acid"',
+    )[0]
+    chain_b_atoms = [
+        msm.select(
+            system,
+            selection=f'group_index == {chain_b_group} and atom_name == "{name}"',
+        )[0]
+        for name in ("N", "CA", "C")
+    ]
+    with pytest.raises(enm.ArgumentError, match="covalently bonded quartets"):
+        enm.torsional_modes(model, [chain_a_carbon, *chain_b_atoms])
+
+
+def test_torsional_mass_metric_and_physical_frequencies_on_181l():
+    from scipy.linalg import eigh
+
+    puw = enm.pyunitwizard
+    path = str(files("molsysmt").joinpath("data/pdb/181l.pdb"))
+    model = enm.AnisotropicNetworkModel(path, pbc=False)
+    system = model.molecular_system
+    quartets = np.asarray(msm.chemical_states.get_dihedral_quartets(system, phi=True))[
+        [7, 10, 17]
+    ]
+    masses = np.linspace(91.0, 144.0, model.n_nodes)
+    weights = masses / masses.mean()
+    spectrum = enm.torsional_modes(
+        model, quartets, masses=puw.quantity(masses, "g/mol")
+    )
+    cartesian = spectrum.cartesian_modes
+    np.testing.assert_allclose(
+        cartesian.T @ (np.repeat(weights, 3)[:, None] * cartesian),
+        np.eye(3),
+        atol=1e-12,
+    )
+    j = spectrum.jacobian_nm_per_rad
+    xyz = model._coordinates()
+    center = np.average(xyz, axis=0, weights=weights)
+    momentum = cartesian.T.reshape(3, len(xyz), 3) * weights[None, :, None]
+    np.testing.assert_allclose(momentum.sum(axis=1), 0.0, atol=1e-12)
+    np.testing.assert_allclose(
+        np.cross(xyz - center, momentum).sum(axis=1), 0.0, atol=1e-12
+    )
+    metric = j.T @ (np.repeat(weights, 3)[:, None] * j)
+    operator = j.T @ model.get_force_constant_matrix() @ j
+    values = eigh(operator, metric, eigvals_only=True)
+    np.testing.assert_allclose(spectrum.torsional_metric, metric, atol=1e-12)
+    np.testing.assert_allclose(spectrum.eigenvalues, values, atol=1e-12)
+
+    heavy = enm.torsional_modes(
+        model, quartets, masses=puw.quantity(4 * masses, "g/mol")
+    )
+    stiffness = "2 kJ/mol/nm**2"
+    frequencies = puw.get_value(spectrum.frequencies(stiffness), to_unit="Hz")
+    np.testing.assert_allclose(
+        frequencies, np.sqrt(values * 2e24 / masses.mean()) / (2 * np.pi), rtol=1e-12
+    )
+    np.testing.assert_allclose(
+        puw.get_value(heavy.frequencies(stiffness), to_unit="Hz"),
+        frequencies / 2,
+        rtol=1e-12,
+    )
+    samples = enm.sample_torsional_modes(
+        model, spectrum, puw.quantity([[1e-4, -2e-4, 3e-4]], "nm")
+    )
+    assert samples.tangent_rms_error_nm[0] < 1e-8
+    assert samples.parameters["metric"] == "relative nodal masses"
+    assert (
+        samples.parameters["alignment_metric"] == "Cartesian Euclidean on modeled atoms"
+    )

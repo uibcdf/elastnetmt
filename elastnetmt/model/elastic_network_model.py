@@ -10,9 +10,12 @@ from elastnetmt._private.arguments import invalid
 from elastnetmt._private.contacts import get_contacts
 from elastnetmt._private.smonitor import emit_catalog
 from elastnetmt.springs import (
+    EDENMSpring,
     InversePowerSpring,
     SecondaryStructureSpring,
     SequenceSpring,
+    TypedRadiusSpring,
+    _RadiusWeights,
     _TopologySpringWeights,
     edge_weights,
 )
@@ -98,7 +101,8 @@ class ElasticNetworkModel:
         spring
             Constant, spring law, or callable for dimensionless weights.
             The default is 1.0. Built-in laws include InversePowerSpring,
-            SequenceSpring and SecondaryStructureSpring. A callable receives
+            SequenceSpring, SecondaryStructureSpring, EDENMSpring,
+            TypedRadiusSpring and MultiscaleSpring. A callable receives
             lengths and source atom pairs and returns one weight per edge.
 
         Raises
@@ -202,6 +206,10 @@ class ElasticNetworkModel:
             spring = spring._prepare(self.molecular_system)
         elif isinstance(spring, SecondaryStructureSpring):
             spring = spring._prepare(self.molecular_system, prepared.atom_indices)
+        elif isinstance(spring, (EDENMSpring, TypedRadiusSpring)):
+            spring = spring._prepare(self.molecular_system)
+        if isinstance(spring, _RadiusWeights):
+            spring.validate_cutoff(prepared.cutoff, prepared.atom_indices)
         if isinstance(spring, _TopologySpringWeights):
             prepared.spring_context = spring
         weights = edge_weights(

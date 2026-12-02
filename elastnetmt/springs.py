@@ -45,7 +45,7 @@ def scalar(value, name):
 
 def edge_weights(spring, distances, atom_pairs, molecular_system):
     """Evaluate a spring law on prepared contact lengths and source atom pairs."""
-    if isinstance(spring, InversePowerSpring):
+    if isinstance(spring, (InversePowerSpring, MultiscaleSpring)):
         weights = spring.weights(distances)
     elif isinstance(spring, SequenceSpring):
         weights = spring.weights(molecular_system, atom_pairs)
@@ -69,6 +69,56 @@ def edge_weights(spring, distances, atom_pairs, molecular_system):
     ):
         invalid("spring", "one finite nonnegative weight per edge")
     return weights
+
+
+@dataclass(frozen=True)
+class MultiscaleSpring:
+    """Nonnegative sum of exponential or Lorentz distance kernels."""
+
+    length_scales: tuple
+    scales: tuple
+    exponent: float = 2.0
+    kernel: str = "exponential"
+
+    def parameters(self):
+        lengths = [
+            float(puw.get_value(length(value, "length_scales"), to_unit="nm"))
+            for value in self.length_scales
+        ]
+        weights = [scalar(value, "scales") for value in self.scales]
+        exponent = scalar(self.exponent, "exponent")
+        if (
+            not lengths
+            or len(lengths) != len(weights)
+            or min(lengths) <= 0
+            or min(weights) < 0
+            or max(weights) <= 0
+            or exponent <= 0
+            or self.kernel not in ("exponential", "lorentz")
+        ):
+            invalid(
+                "spring",
+                "positive length scales and exponent, nonnegative kernel weights and a supported kernel",
+            )
+        return {
+            "kind": "multiscale",
+            "length_scales": {"value": lengths, "unit": "nm"},
+            "scales": weights,
+            "exponent": exponent,
+            "kernel": self.kernel,
+        }
+
+    def weights(self, distances):
+        parameters = self.parameters()
+        result = np.zeros(len(distances))
+        for radius, weight in zip(
+            parameters["length_scales"]["value"], parameters["scales"], strict=True
+        ):
+            with np.errstate(over="ignore"):
+                power = (distances / radius) ** parameters["exponent"]
+            basis = np.exp(-power) if self.kernel == "exponential" else 1 / (1 + power)
+            result += weight * basis
+        return result
 
 
 def _peptide_group_links(molecular_system, argument):
@@ -155,27 +205,9 @@ class SequenceSpring:
         separation = integer(self.max_separation, "max_separation", 1)
         if base <= 0 or factor <= 0:
             invalid("spring", "positive sequence spring factors")
-        groups, links = _peptide_group_links(molecular_system, "spring")
-        neighbors = {}
-        for a, b in links:
-            neighbors.setdefault(a, set()).add(b)
-            neighbors.setdefault(b, set()).add(a)
-        if not neighbors:
+        groups, local = _peptide_separations(molecular_system, separation)
+        if not local:
             invalid("spring", "at least one assigned inter-residue peptide bond")
-        local = set()
-        for start in neighbors:
-            reached = {start}
-            frontier = {start}
-            for _ in range(separation):
-                frontier = {
-                    next_node
-                    for current in frontier
-                    for next_node in neighbors[current]
-                } - reached
-                if not frontier:
-                    break
-                reached.update(frontier)
-            local.update((start, end) for end in reached if end != start)
         return _SequenceWeights(
             atom_groups=groups,
             parameters={
@@ -185,7 +217,7 @@ class SequenceSpring:
                 "base_scale": base,
             },
             methods=("sequence",),
-            near_groups=local,
+            near_groups=set(local),
             base_scale=base,
             short_range_factor=factor,
         )
@@ -205,6 +237,172 @@ class _SequenceWeights(_TopologySpringWeights):
         )
         weights[near] *= self.short_range_factor
         return weights
+
+
+def _peptide_separations(molecular_system, max_separation):
+    groups, links = _peptide_group_links(molecular_system, "spring")
+    neighbors = {}
+    for first, second in links:
+        neighbors.setdefault(first, set()).add(second)
+        neighbors.setdefault(second, set()).add(first)
+    local = {}
+    for start in neighbors:
+        reached = {start}
+        frontier = {start}
+        for distance in range(1, max_separation + 1):
+            frontier = {
+                node for current in frontier for node in neighbors[current]
+            } - reached
+            if not frontier:
+                break
+            reached.update(frontier)
+            local.update(((start, end), distance) for end in frontier)
+    return groups, local
+
+
+@dataclass(frozen=True)
+class EDENMSpring:
+    """ED-ENM weights on assigned peptide paths and spatial contacts.
+
+    A local separation S uses sequence_scale / S². Other eligible
+    contacts use (reference_distance / distance)**exponent.
+    """
+
+    sequence_scale: float = 60.0
+    max_separation: int = 3
+    reference_distance: object = "6 angstroms"
+    exponent: float = 6.0
+
+    def _prepare(self, molecular_system):
+        from ._private.arguments import integer
+
+        separation = integer(self.max_separation, "max_separation", 1)
+        amplitude = scalar(self.sequence_scale, "sequence_scale")
+        distance = float(
+            puw.get_value(
+                length(self.reference_distance, "reference_distance"), to_unit="nm"
+            )
+        )
+        exponent = scalar(self.exponent, "exponent")
+        if amplitude <= 0 or distance <= 0 or exponent <= 0:
+            invalid(
+                "spring",
+                "positive ED-ENM sequence scale, reference distance and exponent",
+            )
+        groups, local = _peptide_separations(molecular_system, separation)
+        return _EDWeights(
+            atom_groups=groups,
+            parameters={
+                "kind": "ed_enm",
+                "sequence_scale": amplitude,
+                "max_separation": separation,
+                "reference_distance": {"value": distance, "unit": "nm"},
+                "exponent": exponent,
+            },
+            methods=("ed_enm",),
+            local_weights={pair: amplitude / path**2 for pair, path in local.items()},
+            reference_distance_nm=distance,
+            exponent=exponent,
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class _EDWeights(_TopologySpringWeights):
+    local_weights: dict
+    reference_distance_nm: float
+    exponent: float
+
+    def weights(self, distances, atom_pairs):
+        local = np.asarray(
+            [
+                self.local_weights.get(tuple(pair), 0.0)
+                for pair in self.atom_groups[atom_pairs]
+            ]
+        )
+        mask = local == 0
+        with np.errstate(over="ignore"):
+            local[mask] = (
+                self.reference_distance_nm / distances[mask]
+            ) ** self.exponent
+        return local
+
+
+@dataclass(frozen=True)
+class TypedRadiusSpring:
+    """Uniform weights inside the strict sum of atom-name-specific radii."""
+
+    radii: Mapping
+    default_radius: object = "7.5 angstroms"
+    scale: float = 1.0
+
+    def _radii_nm(self):
+        if not isinstance(self.radii, Mapping) or any(
+            not isinstance(key, str) for key in self.radii
+        ):
+            invalid("radii", "a mapping of atom names to lengths")
+        defaults = float(
+            puw.get_value(length(self.default_radius, "default_radius"), to_unit="nm")
+        )
+        radii = {
+            key: float(puw.get_value(length(value, "radii"), to_unit="nm"))
+            for key, value in self.radii.items()
+        }
+        if defaults <= 0 or any(value <= 0 for value in radii.values()):
+            invalid("radii", "positive atom radii")
+        return radii, defaults
+
+    @property
+    def candidate_cutoff(self):
+        """A sufficient global cutoff for all configured pair types."""
+        radii, default = self._radii_nm()
+        return puw.quantity(2 * max([default, *radii.values()]), "nm")
+
+    def _prepare(self, molecular_system):
+        import molsysmt as msm
+
+        radii, default = self._radii_nm()
+        scale = scalar(self.scale, "scale")
+        if scale <= 0:
+            invalid("scale", "a positive typed-radius spring scale")
+        names = msm.get(molecular_system, element="atom", atom_name=True)
+        categories = {name: index for index, name in enumerate(radii)}
+        codes = (
+            np.asarray([categories.get(name, -1) for name in names], dtype=int)
+            if names is not None
+            else np.full(msm.get(molecular_system, n_atoms=True), -1, dtype=int)
+        )
+        return _RadiusWeights(
+            atom_groups=codes,
+            parameters={
+                "kind": "typed_radius",
+                "radii": {"value": radii, "unit": "nm"},
+                "default_radius": {"value": default, "unit": "nm"},
+                "scale": scale,
+            },
+            methods=("typed_radius",),
+            radii_nm=np.asarray([*radii.values(), default]),
+            scale=scale,
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class _RadiusWeights(_TopologySpringWeights):
+    radii_nm: np.ndarray
+    scale: float
+
+    def validate_cutoff(self, cutoff, atom_indices):
+        if len(atom_indices) < 2 or isinstance(cutoff, str):
+            return
+        selected_radii = self.radii_nm[self.atom_groups[atom_indices]]
+        required = np.partition(selected_radii, -2)[-2:].sum()
+        if puw.get_value(cutoff, to_unit="nm") < required:
+            invalid(
+                "cutoff", f"at least {required:.8g} nm for the selected typed radii"
+            )
+
+    def weights(self, distances, atom_pairs):
+        limits = self.radii_nm[self.atom_groups[atom_pairs]].sum(axis=1)
+        return np.where(distances < limits, self.scale, 0.0)
 
 
 _DSSP_CODES = frozenset(("H", "G", "I", "E", "B", "T", "S", " ", "NA"))

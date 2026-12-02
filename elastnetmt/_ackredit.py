@@ -168,6 +168,88 @@ _REFERENCES = {
         ["Yang, Lei", "Song, Guang", "Jernigan, Robert L."],
         2009,
     ),
+    "internal_coordinates": (
+        "doi:10.1093/bioinformatics/btr497",
+        "iMod: multipurpose normal mode analysis in internal coordinates",
+        "10.1093/bioinformatics/btr497",
+        ["López-Blanco, José Ramón", "Garzón, José Ignacio", "Chacón, Pablo"],
+        2011,
+    ),
+    "ENCoM": (
+        "doi:10.1371/journal.pcbi.1003569",
+        "A coarse-grained elastic network atom contact model and its use in the simulation of protein dynamics and the prediction of the effect of mutations",
+        "10.1371/journal.pcbi.1003569",
+        ["Frappier, Vincent", "Najmanovich, Rafael J."],
+        2014,
+    ),
+    "ed_enm": (
+        "doi:10.1021/ct100208e",
+        "Approaching elastic network models to molecular dynamics flexibility",
+        "10.1021/ct100208e",
+        [
+            "Orellana, Laura",
+            "Rueda, Manuel",
+            "Ferrer-Costa, Carles",
+            "López-Blanco, José R.",
+            "Chacón, Pablo",
+            "Orozco, Modesto",
+        ],
+        2010,
+    ),
+    "heterogeneous_enm": (
+        "doi:10.1529/biophysj.108.139733",
+        "Systematic multiscale parameterization of heterogeneous elastic network models of proteins",
+        "10.1529/biophysj.108.139733",
+        ["Lyman, Edward", "Pfaendtner, Jim", "Voth, Gregory A."],
+        2008,
+    ),
+    "typed_radius": (
+        "ref:prody:gamma:variable_cutoff:cfbbacc6",
+        "ProDy GammaVariableCutoff spring law",
+        None,
+        [],
+        None,
+    ),
+    "multiscale_springs": (
+        "doi:10.1063/1.4936132",
+        "Multiscale Gaussian network model (mGNM) and multiscale anisotropic network model (mANM)",
+        "10.1063/1.4936132",
+        ["Xia, Kelin", "Opron, Kristopher", "Wei, Guo-Wei"],
+        2015,
+    ),
+    "eyal_bahar_stiffness": (
+        "doi:10.1529/biophysj.107.120733",
+        "Toward a molecular understanding of the anisotropic response of proteins to external forces: insights from elastic network models",
+        "10.1529/biophysj.107.120733",
+        ["Eyal, Eran", "Bahar, Ivet"],
+        2008,
+    ),
+    "empirical_dynamics": (
+        "doi:10.1186/s12859-014-0399-6",
+        "Integrating protein structural dynamics and evolutionary analysis with Bio3D",
+        "10.1186/s12859-014-0399-6",
+        ["Skjærven, Lars", "Yao, Xin-Qiu", "Scarabelli, Guido", "Grant, Barry J."],
+        2014,
+    ),
+    "spectrus": (
+        "doi:10.1016/j.str.2015.05.022",
+        "SPECTRUS: a dimensionality reduction approach for identifying dynamical domains in protein complexes from limited structural datasets",
+        "10.1016/j.str.2015.05.022",
+        [
+            "Ponzoni, Luca",
+            "Polles, Guido",
+            "Carnevale, Vincenzo",
+            "Micheletti, Cristian",
+        ],
+        2015,
+    ),
+    "directional_prs": (
+        "doi:10.1016/j.bpj.2010.05.020",
+        "Manipulation of conformational change in proteins by single-residue perturbations",
+        "10.1016/j.bpj.2010.05.020",
+        ["Atılgan, Canan", "Gerek, Z. Nevin", "Özkan, S. Banu", "Atılgan, Ali Rana"],
+        2010,
+    ),
     "PRS": (
         "doi:10.1371/journal.pcbi.1000544",
         "Perturbation-response scanning reveals ligand entry-exit mechanisms of ferric binding protein",
@@ -441,6 +523,16 @@ def _without_tracking():
 def _entry(key):
     if key in _ASSIGNMENT_REFERENCES:
         return deepcopy(_ASSIGNMENT_REFERENCES[key])
+    if key == "nrgten_reference":
+        version = "b7d33db846e1bfbaa2b790f341ee442eaf84889d"
+        return {
+            "id": f"ref:nrgten:encom:{version}",
+            "type": "software",
+            "title": "NRGTEN reference ENCoM implementation",
+            "version": version,
+            "url": f"https://github.com/gregorpatof/nrgten_package/blob/{version}/src/nrgten/encom.py",
+            "doi": "10.1093/bioinformatics/btab189",
+        }
     software, separator, version = key.partition(":")
     if separator and software in _EXECUTED_SOFTWARE:
         title, url = _EXECUTED_SOFTWARE[software]
@@ -497,6 +589,11 @@ def _usage(key, item):
     if item["id"].startswith("ref:prody:"):
         return "reference_implementation", {
             "software": "ProDy",
+            "version": item["version"],
+        }
+    if key == "nrgten_reference":
+        return "reference_implementation", {
+            "software": "NRGTEN",
             "version": item["version"],
         }
     software, separator, _ = key.partition(":")

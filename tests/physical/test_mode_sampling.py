@@ -433,6 +433,56 @@ def test_average_linkage_chooses_medoids_by_population_and_proposal_order():
     assert dynamics._average_linkage_representatives(batch, nodes, 0.20, 2) == [1, 3]
 
 
+def test_prody_cluster_representative_prefers_local_density(compact_model, tmp_path):
+    offsets = (0.0, 0.02, 0.03, 0.55, 1.4, 1.5, 1.7)
+    original = coordinates(compact_model.molecular_system)
+
+    def run(rule):
+        proposals = iter(offsets)
+
+        def place(system):
+            moved = original.copy()
+            moved[:, :, 0] += next(proposals)
+            msm.set(system, coordinates=puw.quantity(moved, "nm"))
+            return system
+
+        return enm.sample_conformations(
+            compact_model,
+            generations=1,
+            samples_per_parent=len(offsets),
+            max_parents=1,
+            cluster_radius="2 nm",
+            clustering="average",
+            representative=rule,
+            refine=place,
+        )
+
+    medoid = run(None)
+    prody = run("prody")
+    np.testing.assert_allclose(
+        coordinates(medoid.molecular_system)[1, :, 0], original[0, :, 0] + 0.55
+    )
+    np.testing.assert_allclose(
+        coordinates(prody.molecular_system)[1, :, 0], original[0, :, 0] + 0.02
+    )
+    np.testing.assert_array_equal(prody.parents, [-1, 0])
+    archive = tmp_path / "prody-representative.npz"
+    prody.save(archive)
+    restored = enm.SampledConformations.load(archive)
+    assert restored.parameters["representative"] == "prody"
+    assert "doi:10.1093/bioinformatics/btab496" in {
+        item["id"] for item in restored.attribution["references"]
+    }
+    with pytest.raises(ArgumentError, match="average-linkage"):
+        enm.sample_conformations(compact_model, representative="prody")
+
+
+def test_prody_cluster_representative_uses_first_for_equal_distances():
+    indices = np.array([1, 3, 4])
+    distances = np.ones((5, 5)) - np.eye(5)
+    assert dynamics._cluster_representative(indices, distances, "prody") == 1
+
+
 def test_generational_rtb_keeps_the_oriented_membrane_operator(
     compact_model, monkeypatch
 ):
@@ -791,14 +841,20 @@ def test_generational_unweighted_vsa_keeps_the_rigid_nullspace_on_181l(monkeypat
         assert values[6] > 0.01
 
 
+@pytest.mark.parametrize("environment_motion", ["relaxed", "fixed"])
 def test_generative_explicit_environment_uses_mass_weighted_draw_and_refines_full_axis(
     compact_model,
+    environment_motion,
 ):
     node = MolSys(n_atoms=1)
     node.structures = Structures(coordinates=puw.quantity([[[0.24, 0.25, 0.16]]], "nm"))
     masses = np.arange(10.0, 20.0)
     reduced = enm.explicit_environment(
-        compact_model, node, masses=masses, retain_environment=True
+        compact_model,
+        node,
+        masses=masses,
+        retain_environment=True,
+        environment_motion=environment_motion,
     )
     modes = [2, 0]
     seed = 731
@@ -828,11 +884,15 @@ def test_generative_explicit_environment_uses_mass_weighted_draw_and_refines_ful
     np.testing.assert_allclose(
         requests[0][:-1], reference[:-1] + shift.reshape(-1, 3), atol=2e-13
     )
-    assert np.linalg.norm(requests[0][-1] - reference[-1]) > 1e-4
+    if environment_motion == "fixed":
+        np.testing.assert_array_equal(requests[0][-1], reference[-1])
+    else:
+        assert np.linalg.norm(requests[0][-1] - reference[-1]) > 1e-4
     np.testing.assert_array_equal(
         coordinates(result.molecular_system)[1], requests[0][:-1]
     )
     assert result.parameters["relaxation"]["modal_masses"]["unit"] == "dimensionless"
+    assert result.parameters["relaxation"]["environment_motion"] == environment_motion
 
 
 def test_oriented_implicit_and_explicit_environment_sampling(compact_model):

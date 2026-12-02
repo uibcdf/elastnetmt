@@ -72,6 +72,15 @@ from ._private.smonitor import (
     warn as warn,
 )
 from ._pyunitwizard import puw as pyunitwizard
+from .directional import (
+    ContactForceFit,
+    DirectionalForceFit,
+    DirectionalResponse,
+    directional_response,
+    fit_contact_forces,
+    fit_directional_response,
+)
+from .domains import DynamicDomains, dynamic_domains
 from .dynamics import (
     ConformationalPath,
     ModeComparison,
@@ -81,8 +90,11 @@ from .dynamics import (
     hinge_candidates,
     sample_conformations,
 )
+from .empirical import EmpiricalComparison, compare_empirical_dynamics, mode_convergence
+from .encom import ENCoMParameters, PreparedENCoM, encom_contact_coefficients
 from .force_sampling import ForceResponseSamples, sample_force_response
 from .guided_dynamics import GuidedModePath, drive_mode_path
+from .heterogeneous import HeterogeneousSpringFit, fit_heterogeneous_springs
 from .model import (
     AnisotropicNetworkModel,
     ElasticNetworkModel,
@@ -113,9 +125,18 @@ from .signatures import (
     family_perturbation_response,
     family_signatures,
 )
+from .springs import EDENMSpring as EDENMSpring
 from .springs import InversePowerSpring as InversePowerSpring
+from .springs import MultiscaleSpring as MultiscaleSpring
 from .springs import SecondaryStructureSpring as SecondaryStructureSpring
 from .springs import SequenceSpring as SequenceSpring
+from .springs import TypedRadiusSpring as TypedRadiusSpring
+from .torsion import (
+    TorsionalModes,
+    TorsionalSamples,
+    sample_torsional_modes,
+    torsional_modes,
+)
 from .umbrella import UmbrellaSamples, sample_umbrella
 from .variants import (
     BlockNetwork,
@@ -126,6 +147,7 @@ from .variants import (
     explicit_environment,
     rigid_blocks,
 )
+from .vibrations import VibrationalModes, vibrational_modes
 
 __all__ = [
     "pyunitwizard",
@@ -135,7 +157,32 @@ __all__ = [
     "InversePowerSpring",
     "SequenceSpring",
     "SecondaryStructureSpring",
+    "EDENMSpring",
+    "TypedRadiusSpring",
+    "MultiscaleSpring",
+    "VibrationalModes",
+    "vibrational_modes",
+    "ENCoMParameters",
+    "PreparedENCoM",
+    "encom_contact_coefficients",
+    "TorsionalModes",
+    "TorsionalSamples",
+    "torsional_modes",
+    "sample_torsional_modes",
     "PerturbationResponse",
+    "DirectionalResponse",
+    "DirectionalForceFit",
+    "ContactForceFit",
+    "directional_response",
+    "fit_directional_response",
+    "fit_contact_forces",
+    "DynamicDomains",
+    "dynamic_domains",
+    "EmpiricalComparison",
+    "compare_empirical_dynamics",
+    "mode_convergence",
+    "HeterogeneousSpringFit",
+    "fit_heterogeneous_springs",
     "SubsystemResponse",
     "PRSRobustness",
     "summarize_prs_robustness",

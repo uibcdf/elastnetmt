@@ -89,6 +89,38 @@ def partial_peptide():
     return source, 'atom_name == "CA" and group_index != 1'
 
 
+def test_ed_enm_uses_peptide_paths_with_omissions_breaks_and_multiple_chains(
+    partial_peptide,
+):
+    from elastnetmt import EDENMSpring
+
+    source, selection = partial_peptide
+    model = GaussianNetworkModel(
+        source, selection=selection, cutoff="all", spring=EDENMSpring(), pbc=False
+    )
+    operator = model.get_force_constant_matrix()
+    assert -operator[0, 1] == pytest.approx(60 / 2**2)
+    assert -operator[0, 2] == pytest.approx(60 / 3**2)
+    xyz = model._coordinates()
+    assert -operator[2, 3] == pytest.approx(
+        (0.6 / np.linalg.norm(xyz[3] - xyz[2])) ** 6
+    )
+
+    across_chains = peptide_system(
+        tetrahedron(), [(0, 1), (1, 2), (2, 3)], chains={"A": [0, 1], "B": [2, 3]}
+    )
+    separate = GaussianNetworkModel(
+        across_chains, cutoff="all", spring=EDENMSpring(), pbc=False
+    )
+    operator = separate.get_force_constant_matrix()
+    xyz = separate._coordinates()
+    assert -operator[0, 1] == pytest.approx(60)
+    assert -operator[1, 2] == pytest.approx(
+        (0.6 / np.linalg.norm(xyz[2] - xyz[1])) ** 6
+    )
+    assert -operator[2, 3] == pytest.approx(60)
+
+
 def test_periodic_hessian_invariant_to_lattice_translation(monkeypatch):
     xyz = tetrahedron()
     box = np.array([[2, 0, 0], [0.2, 2, 0], [0.1, 0.2, 2]])
@@ -1092,6 +1124,13 @@ def test_explicit_environment_matches_least_squares_energy(
         system(xyz), selection="all", cutoff="all", pbc=False, spring=spring
     )
     result = explicit_environment(source, system(environment))
+    environment_fixed = explicit_environment(
+        source,
+        system(environment),
+        environment_motion="fixed",
+        masses=np.arange(1.0, len(xyz) + len(environment) + 1),
+        retain_environment=True,
+    )
 
     full = np.vstack((xyz, environment))
     i, j = np.triu_indices(len(full), 1)
@@ -1108,12 +1147,56 @@ def test_explicit_environment_matches_least_squares_energy(
         protein - surrounding @ np.linalg.lstsq(surrounding, protein, rcond=None)[0]
     )
     expected = spring * (minimum.T @ minimum)
+    fixed = spring * (protein.T @ protein)
+    isolated = source.get_force_constant_matrix()
+    np.testing.assert_allclose(
+        isolated, spring * (protein[j < len(xyz)].T @ protein[j < len(xyz)]), atol=2e-13
+    )
+    assert np.linalg.eigvalsh(fixed - expected).min() >= -2e-13
+    assert np.linalg.eigvalsh(expected - isolated).min() >= -2e-13
+    np.testing.assert_allclose(
+        environment_fixed.get_force_constant_matrix(), fixed, atol=2e-13
+    )
+    np.testing.assert_array_equal(
+        environment_fixed.mass_matrix,
+        np.diag(np.repeat(np.arange(1.0, len(xyz) + 1), components)),
+    )
+    np.testing.assert_array_equal(
+        environment_fixed._lift_environment(np.ones((2, len(xyz), components))),
+        np.zeros((2, len(environment), components)),
+    )
+    assert np.all(environment_fixed.get_eigenvalues(include_null_modes=True) > 0)
+    assert (
+        environment_fixed._model_metadata()["relaxation"]["environment_motion"]
+        == "fixed"
+    )
 
     np.testing.assert_array_equal(result.atom_indices, np.arange(len(xyz)))
     np.testing.assert_allclose(result.get_force_constant_matrix(), expected, atol=2e-13)
     eigenvalues = result.get_eigenvalues(include_null_modes=True)
     assert np.count_nonzero(eigenvalues == 0) == zero_modes
     np.testing.assert_allclose(eigenvalues, np.linalg.eigvalsh(expected), atol=2e-13)
+
+
+def test_explicit_environment_uses_radii_for_new_atom_types():
+    from elastnetmt import TypedRadiusSpring, explicit_environment
+
+    protein = peptide_system(tetrahedron(), [])
+    spring = TypedRadiusSpring({"P": "0.7 nm"}, default_radius="0.2 nm")
+    source = GaussianNetworkModel(
+        protein, cutoff=spring.candidate_cutoff, pbc=False, spring=spring
+    )
+    builder = msm.MolSysBuilder()
+    builder.add_atom(atom_name="P", atom_type="P")
+    phosphate = builder.build()
+    phosphate.structures = Structures(
+        coordinates=puw.quantity([[[0.0, 0.0, 0.75]]], "nm")
+    )
+    surroundings = explicit_environment(source, phosphate, environment_motion="fixed")
+    difference = (
+        surroundings.get_force_constant_matrix() - source.get_force_constant_matrix()
+    )
+    assert difference[0, 0] == pytest.approx(1.0)
 
 
 @pytest.mark.parametrize(

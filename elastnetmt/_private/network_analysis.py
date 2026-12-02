@@ -14,7 +14,7 @@ from smonitor import signal
 
 from .._ackredit import _without_tracking, record
 from .._pyunitwizard import puw
-from ..springs import InversePowerSpring, SequenceSpring, scalar
+from ..springs import InversePowerSpring, MultiscaleSpring, SequenceSpring, scalar
 from .arguments import invalid
 from .contacts import minimum_image_vectors
 from .engines import diagonalize_rust, select_engine
@@ -277,6 +277,8 @@ class NetworkAnalysis:
             return [*methods, *self._network.spring_context.methods]
         if isinstance(self.spring, InversePowerSpring):
             methods.append("power")
+        if isinstance(self.spring, MultiscaleSpring):
+            methods.append("multiscale_springs")
         if isinstance(self.spring, SequenceSpring):
             methods.append("sequence")
         return methods
@@ -417,6 +419,8 @@ class NetworkAnalysis:
         """Return detached spring parameters for the prepared source network."""
         if self._network.spring_context is not None:
             return deepcopy(self._network.spring_context.parameters)
+        if isinstance(self.spring, MultiscaleSpring):
+            return self.spring.parameters()
         if isinstance(self.spring, InversePowerSpring):
             return {
                 "kind": "inverse_power",
@@ -649,7 +653,12 @@ class NetworkAnalysis:
         self._credit("get_distance_fluctuations")
         return result
 
-    def _distance_fluctuations(self, pairs, n_modes):
+    def _distance_fluctuations(self, pairs, n_modes, *, factors=None):
+        if factors is None:
+            factors, _ = self._spectral_factors(n_modes)
+        return np.sum(self._distance_projections(pairs, factors) ** 2, axis=1)
+
+    def _distance_projections(self, pairs, factors):
         if self._components != 3:
             invalid("model", "a directional ANM for projected distance fluctuations")
         pair_axis = np.asarray(pairs)
@@ -674,10 +683,8 @@ class NetworkAnalysis:
         if np.any(norm <= 0) or not np.isfinite(norm).all():
             invalid("pairs", "nonzero reference distances")
         direction /= norm[:, None]
-        factors, _ = self._spectral_factors(n_modes)
         on_nodes = factors.reshape(self.n_nodes, 3, factors.shape[1])
-        projection = np.einsum("pa,pam->pm", direction, on_nodes[j] - on_nodes[i])
-        return np.sum(projection**2, axis=1)
+        return np.einsum("pa,pam->pm", direction, on_nodes[j] - on_nodes[i])
 
     @arg_digest()
     def get_pair_stiffness(self, pairs, *, n_modes="all"):
@@ -689,6 +696,26 @@ class NetworkAnalysis:
             fluctuations,
             out=np.full(len(fluctuations), np.inf),
             where=fluctuations > 0,
+        )
+
+    @arg_digest()
+    def get_modal_pair_stiffness(self, pairs, *, n_modes="all"):
+        """Amplitude-weighted Eyal–Bahar pair stiffness in normalized units.
+
+        Weight each eigenvalue by the absolute longitudinal distance change
+        of that thermally scaled mode. A pair with no contribution in the
+        chosen window has an undefined value (NaN).
+        """
+        factors, _ = self._spectral_factors(n_modes)
+        amplitudes = np.abs(self._distance_projections(pairs, factors))
+        values = self._eigenvalues[self._eigenvalues > 0][: factors.shape[1]]
+        denominator = amplitudes.sum(axis=1)
+        self._credit("get_modal_pair_stiffness", "eyal_bahar_stiffness")
+        return np.divide(
+            amplitudes @ values,
+            denominator,
+            out=np.full(len(denominator), np.nan),
+            where=denominator > 0,
         )
 
     @arg_digest()
@@ -897,29 +924,49 @@ class NetworkAnalysis:
 
     @signal(tags=["enm", "reduction"])
     @arg_digest()
-    def reduce(self, nodes, *, masses=None, retain_environment=False):
-        """Relax the environment by Schur complement, preserving source atom IDs.
+    def reduce(
+        self,
+        nodes,
+        *,
+        masses=None,
+        retain_environment=False,
+        environment_motion="relaxed",
+    ):
+        """Reduce the network to selected nodes, preserving their source atom IDs.
 
-        With masses, include the inertia of the statically displaced
-        environment as in VSA. Pass one positive mass per source node, in
+        The default relaxes the environment by Schur complement. With
+        ``environment_motion="fixed"``, use the retained principal block of
+        the full operator, including the stiffness of contacts to fixed nodes.
+        With masses, include inertia from any environmental displacement.
+        Pass one positive mass per source node, in
         relative mass units or as a mass quantity converted to dalton.
-        Set ``retain_environment=True`` to keep the harmonic displacement map
-        for reconstruction on the source node axis.
+        Set ``retain_environment=True`` to include the environment when
+        reconstructing displacements on the source node axis.
         """
         from .. import _rust
 
+        if environment_motion not in ("relaxed", "fixed"):
+            invalid("environment_motion", "relaxed or fixed environment nodes")
         axis = self._axis(nodes)
         operator = self.get_force_constant_matrix()
-        try:
-            kept = coordinates_axis(axis, self._components)
-            reduced, transform = _rust.relax(
-                operator, kept, masses is not None or retain_environment
+        kept = coordinates_axis(axis, self._components)
+        if environment_motion == "fixed":
+            reduced = operator[np.ix_(kept, kept)]
+            transform = (
+                np.zeros((len(operator) - len(kept), len(kept)))
+                if retain_environment
+                else None
             )
-        except ValueError as error:
-            raise InvalidSpectrumError(
-                extra={"model": "ENM reduction", "reason": str(error)}
-            ) from error
-        if self._components == 1:
+        else:
+            try:
+                reduced, transform = _rust.relax(
+                    operator, kept, masses is not None or retain_environment
+                )
+            except ValueError as error:
+                raise InvalidSpectrumError(
+                    extra={"model": "ENM reduction", "reason": str(error)}
+                ) from error
+        if self._components == 1 and environment_motion == "relaxed":
             # A reduced Kirchhoff matrix retains the exact constant null mode.
             np.fill_diagonal(reduced, 0.0)
             np.fill_diagonal(reduced, -reduced.sum(axis=1))
@@ -942,9 +989,11 @@ class NetworkAnalysis:
                 "unit": "dimensionless" if relative else "dalton",
             }
             mass = np.repeat(mass, self._components)
-            others = np.flatnonzero(~np.isin(np.arange(len(mass)), kept))
-            factors = transform.T * np.sqrt(mass[others])
-            effective_mass = np.diag(mass[kept]) + _rust.covariance(factors, factors)
+            effective_mass = np.diag(mass[kept])
+            if environment_motion == "relaxed":
+                others = np.flatnonzero(~np.isin(np.arange(len(mass)), kept))
+                factors = transform.T * np.sqrt(mass[others])
+                effective_mass += _rust.covariance(factors, factors)
         return ReducedNetwork(
             self,
             axis,
@@ -952,6 +1001,7 @@ class NetworkAnalysis:
             mass_matrix=effective_mass,
             source_masses=mass_record,
             environment_transform=transform if retain_environment else None,
+            environment_motion=environment_motion,
         )
 
 
@@ -967,6 +1017,7 @@ class ReducedNetwork(NetworkAnalysis):
         mass_matrix=None,
         source_masses=None,
         environment_transform=None,
+        environment_motion="relaxed",
         method="VSA",
     ):
         self.molecular_system = source.molecular_system
@@ -991,6 +1042,7 @@ class ReducedNetwork(NetworkAnalysis):
         self._source_atom_indices = source.atom_indices.copy()
         self._environment_atom_indices = source.atom_indices[environment_axis].copy()
         self._environment_transform = environment_transform
+        self._environment_motion = environment_motion
         self._environment_coordinates = None
         if environment_transform is not None:
             self._environment_transform.flags.writeable = False
@@ -1010,6 +1062,8 @@ class ReducedNetwork(NetworkAnalysis):
         self._credit("reduce")
 
     def _citations(self):
+        if self._environment_motion == "fixed":
+            return list(self._source_methods)
         return [*self._source_methods, self._method]
 
     def _coordinates(self):
@@ -1038,6 +1092,7 @@ class ReducedNetwork(NetworkAnalysis):
                 "environment_atom_indices": self._environment_atom_indices.tolist(),
                 "environment_map_retained": self._environment_transform is not None,
                 "source_masses": deepcopy(self._source_masses),
+                "environment_motion": self._environment_motion,
             }
         return metadata
 

@@ -612,7 +612,11 @@ generation, the solve count, the cluster policy and the parent of every
 representative.
 
 Average linkage uses RMSD in the common node axes, as in ProDy. It selects
-RMSD medoids and ranks clusters by size when the parent budget is reached.
+RMSD medoids by default and ranks clusters by size when the parent budget
+is reached. `representative="prody"` selects the member with the largest
+sum of exponential similarities. The scale is the standard deviation of
+the condensed pairwise RMSDs in that cluster. Degenerate clusters select
+their first proposal. The selected rule is stored in the ensemble archive.
 The seeded leader policy remains available. In the 181L control, both
 methods used the 162-node, 12 Å network split into three 54-node blocks.
 Both evaluated 6, 18 and 18 proposals over three generations, retained three
@@ -628,6 +632,28 @@ the first six positive eigenvalues differed by at most `5.71e-8` in normalized
 spring units and the smallest principal cosine was `0.99999999999998`.
 The comparison covers the per-parent projection and clustering partition.
 [ProDy ClustRTB](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/clustenm.py#L1591)
+
+For the representative-stage check, use the prepared 181L protein and
+the 162-node 8 Å ANM. Generate 13 signed mixtures of modes 0 and 2 per
+parent with 0.25 Å nodal RMS. Record the proposals before clustering and
+give the same coordinates to ProDy `ClustENM._hc` and `_centers`. Use a
+0.31 Å cluster radius and retain the two largest clusters per generation.
+
+| Generation | Proposals | Cluster populations in ProDy label order | Retained proposal indices |
+|---:|---:|---|---|
+| 1 | 13 | 3, 4, 3, 3 | 1, 5 |
+| 2 | 26 | 3, 3, 6, 3, 11 | 14, 8 |
+
+The selected coordinates agreed exactly in both generations, with
+ElastNetMT lineage `[-1, 0, 0, 2, 1]`. This comparison supplies the same
+proposal pool and applies the same parent cap to both workflows. The
+relaxation and integration stages have their own controls.
+[Reference check](../devtools/clustenm_reference.py) ·
+[Pinned ProDy clustering](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/clustenm.py#L795)
+
+```bash
+PYTHONPATH=/path/to/ProDy python devtools/clustenm_reference.py
+```
 
 #### Short dynamics of cluster representatives
 
@@ -647,6 +673,15 @@ assigns coordinates and minimizes it. A standalone provider operation for the
 remaining integration and observation is tracked in
 [MolSysMT #685](https://git.uibcdf.org/MolI/molsysmt/issues/685).
 
+The pinned ProDy dynamics stage heats the representative until its measured
+kinetic temperature crosses the requested value, then applies the configured
+step count. The ElastNetMT stage initializes thermal velocities at the
+requested temperature. The matched integration control below supplies that
+same velocity distribution and random seeds to both contexts. Comparing the
+default initialization protocols requires repeated seeds and matched
+observation intervals.
+[Pinned ProDy relaxation](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/clustenm.py#L441)
+
 The 181L control used the prepared 2,612-atom protein with 162 Cα nodes and
 an 8 Å cutoff. It proposed two signed mixtures of modes 0 and 2 per parent,
 kept one average-linkage representative per generation and ran 20 Langevin
@@ -655,6 +690,38 @@ CPU with one thread. The two minimizations reached 11.36 and 11.46 kJ/mol/nm
 against a tolerance of 20 kJ/mol/nm. The second generation rebuilt its ENM
 on the first dynamics endpoint. The saved lineage was `[-1, 0, 1]` and the
 two velocity seeds were 33 and 35.
+
+The bounded minimization comparison uses the same prepared 181L fixture
+with 2612 atoms. ProDy `_prep_sim` at `cfbbacc6` builds the shared system
+with AMBER99SB-ILDN, legacy OBC, `CutoffNonPeriodic` at 1 nm and 1318
+constraints on bonds to hydrogen. Pass that system to `sample_conformations`
+and record the selected representative before minimization. Start the
+reference context at those exact coordinates and use MolSysMT on both
+contexts with four iterations and a tolerance of 10 kJ/mol/nm.
+
+Both contexts returned identical minimized coordinates, potential energy
+of −21130.92512 kJ/mol, and objective-gradient RMS of 759.74985 kJ/mol/nm.
+The maximum relative constraint error after projection was `7.50e-6`.
+Both reports recorded budget exhaustion. Archive tests cover the constrained
+recipe and supplied mechanical system, the stored reports, and existing
+unconstrained archives.
+
+The matched integration check then initializes both minimized contexts at
+300 K with velocity seed 13 and integrator seed 12. It uses OpenMM 8.6.1
+CPU with one thread, `LangevinIntegrator`, a friction of 1/ps and four
+steps of 2 fs. The reference advances the simulation prepared by ProDy
+through OpenMM's `Simulation.step`. Both contexts reached 0.008 ps and
+the coordinates of all 2612 atoms agreed exactly. The final potential
+energy was identical at −22796.00006 kJ/mol. This verifies the bounded
+integration stage at a shared initialization. Ackredit records the
+executed ProDy, MolSysMT and OpenMM versions.
+[Reference check](../devtools/clustenm_reference.py) ·
+[Pinned ProDy model preparation](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/clustenm.py#L364)
+
+```bash
+PYTHONPATH=/path/to/ProDy python devtools/clustenm_reference.py --minimization
+OPENMM_CPU_THREADS=1 PYTHONPATH=/path/to/ProDy python devtools/clustenm_reference.py --integration
+```
 
 ### Rebuild generalized, tensorial and implicit-membrane ANM
 
@@ -847,7 +914,7 @@ against the requested 0.008 Å tolerance.
 prepared MolSysMT system with its explicit atom map. It prepares one OpenMM
 context per run, minimizes the common reference and advances both branches
 from that starting structure. It reports separate force-field and restraint
-energy, convergence against the stated force RMS, nodal target error, realized
+energy, optimizer convergence, nodal target error, realized
 coefficients, the off-subspace residual and the initialization parent.
 Its NPZ archive embeds the mapped geometric targets, an H5MSM 1.0 snapshot
 of the refined path, units, settings and Ackredit attribution. Reloading
@@ -858,6 +925,209 @@ using the chosen reconstruction. The zero-restraint, residue-extension
 route credits the ANMD paper and ProDy reference through Ackredit. The
 archive records the initialization policy and uses -1 for every parent
 index in this route. Modal amplitude is defined on the modeled nodes.
+
+`refine_mode_path(constraints="hbonds")` delegates constraints on bonds to
+hydrogen to MolSysMT. A supplied nonperiodic OpenMM system retains its own
+constraints. The archive preserves the ordered MolSysMT optimizer reports,
+including the reported gradient with constraint penalties, the relative
+distance errors and the stop reason. The separate `force_rms` continues to
+describe the physical force components on mobile atoms. `converged` uses
+the provider's combined predicate for constrained runs. Guided dynamics
+and fixed umbrella windows rebuild the same constraints when using the
+native recipe and require the same model for a supplied one.
+
+The matched ANMD stage check used the prepared 181L protein from
+`t4_lysozyme_L99A.h5msm` (SHA-256
+`aa27b48aaa3a7e8e9db797232db574193473e461765ad24a573fbaf2c4553c2a`).
+ProDy `cfbbacc60722074c9e91f802f04dba0caee2f1f9` and ElastNetMT used the same
+162 Cα nodes, 8 Å cutoff, sign-aligned modes 0 and 2, and the same prepared
+coordinate axes. ProDy's `extendModel` covers 2600 atoms. Its two terminal
+caps, ACE and NME, remain at their prepared coordinates in both inputs. Match
+the endpoint RMS per sweep on the extended atom axis, including ProDy's
+`4e-6 Å` offset. The resulting nodal RMS values are 0.203517 and 0.091902 Å.
+
+Each side used the same AMBER99SB-ILDN and legacy OBC force-field resources
+as `runANMD`, 1318 bond constraints, and a four-iteration MolSysMT budget
+at 10 kJ/mol/nm on OpenMM 8.6.1 CPU with one thread. The check compares the
+in-memory proposal and minimization stages on the same complete topology.
+The upper bounds on coordinate-component differences were `2.23e-14 nm`
+before and `2.40e-14 nm` after minimization. The largest energy difference
+was `3.22e-10 kJ/mol` and the maximum relative distance-constraint error
+was `9.06e-6`. The six minimizations exhausted the budget. A full runANMD
+comparison would additionally include its preparatory minimization, PDB
+rounding and a convergence budget. [Reference check](../devtools/anmd_reference.py) ·
+[Pinned ProDy ANMD](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/anmd.py)
+
+```bash
+PYTHONPATH=/path/to/ProDy python devtools/anmd_reference.py
+```
+
+On only the positive endpoint of mode 0, the same constrained model gave
+the following optimizer-budget comparison. The objective gradient includes
+the constraint penalties and uses the same 10 kJ/mol/nm tolerance each run.
+
+| Iteration cap | Reference objective gradient (kJ/mol/nm) | Max. component difference (nm) | Max. relative constraint error after projection |
+|---:|---:|---:|---:|
+| 18 | 168.03 | 2.84e-14 | 7.84e-7 |
+| 60 | 55.65 | 1.79e-12 | 1.25e-7 |
+
+The 180-iteration comparison exceeded the `2e-6 nm` agreement tolerance.
+The original run retained a maximum component difference of `0.006118 nm`
+from its failed assertion. The revised reference command writes numerical
+diagnostics and a concordance flag before exiting. `--shared-start` gives
+both minimizations the exact stored proposal to test the mechanical stage
+independently of displacement reconstruction.
+
+With exactly the same stored positive endpoint on both sides, both longer
+runs gave identical coordinates, potential energy and objective gradients.
+Both sides reported iteration-budget stops at each cap. At 240 iterations
+the objective-gradient RMS was 12.51933 kJ/mol/nm with a maximum relative
+distance-constraint error of `1.33e-7`. At 360 iterations it was 381.71277
+kJ/mol/nm with a maximum relative distance-constraint error of `2.36e-6`.
+The last reported constrained objective gradient was nonmonotonic across
+these budgets. The shared-start control establishes agreement through the
+observed optimizer stops. Qualification at the 10 kJ/mol/nm threshold
+requires an explicitly converged report.
+
+```bash
+PYTHONPATH=/path/to/ProDy python devtools/anmd_reference.py \
+  --mode 0 --positive-endpoint --max-iterations 60
+PYTHONPATH=/path/to/ProDy python devtools/anmd_reference.py \
+  --mode 0 --positive-endpoint --shared-start --max-iterations 360
+```
+
+The 520-observation native OpenMM trace explains the change in the reported
+gradient. It starts from the exact stored endpoint used by the bounded
+MolSysMT replay and reproduces the reported gradients at 240 and 360
+exactly. The first penalty phase reached 5.025 kJ/mol/nm at observation 332,
+with a maximum relative constraint error of 0.015397. At observation 333
+OpenMM increased the penalty strength from `1e6` to `1e7 kJ/mol/nm²` and
+reset its L-BFGS counter. The objective-gradient RMS rose to 2915.94 kJ/mol/nm
+and the physical potential moved from −28087.70 to 547.45 kJ/mol between
+those observations. The last reported gradient describes the objective
+under the active penalty strength.
+
+| Global observation | Local L-BFGS index | Objective-gradient RMS (kJ/mol/nm) | Raw maximum relative constraint error |
+|---:|---:|---:|---:|
+| 240 | 239 | 12.51933 | 0.014936 |
+| 332 | 331 | 5.02495 | 0.015397 |
+| 333 | 0 | 2915.94338 | 0.042882 |
+| 360 | 27 | 381.71277 | 0.005391 |
+| 520 | 187 | 70.73810 | 0.001493 |
+
+The maximum relative error at observation 240 is measured on the raw
+optimizer iterate. The MolSysMT budget stop projects its published
+structure and reports a separate final error of `1.33e-7`. Across the raw
+trace, no observation satisfied both the gradient tolerance of 10 kJ/mol/nm
+and the callback constraint criterion of `1e-4`. The diagnostic ended at
+its observation budget. This resolves the origin of the gradient jump.
+The report history is provider work, and ElastNetMT's refinement continues
+to call the public MolSysMT minimizer. [MolSysMT #708](https://git.uibcdf.org/MolI/molsysmt/issues/708) ·
+[OpenMM reporter contract](https://docs.openmm.org/latest/api-python/generated/openmm.openmm.MinimizationReporter.html)
+
+```bash
+PYTHONPATH=/path/to/ProDy python devtools/anmd_reference.py \
+  --trace-optimizer --max-iterations 520
+```
+
+For the restart control, keep the same positive mode-0 endpoint, AMBER99SB-ILDN
+and legacy OBC model, 1318 constraints and 10 kJ/mol/nm threshold. Run three
+bounded calls to MolSysMT on the same context with budgets of 240, 140 and
+140 observations. Each later call starts from the structure projected at
+the preceding stop. End the schedule if MolSysMT reports convergence.
+
+| Total observations | Objective-gradient RMS (kJ/mol/nm) | Relative constraint error before projection | Relative constraint error after projection | Projected potential energy (kJ/mol) | Nodal RMS from the proposal (nm) |
+|---:|---:|---:|---:|---:|---:|
+| 240 | 12.51933 | 0.0149361 | 1.33e-7 | −27985.65 | 0.02589 |
+| 380 | 38.58920 | 0.0008874 | 4.18e-6 | −27987.19 | 0.02589 |
+| 520 | 33.95748 | 0.0014235 | 3.01e-6 | −28009.38 | 0.02644 |
+
+All three calls exhausted their iteration budgets. The objective gradient
+and raw constraint error describe the last optimizer observation. Projected
+energy and nodal RMS describe the returned structure.
+
+The matched continuous control used one MolSysMT call of 520 observations.
+It reproduced the native OpenMM trace's last gradient and raw constraint
+error exactly. The projected outcomes were as follows.
+
+| Schedule | Objective-gradient RMS (kJ/mol/nm) | Projected relative constraint error | Projected potential energy (kJ/mol) | Nodal RMS from the proposal (nm) |
+|---|---:|---:|---:|---:|
+| 520 | 70.73810 | 5.42e-6 | −26807.22 | 0.01466 |
+| 240 + 140 + 140 | 33.95748 | 3.01e-6 | −28009.38 | 0.02644 |
+
+The restarted schedule returned a potential energy lower by 1202.16 kJ/mol
+and a larger deviation from the prescribed nodal geometry in the common
+Cartesian axes. Both runs exhausted their 520-observation budgets. Retain
+these results as controls on the geometry–energy trade-off at the same
+optimizer-observation budget. The convergence target remains 10 kJ/mol/nm.
+
+```bash
+PYTHONPATH=/path/to/ProDy python devtools/anmd_reference.py \
+  --stage-iterations 240 140 140
+PYTHONPATH=/path/to/ProDy python devtools/anmd_reference.py \
+  --stage-iterations 520
+```
+
+The independent HP35 control uses the complete prepared vacuum fixture
+`chicken_villin_HP35.h5msm` (SHA-256
+`3f0c9fef2aa572a4189ac07733fb7106f8b497b5bb457e016e8e1c4508710ad0`).
+The retained 605 atoms include the ACE and NME caps. The isolated 8 Å
+ANM has 36 Cα nodes and six rigid zero modes. Mode-0 residue extension
+matches ProDy on 593 mapped atoms and leaves the two caps in place at
+proposal generation. The positive endpoint has 0.199269 Å nodal RMS.
+Keep the AMBER99SB-ILDN and legacy OBC recipe, 306 distance constraints,
+OpenMM 8.6.1 CPU with one thread, and the 10 kJ/mol/nm tolerance.
+
+With the exact stored positive endpoint given to both minimizations,
+MolSysMT reported convergence at the natural engine stop after 1418
+observations, inside the 2200-observation cap. The two results had
+identical coordinates and potential energy of −4689.69721 kJ/mol.
+The final objective-gradient RMS was 4.32829 kJ/mol/nm. The relative
+distance error was `1.48e-5` at the last optimizer observation and
+`3.33e-8` on the returned structure. This qualifies the mechanical
+comparison at force convergence on the HP35 fixture.
+
+The independently reconstructed positive endpoints agreed to `1.11e-15 nm`
+per component before refinement. The two optimizations had different final
+outcomes under the same limits. MolSysMT confirmed convergence on the
+ElastNetMT route at 7.66090 kJ/mol/nm. The replay from the ProDy proposal
+returned naturally after 1241 observations with an objective-gradient RMS of
+26.02123 kJ/mol/nm and a projected constraint error of `4.75e-8`. MolSysMT
+reported `converged=False` on that replay. Differences between the returned
+structures were 0.02268 nm per component at most, 0.00308 nm nodal RMS,
+and 2.51 kJ/mol in potential energy. The comparison command records both
+statuses and exits with code 1 when its agreement checks fail.
+
+Replaying the same ProDy endpoint reproduced the first stop, including
+its gradient and potential energy. One additional MolSysMT call from that
+projected structure, with a 600-observation cap, converged naturally in
+16 more observations. Its objective-gradient RMS was 4.48583 kJ/mol/nm,
+the returned potential energy was −4686.07791 kJ/mol, and the projected
+distance error was `3.70e-8`. The restart reduced the potential energy by
+0.00338 kJ/mol. These two independently reconstructed endpoints each reach
+the stated force criterion under their recorded schedules. The common-start
+control supplies the coordinate and energy agreement check.
+
+```bash
+PYTHONPATH=/path/to/ProDy python devtools/anmd_reference.py \
+  --case villin --mode 0 --positive-endpoint --shared-start --max-iterations 2200
+PYTHONPATH=/path/to/ProDy python devtools/anmd_reference.py \
+  --case villin --mode 0 --positive-endpoint --max-iterations 2200
+PYTHONPATH=/path/to/ProDy python devtools/anmd_reference.py \
+  --case villin --mode 0 --reference-proposal --stage-iterations 2200 600
+```
+
+The public receiving control loads the same independently reconstructed
+ProDy endpoint as the stored proposal through MolSysMT and calls
+`refine_mode_path` with `initialization="proposal"`, `independent=True`,
+`max_iterations=2200` and `max_restarts=1`. The first attempt used 1241
+iterations and returned without confirming convergence. The restart began
+with the same tolerance and the remaining 959 iterations available.
+It converged in 16 iterations, for a total of 1257 on that structure.
+The coordinates follow the MolSysMT continuation, and the reported final
+energy and objective gradient match the standalone restart control above.
+Saving and reopening the result retains both reports and their attribution.
+The default `max_restarts=0` gives the original single-call schedule.
 
 Proposals from `sample_modes` and `fit_mode_samples` also support independent
 refinement. Each coefficient row defines one target and one

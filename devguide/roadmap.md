@@ -8,6 +8,12 @@ The validated source snapshot is recorded in the
 [combined development checkpoint](modernization_plan.md#combined-development-checkpoint-2026-11-29).
 Installed-package qualification and publication are future distribution milestones.
 
+The [scientific development plan](scientific_development_plan.md) records
+local implementations of directional response, dynamic domains, empirical
+comparison, interaction laws and internal-coordinate sampling. Its
+[December 2026 checkpoint](scientific_development_plan.md#local-implementation-checkpoint)
+records the local controls and open provider work.
+
 ## Modernization priority, reviewed 2026-10-10
 
 The maintenance milestones below track source implementation, hosted

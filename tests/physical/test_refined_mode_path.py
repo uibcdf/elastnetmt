@@ -58,6 +58,232 @@ def prepared_181l_model():
     return enm.AnisotropicNetworkModel(system, cutoff="8 angstrom", pbc=False)
 
 
+def test_181l_constrained_refinement_preserves_provider_reports(
+    prepared_181l_model, tmp_path
+):
+    openmm = pytest.importorskip("openmm")
+    from elastnetmt.guided_dynamics import _model_for_path
+
+    model = prepared_181l_model
+    source = model.molecular_system
+    targets = enm.traverse_modes(
+        model,
+        0,
+        amplitude="0.2 angstrom",
+        reconstruction="residue",
+        steps_per_direction=1,
+    )
+    options = {
+        "atom_map": targets.atom_indices,
+        "independent": True,
+        "initialization": "residue",
+        "restraint_strength": "0 kJ/mol/nm**2",
+        "force_tolerance": "10 kJ/mol/nm",
+        "max_iterations": 4,
+    }
+    settings = dict(constraints="hbonds")
+    result = enm.refine_mode_path(targets, source, **options, **settings)
+    mechanical_system = msm.convert(source, to_form="openmm.System", **settings)
+    xml = openmm.XmlSerializer.serialize(mechanical_system)
+    supplied = enm.refine_mode_path(
+        targets, source, **options, openmm_system=mechanical_system
+    )
+    assert openmm.XmlSerializer.serialize(mechanical_system) == xml
+    assert (
+        result.parameters["constraint_count"]
+        == mechanical_system.getNumConstraints()
+        > 0
+    )
+    np.testing.assert_array_equal(result.parent_structure_indices, [-1, -1, -1])
+    np.testing.assert_allclose(
+        _coordinates(result.molecular_system),
+        _coordinates(supplied.molecular_system),
+        rtol=0,
+        atol=1e-12,
+    )
+
+    starts = _coordinates(targets.molecular_system)
+    for index, report in enumerate(result.parameters["minimization_reports"]):
+        context = msm.convert(
+            mechanical_system,
+            to_form="openmm.Context",
+            coordinates=puw.quantity(starts[index : index + 1], "nm"),
+            platform="CPU",
+        )
+        expected = msm.molecular_mechanics.potential_energy_minimization(
+            context,
+            in_place=True,
+            force_tolerance=options["force_tolerance"],
+            max_iterations=options["max_iterations"],
+            return_report=True,
+        )["report"]
+        assert report["iterations"] == expected["iterations"] == 4
+        assert (
+            report["force_measure"]
+            == "last_objective_gradient_rms_including_constraint_penalties"
+        )
+        assert report["stop_reason"] == "iteration_budget"
+        assert report["final_constraint_error"] == pytest.approx(
+            expected["final_constraint_error"], abs=1e-10
+        )
+        assert report["force_rms"]["value"] == pytest.approx(
+            puw.get_value(expected["force_rms"], to_unit="kJ/mol/nm")
+        )
+        assert result.converged[index] == (expected["converged"] is True)
+        del context
+
+    archive = tmp_path / "constrained-refinement.npz"
+    result.save(archive)
+    reopened = enm.RefinedModePath.load(archive)
+    assert (
+        reopened.parameters["minimization_reports"]
+        == result.parameters["minimization_reports"]
+    )
+    np.testing.assert_array_equal(reopened.converged, result.converged)
+    rebuilt = _model_for_path(source, reopened, None)
+    assert openmm.XmlSerializer.serialize(rebuilt) == xml
+
+
+def test_181l_torsional_refinement_preserves_proposal_starts_and_centers(
+    prepared_181l_model, tmp_path, monkeypatch
+):
+    pytest.importorskip("openmm")
+    from elastnetmt import refinement
+
+    model = prepared_181l_model
+    quartets = np.asarray(
+        msm.chemical_states.get_dihedral_quartets(model.molecular_system, phi=True)
+    )[[7, 10, 17]]
+    modes = enm.torsional_modes(model, quartets)
+    targets = enm.sample_torsional_modes(
+        model, modes, puw.quantity([[0.1, -0.1, 0.0], [-0.14, 0.08, 0.05]], "nm")
+    )
+    starts = []
+    minimize = refinement._minimize
+
+    def observe(context, restraint, positions, centers, *args):
+        starts.append((positions.copy(), centers.copy()))
+        return minimize(context, restraint, positions, centers, *args)
+
+    monkeypatch.setattr(refinement, "_minimize", observe)
+    result = enm.refine_mode_path(
+        targets,
+        initialization="proposal",
+        independent=True,
+        restraint_strength="5000 kJ/mol/nm**2",
+        max_iterations=2,
+    )
+    expected = _coordinates(targets.molecular_system)
+    np.testing.assert_array_equal(np.asarray([start for start, _ in starts]), expected)
+    np.testing.assert_array_equal(
+        np.asarray([centers for _, centers in starts]),
+        expected[:, targets.atom_indices],
+    )
+    np.testing.assert_array_equal(result.parent_structure_indices, [-1, -1])
+    assert result.realized_coefficients is None
+
+    path = tmp_path / "torsional-refinement.npz"
+    result.save(path)
+    restored = enm.RefinedModePath.load(path)
+    assert isinstance(restored.targets, enm.TorsionalSamples)
+    np.testing.assert_array_equal(
+        _coordinates(restored.molecular_system), _coordinates(result.molecular_system)
+    )
+    assert restored.attribution == result.attribution
+
+
+@pytest.mark.parametrize("scenario", ["ordinary", "restart", "budget"])
+def test_constrained_convergence_uses_the_objective_gradient(
+    scenario, monkeypatch, tmp_path
+):
+    openmm = pytest.importorskip("openmm")
+    source = _alanine_dipeptide()
+    xyz = _coordinates(source)[0]
+    system = openmm.System()
+    for _ in xyz:
+        system.addParticle(1.0)
+    system.addConstraint(0, 1, np.linalg.norm(xyz[0] - xyz[1]))
+    center = (xyz[0] + xyz[1]) / 2 + np.array([0.03, -0.02, 0.01])
+    well = openmm.CustomExternalForce("5000*((x-x0)^2+(y-y0)^2+(z-z0)^2)")
+    for name, value in zip(("x0", "y0", "z0"), center, strict=True):
+        well.addGlobalParameter(name, float(value))
+    for atom in (0, 1):
+        well.addParticle(atom, [])
+    system.addForce(well)
+
+    model = enm.AnisotropicNetworkModel(
+        source, selection='atom_type != "H"', cutoff="all", pbc=False
+    )
+    targets = enm.traverse_modes(
+        model,
+        0,
+        amplitude="0 angstrom",
+        steps_per_direction=1,
+        direction="positive",
+        output_selection="all",
+    )
+    calls = []
+    stops = []
+    minimize = msm.molecular_mechanics.potential_energy_minimization
+
+    def observe(context, **options):
+        budget = options["max_iterations"]
+        calls.append(budget)
+        if scenario == "restart" and budget == 160:
+            completed = minimize(context, **{**options, "max_iterations": 2})
+            report = completed["report"]
+            assert report["converged"] is False
+            stops.append(_coordinates(context).copy())
+            report.update(max_iterations=budget, stop_reason="engine_returned")
+            return completed
+        if scenario == "restart":
+            np.testing.assert_array_equal(_coordinates(context), stops[-1])
+        return minimize(context, **options)
+
+    monkeypatch.setattr(
+        msm.molecular_mechanics, "potential_energy_minimization", observe
+    )
+    result = enm.refine_mode_path(
+        targets,
+        source,
+        atom_map=targets.atom_indices,
+        openmm_system=system,
+        independent=True,
+        initialization="proposal",
+        restraint_strength="0 kJ/mol/nm**2",
+        force_tolerance="0.5 kJ/mol/nm",
+        refinement_platform="Reference",
+        max_iterations=2 if scenario == "budget" else 160,
+        max_restarts=0 if scenario == "ordinary" else 1,
+    )
+
+    if scenario == "budget":
+        assert calls == [2, 2]
+        assert not result.converged.any()
+        assert result.parameters["preceding_minimization_reports"] == [[], []]
+        return
+    if scenario == "restart":
+        assert calls == [160, 158, 160, 158]
+        earlier = result.parameters["preceding_minimization_reports"]
+        assert [history[0]["iterations"] for history in earlier] == [2, 2]
+        archive = tmp_path / "refinement-restarts.npz"
+        result.save(archive)
+        reopened = enm.RefinedModePath.load(archive)
+        assert reopened.parameters["preceding_minimization_reports"] == earlier
+        np.testing.assert_array_equal(reopened.converged, result.converged)
+        reopened.parameters["preceding_minimization_reports"][0][0]["iterations"] = 160
+        with pytest.raises(enm.ArgumentError, match="shared iteration budget"):
+            reopened.save(tmp_path / "invalid-restart-budget.npz")
+    else:
+        assert calls == [160, 160]
+    assert result.converged.all()
+    assert np.all(puw.get_value(result.force_rms, to_unit="kJ/mol/nm") > 0.5)
+    assert all(
+        row["force_rms"]["value"] <= 0.5
+        for row in result.parameters["minimization_reports"]
+    )
+
+
 def test_independent_refinement_starts_from_each_full_181l_proposal(
     prepared_181l_model, tmp_path, monkeypatch
 ):
@@ -405,10 +631,11 @@ def test_181l_rtb_force_refinement_reuses_finite_prepared_blocks(
     )
 
 
+@pytest.mark.parametrize("mechanics", ["default", "constraints", "supplied"])
 def test_short_dynamics_produce_next_generation_parents_on_181l(
-    prepared_181l_model, tmp_path, monkeypatch
+    prepared_181l_model, tmp_path, monkeypatch, mechanics
 ):
-    pytest.importorskip("openmm")
+    openmm = pytest.importorskip("openmm")
     pytest.importorskip("lindelint")
     from elastnetmt import dynamics
 
@@ -420,6 +647,15 @@ def test_short_dynamics_produce_next_generation_parents_on_181l(
         return rebuild(spectrum, reassembly, xyz)
 
     monkeypatch.setattr(dynamics._LocalModes, "at_coordinates", observe)
+    options = {}
+    if mechanics == "constraints":
+        options["constraints"] = "hbonds"
+    elif mechanics == "supplied":
+        system = msm.convert(
+            model.molecular_system, to_form="openmm.System", constraints="hbonds"
+        )
+        original_xml = openmm.XmlSerializer.serialize(system)
+        options["openmm_system"] = system
     result = enm.sample_conformations(
         model,
         mode_indices=[0, 2],
@@ -432,6 +668,7 @@ def test_short_dynamics_produce_next_generation_parents_on_181l(
         minimization_iterations=5,
         interpolation_scope="component",
         seed=11,
+        **options,
     )
     xyz = _coordinates(result.molecular_system)
     assert xyz.shape == (3, 2612, 3)
@@ -444,8 +681,31 @@ def test_short_dynamics_produce_next_generation_parents_on_181l(
     result.save(archive)
     with puw.context(standard_units=["angstroms", "ps", "radians", "kJ/mol"]):
         reopened = enm.SampledConformations.load(archive)
-    records = reopened.parameters["dynamics"]["records"]
+    settings = reopened.parameters["dynamics"]
+    records = settings["records"]
     assert [row["velocity_seed"] for row in records] == [13, 15]
+    if mechanics == "default":
+        assert settings["constraint_count"] == 0
+        for field in ("constraint_count", "constraints", "openmm_system_sha256"):
+            settings.pop(field)
+        legacy = tmp_path / "legacy-thermal-ensemble.npz"
+        reopened.save(legacy)
+        assert enm.SampledConformations.load(legacy).parameters["dynamics"] == settings
+    else:
+        assert settings["constraint_count"] > 0
+        for row in records:
+            report = row["minimization_report"]
+            assert (
+                report["force_measure"]
+                == "last_objective_gradient_rms_including_constraint_penalties"
+            )
+            assert report["final_constraint_error"] <= 1e-5
+            assert row["minimization_force_rms"] == report["force_rms"]
+            assert row["minimization_converged"] == (report["converged"] is True)
+    if mechanics == "supplied":
+        assert openmm.XmlSerializer.serialize(system) == original_xml
+        assert len(settings["openmm_system_sha256"]) == 64
+        assert settings["constraint_count"] == system.getNumConstraints()
     assert reopened.attribution == result.attribution
     assert "doi:10.1093/bioinformatics/btab496" in {
         item["id"] for item in reopened.attribution["references"]

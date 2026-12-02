@@ -40,6 +40,7 @@ from .dynamics import (
     _conformer_target,
     _trajectory,
 )
+from .encom import PreparedENCoM
 from .model import AnisotropicNetworkModel
 from .variants import (
     BlockNetwork,
@@ -251,8 +252,14 @@ def _read_mapped_path(path, axes, schemas):
 
 
 def _target_atom_axes(targets):
+    from .torsion import TorsionalSamples
+
     if isinstance(targets, ConformationalPath):
         return targets.source_atoms, np.arange(len(targets.source_atoms))
+    if isinstance(targets, TorsionalSamples):
+        return np.arange(
+            msm.get(targets.molecular_system, n_atoms=True)
+        ), targets.atom_indices
     return targets.atom_indices, targets.node_indices_on_output
 
 
@@ -376,6 +383,7 @@ def _check_sampling_model(model):
             GeneralizedAnisotropicNetworkModel,
             TensorialNetworkModel,
             ImplicitMembraneANM,
+            PreparedENCoM,
             BlockNetwork,
             ReducedNetwork,
         )
