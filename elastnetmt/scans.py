@@ -28,6 +28,7 @@ from ._private.network_analysis import (
 )
 from ._private.smonitor import DegenerateNetworkError, InvalidSpectrumError
 from ._private.spectral import validate_spectrum
+from ._pyunitwizard import puw
 from .model import GaussianNetworkModel
 from .springs import edge_weights, scalar
 
@@ -380,6 +381,21 @@ def _pocket_axis(model, pocket, checked_sources, groups):
     )
 
 
+def _pocket_hydrophobicity(pocket):
+    field = "local_hydrophobic_density_score"
+    measure = getattr(pocket, "external_measurements", {}).get(field)
+    return (
+        measure.original_value if measure is not None else getattr(pocket, field, None)
+    )
+
+
+_APOP_PRESETS = {
+    "reference": (5, 9, "independent"),
+    "published": (5, 15, "independent"),
+    "elastnetmt": (5, 15, "one-to-one"),
+}
+
+
 @signal(tags=["enm", "pockets"])
 @arg_digest()
 def scan_pockets(
@@ -395,6 +411,7 @@ def scan_pockets(
     max_iterations=100,
     matching="one-to-one",
     solver="shift-invert",
+    apop_preset=None,
 ):
     """Rank fixed pockets by APOP-style GNM perturbation.
 
@@ -409,9 +426,32 @@ def scan_pockets(
     An explicit hydrophobicity map must cover the entire cohort. TopoMT
     fpocket inputs use the original local hydrophobic density field.
     The result retains the reference window for pocket perturbation response.
+    The reference, published and elastnetmt presets set the pocket spring to
+    10 and select the matching window. Reference and published use independent
+    matching on an isolated unit-spring C-alpha graph. Use a 10 Å cutoff for
+    the program default. The supplied model fixes the cutoff.
     """
     if not isinstance(model, GaussianNetworkModel):
         invalid("model", "a GaussianNetworkModel for APOP-style scoring")
+    if apop_preset is not None:
+        reference_modes, candidate_modes, matching = _APOP_PRESETS[apop_preset]
+        pocket_spring = 10.0
+        if apop_preset in ("reference", "published"):
+            cutoff = model._network.cutoff
+            atoms = model.node_map()
+            if (
+                model._network.periodic
+                or isinstance(cutoff, str)
+                or not np.all(model._weights == 1)
+                or not np.all(np.asarray(atoms["atom_name"]) == "CA")
+                or len(np.unique(atoms["group_index"])) != model.n_nodes
+            ):
+                invalid(
+                    "model",
+                    "an isolated unit-spring model with a finite cutoff and one C-alpha per group",
+                )
+            if not np.isfinite(float(puw.get_value(cutoff, to_unit="nm"))):
+                invalid("model", "a finite distance cutoff for the APOP graph")
     if not hasattr(pockets, "items"):
         invalid("pockets", "a labeled mapping or a TopoMT Topography")
     items = list(pockets.items())
@@ -500,14 +540,7 @@ def scan_pockets(
                 matching,
             )
         )
-        field = "local_hydrophobic_density_score"
-        measurements = getattr(pocket, "external_measurements", {})
-        measure = measurements.get(field)
-        inferred_hydro.append(
-            measure.original_value
-            if measure is not None
-            else getattr(pocket, field, None)
-        )
+        inferred_hydro.append(_pocket_hydrophobicity(pocket))
     labels = [label for label, _ in items]
     descriptor = None
     if hydrophobicity is not None:
@@ -533,6 +566,7 @@ def scan_pockets(
         parameters={
             "solver": window.solver_used if sparse else "dense",
             "matching": matching,
+            **({"apop_preset": apop_preset} if apop_preset is not None else {}),
             "reference_modes": len(values),
             "candidate_modes": candidate_modes,
             "pocket_spring": weight,

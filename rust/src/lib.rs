@@ -1,5 +1,6 @@
 //! Serial numerical kernels for elastic network models.
 mod analysis;
+mod graph;
 mod internal;
 mod low_modes;
 mod response_profiles;
@@ -145,6 +146,7 @@ fn _rust(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(build_kirchhoff, m)?)?;
     m.add_function(wrap_pyfunction!(build_hessian, m)?)?;
     analysis::register(m)?;
+    graph::register(m)?;
     internal::register(m)?;
     low_modes::register(m)?;
     response_profiles::register(m)?;

@@ -181,6 +181,14 @@ class PerturbationResponse:
             or not isinstance(data.get("attribution"), dict)
         ):
             invalid("path", "consistent PRS array axes and result metadata")
+        model = data["model"]
+        if model.get("type") == "External displacement covariance" and (
+            model.get("covariance_unit") != "nm**2"
+            or model.get("raw_unit") != "nm**4"
+            or model.get("response_unit")
+            != ("dimensionless" if data["normalized"] else "nm**4")
+        ):
+            invalid("path", "the recorded squared and fourth-power displacement units")
         return cls(
             *arrays,
             data["n_modes"],
@@ -447,17 +455,7 @@ class NetworkAnalysis:
     def _spectrum_metadata(self):
         return {"spectrum": "complete"}
 
-    def _model_metadata(self):
-        cutoff = self._network.cutoff
-        states = msm.get(
-            self.molecular_system,
-            structure_indices=0,
-            structure_chemical_state_index=True,
-        )
-        if isinstance(cutoff, str):
-            cutoff = {"kind": "all_pairs"}
-        else:
-            cutoff = {"value": float(puw.get_value(cutoff, to_unit="nm")), "unit": "nm"}
+    def _portable_node_map(self):
         identifiers = {}
         for key, values in self.node_map().items():
             if values is None:
@@ -469,6 +467,19 @@ class NetworkAnalysis:
                     else value
                     for value in np.asarray(values).tolist()
                 ]
+        return identifiers
+
+    def _model_metadata(self):
+        cutoff = self._network.cutoff
+        states = msm.get(
+            self.molecular_system,
+            structure_indices=0,
+            structure_chemical_state_index=True,
+        )
+        if isinstance(cutoff, str):
+            cutoff = {"kind": "all_pairs"}
+        else:
+            cutoff = {"value": float(puw.get_value(cutoff, to_unit="nm")), "unit": "nm"}
         return {
             "type": type(self).__name__,
             "source_frame": self._input_structure_index,
@@ -483,7 +494,7 @@ class NetworkAnalysis:
                 self, "n_zero_modes", int(np.count_nonzero(self._eigenvalues == 0))
             ),
             **self._spectrum_metadata(),
-            "node_map": identifiers,
+            "node_map": self._portable_node_map(),
             "coordinate_digest_nm": coordinate_digest(self._coordinates()),
             "units": "normalized spring units",
         }
@@ -1150,6 +1161,8 @@ class ReducedNetwork(NetworkAnalysis):
                 "source_masses": deepcopy(self._source_masses),
                 "environment_motion": self._environment_motion,
             }
+        if hasattr(self, "membrane"):
+            metadata["membrane"] = deepcopy(self.membrane.parameters)
         return metadata
 
     def get_force_constant_matrix(self):

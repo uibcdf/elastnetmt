@@ -12,6 +12,8 @@ from ._private.smonitor import emit_catalog
 _ENABLED = ContextVar("elastnetmt_attribution", default=False)
 
 _EXECUTED_SOFTWARE = {
+    "cooler": ("Cooler", "https://github.com/open2c/cooler"),
+    "mrcfile": ("mrcfile", "https://github.com/ccpem/mrcfile"),
     "lindelint": ("LinDelInt", "https://github.com/uibcdf/lindelint"),
     "mdtraj": ("MDTraj", "https://mdtraj.org"),
     "molsysmt": ("MolSysMT", "https://github.com/uibcdf/molsysmt"),
@@ -250,6 +252,20 @@ _REFERENCES = {
         ],
         2015,
     ),
+    "mechanical_bridging": (
+        "doi:10.1371/journal.pcbi.1005381",
+        "Unifying view of mechanical and functional hotspots across class A GPCRs",
+        "10.1371/journal.pcbi.1005381",
+        [
+            "Ponzoni, Luca",
+            "Rossetti, Giulia",
+            "Maggi, Luca",
+            "Giorgetti, Alejandro",
+            "Carloni, Paolo",
+            "Micheletti, Cristian",
+        ],
+        2017,
+    ),
     "directional_prs": (
         "doi:10.1016/j.bpj.2010.05.020",
         "Manipulation of conformational change in proteins by single-residue perturbations",
@@ -285,12 +301,54 @@ _REFERENCES = {
         ["Kaynak, Burak T.", "Bahar, Ivet", "Doruker, Pemra"],
         2020,
     ),
+    "fpocket": (
+        "doi:10.1186/1471-2105-10-168",
+        "Fpocket: an open source platform for ligand pocket detection",
+        "10.1186/1471-2105-10-168",
+        ["Le Guilloux, Vincent", "Schmidtke, Peter", "Tufféry, Pierre"],
+        2009,
+    ),
+    "hess_overlap": (
+        "doi:10.1103/PhysRevE.65.031910",
+        "Convergence of sampling in protein simulations",
+        "10.1103/PhysRevE.65.031910",
+        ["Hess, Berk"],
+        2002,
+    ),
+    "GNM_passage_times": (
+        "doi:10.1371/journal.pcbi.0030172",
+        "Signal propagation in proteins and relation to equilibrium fluctuations",
+        "10.1371/journal.pcbi.0030172",
+        ["Chennubhotla, Chakra", "Bahar, Ivet"],
+        2007,
+    ),
+    "GNM_entropy_transfer": (
+        "doi:10.1002/prot.25272",
+        "Causality, transfer entropy, and allosteric communication landscapes in proteins with harmonic interactions",
+        "10.1002/prot.25272",
+        ["Hacısuleyman, Aysima", "Erman, Burak"],
+        2017,
+    ),
     "ESSA2": (
         "ref:prody:essa2:cfbbacc6",
         "ProDy ESSA2 reference implementation",
         None,
         [],
         2026,
+    ),
+    "chromatin_gnm": (
+        "doi:10.1093/nar/gkx172",
+        "Chromosomal dynamics predicted by an elastic network model explains genome-wide accessibility and long-range couplings",
+        "10.1093/nar/gkx172",
+        ["Sauerwald, Natalie", "Zhang, She", "Kingsford, Carl", "Bahar, Ivet"],
+        2017,
+    ),
+    "explicit_membrane": (
+        "doi:10.1016/j.bpj.2012.02.028",
+        "Constraints imposed by the membrane selectively guide the alternating access dynamics of the glutamate transporter GltPh",
+        "10.1016/j.bpj.2012.02.028",
+        ["Lezon, Timothy R.", "Bahar, Ivet"],
+        2012,
     ),
     "APOP": (
         "doi:10.1093/bioinformatics/btad275",

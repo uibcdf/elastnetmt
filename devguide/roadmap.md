@@ -14,6 +14,10 @@ comparison, interaction laws and internal-coordinate sampling. Its
 [December 2026 checkpoint](scientific_development_plan.md#local-implementation-checkpoint)
 records the local controls and open provider work.
 
+The [ProDy and APOP implementation checkpoint](prody_apop_followup_plan.md#local-implementation-checkpoint)
+records all nine accepted deliveries, including automatic membrane lattices
+and the mechanical bridging reference replay.
+
 ## Modernization priority, reviewed 2026-10-10
 
 The maintenance milestones below track source implementation, hosted

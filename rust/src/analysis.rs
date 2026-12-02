@@ -15,7 +15,7 @@ fn error(message: &'static str) -> PyErr {
     PyValueError::new_err(message)
 }
 
-fn snapshot(input: PyReadonlyArray2<'_, f64>) -> PyResult<Mat<f64>> {
+pub(super) fn snapshot(input: PyReadonlyArray2<'_, f64>) -> PyResult<Mat<f64>> {
     let view = input.as_array();
     if view.iter().any(|value| !value.is_finite()) {
         return Err(error("matrix contains nonfinite values"));
@@ -23,6 +23,28 @@ fn snapshot(input: PyReadonlyArray2<'_, f64>) -> PyResult<Mat<f64>> {
     Ok(Mat::from_fn(view.nrows(), view.ncols(), |i, j| {
         view[[i, j]]
     }))
+}
+
+#[pyfunction]
+fn pocket_statistics(py: Python<'_>, mut pockets: Vec<Vec<f64>>) -> Vec<(f64, f64)> {
+    py.detach(move || {
+        pockets
+            .iter_mut()
+            .map(|values| {
+                if values.is_empty() {
+                    return (f64::NAN, f64::NAN);
+                }
+                values.sort_unstable_by(f64::total_cmp);
+                let mid = values.len() / 2;
+                let median = if values.len() % 2 == 0 {
+                    values[mid - 1].midpoint(values[mid])
+                } else {
+                    values[mid]
+                };
+                (*values.last().unwrap(), median)
+            })
+            .collect()
+    })
 }
 
 pub(super) fn array<'py>(py: Python<'py>, matrix: Mat<f64>) -> Bound<'py, PyArray2<f64>> {
@@ -538,6 +560,7 @@ fn match_modes<'py>(
 }
 
 pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(pocket_statistics, m)?)?;
     m.add_function(wrap_pyfunction!(edge_operator, m)?)?;
     m.add_function(wrap_pyfunction!(eigh, m)?)?;
     m.add_function(wrap_pyfunction!(covariance, m)?)?;

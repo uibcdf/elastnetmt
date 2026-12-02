@@ -101,6 +101,14 @@ class ElastNetMTComparePanel(StudioPanel):
     <label data-when="comparison=pockets">Pocket names and node selections (JSON)
       <textarea name="pockets" rows="2" placeholder='{"Pocket A": "group_index in [5, 6, 8]"}' required></textarea>
     </label>
+    <label data-when="comparison=topography pockets">APOP settings
+      <select name="apop_preset" data-change-action="refresh">
+        <option value="custom">Custom</option>
+        <option value="reference">Reference program · 5 / 9</option>
+        <option value="published">Published window · 5 / 15</option>
+        <option value="elastnetmt">ElastNetMT · 5 / 15</option>
+      </select>
+    </label>
     <label data-when="comparison=contexts spectra residues topography pockets">Positive modes
       <input name="count" type="number" min="1" max="20" value="5" required>
     </label>
@@ -276,12 +284,14 @@ class ElastNetMTComparePanel(StudioPanel):
                 invalid("pockets", "one to 24 named pockets")
 
             def operation():
+                preset = payload.get("apop_preset", "custom")
                 return enm.scan_pockets(
                     run.model,
                     pockets,
                     reference_modes=count,
                     candidate_modes=count + 5,
                     sparse=sparse,
+                    apop_preset=None if preset == "custom" else preset,
                 )
 
             label = "APOP pocket scan"

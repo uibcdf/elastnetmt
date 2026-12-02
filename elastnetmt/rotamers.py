@@ -268,6 +268,7 @@ def scan_essa2(
         methods=[f"{name}:{release}" for name, release in software.items()],
         preparation={
             "source_structure_index": model._input_structure_index,
+            "source": reference._model_metadata(),
             "minimum_intergroup_distance": {"value": threshold, "unit": "angstrom"},
             "software": software,
             "proposals": proposals,

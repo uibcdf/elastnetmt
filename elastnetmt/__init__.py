@@ -16,7 +16,7 @@ except PackageNotFoundError:
     try:
         from ._version import __version__
     except ImportError:
-        __version__ = "0.2.0"
+        __version__ = "0.3.0"
 
 # 1. SMonitor Configuration
 from smonitor.integrations import ensure_configured as _ensure_smonitor_configured
@@ -73,6 +73,19 @@ from ._private.smonitor import (
 )
 from ._pyunitwizard import puw as pyunitwizard
 from .archives import load_result
+from .chromatin import GenomicContactGNM, HiCAnalysis, hic_gnm, read_cooler_gnm
+from .communication import (
+    EntropyTransfer,
+    PassageTimes,
+    entropy_transfer,
+    passage_times,
+)
+from .covariance_response import (
+    covariance_force_response,
+    prs_from_covariance,
+    prs_from_ensemble,
+)
+from .density import DensityMap, DensityRanking, rank_sampled_density, read_density_map
 from .directional import (
     ContactForceFit,
     DirectionalForceFit,
@@ -81,7 +94,13 @@ from .directional import (
     fit_contact_forces,
     fit_directional_response,
 )
-from .domains import DynamicDomains, dynamic_domains
+from .domains import (
+    DynamicDomains,
+    MechanicalBridgingScores,
+    dynamic_domains,
+    mechanical_bridging_scores,
+    mechanical_bridging_scores_from_affinity,
+)
 from .dynamics import (
     ConformationalPath,
     ModeComparison,
@@ -102,11 +121,13 @@ from .encom import ENCoMParameters, PreparedENCoM, encom_contact_coefficients
 from .force_sampling import ForceResponseSamples, sample_force_response
 from .guided_dynamics import GuidedModePath, drive_mode_path
 from .heterogeneous import HeterogeneousSpringFit, fit_heterogeneous_springs
+from .membrane import PreparedMembrane, explicit_membrane, prepared_membrane
 from .model import (
     AnisotropicNetworkModel,
     ElasticNetworkModel,
     GaussianNetworkModel,
 )
+from .pocket_ranking import PocketRanking, rank_essa_pockets
 from .refinement import RefinedModePath, refine_mode_path
 from .robustness import PRSRobustness as PRSRobustness
 from .robustness import summarize_prs_robustness as summarize_prs_robustness
@@ -129,6 +150,8 @@ from .scans import (
 from .signatures import (
     FamilyDynamics,
     FamilyPerturbationResponse,
+    SubfamilyDynamics,
+    compare_subfamilies,
     family_perturbation_response,
     family_signatures,
 )
@@ -159,6 +182,10 @@ from .vibrations import VibrationalModes, vibrational_modes
 __all__ = [
     "pyunitwizard",
     "GaussianNetworkModel",
+    "GenomicContactGNM",
+    "HiCAnalysis",
+    "hic_gnm",
+    "read_cooler_gnm",
     "AnisotropicNetworkModel",
     "ElasticNetworkModel",
     "InversePowerSpring",
@@ -177,6 +204,17 @@ __all__ = [
     "torsional_modes",
     "sample_torsional_modes",
     "PerturbationResponse",
+    "PassageTimes",
+    "passage_times",
+    "EntropyTransfer",
+    "entropy_transfer",
+    "prs_from_covariance",
+    "prs_from_ensemble",
+    "covariance_force_response",
+    "DensityMap",
+    "DensityRanking",
+    "read_density_map",
+    "rank_sampled_density",
     "DirectionalResponse",
     "DirectionalForceFit",
     "ContactForceFit",
@@ -185,6 +223,9 @@ __all__ = [
     "fit_contact_forces",
     "DynamicDomains",
     "dynamic_domains",
+    "MechanicalBridgingScores",
+    "mechanical_bridging_scores",
+    "mechanical_bridging_scores_from_affinity",
     "EmpiricalComparison",
     "SpringLawComparison",
     "compare_spring_laws",
@@ -220,6 +261,8 @@ __all__ = [
     "ReducedNetwork",
     "attribution",
     "ModeShiftScan",
+    "PocketRanking",
+    "rank_essa_pockets",
     "RotamerScan",
     "scan_pockets",
     "scan_residues",
@@ -232,10 +275,15 @@ __all__ = [
     "rigid_blocks",
     "ImplicitMembraneANM",
     "explicit_environment",
+    "PreparedMembrane",
+    "prepared_membrane",
+    "explicit_membrane",
     "ConformationalPath",
     "ModeComparison",
     "FamilyDynamics",
     "FamilyPerturbationResponse",
+    "SubfamilyDynamics",
+    "compare_subfamilies",
     "family_perturbation_response",
     "family_signatures",
     "SampledConformations",

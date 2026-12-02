@@ -21,10 +21,23 @@ LIBRARIES = {
     "tqdm": {"type": "hard", "pypi": "tqdm"},
     "sklearn": {"type": "soft", "pypi": "scikit-learn", "conda": "scikit-learn"},
     "lindelint": {"type": "soft", "pypi": "lindelint"},
+    "membranemt": {"type": "soft", "pypi": None, "conda": None},
     "nglview": {"type": "soft", "pypi": "nglview"},
     "matplotlib": {"type": "hard", "pypi": "matplotlib"},
     "cupy": {"type": "soft", "pypi": "cupy"},
     "numba": {"type": "soft", "pypi": "numba", "conda": "numba"},
+    "cooler": {
+        "type": "soft",
+        "pypi": "cooler",
+        "conda": "cooler",
+        "conda_channel": "bioconda",
+    },
+    "mrcfile": {
+        "type": "soft",
+        "pypi": "mrcfile",
+        "conda": "mrcfile",
+        "conda_channel": "conda-forge",
+    },
 }
 
 MAPPING = {

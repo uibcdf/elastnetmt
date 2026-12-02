@@ -396,6 +396,12 @@ def digest_matching(value):
     return value
 
 
+def digest_apop_preset(value):
+    if value is not None and value not in ("reference", "published", "elastnetmt"):
+        invalid("apop_preset", "reference, published, elastnetmt or None")
+    return value
+
+
 def digest_stiffness(stiffness):
     if stiffness is not None:
         invalid("stiffness", "None; physical stiffness calibration is not implemented")
@@ -455,6 +461,8 @@ ARGUMENT_DIGESTERS = {
     "temperature": lambda value: value,
     "spring_constant": lambda value: value,
     "pairs": lambda value: value,
+    "affinity": lambda value: value,
+    "protected_pairs": lambda value: value,
     "model": lambda value: value,
     "spectrum": lambda value: value,
     "other": lambda value: value,
@@ -488,6 +496,33 @@ ARGUMENT_DIGESTERS = {
     "refinement_platform": lambda value: text(value, "refinement_platform"),
     "platform": lambda value: text(value, "platform"),
     "pockets": lambda value: value,
+    "scan": lambda value: value,
+    "covariance": lambda value: value,
+    "atom_indices": lambda value: node_axis(value, "atom_indices"),
+    "layout": lambda value: text(value, "layout"),
+    "alignment": lambda value: text(value, "alignment"),
+    "pca_vectors": lambda value: value,
+    "observation": lambda value: None if value is None else text(value, "observation"),
+    "contacts": lambda value: value,
+    "bins": lambda value: value,
+    "assembly": lambda value: text(value, "assembly"),
+    "available_bins": lambda value: value,
+    "balancing": lambda value: text(value, "balancing"),
+    "map_source": lambda value: None if value is None else text(value, "map_source"),
+    "region": lambda value: text(value, "region"),
+    "path": lambda value: value,
+    "resolution": lambda value: length(value, "resolution"),
+    "mask": lambda value: value,
+    "origin_mode": lambda value: text(value, "origin_mode"),
+    "density_map": lambda value: value,
+    "minimum_density_score": lambda value: value,
+    "density_replacements": lambda value: integer(value, "density_replacements"),
+    "basis": lambda value: value,
+    "center": lambda value: value,
+    "lattice_parameters": lambda value: value,
+    "membrane": lambda value: value,
+    "lags": lambda value: value,
+    "relaxation_time": lambda value: value,
     "variants": lambda value: value,
     "torsion_angles": digest_torsion_angles,
     "minimum_intergroup_distance": lambda value: length(
@@ -505,6 +540,11 @@ ARGUMENT_DIGESTERS = {
     "hydrophobicity": lambda value: value,
     "sparse": lambda value: boolean(value, "sparse"),
     "members": lambda value: value,
+    "family": lambda value: value,
+    "subfamilies": lambda value: value,
+    "metric": lambda value: text(value, "metric"),
+    "include_self": lambda value: boolean(value, "include_self"),
+    "minimum_members": lambda value: integer(value, "minimum_members", 1),
     "member_selections": lambda value: value,
     "reference": lambda value: None if value is None else text(value, "reference"),
     "reference_responses": lambda value: value,
@@ -523,6 +563,7 @@ ARGUMENT_DIGESTERS = {
     "network_kind": digest_network_kind,
     "correlations": lambda value: boolean(value, "correlations"),
     "matching": digest_matching,
+    "apop_preset": digest_apop_preset,
     "pocket_spring": lambda value: value,
     "reference_modes": lambda value: integer(value, "reference_modes", 1),
     "candidate_modes": lambda value: integer(value, "candidate_modes", 1),
@@ -532,6 +573,7 @@ ARGUMENT_DIGESTERS = {
     "interpolation_scope": digest_interpolation_scope,
     "stiffness": digest_stiffness,
     "n_modes": digest_n_modes,
+    "bridging_modes": digest_n_modes,
     "mode": lambda value: integer(value, "mode"),
     "modes": digest_modes,
     "mode_indices": lambda value: None if value is None else digest_modes(value),

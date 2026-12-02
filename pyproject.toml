@@ -91,7 +91,7 @@ markers = [
 ]
 
 [tool.versioningit]
-default-version = "0.2.0"
+default-version = "0.3.0"
 
 [tool.versioningit.format]
 distance = "{base_version}"
@@ -101,7 +101,7 @@ distance-dirty = "{base_version}"
 [tool.versioningit.vcs]
 method = "git"
 match = ["*"]
-default-tag = "0.2.0"
+default-tag = "0.3.0"
 
 [tool.versioningit.tag2version]
 regex = '^(?P<version>(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))$'

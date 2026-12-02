@@ -1,7 +1,7 @@
 """Compare collective dynamics on homologous sites across a family."""
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import molsysmt as msm
 import numpy as np
@@ -9,12 +9,14 @@ from argdigest import arg_digest
 from smonitor import signal
 
 from ._ackredit import _without_tracking, record
+from ._private.archive import read_numeric_archive
 from ._private.arguments import invalid
 from ._private.network_analysis import (
     PerturbationResponse,
     coordinates_axis,
     cross_correlations,
     positions,
+    write_result_archive,
 )
 from .model import AnisotropicNetworkModel, GaussianNetworkModel
 
@@ -38,6 +40,241 @@ class FamilyDynamics:
     correlation_counts: np.ndarray | None
     parameters: dict
     attribution: dict
+    _aligned_factors: tuple[np.ndarray, ...] = field(
+        default=(), repr=False, compare=False
+    )
+
+
+@dataclass(frozen=True)
+class SubfamilyDynamics:
+    """Pairwise member similarities and their within- and between-group statistics."""
+
+    overlap: np.ndarray
+    overlap_std: np.ndarray
+    angular_distance: np.ndarray
+    angular_distance_std: np.ndarray
+    rmsip: np.ndarray
+    rmsip_std: np.ndarray
+    counts: np.ndarray
+    member_overlap: np.ndarray
+    member_rmsip: np.ndarray
+    parameters: dict
+    attribution: dict
+
+    _schema = "elastnetmt.subfamily_dynamics@1"
+    _arrays = (
+        "overlap",
+        "overlap_std",
+        "angular_distance",
+        "angular_distance_std",
+        "rmsip",
+        "rmsip_std",
+        "counts",
+        "member_overlap",
+        "member_rmsip",
+    )
+
+    def contributing_pairs(self, first, second):
+        """Return the member labels contributing to a group matrix cell."""
+        members = self.parameters["groups"]
+        if first not in members or second not in members:
+            invalid("groups", "labels in the saved subfamily comparison")
+        pairs = []
+        for i, left in enumerate(members[first]):
+            start = (
+                i + int(not self.parameters["include_self"]) if first == second else 0
+            )
+            pairs.extend((left, right) for right in members[second][start:])
+        return tuple(pairs)
+
+    def save(self, path):
+        """Save group and member axes, counts, metrics and method references."""
+        write_result_archive(
+            path,
+            {
+                "schema": self._schema,
+                "angular_unit": "rad",
+                "parameters": self.parameters,
+                "attribution": self.attribution,
+            },
+            **{name: getattr(self, name) for name in self._arrays},
+        )
+
+    @classmethod
+    def load(cls, path):
+        """Read the original group assignment and comparison metrics."""
+        arrays, meta = read_numeric_archive(path, cls._schema, cls._arrays)
+        params, attribution = meta.get("parameters"), meta.get("attribution")
+        groups = params.get("groups") if isinstance(params, dict) else None
+        labels = params.get("member_labels") if isinstance(params, dict) else None
+        if (
+            meta.get("angular_unit") != "rad"
+            or not isinstance(attribution, dict)
+            or not isinstance(groups, dict)
+            or not groups
+            or not isinstance(labels, list)
+            or not labels
+            or not all(isinstance(label, str) for label in labels)
+            or len(set(labels)) != len(labels)
+            or not all(
+                isinstance(value, list)
+                and value
+                and all(isinstance(x, str) for x in value)
+                for value in groups.values()
+            )
+            or sorted(labels)
+            != sorted(member for value in groups.values() for member in value)
+            or type(params.get("include_self")) is not bool
+            or params.get("metric") not in ("covariance", "hess")
+        ):
+            invalid("path", "consistent subfamily membership and metric conventions")
+        size = len(groups)
+        counts = arrays["counts"]
+        if (
+            counts.shape != (size, size)
+            or counts.dtype.kind not in "iu"
+            or np.any(counts < 0)
+        ):
+            invalid("path", "the number of contributing pairs in each subfamily cell")
+        population = np.array([len(group) for group in groups.values()])
+        expected = np.outer(population, population)
+        adjustment = 1 if params["include_self"] else -1
+        np.fill_diagonal(expected, population * (population + adjustment) // 2)
+        if not np.array_equal(counts, expected):
+            invalid("path", "pair counts matching the saved group memberships")
+        for name in cls._arrays:
+            if name == "counts":
+                continue
+            values = arrays[name]
+            is_member = name.startswith("member_")
+            length = len(labels) if is_member else size
+            if (
+                values.shape != (length, length)
+                or values.dtype.kind != "f"
+                or np.isinf(values).any()
+                or np.any(values < 0)
+                or not np.array_equal(
+                    np.isnan(values),
+                    np.zeros(values.shape, dtype=bool) if is_member else counts == 0,
+                )
+            ):
+                invalid("path", "group and member metrics on their declared axes")
+        return cls(**arrays, parameters=params, attribution=attribution)
+
+
+def _hess_overlaps(factors):
+    from . import _rust
+
+    spectral = [np.linalg.svd(factor, full_matrices=False)[:2] for factor in factors]
+    overlaps = np.eye(len(spectral))
+    for i, (left, sigma_left) in enumerate(spectral):
+        for j, (right, sigma_right) in enumerate(spectral[:i]):
+            cosines = _rust.covariance(left.T, right.T)
+            affinity = sigma_left @ (cosines**2) @ sigma_right
+            scale = sigma_left @ sigma_left + sigma_right @ sigma_right
+            overlaps[i, j] = overlaps[j, i] = 1 - np.sqrt(
+                np.clip(1 - 2 * affinity / scale, 0, 1)
+            )
+    return overlaps
+
+
+@signal(tags=["enm", "family"])
+@arg_digest()
+def compare_subfamilies(
+    family, subfamilies, *, metric="covariance", include_self=False, minimum_members=1
+):
+    """Summarize pairwise overlaps within and between labeled subfamilies.
+
+    Map every member label to one subfamily label. Within a group each
+    unordered pair contributes once. Groups smaller than minimum_members
+    are excluded. Angular means are computed after arccos on each overlap.
+    The Hess metric uses the eigensystems of the covariance projected to the
+    shared core. The default covariance metric reuses the stored similarities.
+    """
+    if not isinstance(family, FamilyDynamics):
+        invalid("family", "an existing FamilyDynamics result")
+    if (
+        not isinstance(subfamilies, Mapping)
+        or set(subfamilies) != set(family.labels)
+        or any(
+            not isinstance(label, str) or not label.strip()
+            for label in subfamilies.values()
+        )
+    ):
+        invalid("subfamilies", "one nonempty subfamily label per family member")
+    if metric not in ("covariance", "hess"):
+        invalid("metric", "covariance or hess")
+    if metric == "hess" and not family._aligned_factors:
+        invalid("family", "a family result retaining aligned covariance factors")
+    groups = {}
+    for i, member in enumerate(family.labels):
+        groups.setdefault(subfamilies[member], []).append(i)
+    groups = {
+        label: positions
+        for label, positions in groups.items()
+        if len(positions) >= minimum_members
+    }
+    if not groups:
+        invalid("minimum_members", "at least one retained subfamily")
+    selected = [
+        i for i, label in enumerate(family.labels) if subfamilies[label] in groups
+    ]
+    remap = {old: new for new, old in enumerate(selected)}
+    member_rmsip = family.rmsip[np.ix_(selected, selected)]
+    member_overlap = (
+        family.covariance_overlap[np.ix_(selected, selected)]
+        if metric == "covariance"
+        else _hess_overlaps([family._aligned_factors[i] for i in selected])
+    )
+    matrices = (member_overlap, np.arccos(np.clip(member_overlap, 0, 1)), member_rmsip)
+    size = len(groups)
+    means = np.full((3, size, size), np.nan)
+    deviations = np.full_like(means, np.nan)
+    counts = np.zeros((size, size), dtype=np.int64)
+    axes = [np.array([remap[i] for i in positions]) for positions in groups.values()]
+    for i, left in enumerate(axes):
+        for j, right in enumerate(axes[: i + 1]):
+            subset = (
+                np.triu_indices(len(left), k=int(not include_self))
+                if i == j
+                else slice(None)
+            )
+            values = [matrix[np.ix_(left, right)][subset] for matrix in matrices]
+            counts[i, j] = counts[j, i] = values[0].size
+            if values[0].size:
+                means[:, i, j] = means[:, j, i] = [value.mean() for value in values]
+                deviations[:, i, j] = deviations[:, j, i] = [
+                    value.std() for value in values
+                ]
+    return SubfamilyDynamics(
+        means[0],
+        deviations[0],
+        means[1],
+        deviations[1],
+        means[2],
+        deviations[2],
+        counts,
+        member_overlap,
+        member_rmsip,
+        {
+            "groups": {
+                key: [family.labels[i] for i in value] for key, value in groups.items()
+            },
+            "member_labels": [family.labels[i] for i in selected],
+            "atom_maps": [family.atom_maps[i].tolist() for i in selected],
+            "metric": metric,
+            "include_self": include_self,
+            "minimum_members": minimum_members,
+            "family": family.parameters,
+        },
+        {
+            **record(
+                "compare_subfamilies",
+                ["signdy", *(["hess_overlap"] if metric == "hess" else [])],
+            ),
+            "family": family.attribution,
+        },
+    )
 
 
 @dataclass(frozen=True)
@@ -450,4 +687,5 @@ def family_signatures(
             "family_signatures",
             [network_kind.upper(), "signdy", *sorted(spectral_methods)],
         ),
+        tuple(factors),
     )

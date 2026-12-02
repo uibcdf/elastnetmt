@@ -1545,6 +1545,9 @@ def sample_conformations(
     sparse=False,
     eigen_tolerance=1e-8,
     max_iterations=100,
+    density_map=None,
+    minimum_density_score=-1.0,
+    density_replacements=0,
     skip_digestion=False,
 ):
     """Sample and cluster weighted combinations of local ANM, RTB or VSA modes.
@@ -1607,7 +1610,19 @@ def sample_conformations(
     ordinary ANM parent.
     The cutoff must be finite and the requested window must contain its terminal
     eigenvalue cluster. A seed reproduces draws with the same eigensolver.
+    With a prepared density_map, score each output proposal before clustering.
+    Random draws may use density_replacements additional attempts per parent.
+    The result records the reference score and the fate of each scored proposal.
     """
+    from .density import DensityMap, _score_threshold
+
+    minimum_density_score = _score_threshold(minimum_density_score)
+    if density_map is not None and not isinstance(density_map, DensityMap):
+        invalid("density_map", "a prepared DensityMap with explicit spatial units")
+    if density_replacements and (
+        density_map is None or relative_coefficients is not None
+    ):
+        invalid("density_replacements", "random proposals with a prepared density map")
     if clustering == "average":
         representative = "medoid" if representative is None else representative
     elif representative is not None:
@@ -1758,8 +1773,15 @@ def sample_conformations(
     lineage = [-1]
     generation_ids = [0]
     proposals_per_generation = []
+    density_records = []
+    density_reference = (
+        density_map._score(structures[0][output_positions])
+        if density_map is not None
+        else np.nan
+    )
     for generation in range(1, generations + 1):
         batch = []
+        passing_records = []
         for parent in parent_ids:
             parent_structure = structures[parent]
             coordinates = parent_structure[node_positions]
@@ -1777,10 +1799,11 @@ def sample_conformations(
                     modes = modes / np.sqrt(rms_squared)
             displacements = []
             scaled_coefficients = []
+            density_coefficients = []
             if fixed_draws is None:
                 draws = (
                     rng.normal(size=len(values)) / np.sqrt(values)
-                    for _ in range(samples_per_parent)
+                    for _ in range(samples_per_parent + density_replacements)
                 )
             else:
                 peaks = np.argmax(np.abs(modes), axis=0)
@@ -1792,6 +1815,8 @@ def sample_conformations(
                 if size == 0:
                     continue
                 scale = amplitude_nm / size
+                if density_map is not None:
+                    density_coefficients.append((coefficients * scale).tolist())
                 if rigid:
                     scaled_coefficients.append(coefficients * scale)
                 else:
@@ -1821,11 +1846,33 @@ def sample_conformations(
                 ).transpose(1, 0, 2)
             else:
                 continue
-            for candidate in candidates:
+            admitted = 0
+            for index, candidate in enumerate(candidates):
+                if density_replacements and admitted == samples_per_parent:
+                    break
                 if refine is not None:
                     candidate = _refine_frame(
                         target, candidate, refine, refinement_platform
                     )
+                if density_map is not None:
+                    score = density_map._score(candidate[output_positions])
+                    ledger = {
+                        "proposal_index": len(density_records),
+                        "generation": generation,
+                        "parent_structure_index": parent,
+                        "scaled_modal_coefficients": density_coefficients[index],
+                        "score": float(score) if np.isfinite(score) else None,
+                        "status": "undefined_density"
+                        if not np.isfinite(score)
+                        else "below_threshold"
+                        if score < minimum_density_score
+                        else "clustered_out",
+                    }
+                    density_records.append(ledger)
+                    if ledger["status"] != "clustered_out":
+                        continue
+                    passing_records.append(ledger)
+                    admitted += 1
                 batch.append((parent, candidate))
         proposals_per_generation.append(len(batch))
         representatives = (
@@ -1843,6 +1890,16 @@ def sample_conformations(
             if dynamics is not None:
                 candidate = _evolve_representative(
                     context, candidate, dynamics, len(structures), seed
+                )
+                if density_map is not None:
+                    score = density_map._score(candidate[output_positions])
+                    ledger = passing_records[index]
+                    ledger["post_dynamics_score"] = (
+                        float(score) if np.isfinite(score) else None
+                    )
+            if density_map is not None:
+                passing_records[index].update(
+                    status="retained", structure_index=len(structures)
                 )
             parent_ids.append(len(structures))
             structures.append(candidate)
@@ -1888,6 +1945,22 @@ def sample_conformations(
             "samples_per_parent": samples_per_parent,
             "max_parents": max_parents,
             "proposals_per_generation": proposals_per_generation,
+            **(
+                {
+                    "density_selection": {
+                        **density_map.parameters,
+                        "minimum_score": minimum_density_score,
+                        "filter_stage": "after refinement, before clustering and dynamics",
+                        "reference_score": float(density_reference)
+                        if np.isfinite(density_reference)
+                        else None,
+                        "replacement_budget_per_parent": density_replacements,
+                        "proposals": density_records,
+                    }
+                }
+                if density_map is not None
+                else {}
+            ),
             "clustering": clustering,
             **(
                 {"representative": representative} if representative is not None else {}
@@ -1931,5 +2004,6 @@ def sample_conformations(
             *sorted(spectrum.methods),
             *interpolation_references(resolved_engine),
             *dynamics_methods,
+            *(density_map._citations() if density_map is not None else []),
         ),
     )

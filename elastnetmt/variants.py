@@ -550,6 +550,7 @@ def explicit_environment(
     masses=None,
     retain_environment=False,
     environment_motion="relaxed",
+    skip_digestion=False,
 ):
     """Incorporate explicit environment nodes and return the retained model axis.
 

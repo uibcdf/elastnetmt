@@ -37,12 +37,20 @@ _KINDS = {
     enm.ScalarModeSamples: "scalar",
     enm.ForceResponseSamples: "force",
     enm.ModeShiftScan: "scan",
+    enm.PassageTimes: "passage_times",
+    enm.EntropyTransfer: "entropy_transfer",
+    enm.SubfamilyDynamics: "subfamily_dynamics",
+    enm.HiCAnalysis: "hic_gnm",
+    enm.DensityRanking: "density_ranking",
+    enm.PreparedMembrane: "prepared_membrane",
+    enm.PocketRanking: "pocket_ranking",
     enm.SampledConformations: "generational",
     enm.ConformationalPath: "adaptive",
     enm.RefinedModePath: "refined",
     enm.GuidedModePath: "guided",
     enm.UmbrellaSamples: "umbrella",
     enm.DynamicDomains: "domains",
+    enm.MechanicalBridgingScores: "mechanical_bridging",
     enm.EmpiricalComparison: "empirical",
     enm.SpringLawComparison: "spring_laws",
     enm.TorsionalSamples: "torsional",
@@ -54,11 +62,20 @@ _KINDS = {
     enm.HeterogeneousSpringFit: "spring_fit",
 }
 _NUMERIC_KINDS = {
+    "passage_times",
+    "entropy_transfer",
+    "subfamily_dynamics",
+    "hic_gnm",
+    "density_ranking",
+    "prepared_membrane",
+    "covariance_response",
+    "pocket_ranking",
     "contact_fit",
     "frequencies",
     "torsional_modes",
     "spring_fit",
     "domains",
+    "mechanical_bridging",
     "empirical",
     "spring_laws",
     "directional",
@@ -82,7 +99,181 @@ def _parameter_text(value):
 
 def _numeric_table(kind, data, page):
     """Read one page directly from the archive's labeled numerical axes."""
-    if kind == "domains":
+    if kind == "passage_times":
+        columns = [
+            "Source atom",
+            "Receiver atom",
+            "First passage (steps)",
+            "Commute (steps)",
+        ]
+        size = data.first_passage.size
+
+        def values(i):
+            row, col = np.unravel_index(i, data.first_passage.shape)
+            return [
+                int(data.source_atoms[row]),
+                int(data.receiver_atoms[col]),
+                f"{data.first_passage[row, col]:.6g}",
+                f"{data.commute[row, col]:.6g}",
+            ]
+    elif kind == "prepared_membrane":
+        columns = ["Environment site", "X (nm)", "Y (nm)", "Z (nm)"]
+        positions = enm.pyunitwizard.get_value(
+            msm.get(data.molecular_system, coordinates=True), to_unit="nm"
+        )[0]
+        size = len(positions)
+
+        def values(i):
+            return [i, *(f"{value:.6g}" for value in positions[i])]
+    elif kind == "density_ranking":
+        columns = ["Structure", "Map correlation", "Selection"]
+        size = data.scores.size
+
+        def values(i):
+            return [
+                int(data.structure_indices[i]),
+                f"{data.scores[i]:.6g}",
+                "Included"
+                if data.accepted[i]
+                else data.parameters["rejection_reasons"][i].replace("_", " "),
+            ]
+    elif kind == "hic_gnm":
+        columns = [
+            "Source interval",
+            "Receiver interval",
+            "Correlation",
+            "First passage (steps)",
+            "Commute (steps)",
+        ]
+        bins = [
+            f"{chromosome}:{start:,}–{end:,}" for chromosome, start, end in data.bins
+        ]
+        size = data.first_passage.size
+
+        def values(i):
+            row, col = np.unravel_index(i, data.first_passage.shape)
+            return [
+                bins[data.source_bins[row]],
+                bins[data.receiver_bins[col]],
+                f"{data.correlations[row, col]:.5g}",
+                f"{data.first_passage[row, col]:.6g}",
+                f"{data.commute[row, col]:.6g}",
+            ]
+    elif kind == "subfamily_dynamics":
+        columns = [
+            "Group 1",
+            "Group 2",
+            "Pairs",
+            "Overlap",
+            "Angular distance (rad)",
+            "Members compared",
+        ]
+        groups = tuple(data.parameters["groups"])
+        cells = list(zip(*np.triu_indices(len(groups)), strict=True))
+        size = len(cells)
+
+        def values(i):
+            a, b = cells[i]
+            pairs = data.contributing_pairs(groups[a], groups[b])
+            preview = ", ".join(f"{first} / {second}" for first, second in pairs[:12])
+            if len(pairs) > 12:
+                preview += f" (+{len(pairs) - 12})"
+            return [
+                groups[a],
+                groups[b],
+                int(data.counts[a, b]),
+                f"{data.overlap[a, b]:.6g}",
+                f"{data.angular_distance[a, b]:.6g}",
+                preview,
+            ]
+    elif kind == "covariance_response":
+        columns = [
+            "Source atom",
+            "Receiver atom",
+            "Raw (nm⁴)",
+            "Response (ratio)" if data.normalized else "Response (nm⁴)",
+        ]
+        size = data.raw.size
+
+        def values(i):
+            row, col = np.unravel_index(i, data.raw.shape)
+            return [
+                int(data.source_atoms[row]),
+                int(data.receiver_atoms[col]),
+                f"{data.raw[row, col]:.6g}",
+                f"{data.matrix[row, col]:.6g}",
+            ]
+    elif kind == "entropy_transfer":
+        columns = [
+            "Source atom",
+            "Receiver atom",
+            f"Lag ({data.parameters['lag_unit']})",
+            "Forward (nat)",
+            "Reverse (nat)",
+            "Net (nat)",
+        ]
+        size = data.forward.size
+
+        def values(i):
+            row, col = np.unravel_index(i, data.forward.shape)
+            a, b = data.atom_pairs[row]
+            forward, reverse = data.forward[row, col], data.reverse[row, col]
+            return [
+                int(a),
+                int(b),
+                f"{data.lags[col]:.6g}",
+                f"{forward:.6g}",
+                f"{reverse:.6g}",
+                f"{forward - reverse:.6g}",
+            ]
+    elif kind == "pocket_ranking":
+        columns = [
+            "Pocket",
+            "Max rank",
+            "Median rank",
+            "Maximum",
+            "Median",
+            "LHD z",
+            "Coverage",
+            "Screen",
+        ]
+        labels = tuple(data.pockets)
+        by_max = {key: i for i, key in enumerate(data.by_maximum, 1)}
+        by_med = {key: i for i, key in enumerate(data.by_median, 1)}
+        size = len(labels)
+
+        def values(i):
+            label = labels[i]
+            row = data.pockets[label]
+            scores = [
+                "—" if row[key] is None else f"{row[key]:.4g}"
+                for key in ("maximum", "median", "lhd_z")
+            ]
+            return [
+                label,
+                by_max.get(label, "—"),
+                by_med.get(label, "—"),
+                *scores,
+                f"{row['coverage']:.0%}",
+                "Included" if row["eligible"] else row["reason"].replace("_", " "),
+            ]
+    elif kind == "mechanical_bridging":
+        graph = data.parameters.get("axis") == "graph_node"
+        columns = ["Node index"] if graph else ["Group index", "Atom index"]
+        columns += ["Bridging score", "Disconnects"]
+        size = len(data.atom_indices)
+        scores, disconnects = data.scores, data.disconnects
+
+        def values(i):
+            labels = [int(data.atom_indices[i])]
+            if not graph:
+                labels.insert(0, int(data.group_indices[i]))
+            return [
+                *labels,
+                f"{scores[i]:.6g}",
+                "Yes" if disconnects[i] else "No",
+            ]
+    elif kind == "domains":
         columns = ["Atom index", "Domain"]
         size = len(data.atom_indices)
 
@@ -730,6 +921,8 @@ class ElastNetMTResultsPanel(StudioPanel):
                 path.write_bytes(raw)
                 data = enm.load_result(path)
             kind = _KINDS[type(data)]
+            if kind == "response" and data.metadata.get("covariance_unit") == "nm**2":
+                kind = "covariance_response"
             recipe = (
                 {
                     "source": data.metadata.get("studio_source"),

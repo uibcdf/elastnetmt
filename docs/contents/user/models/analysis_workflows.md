@@ -67,6 +67,70 @@ disconnected affinity graph, supply one domain count per component or use
 `n_domains="auto"` with a `max_domains` bound. The automatic count uses the
 largest normalized Laplacian eigengap in each component.
 
+## Compare pocket scores from ESSA, ESSA2 and APOP
+
+Give `rank_essa_pockets` a residue scan from `scan_residues` or `scan_essa2`
+and a TopoMT topography attached to the same source structure. A plain mapping
+from pocket labels to original MolSysMT `group_index` values also works.
+Each scored group contributes once. The result preserves raw local hydrophobic
+density, both scores and the groups that went into each score.
+
+```python
+from elastnetmt import rank_essa_pockets, scan_pockets, scan_residues
+
+residues = scan_residues(gnm, nodes=[3, 5, 8, 10])
+ranking = rank_essa_pockets(residues, topography)
+print(ranking.by_maximum, ranking.by_median)
+ranking.save("essa-pocket-ranking.npz")
+
+apop = scan_pockets(gnm, topography, apop_preset="reference")
+```
+
+The named APOP settings select the reference program's five reference modes
+and nine candidates, the published window of five and fifteen, or five and
+fifteen with ElastNetMT's one-to-one matching. For a reference run supply an
+isolated unit-spring Cα GNM with a 10 Å cutoff. The reference program and
+ElastNetMT both support explicitly changing that cutoff.
+
+## Measure communication and mechanical connectivity
+
+`passage_times` follows a random walk on the full weighted GNM. Rows are
+sources and columns are destinations. A walk between disconnected components
+has infinite duration. `entropy_transfer` gives directed and net transfer in
+nats on the declared lag grid. Supply reduced lags or set `relaxation_time` and
+provide a temporal quantity. `mechanical_bridging_scores` ranks perturbations
+that preserve assigned covalent links and reports any changes in graph
+connectivity.
+
+```python
+from elastnetmt import entropy_transfer, mechanical_bridging_scores, passage_times
+
+walk = passage_times(gnm, sources=[3, 8], receivers=[10, 14])
+entropy = entropy_transfer(gnm, [[3, 10], [10, 3]], [0, 0.1, 1.0])
+bridges = mechanical_bridging_scores(anm, nodes=[3, 8, 10], bridging_modes=15)
+print(walk.first_passage, entropy.integrated_net, bridges.connected_ranking)
+```
+
+Use `mechanical_bridging_scores_from_affinity` to audit an already prepared
+graph. Provide a finite symmetric matrix with a zero diagonal and the pairs
+of node positions to protect. The result records the graph fingerprint, the
+intact trace, and both the trace and nullity of each perturbed graph.
+
+```python
+from elastnetmt import mechanical_bridging_scores_from_affinity
+
+comparison = mechanical_bridging_scores_from_affinity(
+    affinity_matrix, protected_pairs=[(0, 1), (1, 2)], nodes=[0, 2]
+)
+```
+
+`nodes` selects perturbations on the supplied graph. To evaluate an induced
+subgraph, first slice both axes of the affinity matrix and remap the protected
+pairs. The μ-opioid table deposited by Ponzoni et al. is reproduced by
+using the 195 annotated residues as the subgraph, `bridging_modes=19` and
+reading `perturbed_trace`. The `scores` field reports the change relative to
+the intact trace on the supplied graph. [Ponzoni et al., supplementary data](https://doi.org/10.1371/journal.pcbi.1005381.s003)
+
 ## Compare models with observed structures
 
 Pass the ordered atom correspondence and, optionally, an alignment selection
@@ -127,6 +191,129 @@ Identical aligned structures have no resolved empirical motion. In
 `mode_convergence`, inspect `valid_counts` and `reference_is_complete`.
 An observable with zero finite reference values returns an undefined
 convergence window (`None`).
+
+## Compare PRS on a covariance and on an ENM
+
+Use `prs_from_ensemble` to align the observed structures with MolSysMT
+and compare their mapped PRS with the network calculation. Use
+`prs_from_covariance` for a square displacement covariance or an external
+PCA eigensystem. Declare its coordinate layout and alignment. The raw
+response is in nm⁴ and the self-normalized response is dimensionless.
+`covariance_force_response` evaluates the mean Cartesian displacement
+under a physical molar force at a specified temperature.
+
+```python
+from elastnetmt import prs_from_ensemble
+
+atom_map = {int(atom): int(atom) for atom in anm.atom_indices}
+observed = prs_from_ensemble(anm, ensemble, atom_map=atom_map,
+                             sources=[0, 4], receivers=[3, 8])
+observed.save("empirical-prs.npz")
+modeled = anm.perturbation_response([0, 4], [3, 8])
+```
+
+## Compare subfamilies on a homologous core
+
+```python
+from elastnetmt import compare_subfamilies, family_signatures
+
+family = family_signatures({"a": protein_a, "b": protein_b, "c": protein_c})
+comparison = compare_subfamilies(family, {"a": "A", "b": "A", "c": "B"}, metric="hess")
+print(comparison.overlap, comparison.contributing_pairs("A", "B"))
+```
+
+The two supported overlap definitions are covariance-factor overlap and Hess
+spectral overlap. Both operate on the aligned common core. Each reported
+within-group mean uses distinct unordered pairs by default. An empty cell
+has zero pairs and an undefined mean.
+
+## Couple explicit membranes and compare samples with density
+
+With the MembraneMT development lattice API, prepare the geometry in the
+same Cartesian coordinates as the model. For a Cα network, pass its node
+indices to reproduce the Cα-only exclusion used by ProDy with `hull=False`.
+Use a broader atom selection when exclusion should consider the full protein.
+[Tested MembraneMT revision](https://git.uibcdf.org/MolI/membranemt/commit/605a7d57c21c101d6b75cb7a422958968699b1ef)
+
+```python
+from elastnetmt import PreparedMembrane, explicit_membrane
+from membranemt import prepare_membrane_lattice, rebuild_membrane_lattice
+
+lattice = prepare_membrane_lattice(
+    anm.molecular_system,
+    selection=anm.atom_indices,
+    center=membrane_center,
+    normal=membrane_normal,
+    slab_bounds="[-13, 13] angstrom",
+    lattice="fcc",
+    inner_radius="4 angstrom",
+    outer_radius="25 angstrom",
+)
+membrane = PreparedMembrane.from_lattice(lattice)
+membrane.save("membrane.npz")
+reopened = PreparedMembrane.load("membrane.npz")
+reduced = explicit_membrane(anm, reopened)
+rebuilt = rebuild_membrane_lattice(anm.molecular_system, reopened.parameters["lattice"])
+```
+
+The archive preserves the ordered sites, orientation, recipe and preparer's
+bibliography. Loading archived coordinates needs only ElastNetMT and its
+regular dependencies. Rebuilding them from the recipe uses MembraneMT and
+the corresponding source coordinates and atom indices.
+
+For exGNM and exANM, wrap an oriented lattice supplied by your preparation
+workflow with `prepared_membrane`. Its basis rows specify the two in-plane
+directions and the normal. Supply a center as a length vector. Save the
+prepared environment to replay its exact sites with `explicit_membrane`.
+If the protein has an assigned MolSysMT chemical state and the lattice
+contains only coordinates, coupling represents those positions as independent
+sites. The saved coordinates and basis are preserved.
+
+```python
+from elastnetmt import explicit_membrane, prepared_membrane
+
+membrane = prepared_membrane(lattice_system, basis=membrane_basis,
+                             center=membrane_center, lattice_parameters=recipe)
+reduced = explicit_membrane(anm, membrane)
+```
+
+For density scoring, use a prepared `DensityMap` or load an orthogonal
+MRC map using the optional `mrcfile` reader. State the Gaussian full width
+at half maximum used to render the selected atoms. Give a boolean mask
+on the input grid to restrict the correlation. A sampler can apply the
+same criterion to every proposal before clustering.
+
+```python
+from elastnetmt import rank_sampled_density, read_density_map, sample_conformations
+
+grid = read_density_map("map.mrc", resolution="5 angstrom")
+ranking = rank_sampled_density(mode_samples, grid, minimum_density_score=0.6)
+selected = sample_conformations(anm, density_map=grid, minimum_density_score=0.6,
+                                density_replacements=4, seed=27)
+```
+
+## Analyze GNM observables on Hi-C contacts
+
+Supply a matrix with one ordered bin table or use the optional Cooler
+reader for a bounded region. Use zero-based, half-open genomic coordinates.
+Set unavailable bins explicitly for a prepared matrix. An available
+bin whose row contains only zeros represents an isolated node. A missing
+bin has undefined observables. Disconnected available bins have infinite
+passage times.
+
+```python
+from elastnetmt import read_cooler_gnm
+
+network = read_cooler_gnm("contacts.mcool::/resolutions/100000",
+                          "chr22:25000000-30000000", assembly="hg19", balancing="weight")
+analysis = network.analyze(sources=[0, 10], receivers=[12, 20])
+analysis.save("hic-gnm.npz")
+```
+
+The saved pocket ranking, step counts, entropy curves, domain scores,
+covariance PRS, subfamily matrix, prepared environment, density rankings and
+genomic results can be reopened through `load_result` or Studio's Results
+panel.
 
 ## Choose spring laws and calibrate frequencies
 

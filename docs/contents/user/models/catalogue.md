@@ -150,6 +150,8 @@ with an isolated GNM or ANM and a built-in spring law. Prepare the
 environment with MolSysMT. For Cartesian sampling, set
 `retain_environment=True` to retain the environment coordinates in the output.
 Set `environment_motion="fixed"` for a fixed-contact control.
+For an oriented membrane lattice, `prepared_membrane` saves the sites and
+orientation together, and `explicit_membrane` couples the saved lattice.
 [Environment implementation](https://git.uibcdf.org/MolI/elastnetmt/src/branch/main/elastnetmt/variants.py)
 
 **Read.** Lezon and Bahar describe explicit and implicit membrane modeling.
@@ -181,6 +183,14 @@ the Cα axis, or pass a B matrix prepared by a reference implementation. The
 contact convention and reference atom axis matter when comparing models.
 [Frappier and Najmanovich](https://doi.org/10.1371/journal.pcbi.1003569) ·
 [NRGTEN](https://doi.org/10.1093/bioinformatics/btab189)
+
+## 11. GNM on genomic Hi-C contacts
+
+Use measured contact weights as springs connecting chromosome bins. The
+Kirchhoff operator is the weighted graph Laplacian with self contacts
+removed. The result labels each bin by assembly, chromosome and genomic
+interval. It reports mobility, correlations and expected walk times.
+[Chromosomal GNM](https://doi.org/10.1093/nar/gkx172) · [Hi-C workflow](analysis_workflows.md#analyze-gnm-observables-on-hi-c-contacts)
 
 ## Spring-law variants of GNM and ANM
 

@@ -150,6 +150,56 @@ def test_results_open_native_scientific_archives_and_page_numeric_axes(tmp_path)
         view.close()
 
 
+def test_detached_communication_covariance_and_genomic_results(tmp_path):
+    import molsysmt as msm
+
+    import elastnetmt as enm
+
+    msv = pytest.importorskip("molsysviewer")
+    model = enm.GaussianNetworkModel(
+        msm.systems["Trp-Cage"]["1l2y.pdb"], cutoff="10 angstrom", pbc=False
+    )
+    passage = enm.passage_times(model, [3], [0, 5])
+    entropy = enm.entropy_transfer(model, [[3, 5]], [0.1, 1.0])
+    covariance = enm.prs_from_covariance(
+        enm.pyunitwizard.quantity(np.eye(6), "nm**2"),
+        atom_indices=[3, 5],
+        layout="node-major",
+        alignment="fixed Cartesian",
+    )
+    bins = [("chr22", 0, 1000), ("chr22", 1000, 2000)]
+    genomic = enm.hic_gnm([[0, 1], [1, 0]], bins, assembly="demo").analyze()
+    msv.addons.discover(modules=["molsysviewer_elastnetmt"])
+    view = msv.MolSysView()
+    try:
+        view.addons.enable("elastnetmt")
+        panel = view.addons.resolve_panel_widget("elastnetmt", "results")
+        messages = []
+        panel.send = messages.append
+        for result, kind, column in (
+            (passage, "passage_times", "Commute (steps)"),
+            (entropy, "entropy_transfer", "Net (nat)"),
+            (covariance, "covariance_response", "Raw (nm⁴)"),
+            (genomic, "hic_gnm", "Source interval"),
+        ):
+            path = tmp_path / f"{kind}.npz"
+            result.save(path)
+            panel.handle_action(
+                view,
+                "load",
+                {"name": path.name, "data": b64encode(path.read_bytes()).decode()},
+            )
+            state = messages[-1]["state"]
+            assert state["status"] != "error", state
+            assert state["result_kind"] == kind
+            panel.handle_action(view, "show", {})
+            state = messages[-1]["state"]
+            assert state["status"] != "error", state
+            assert column in state["columns"] and state["rows"]
+    finally:
+        view.close()
+
+
 def test_181l_studio_response_roundtrip_and_signed_mode_path(tmp_path):
     import molsysmt as msm
 
