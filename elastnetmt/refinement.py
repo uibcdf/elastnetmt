@@ -108,6 +108,14 @@ class RefinedModePath:
         """Original atom indices by prepared atom, with -1 for unmapped atoms."""
         return _source_atom_indices(self.molecular_system, self.targets, self.atom_map)
 
+    @property
+    def is_ordered_path(self):
+        """Whether the refined targets define an ordered traversal for dynamics."""
+        return isinstance(self.targets, ConformationalPath) or (
+            isinstance(self.targets, ModeSamples)
+            and self.targets.parameters.get("design") == "traverse"
+        )
+
     def save(self, path):
         """Write a portable result with its geometric targets and refined structures."""
         schema = _refinement_schema(self.targets)
@@ -162,18 +170,11 @@ def _refinement_schema(targets):
 def _ordered_refinement_targets(refined_path):
     if not isinstance(refined_path, RefinedModePath):
         invalid("refined_path", "a RefinedModePath result")
-    targets = refined_path.targets
-    if not (
-        isinstance(targets, ConformationalPath)
-        or (
-            isinstance(targets, ModeSamples)
-            and targets.parameters.get("design") == "traverse"
-        )
-    ):
+    if not refined_path.is_ordered_path:
         invalid(
             "refined_path", "an ordered refinement from traverse_modes or adaptive_anm"
         )
-    return targets
+    return refined_path.targets
 
 
 def _restraint_targets(samples):

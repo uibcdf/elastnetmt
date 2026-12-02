@@ -405,7 +405,7 @@ def _sampling_spectrum(model, spectrum, sparse):
     if not (
         isinstance(spectrum, LowModeSpectrum)
         and spectrum._source_model() is model
-        and spectrum._network is model._network
+        and spectrum._source_network is model._network
         and spectrum._full_node_axis
     ):
         invalid(

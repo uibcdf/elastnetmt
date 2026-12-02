@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import molsysmt as msm
 import numpy as np
@@ -33,6 +33,28 @@ class PreparedNetwork:
     periodic: bool
     edge_vectors: np.ndarray | None = None
     spring_context: object | None = None
+
+    def subset(self, axis):
+        """Return physical contacts on the ordered local axis and their source mask."""
+        reindex = np.full(len(self.atom_indices), -1, dtype=np.int64)
+        reindex[axis] = np.arange(len(axis))
+        edges = reindex[self.edges]
+        kept = (edges >= 0).all(axis=1)
+        edges = edges[kept]
+        flipped = edges[:, 0] > edges[:, 1]
+        edges[flipped] = edges[flipped, ::-1]
+        vectors = None
+        if self.edge_vectors is not None:
+            vectors = self.edge_vectors[kept]
+            vectors[flipped] *= -1
+        return replace(
+            self,
+            atom_indices=self.atom_indices[axis],
+            coordinates=self.coordinates[axis],
+            edges=edges,
+            distances=self.distances[kept],
+            edge_vectors=vectors,
+        ), kept
 
 
 def get_contacts(

@@ -72,6 +72,7 @@ from ._private.smonitor import (
     warn as warn,
 )
 from ._pyunitwizard import puw as pyunitwizard
+from .archives import load_result
 from .directional import (
     ContactForceFit,
     DirectionalForceFit,
@@ -90,7 +91,13 @@ from .dynamics import (
     hinge_candidates,
     sample_conformations,
 )
-from .empirical import EmpiricalComparison, compare_empirical_dynamics, mode_convergence
+from .empirical import (
+    EmpiricalComparison,
+    SpringLawComparison,
+    compare_empirical_dynamics,
+    compare_spring_laws,
+    mode_convergence,
+)
 from .encom import ENCoMParameters, PreparedENCoM, encom_contact_coefficients
 from .force_sampling import ForceResponseSamples, sample_force_response
 from .guided_dynamics import GuidedModePath, drive_mode_path
@@ -179,6 +186,9 @@ __all__ = [
     "DynamicDomains",
     "dynamic_domains",
     "EmpiricalComparison",
+    "SpringLawComparison",
+    "compare_spring_laws",
+    "load_result",
     "compare_empirical_dynamics",
     "mode_convergence",
     "HeterogeneousSpringFit",

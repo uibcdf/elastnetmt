@@ -115,7 +115,7 @@ def test_torsional_axes_respect_disulfide_loops_and_chain_boundaries():
         enm.torsional_modes(model, [chain_a_carbon, *chain_b_atoms])
 
 
-def test_torsional_mass_metric_and_physical_frequencies_on_181l():
+def test_torsional_mass_metric_and_physical_frequencies_on_181l(tmp_path):
     from scipy.linalg import eigh
 
     puw = enm.pyunitwizard
@@ -130,6 +130,9 @@ def test_torsional_mass_metric_and_physical_frequencies_on_181l():
     spectrum = enm.torsional_modes(
         model, quartets, masses=puw.quantity(masses, "g/mol")
     )
+    archive = tmp_path / "weighted-torsions.npz"
+    spectrum.save(archive)
+    spectrum = enm.load_result(archive)
     cartesian = spectrum.cartesian_modes
     np.testing.assert_allclose(
         cartesian.T @ (np.repeat(weights, 3)[:, None] * cartesian),
@@ -171,3 +174,52 @@ def test_torsional_mass_metric_and_physical_frequencies_on_181l():
     assert (
         samples.parameters["alignment_metric"] == "Cartesian Euclidean on modeled atoms"
     )
+
+
+def test_torsion_uses_structure_disulfides_and_detects_changed_chemistry(tmp_path):
+    source = msm.convert(str(files("molsysmt").joinpath("data/pdb/5xjh.pdb")))
+    sulfurs = [
+        msm.select(source, selection=f'group_id == {i} and atom_name == "SG"')[0]
+        for i in (273, 289)
+    ]
+    ca = msm.select(source, selection='group_id == 280 and atom_name == "CA"')[0]
+    quartet = next(
+        q
+        for q in msm.chemical_states.get_dihedral_quartets(source, phi=True)
+        if q[2] == ca
+    )
+    bonds = source.chemical_states.get_bonds()[["atom1_index", "atom2_index"]].to_numpy(
+        dtype=int
+    )
+    (bridge,) = np.flatnonzero((np.sort(bonds, axis=1) == np.sort(sulfurs)).all(axis=1))
+    other = source.chemical_states.append_state()
+    source.chemical_states.add_bonds(bonds, chemical_state=other)
+    source.chemical_states.remove_bonds([int(bridge)], chemical_state=0)
+    msm.set(source, structure_chemical_state_index=[other])
+    model = enm.AnisotropicNetworkModel(source, pbc=False)
+    with pytest.raises(enm.ArgumentError, match="acyclic"):
+        enm.torsional_modes(model, quartet)
+
+    # Swap the two bond graphs. Only the assigned state now permits rotation.
+    source.chemical_states.add_bonds([sulfurs], chemical_state=0)
+    source.chemical_states.remove_bonds([int(bridge)], chemical_state=other)
+    model = enm.AnisotropicNetworkModel(source, pbc=False)
+    modes = enm.torsional_modes(model, quartet)
+    amplitude = enm.pyunitwizard.quantity([[0], [0.20]], "nm")
+    samples = enm.sample_torsional_modes(model, modes, amplitude)
+    assert samples.parameters["chemical_state_index"] == other
+    np.testing.assert_allclose(
+        samples.requested_angles_rad, samples.realized_angles_rad, atol=1e-10
+    )
+    xyz = enm.pyunitwizard.get_value(
+        msm.get(samples.molecular_system, coordinates=True), to_unit="nm"
+    )
+    i, j = np.delete(bonds, bridge, axis=0).T
+    lengths = np.linalg.norm(xyz[:, i] - xyz[:, j], axis=-1)
+    np.testing.assert_allclose(lengths[0], lengths[1], atol=1e-12)
+    path = tmp_path / "torsions.npz"
+    samples.save(path)
+    assert enm.TorsionalSamples.load(path).parameters == samples.parameters
+    model.molecular_system.chemical_states.add_bonds([sulfurs], chemical_state=other)
+    with pytest.raises(enm.ArgumentError, match="covalent state"):
+        enm.sample_torsional_modes(model, modes, amplitude)

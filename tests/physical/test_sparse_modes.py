@@ -38,6 +38,8 @@ def chain(n_nodes, **options):
 def test_sparse_chain_matches_analytic_modes_and_reuses_truncated_response(tmp_path):
     count = 256
     model = chain(count, spring=2.5)
+    assert model.select_mode_solver(5) == "shift-invert"
+    assert model.select_mode_solver(32) == "dense"
     result = model.get_low_modes(5)
     expected = 2.5 * (2 - 2 * np.cos(np.arange(1, 6) * np.pi / count))
     np.testing.assert_allclose(result.get_eigenvalues(), expected, rtol=1e-10)
@@ -426,3 +428,52 @@ def test_sparse_route_credits_numeric_and_model_formulations():
             "10.1137/S0895479894278952",
             "10.1016/S1359-0278(97)00024-2",
         }
+
+
+def test_automatic_solver_uses_graph_mode_count_and_memory(network_pdb):
+    from importlib.resources import files
+
+    import elastnetmt as enm
+
+    path = str(files("molsysmt").joinpath("data/pdb/1k4c.pdb"))
+    assembly = enm.AnisotropicNetworkModel(path, pbc=False, cutoff="12 angstroms")
+    assert assembly.n_nodes == 534
+    assert assembly.select_mode_solver(20) == "dense"
+    assert assembly.select_mode_solver(20, dense_memory_mib=8) == "shift-invert"
+    model = enm.AnisotropicNetworkModel(network_pdb, selection="all", pbc=False)
+    partial = model.solve_modes(2, dense_memory_mib=0.001)
+    assert isinstance(partial, enm.LowModeSpectrum)
+    dense = model.solve_modes(2)
+    assert isinstance(dense, enm.LowModeSpectrum) and dense.diagnostics is None
+    assert len(dense.get_eigenvalues()) == 2
+    assert dense.n_available_modes == partial.n_available_modes > 2
+    np.testing.assert_allclose(partial.get_eigenvalues(), dense.get_eigenvalues())
+    np.testing.assert_allclose(
+        partial.get_covariance(), dense.get_covariance(), atol=1e-11
+    )
+    dense_prs = dense.perturbation_response()
+    assert dense_prs.n_modes == 2
+    np.testing.assert_allclose(
+        dense_prs.raw, partial.perturbation_response().raw, atol=1e-11
+    )
+    assert model.select_mode_solver(2, dense_memory_mib=0.001) == "dense"
+    assert model.solve_modes() is model
+    reduced = model.reduce([4, 1, 0, 3, 2])
+    window = reduced.solve_modes(2)
+    np.testing.assert_array_equal(window.atom_indices, reduced.atom_indices)
+    np.testing.assert_allclose(
+        window.get_covariance(), reduced.get_covariance(n_modes=2)
+    )
+    samples = enm.sample_modes(
+        reduced, [0, 1], "[[0.02, -0.03]] nm", spectrum=window, output_selection=None
+    )
+    assert samples.mode_directions.shape == (2, 5, 3)
+
+
+def test_automatic_dense_window_preserves_terminal_eigenvalue_clusters():
+    model = GaussianNetworkModel(
+        system(np.eye(3)), selection="all", cutoff="all", pbc=False
+    )
+    with pytest.raises(ArgumentError, match="terminal eigenvalue cluster"):
+        model.solve_modes(1)
+    assert model.solve_modes(2).n_available_modes == 2

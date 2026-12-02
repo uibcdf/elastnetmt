@@ -125,9 +125,15 @@ def _peptide_group_links(molecular_system, argument):
     """Select directed peptide links from the bonds assigned by MolSysMT."""
     import molsysmt as msm
 
+    state = (
+        "reference"
+        if msm.get(molecular_system, n_chemical_states=True) == 1
+        else "structure"
+    )
     data = msm.get(
         molecular_system,
         element="atom",
+        chemical_state=state,
         atom_name=True,
         group_index=True,
         chain_index=True,

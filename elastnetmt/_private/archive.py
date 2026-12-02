@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from dataclasses import fields
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -11,6 +12,57 @@ import numpy as np
 from .._pyunitwizard import puw
 from .arguments import invalid
 from .network_analysis import write_result_archive
+
+
+class NumericResultArchive:
+    """Persist named dataclass arrays with their fixed units and original metadata."""
+
+    @classmethod
+    def _numeric_fields(cls):
+        return [f for f in fields(cls) if f.name not in ("parameters", "attribution")]
+
+    def save(self, path):
+        """Write the numerical result, its axes, units and scientific provenance."""
+        write_result_archive(
+            path,
+            {
+                "schema": self._schema,
+                "units": self._units,
+                "parameters": self.parameters,
+                "attribution": self.attribution,
+            },
+            **{f.name: getattr(self, f.name) for f in self._numeric_fields()},
+        )
+
+    @classmethod
+    def load(cls, path):
+        """Read a validated result without executing the original calculation."""
+        numeric = cls._numeric_fields()
+        arrays, meta = read_numeric_archive(
+            path, cls._schema, [f.name for f in numeric]
+        )
+        if (
+            meta.get("units") != cls._units
+            or not isinstance(meta.get("parameters"), dict)
+            or not isinstance(meta.get("attribution"), dict)
+            or any(
+                a.dtype.kind not in "iuf" or not np.isfinite(a).all()
+                for a in arrays.values()
+            )
+        ):
+            invalid(
+                "path", "finite numeric data with the recorded units and provenance"
+            )
+        for f in numeric:
+            if f.type is float:
+                if arrays[f.name].shape != ():
+                    invalid("path", f"a scalar {f.name}")
+                arrays[f.name] = float(arrays[f.name])
+        result = cls(
+            **arrays, parameters=meta["parameters"], attribution=meta["attribution"]
+        )
+        result._check_archive()
+        return result
 
 
 def read_numeric_archive(path, schema, array_names):

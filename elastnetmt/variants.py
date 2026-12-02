@@ -9,7 +9,7 @@ import numpy as np
 from argdigest import arg_digest
 from smonitor import signal
 
-from ._private.arguments import invalid
+from ._private.arguments import invalid, mechanical_quantity
 from ._private.engines import diagonalize_rust
 from ._private.network_analysis import ReducedNetwork
 from ._private.smonitor import InvalidSpectrumError
@@ -24,6 +24,12 @@ _TERM_TYPES = {
     "torsion": (2, 4),
     "curvature": (3, 3),
 }
+_RATIO_UNITS = {
+    "distance": "dimensionless",
+    "angle": "nm**2/rad**2",
+    "torsion": "nm**2/rad**2",
+    "curvature": "nm**4",
+}
 
 
 @dataclass(frozen=True)
@@ -33,14 +39,25 @@ class HarmonicTerm:
     nodes are ordered model node positions. Weight multiplies the square of
     the coordinate displacement in the model's normalized energy. Distances
     use nm, angles and torsions use radians, and curvature uses inverse nm.
+    For physical frequencies and thermal covariance, give the ratio of each
+    internal force constant to the central spring stiffness. Use squared length
+    per squared radian for angles and torsions, and length to the fourth power
+    for curvature. Bare distance weights are dimensionless. Bare weights for
+    the other kinds retain the normalized-model convention.
     Set ``backbone=True`` to require a directed path of assigned peptide
     bonds from N to C across consecutive selected groups.
     """
 
     kind: str
     nodes: tuple[int, ...]
-    weight: float = 1.0
+    weight: object = 1.0
     backbone: bool = False
+
+    @property
+    def ratio_unit(self):
+        if self.kind == "distance" or puw.is_quantity(self.weight):
+            return _RATIO_UNITS[self.kind]
+        return None
 
 
 class GeneralizedAnisotropicNetworkModel(AnisotropicNetworkModel):
@@ -109,11 +126,18 @@ class GeneralizedAnisotropicNetworkModel(AnisotropicNetworkModel):
                         "terms",
                         "a backbone term along consecutive assigned N-to-C peptide links",
                     )
-            weight = scalar(term.weight, "weight")
+            weight = (
+                mechanical_quantity(term.weight, "weight", _RATIO_UNITS[term.kind])
+                if puw.is_quantity(term.weight)
+                else scalar(term.weight, "weight")
+            )
             if weight <= 0:
                 invalid("terms", "positive harmonic weights")
             result.append((kind, axis.tolist(), weight))
         return result
+
+    def _method_has_normalized_internal_terms(self):
+        return any(term.ratio_unit is None for term in self.terms)
 
     def _augment_operator(self, matrix):
         from . import _rust
@@ -144,6 +168,7 @@ class GeneralizedAnisotropicNetworkModel(AnisotropicNetworkModel):
                 "kind": term.kind,
                 "node_indices": nodes,
                 "weight": weight,
+                "weight_unit": term.ratio_unit,
                 **({"backbone": True} if term.backbone else {}),
             }
             for term, (_, nodes, weight) in zip(

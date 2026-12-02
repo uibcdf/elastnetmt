@@ -2,6 +2,7 @@
 
 from importlib.resources import files
 
+import molsysmt as msm
 import numpy as np
 import pytest
 from molsysmt.native import MolSys, Structures
@@ -17,7 +18,29 @@ def system(coordinates):
     return obj
 
 
-def test_contact_force_fit_recovers_equal_and_opposite_force(network_pdb):
+def test_relaxed_contact_fit_uses_only_physical_springs_on_reordered_axis():
+    model = enm.AnisotropicNetworkModel(
+        msm.systems["Trp-Cage"]["1l2y.pdb"], pbc=False, cutoff="10 angstroms"
+    )
+    axis = [15, 0, 17, 6, 8, 9, 11, 13, 2, 19]
+    spectrum = model.get_relaxed_modes(axis, 3)
+    target = enm.pyunitwizard.quantity(np.ones((len(axis), 3)), "nm")
+    xyz = model._coordinates()[axis]
+    pairs = np.transpose(np.triu_indices(len(axis), k=1))
+    expected = pairs[np.linalg.norm(xyz[pairs[:, 0]] - xyz[pairs[:, 1]], axis=1) < 1.0]
+    all_contacts = enm.fit_contact_forces(spectrum, target)
+    assert {tuple(sorted(p)) for p in all_contacts.source_atom_pairs} == {
+        tuple(sorted(p)) for p in spectrum.atom_indices[expected]
+    }
+    np.testing.assert_array_equal(
+        enm.fit_contact_forces(spectrum, target, pairs=[[7, 0]]).source_atom_pairs,
+        spectrum.atom_indices[[[7, 0]]],
+    )
+    with pytest.raises(enm.ArgumentError, match="active contacts"):
+        enm.fit_contact_forces(spectrum, target, pairs=[[0, 1]])
+
+
+def test_contact_force_fit_recovers_equal_and_opposite_force(network_pdb, tmp_path):
     model = enm.AnisotropicNetworkModel(network_pdb, selection="all", pbc=False)
     xyz = model._coordinates()
     direction = xyz[2] - xyz[0]
@@ -39,6 +62,12 @@ def test_contact_force_fit_recovers_equal_and_opposite_force(network_pdb):
     np.testing.assert_allclose(result.signed_forces, [strength, strength], atol=1e-11)
     np.testing.assert_allclose(result.overlap, [1, 1], atol=1e-12)
     np.testing.assert_allclose(result.residual_rms_nm, [0, 0], atol=1e-12)
+    archive = tmp_path / "contact-forces.npz"
+    result.save(archive)
+    restored = enm.load_result(archive)
+    np.testing.assert_array_equal(restored.source_atom_pairs, result.source_atom_pairs)
+    np.testing.assert_array_equal(restored.signed_forces, result.signed_forces)
+    assert restored.parameters == result.parameters
 
 
 def test_rank_one_directional_fit_preserves_the_unattainable_residual(network_pdb):

@@ -7,7 +7,7 @@ import numpy as np
 from argdigest import arg_digest
 from smonitor import signal
 
-from ._private.archive import atom_axis, read_numeric_archive
+from ._private.archive import NumericResultArchive, atom_axis, read_numeric_archive
 from ._private.arguments import integer, invalid
 from ._private.low_modes import LowModeSpectrum
 from ._private.network_analysis import coordinates_axis, write_result_archive
@@ -190,7 +190,7 @@ class DirectionalForceFit:
 
 
 @dataclass(frozen=True)
-class ContactForceFit:
+class ContactForceFit(NumericResultArchive):
     """Independent one-dimensional fits for longitudinal contact force pairs."""
 
     source_atom_pairs: np.ndarray
@@ -202,6 +202,39 @@ class ContactForceFit:
     gain: np.ndarray
     parameters: dict
     attribution: dict
+
+    _schema = "elastnetmt.contact_force_fit@1"
+    _units = {
+        "force": _FORCE_CONVENTION,
+        "residual_rms": "nm",
+        "overlap": "dimensionless",
+    }
+
+    def _check_archive(self):
+        atom_axis(self.receiver_atoms, np.iinfo(np.int64).max)
+        pairs = self.source_atom_pairs
+        if (
+            pairs.ndim != 2
+            or pairs.shape[1] != 2
+            or not len(pairs)
+            or pairs.dtype.kind not in "iu"
+            or np.any(pairs < 0)
+            or np.any(pairs[:, 0] == pairs[:, 1])
+            or self.contact_directions.shape != (len(pairs), 3)
+            or any(
+                a.shape != (len(pairs),)
+                for a in (
+                    self.signed_forces,
+                    self.overlap,
+                    self.residual_rms_nm,
+                    self.gain,
+                )
+            )
+            or np.any((self.overlap < 0) | (self.overlap > 1))
+            or np.any(self.gain < 0)
+            or np.any(self.residual_rms_nm < 0)
+        ):
+            invalid("path", "contact force fits on the recorded atom and pair axes")
 
 
 def _axes(model, sources, receivers):
@@ -468,7 +501,9 @@ def fit_contact_forces(
     Pair endpoints index the model node axis. Positive coefficients pull
     endpoints apart, and negative coefficients push them together. The target
     is a nonzero length vector on the receiver axis. By default test every
-    active spring contact. Zero-response pairs have zero inferred force.
+    active spring contact between retained nodes. A relaxed subsystem uses
+    its local node order and the original physical springs on that axis.
+    Zero-response pairs have zero inferred force.
     """
     from . import _rust
 

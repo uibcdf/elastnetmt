@@ -1,7 +1,109 @@
+import molsysmt as msm
 import numpy as np
+import pytest
 from molsysmt.native import MolSys, Structures
 
 import elastnetmt as enm
+
+
+def test_identical_ensemble_has_no_resolved_empirical_motion():
+    model = enm.AnisotropicNetworkModel(msm.systems["Trp-Cage"]["1l2y.pdb"], pbc=False)
+    ids = model.atom_indices.tolist()
+    for count in (2, 3, 5):
+        ensemble = msm.concatenate_structures([model.molecular_system] * count)
+        with pytest.raises(enm.ArgumentError, match="nonzero variance"):
+            enm.compare_empirical_dynamics(
+                model, ensemble, atom_map=dict(zip(ids, ids)), n_modes=5
+            )
+
+
+def test_convergence_exposes_missing_sensitivity_without_masking_other_observables(
+    network_pdb,
+):
+    model = enm.AnisotropicNetworkModel(network_pdb, selection="all", pbc=False)
+    report = enm.mode_convergence(model, [1, 2, 4], sources=[0], receivers=[0])
+    np.testing.assert_array_equal(report["valid_counts"]["sensitivity"], [0, 0, 0])
+    assert np.isnan(report["relative_errors"]["sensitivity"]).all()
+    assert report["converged_windows"]["sensitivity"] is None
+    np.testing.assert_array_equal(report["valid_counts"]["fluctuations"], [1, 1, 1])
+    assert report["converged_windows"]["fluctuations"] in (1, 2, 4)
+
+
+def test_spring_law_comparison_pairs_replicates_and_reuses_each_pca(
+    network_pdb, tmp_path, monkeypatch
+):
+    options = dict(selection="all", pbc=False, cutoff="all")
+    models = {
+        "uniform": enm.AnisotropicNetworkModel(network_pdb, **options),
+        "inverse": enm.AnisotropicNetworkModel(
+            network_pdb, spring=enm.InversePowerSpring(), **options
+        ),
+    }
+    xyz = models["uniform"]._coordinates()
+    atom_map = dict(enumerate(range(len(xyz))))
+    ensembles = {}
+    rng = np.random.default_rng(1991)
+    for name, count in (("first", 5), ("second", 9), ("third", 4)):
+        system = MolSys(n_atoms=len(xyz))
+        system.structures = Structures(
+            coordinates=enm.pyunitwizard.quantity(
+                xyz + rng.normal(0, 0.01, (count, *xyz.shape)), "nm"
+            )
+        )
+        ensembles[name] = system
+    expected = []
+    for system in ensembles.values():
+        row = []
+        for model in models.values():
+            result = enm.compare_empirical_dynamics(
+                model, system, atom_map=atom_map, n_modes=3
+            )
+            row.append(
+                [
+                    result.profile_rmse,
+                    result.rmsip,
+                    result.parameters["captured_variance_fraction"],
+                ]
+            )
+        expected.append(row)
+    calls = []
+    original = msm.structure.principal_component_analysis
+
+    def pca(*args, **kwargs):
+        calls.append(1)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(msm.structure, "principal_component_analysis", pca)
+    maps = dict.fromkeys(ensembles, atom_map)
+    report = enm.compare_spring_laws(
+        models, ensembles, atom_maps=maps, n_modes=3, n_resamples=200, seed=18
+    )
+    assert len(calls) == len(ensembles)
+    np.testing.assert_allclose(report.scores, expected)
+    delta = report.scores - report.scores[:, :1]
+    np.testing.assert_allclose(report.mean_difference, delta.mean(axis=0))
+    counts = np.random.default_rng(18).multinomial(3, [1 / 3] * 3, size=200)
+    expected_interval = np.quantile(
+        (counts @ delta.reshape(3, -1)) / 3, [0.025, 0.975], axis=0
+    ).reshape(2, 2, 3)
+    np.testing.assert_allclose(report.interval, expected_interval)
+    path = tmp_path / "replicates.npz"
+    report.save(path)
+    reopened = enm.load_result(path)
+    np.testing.assert_array_equal(reopened.scores, report.scores)
+    assert reopened.parameters == report.parameters
+    single = enm.compare_spring_laws(
+        models, {"first": ensembles["first"]}, atom_maps={"first": atom_map}, n_modes=3
+    )
+    assert single.interval is None and single.parameters["n_resamples"] == 0
+    assert not any(
+        r.get("doi") == "10.1214/aos/1176344552"
+        for r in single.attribution["references"]
+    )
+    with pytest.raises(enm.ArgumentError, match="independent ensembles"):
+        enm.compare_spring_laws(
+            models, dict.fromkeys(maps, ensembles["first"]), atom_maps=maps
+        )
 
 
 def test_empirical_comparison_uses_the_mapped_atom_order(network_pdb, tmp_path):

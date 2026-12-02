@@ -1,13 +1,20 @@
 """Internal-coordinate elastic modes and covalent finite displacements."""
 
 from dataclasses import dataclass
+from hashlib import sha256
 
 import molsysmt as msm
 import numpy as np
 from argdigest import arg_digest
 from smonitor import signal
 
-from ._private.archive import atom_axis, read_snapshot_archive, write_snapshot_archive
+from ._private.archive import (
+    NumericResultArchive,
+    _chemical_states,
+    atom_axis,
+    read_snapshot_archive,
+    write_snapshot_archive,
+)
 from ._private.arguments import invalid, mechanical_quantity, nodal_molar_masses
 from ._private.engines import diagonalize_rust
 from ._private.network_analysis import coordinate_digest
@@ -30,7 +37,7 @@ _SAMPLE_FIELDS = (
 
 
 @dataclass(frozen=True)
-class TorsionalModes:
+class TorsionalModes(NumericResultArchive):
     """Reference torsions, projected operator and paired internal/Cartesian modes."""
 
     atom_indices: np.ndarray
@@ -43,6 +50,68 @@ class TorsionalModes:
     cartesian_modes: np.ndarray
     parameters: dict
     attribution: dict
+
+    _schema = "elastnetmt.torsional_modes@1"
+    _units = {
+        "coordinates": "nm",
+        "angles": "radian",
+        "angular_modes": "radian/nm",
+        "jacobian": "nm/radian",
+    }
+
+    def _check_archive(self):
+        count = self.parameters.get("source_n_atoms")
+        if type(count) is not int or count < 1:
+            invalid("path", "the recorded source atom count")
+        atoms = atom_axis(self.atom_indices, count)
+        quartets = self.dihedral_quartets
+        values = self.eigenvalues
+        if (
+            quartets.ndim != 2
+            or quartets.shape[1] != 4
+            or not len(quartets)
+            or quartets.dtype.kind not in "iu"
+            or np.any(quartets >= count)
+            or np.any(quartets < 0)
+            or np.any(np.diff(np.sort(quartets, axis=1), axis=1) == 0)
+            or values.ndim != 1
+            or not 0 < values.size <= len(quartets)
+            or np.any(values <= 0)
+            or np.any(np.diff(values) < 0)
+            or self.reference_angles_rad.shape != (len(quartets),)
+            or self.jacobian_nm_per_rad.shape != (3 * len(atoms), len(quartets))
+            or self.projected_hessian.shape != (len(quartets), len(quartets))
+            or self.angular_modes_rad_per_nm.shape != (len(quartets), values.size)
+            or self.cartesian_modes.shape != (3 * len(atoms), values.size)
+            or type(self.parameters.get("chemical_state_index")) is not int
+            or type(self.parameters.get("common_stiffness_scale")) is not bool
+            or not all(
+                isinstance(self.parameters.get(key), str)
+                and len(self.parameters[key]) == 64
+                for key in ("coordinate_digest_nm", "covalent_bonds_sha256")
+            )
+        ):
+            invalid(
+                "path",
+                "torsional modes on the recorded covalent, angular and Cartesian axes",
+            )
+        masses = self.parameters.get("relative_nodal_masses")
+        if masses is not None:
+            masses = np.asarray(masses)
+            mean = self.parameters.get("mean_mass_g_mol")
+            if (
+                masses.shape != atoms.shape
+                or masses.dtype.kind not in "iuf"
+                or not np.isfinite(masses).all()
+                or np.any(masses <= 0)
+                or not isinstance(mean, (int, float))
+                or not np.isfinite(mean)
+                or mean <= 0
+            ):
+                invalid(
+                    "path",
+                    "positive nodal masses and mass scale on the recorded atom axis",
+                )
 
     @property
     def torsional_metric(self):
@@ -58,6 +127,8 @@ class TorsionalModes:
     @arg_digest()
     def frequencies(self, spring_constant):
         """Return frequencies in Hz after calibrating the ANM spring scale."""
+        if self.parameters.get("common_stiffness_scale") is not True:
+            invalid("model", "a common physical stiffness scale for all harmonic terms")
         scale = self.parameters.get("mean_mass_g_mol")
         if scale is None:
             invalid("masses", "explicit masses supplied when solving torsional_modes")
@@ -109,7 +180,18 @@ class TorsionalSamples:
             path, _SAMPLE_SCHEMA, _SAMPLE_FIELDS, unit="nm"
         )
         atom_axis(arrays["atom_indices"], msm.get(system, n_atoms=True))
-        quartets = _dihedral_axis(system, arrays["dihedral_quartets"])
+        parameters = metadata["parameters"]
+        state, bonds, bond_digest = _covalent_state(
+            system, legacy_single_state="chemical_state_index" not in parameters
+        )
+        quartets = _dihedral_axis(system, arrays["dihedral_quartets"], bonds)
+        if (
+            parameters.get("chemical_state_index", state) != state
+            or parameters.get("covalent_bonds_sha256", bond_digest) != bond_digest
+        ):
+            invalid("path", "the recorded covalent state on the stored structures")
+        for quartet in quartets:
+            _moving_block(system, quartet, state)
         count = msm.get(system, n_structures=True)
         coefficients = arrays["mode_amplitudes_nm"]
         if (
@@ -142,7 +224,30 @@ class TorsionalSamples:
         )
 
 
-def _dihedral_axis(system, quartets):
+def _covalent_state(system, *, legacy_single_state=False):
+    states = set(_chemical_states(system, msm.get(system, n_structures=True)))
+    if (
+        legacy_single_state
+        and states == {None}
+        and msm.get(system, n_chemical_states=True) == 1
+    ):
+        states = {int(msm.get(system, reference_chemical_state_index=True))}
+    if len(states) != 1 or None in states:
+        invalid(
+            "molecular_system", "one assigned chemical state on the selected structures"
+        )
+    (state,) = states
+    pairs = msm.get(
+        system, element="atom", chemical_state=state, inner_bonded_atom_pairs=True
+    )
+    if pairs is None or not len(pairs):
+        invalid("model", "assigned covalent bonds in the structure's chemical state")
+    bonds = {tuple(pair) for pair in np.sort(pairs, axis=1)}
+    digest = sha256(np.asarray(sorted(bonds), dtype="<i8").tobytes()).hexdigest()
+    return state, bonds, digest
+
+
+def _dihedral_axis(system, quartets, bonds):
     try:
         quartets = np.atleast_2d(quartets)
     except (TypeError, ValueError):
@@ -158,16 +263,29 @@ def _dihedral_axis(system, quartets):
         or np.any(np.diff(np.sort(quartets), axis=1) == 0)
     ):
         invalid("dihedral_quartets", "rows of four distinct source atom indices")
-    bonds = msm.get(system, element="atom", inner_bonded_atom_pairs=True)
-    if bonds is None:
-        invalid("model", "a model with assigned covalent bonds")
-    bonds = {tuple(pair) for pair in np.sort(bonds, axis=1)}
     edges = np.sort(np.stack((quartets[:, :-1], quartets[:, 1:]), axis=-1), axis=-1)
     if not all(tuple(edge) in bonds for edge in edges.reshape(-1, 2)):
         invalid("dihedral_quartets", "covalently bonded quartets")
     if len(np.unique(edges[:, 1], axis=0)) != len(quartets):
         invalid("dihedral_quartets", "one quartet per distinct rotation axis")
     return quartets.astype(np.int64, copy=True)
+
+
+def _moving_block(system, quartet, state):
+    first, start, end, last = quartet
+    labels = msm.chemical_states.get_covalent_blocks(
+        system,
+        remove_bonds=[start, end],
+        chemical_state=state,
+        output_type="numpy.ndarray",
+    )
+    moving = labels == labels[last]
+    if moving[first] or moving[start] or not moving[end]:
+        invalid(
+            "dihedral_quartets",
+            "acyclic rotation bonds with the two sides in distinct covalent blocks",
+        )
+    return np.flatnonzero(moving)
 
 
 def _angles(system, quartets):
@@ -217,7 +335,8 @@ def torsional_modes(
     ):
         invalid("model", "an isolated Cartesian ANM with a free rigid orientation")
     system = model.molecular_system
-    quartets = _dihedral_axis(system, dihedral_quartets)
+    state, bonds, bond_digest = _covalent_state(system)
+    quartets = _dihedral_axis(system, dihedral_quartets, bonds)
     angles = _angles(system, quartets)[0]
     if not np.isfinite(angles).all():
         invalid("dihedral_quartets", "well-defined reference angles")
@@ -238,17 +357,9 @@ def torsional_modes(
         }
     rigid, roots, offset = _rigid_basis(xyz, weights)
     jacobian = np.zeros((3 * model.n_nodes, len(quartets)))
-    for index, (first, start, end, last) in enumerate(quartets):
-        blocks = msm.chemical_states.get_covalent_blocks(
-            system, remove_bonds=[start, end]
-        )
-        moving = next(block for block in blocks if last in block)
-        if first in moving or start in moving or end not in moving:
-            invalid(
-                "dihedral_quartets",
-                "acyclic rotation bonds with the two sides in distinct covalent blocks",
-            )
-        local = np.isin(model.atom_indices, list(moving))
+    for index, quartet in enumerate(quartets):
+        start, end = quartet[1:3]
+        local = np.isin(model.atom_indices, _moving_block(system, quartet, state))
         axis = coords[end] - coords[start]
         axis /= np.linalg.norm(axis)
         field = np.zeros_like(xyz)
@@ -289,6 +400,11 @@ def torsional_modes(
         {
             "source_structure_index": model._input_structure_index,
             "coordinate_digest_nm": coordinate_digest(coords),
+            "source_n_atoms": len(coords),
+            "model": model._model_metadata(),
+            "chemical_state_index": state,
+            "covalent_bonds_sha256": bond_digest,
+            "common_stiffness_scale": not model._method_has_normalized_internal_terms(),
             "metric": "relative nodal masses"
             if mass_metadata
             else "Cartesian Euclidean on modeled atoms",
@@ -322,15 +438,22 @@ def sample_torsional_modes(
     modes = torsional_spectrum
     system = model.molecular_system
     reference = puw.get_value(msm.get(system, coordinates=True)[0], to_unit="nm")
+    state, bonds, bond_digest = _covalent_state(system)
     if (
         not np.array_equal(model.atom_indices, modes.atom_indices)
         or coordinate_digest(reference) != modes.parameters["coordinate_digest_nm"]
+        or state != modes.parameters["chemical_state_index"]
+        or bond_digest != modes.parameters["covalent_bonds_sha256"]
     ):
-        invalid("torsional_spectrum", "the atom axis and geometry of the supplied ANM")
+        invalid(
+            "torsional_spectrum",
+            "the original atom axis, geometry and covalent state of the ANM",
+        )
     if not puw.is_quantity(mode_amplitudes) or not puw.are_compatible(
         mode_amplitudes, "nm"
     ):
         invalid("mode_amplitudes", "a quantity of signed amplitudes in length units")
+    _dihedral_axis(system, modes.dihedral_quartets, bonds)
     amplitudes = np.atleast_2d(puw.get_value(mode_amplitudes, to_unit="nm"))
     if (
         amplitudes.ndim != 2
@@ -353,13 +476,17 @@ def sample_torsional_modes(
     candidates = _trajectory(
         system, np.broadcast_to(reference, (len(angles), *reference.shape))
     )
-    msm.structure.set_dihedral_angles(
-        candidates,
-        dihedral_quartets=modes.dihedral_quartets,
-        angles=puw.quantity(angles, "radian"),
-        pbc=False,
-        in_place=True,
-    )
+    # MolSysMT interprets explicit blocks as a shared pool. Apply each axis
+    # with its own covalent block, including when nested rotations overlap.
+    for column, quartet in enumerate(modes.dihedral_quartets):
+        msm.structure.set_dihedral_angles(
+            candidates,
+            dihedral_quartets=quartet,
+            blocks=[_moving_block(system, quartet, state)],
+            angles=puw.quantity(angles[:, column : column + 1], "radian"),
+            pbc=False,
+            in_place=True,
+        )
     msm.structure.least_rmsd_fit(
         candidates,
         selection_fit=model.atom_indices,

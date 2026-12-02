@@ -1,3 +1,4 @@
+import json
 from importlib.resources import files
 
 import molsysmt as msm
@@ -5,6 +6,61 @@ import numpy as np
 import pytest
 
 import elastnetmt as enm
+
+
+def test_generalized_thermal_and_vibrational_scales_agree(tmp_path):
+    source = msm.systems["Trp-Cage"]["1l2y.pdb"]
+    puw = enm.pyunitwizard
+    options = dict(pbc=False, cutoff="10 angstroms")
+    scale = "2 kJ/mol/nm**2"
+
+    def build(weight):
+        return enm.GeneralizedAnisotropicNetworkModel(
+            source, terms=[enm.HarmonicTerm("angle", (0, 1, 2), weight)], **options
+        )
+
+    normalized = build(1.0)
+    masses = puw.quantity(np.full(normalized.n_nodes, 110.0), "dalton")
+    quartet = msm.chemical_states.get_dihedral_quartets(
+        normalized.molecular_system, phi=True
+    )[1]
+    with pytest.raises(enm.ArgumentError, match="common physical stiffness"):
+        normalized.thermal_covariance("300 K", scale)
+    with pytest.raises(enm.ArgumentError, match="common physical stiffness"):
+        enm.vibrational_modes(normalized, masses, scale)
+    with pytest.raises(enm.ArgumentError, match="common physical stiffness"):
+        enm.torsional_modes(normalized, quartet, masses=masses).frequencies(scale)
+    with puw.context(standard_units=["angstroms", "ps", "kJ/mol"]):
+        calibrated = build("100 angstrom**2/rad**2")
+        hessian = calibrated.get_force_constant_matrix()
+    np.testing.assert_allclose(
+        hessian, normalized.get_force_constant_matrix(), atol=1e-13
+    )
+    covariance = puw.get_value(
+        calibrated.thermal_covariance("300 K", scale), to_unit="nm**2"
+    )
+    np.testing.assert_allclose(
+        covariance,
+        np.linalg.pinv(hessian, hermitian=True) * (0.00831446261815324 * 150),
+        atol=1e-11,
+    )
+    values = np.linalg.eigvalsh(hessian)[6:8]
+    frequency = enm.vibrational_modes(calibrated, masses, scale, n_modes=2)
+    archive = tmp_path / "frequencies.npz"
+    frequency.save(archive)
+    np.testing.assert_allclose(
+        enm.load_result(archive).frequencies_hz,
+        np.sqrt(values * 2e24 / 110) / (2 * np.pi),
+    )
+    with pytest.raises(enm.ArgumentError):
+        build("2 nm")
+    with np.load(archive, allow_pickle=False) as saved:
+        arrays = dict(saved)
+    meta = json.loads(arrays["metadata"].item())
+    meta["units"]["frequency"] = "THz"
+    np.savez(archive, **{**arrays, "metadata": json.dumps(meta)})
+    with pytest.raises(enm.ArgumentError, match="units"):
+        enm.load_result(archive)
 
 
 def test_encom_coefficients_sum_directed_contacts_on_residue_axis():
@@ -215,7 +271,7 @@ def test_physical_frequencies_with_mass_and_stiffness_scaling(network_pdb):
         enm.vibrational_modes(model, puw.quantity(masses, "nm"), stiffness)
 
 
-def test_heterogeneous_fit_recovers_resolved_springs(network_pdb):
+def test_heterogeneous_fit_recovers_resolved_springs(network_pdb, tmp_path):
     options = dict(selection="atom_index < 4", pbc=False, cutoff="all")
     reference = enm.AnisotropicNetworkModel(network_pdb, **options)
     pair_axis = np.column_stack(np.nonzero(np.triu(reference.contacts, k=1)))
@@ -228,6 +284,11 @@ def test_heterogeneous_fit_recovers_resolved_springs(network_pdb):
     )
     targets = generated.get_distance_fluctuations(pair_axis)
     result = enm.fit_heterogeneous_springs(reference, targets, regularization=0.0)
+    archive = tmp_path / "fitted-springs.npz"
+    result.save(archive)
+    restored = enm.load_result(archive)
+    np.testing.assert_array_equal(restored.weights, result.weights)
+    assert restored.parameters == result.parameters
     assert result.parameters["converged"]
     assert result.parameters["sensitivity_rank"] == len(true_weights)
     np.testing.assert_allclose(result.weights, true_weights, rtol=1e-8)

@@ -224,6 +224,13 @@ _REFERENCES = {
         ["Eyal, Eran", "Bahar, Ivet"],
         2008,
     ),
+    "replicate_bootstrap": (
+        "doi:10.1214/aos/1176344552",
+        "Bootstrap Methods: Another Look at the Jackknife",
+        "10.1214/aos/1176344552",
+        ["Efron, Bradley"],
+        1979,
+    ),
     "empirical_dynamics": (
         "doi:10.1186/s12859-014-0399-6",
         "Integrating protein structural dynamics and evolutionary analysis with Bio3D",

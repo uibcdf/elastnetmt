@@ -1837,13 +1837,13 @@ def test_thermal_covariance_and_peptide_spring_follow_explicit_units_and_bonds()
     from elastnetmt import SequenceSpring
 
     builder = msm.MolSysBuilder()
-    for index in range(6):
+    for atom_name in ["CA", "C", "N", "CA", "C", "CA", "N"]:
         builder.add_atom(
-            atom_name=["CA", "C", "N", "CA", "C", "CA"][index], atom_type="C"
+            atom_name=atom_name, atom_type="N" if atom_name == "N" else "C"
         )
     builder.add_group([0, 1], group_name="ALA")
     builder.add_group([2, 3, 4], group_name="ALA")
-    builder.add_group([5], group_name="GLY")
+    builder.add_group([5, 6], group_name="GLY")
     builder.add_bond(1, 2)
     source = builder.build()
     xyz = [
@@ -1853,6 +1853,7 @@ def test_thermal_covariance_and_peptide_spring_follow_explicit_units_and_bonds()
         [0.17, 0, 0],
         [0.21, 0, 0],
         [0.31, 0, 0],
+        [0.27, 0, 0],
     ]
     source.structures = Structures(coordinates=puw.quantity([xyz], "nm"))
     model = GaussianNetworkModel(source, cutoff="all", spring=SequenceSpring())
@@ -1863,6 +1864,16 @@ def test_thermal_covariance_and_peptide_spring_follow_explicit_units_and_bonds()
         puw.get_value(covariance, to_unit="nm**2"),
         np.linalg.pinv(matrix) * 0.00831446261815324 * 150,
     )
+
+    # Keep the geometry but put the peptide spring between the other two nodes.
+    alternate = source.chemical_states.append_state()
+    source.chemical_states.add_bonds([[4, 6]], chemical_state=alternate)
+    msm.set(source, structure_chemical_state_index=[alternate])
+    changed = GaussianNetworkModel(source, cutoff="all", spring=SequenceSpring())
+    np.testing.assert_allclose(
+        changed.get_force_constant_matrix(), [[2, -1, -1], [-1, 11, -10], [-1, -10, 11]]
+    )
+    assert changed._model_metadata()["source_chemical_state_index"] == alternate
 
 
 def test_secondary_structure_spring_uses_full_peptide_paths():

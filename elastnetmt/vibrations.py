@@ -6,6 +6,7 @@ import numpy as np
 from argdigest import arg_digest
 from smonitor import signal
 
+from ._private.archive import NumericResultArchive, atom_axis
 from ._private.arguments import invalid, mechanical_quantity, nodal_molar_masses
 from ._private.engines import diagonalize_rust
 from ._private.spectral import validate_spectrum
@@ -14,7 +15,7 @@ from .model.anisotropic_network_model import AnisotropicNetworkModel
 
 
 @dataclass(frozen=True)
-class VibrationalModes:
+class VibrationalModes(NumericResultArchive):
     """Positive frequencies, node-ordered modes and the explicit calibration."""
 
     atom_indices: np.ndarray
@@ -24,6 +25,27 @@ class VibrationalModes:
     mass_normalized_modes: np.ndarray
     parameters: dict
     attribution: dict
+
+    _schema = "elastnetmt.vibrational_modes@1"
+    _units = {"masses": "g/mol", "stiffness": "kJ/mol/nm**2", "frequency": "Hz"}
+
+    def _check_archive(self):
+        atoms = atom_axis(self.atom_indices, np.iinfo(np.int64).max)
+        hz = self.frequencies_hz
+        if (
+            hz.ndim != 1
+            or not 0 < hz.size <= 3 * len(atoms)
+            or np.any(hz <= 0)
+            or np.any(np.diff(hz) < 0)
+            or self.stiffness_kj_mol_nm2 <= 0
+            or self.masses_g_mol.shape != atoms.shape
+            or np.any(self.masses_g_mol <= 0)
+            or self.mass_normalized_modes.shape != (3 * len(atoms), hz.size)
+        ):
+            invalid(
+                "path",
+                "positive calibrated frequencies and masses on the recorded atom axis",
+            )
 
     @property
     def frequencies(self):
@@ -56,6 +78,7 @@ def vibrational_modes(
     """
     if not isinstance(model, AnisotropicNetworkModel):
         invalid("model", "a Cartesian anisotropic network")
+    model._require_stiffness_scale()
     mass = nodal_molar_masses(masses, model.n_nodes)
     stiffness = mechanical_quantity(spring_constant, "spring_constant", "kJ/mol/nm**2")
     inverse_roots = np.repeat(1 / np.sqrt(mass), 3)
@@ -86,6 +109,7 @@ def vibrational_modes(
             "mass_unit": "g/mol",
             "stiffness_unit": "kJ/mol/nm**2",
             "frequency_unit": "Hz",
+            "model": model._model_metadata(),
             "solver": "Faer",
             "n_rigid_modes": int(np.count_nonzero(values == 0)),
         },

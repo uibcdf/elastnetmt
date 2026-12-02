@@ -184,7 +184,8 @@ def test_181l_torsional_refinement_preserves_proposal_starts_and_centers(
 
     path = tmp_path / "torsional-refinement.npz"
     result.save(path)
-    restored = enm.RefinedModePath.load(path)
+    restored = enm.load_result(path)
+    assert not restored.is_ordered_path
     assert isinstance(restored.targets, enm.TorsionalSamples)
     np.testing.assert_array_equal(
         _coordinates(restored.molecular_system), _coordinates(result.molecular_system)

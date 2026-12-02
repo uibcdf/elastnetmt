@@ -1,7 +1,9 @@
-"""Public partial spectra backed by the Rust sparse eigensolver."""
+"""Positive-mode windows from the dense and sparse Rust eigensolvers."""
 
 from contextlib import contextmanager
+from copy import deepcopy
 from dataclasses import dataclass
+from weakref import ref
 
 import numpy as np
 
@@ -59,14 +61,22 @@ class _ModeWindow(NetworkAnalysis):
         self._input_syntax = model._input_syntax
         self._input_structure_index = model._input_structure_index
         self._components = model._components
-        self._network = model._network
-        self.spring = model.spring
-        atoms = model.atom_indices
-        self.atom_indices = _frozen(atoms.copy() if axis is None else atoms[axis])
-        self.n_nodes = len(self.atom_indices)
-        self._coordinate_snapshot = (
-            None if axis is None else _frozen(model._coordinates()[axis])
+        self._source_network = model._network if axis is None else None
+        atoms = model.atom_indices if axis is None else model.atom_indices[axis]
+        if np.array_equal(model.atom_indices, model._network.atom_indices):
+            network_axis = axis
+        else:
+            parent = {atom: i for i, atom in enumerate(model._network.atom_indices)}
+            network_axis = np.asarray([parent[atom] for atom in atoms])
+        self._network = (
+            model._network
+            if network_axis is None
+            else model._network.subset(network_axis)[0]
         )
+        self._internal_scale_mixed = model._method_has_normalized_internal_terms()
+        self.spring = model.spring
+        self.atom_indices = _frozen(self._network.atom_indices.copy())
+        self.n_nodes = len(self.atom_indices)
         self._eigenvalues = _frozen(values)
         self._eigenvectors = _frozen(vectors)
         self.n_zero_modes = nullity
@@ -80,11 +90,6 @@ class _ModeWindow(NetworkAnalysis):
 
     def _solve(self):
         """The eigenpairs are already available on construction."""
-
-    def _coordinates(self):
-        if self._coordinate_snapshot is None:
-            return super()._coordinates()
-        return self._coordinate_snapshot
 
     def _model_metadata(self):
         return {**super()._model_metadata(), "type": self._model_name}
@@ -106,8 +111,6 @@ class LowModeSpectrum(_ModeWindow):
     solver_used = SPARSE_SOLVER_NAMES["shift-invert"]
 
     def __init__(self, model, result, tolerance, max_iterations, *, axis=None):
-        from weakref import ref
-
         self._source_model = ref(model)
         self._full_node_axis = axis is None
         self._method = result["solver"]
@@ -193,6 +196,52 @@ class LowModeSpectrum(_ModeWindow):
 def _frozen(array):
     array.flags.writeable = False
     return array
+
+
+class _DenseModeSpectrum(LowModeSpectrum):
+    """A positive-mode window taken from a complete cached eigendecomposition."""
+
+    diagnostics = None
+
+    def __init__(self, model, count):
+        model._solve()
+        positive = np.flatnonzero(model._eigenvalues > 0)
+        if count > len(positive):
+            invalid("n_modes", f"at most {len(positive)} positive modes")
+        if count < len(positive) and np.isclose(
+            model._eigenvalues[positive[count - 1]],
+            model._eigenvalues[positive[count]],
+            rtol=1e-8,
+            atol=0,
+        ):
+            invalid(
+                "n_modes",
+                "a window containing the whole terminal eigenvalue cluster, or the complete spectrum",
+            )
+        selected = positive[:count]
+        self._source_model = ref(model)
+        self._full_node_axis = True
+        self._method = "dense"
+        _ModeWindow.__init__(
+            self,
+            model,
+            model._eigenvalues[selected],
+            model._eigenvectors[:, selected],
+            int(np.count_nonzero(model._eigenvalues == 0)),
+            getattr(model, "solver_used", "Faer"),
+        )
+        self.n_available_modes = len(positive)
+        self._source_metadata = model._model_metadata()
+        self.attribution = self._credit("solve_modes")
+
+    def _solver_citations(self):
+        return ()
+
+    def _spectrum_metadata(self):
+        return {**_ModeWindow._spectrum_metadata(self), "source_spectrum": "complete"}
+
+    def _model_metadata(self):
+        return {**deepcopy(self._source_metadata), **self._spectrum_metadata()}
 
 
 @contextmanager

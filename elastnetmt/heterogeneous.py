@@ -8,6 +8,7 @@ from scipy import __version__ as scipy_version
 from scipy.optimize import least_squares
 from smonitor import signal
 
+from ._private.archive import NumericResultArchive
 from ._private.arguments import invalid
 from ._private.engines import diagonalize_rust
 from .model.anisotropic_network_model import AnisotropicNetworkModel
@@ -15,7 +16,7 @@ from .springs import scalar
 
 
 @dataclass(frozen=True)
-class HeterogeneousSpringFit:
+class HeterogeneousSpringFit(NumericResultArchive):
     """Calibrated source contacts and sensitivity to their log spring weights."""
 
     atom_pairs: np.ndarray
@@ -25,6 +26,41 @@ class HeterogeneousSpringFit:
     sensitivity_singular_values: np.ndarray
     parameters: dict
     attribution: dict
+
+    _schema = "elastnetmt.heterogeneous_spring_fit@1"
+    _units = {
+        "weight": "relative spring stiffness",
+        "variance": "normalized spring units",
+    }
+
+    def _check_archive(self):
+        pairs = self.atom_pairs
+        if (
+            pairs.ndim != 2
+            or pairs.shape[1] != 2
+            or not len(pairs)
+            or pairs.dtype.kind not in "iu"
+            or np.any(pairs < 0)
+            or np.any(pairs[:, 0] == pairs[:, 1])
+            or len(np.unique(np.sort(pairs, axis=1), axis=0)) != len(pairs)
+            or any(
+                a.shape != (len(pairs),)
+                for a in (
+                    self.weights,
+                    self.target_variance,
+                    self.fitted_variance,
+                    self.sensitivity_singular_values,
+                )
+            )
+            or np.any(self.weights <= 0)
+            or np.any(self.target_variance <= 0)
+            or np.any(self.fitted_variance < 0)
+            or np.any(self.sensitivity_singular_values < 0)
+        ):
+            invalid(
+                "path",
+                "positive fitted springs and pair variances on distinct atom pairs",
+            )
 
     def __call__(self, distances, atom_pairs):
         """Supply calibrated weights on the original contact and atom axis."""

@@ -3,7 +3,7 @@
 import hashlib
 import json
 from copy import copy, deepcopy
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import molsysmt as msm
@@ -306,6 +306,72 @@ class NetworkAnalysis:
             invalid(name, "a nonempty selection of distinct model node positions")
         return axis
 
+    @arg_digest()
+    def select_mode_solver(self, n_modes, *, dense_memory_mib=256):
+        """Choose dense or shift-invert from the prepared graph and requested window.
+
+        The dense working estimate allows four square float64 arrays. The
+        budget is for this estimate in MiB, separate from process memory.
+        An already solved model reuses its spectrum.
+        """
+        from ..model import AnisotropicNetworkModel, GaussianNetworkModel
+        from .low_modes import _ModeWindow
+
+        budget = scalar(dense_memory_mib, "dense_memory_mib")
+        if budget <= 0:
+            invalid("dense_memory_mib", "a positive dense workspace budget in MiB")
+        if isinstance(self, _ModeWindow):
+            invalid("model", "the originating network for solver selection")
+        if self._eigenvalues is not None:
+            return "dense"
+        dimension = self.n_nodes * self._components
+        fits = 32 * dimension**2 <= budget * 2**20
+        sparse = type(self) in (GaussianNetworkModel, AnisotropicNetworkModel) and not (
+            isinstance(self.cutoff, str) and self.cutoff == "all"
+        )
+        nullity = (3 if self._network.periodic else 6) if self._components == 3 else 1
+        partial = n_modes != "all" and n_modes < dimension - nullity
+        if not (sparse and partial):
+            if not fits:
+                invalid(
+                    "dense_memory_mib", "a budget covering the required dense spectrum"
+                )
+            return "dense"
+        if not fits:
+            return "shift-invert"
+        degree = 2 * len(self._network.edges) / self.n_nodes
+        if n_modes * 8 >= dimension or dimension < 256:
+            return "dense"
+        if (
+            degree <= 4
+            or dimension >= 2048
+            or (self._components == 1 and dimension >= 1024 and degree <= 32)
+        ):
+            return "shift-invert"
+        return "dense"
+
+    @signal(tags=["enm", "spectral"])
+    @arg_digest()
+    def solve_modes(self, n_modes="all", *, dense_memory_mib=256):
+        """Solve a complete spectrum or return the requested positive-mode window.
+
+        Integer requests give the same window semantics for every solver.
+        Dense solves cache the complete basis on the original model. A request
+        for all modes returns that model. Call get_low_modes directly to
+        require a specific sparse algorithm.
+        """
+        from .low_modes import _DenseModeSpectrum
+
+        if (
+            self.select_mode_solver(n_modes, dense_memory_mib=dense_memory_mib)
+            == "shift-invert"
+        ):
+            return self.get_low_modes(n_modes)
+        if n_modes != "all":
+            return _DenseModeSpectrum(self, n_modes)
+        self._solve()
+        return self
+
     @signal(tags=["enm", "sparse", "spectral"])
     @arg_digest()
     def get_low_modes(
@@ -383,6 +449,11 @@ class NetworkAnalysis:
 
     def _model_metadata(self):
         cutoff = self._network.cutoff
+        states = msm.get(
+            self.molecular_system,
+            structure_indices=0,
+            structure_chemical_state_index=True,
+        )
         if isinstance(cutoff, str):
             cutoff = {"kind": "all_pairs"}
         else:
@@ -401,6 +472,9 @@ class NetworkAnalysis:
         return {
             "type": type(self).__name__,
             "source_frame": self._input_structure_index,
+            "source_chemical_state_index": int(states[0])
+            if states is not None and isinstance(states[0], (int, np.integer))
+            else None,
             "boundary": "periodic" if self._network.periodic else "isolated",
             "cutoff": cutoff,
             "spring": self.spring_parameters,
@@ -486,8 +560,7 @@ class NetworkAnalysis:
                 "temperature/spring_constant",
                 "finite positive thermodynamic quantities",
             )
-        if self._method_has_normalized_internal_terms():
-            invalid("model", "a central-spring network with a common stiffness scale")
+        self._require_stiffness_scale()
         lhs = self._axis(nodes)
         rhs = lhs if receivers is None else self._axis(receivers, "receivers")
         covariance = self._covariance(lhs, rhs, n_modes)
@@ -497,9 +570,11 @@ class NetworkAnalysis:
         )
 
     def _method_has_normalized_internal_terms(self):
-        return bool(getattr(self, "terms", ())) or getattr(
-            self, "_internal_scale_mixed", False
-        )
+        return getattr(self, "_internal_scale_mixed", False)
+
+    def _require_stiffness_scale(self):
+        if self._method_has_normalized_internal_terms():
+            invalid("model", "a common physical stiffness scale for all harmonic terms")
 
     def _covariance(self, lhs, rhs, n_modes):
         from .. import _rust
@@ -808,29 +883,10 @@ class NetworkAnalysis:
         )
 
     def _isolated_subgraph(self, axis):
-        network = self._network
-        reindex = np.full(self.n_nodes, -1, dtype=np.int64)
-        reindex[axis] = np.arange(len(axis))
-        edges = reindex[network.edges]
-        kept = (edges >= 0).all(axis=1)
-        edges = edges[kept]
-        flipped = edges[:, 0] > edges[:, 1]
-        edges[flipped] = edges[flipped, ::-1]
-        vectors = network.edge_vectors
-        if vectors is not None:
-            vectors = vectors[kept]
-            vectors[flipped] *= -1
         isolated = copy(self)
-        isolated.atom_indices = self.atom_indices[axis]
+        isolated._network, kept = self._network.subset(axis)
+        isolated.atom_indices = isolated._network.atom_indices
         isolated.n_nodes = len(axis)
-        isolated._network = replace(
-            network,
-            atom_indices=isolated.atom_indices,
-            coordinates=network.coordinates[axis],
-            edges=edges,
-            distances=network.distances[kept],
-            edge_vectors=vectors,
-        )
         isolated._weights = self._weights[kept]
         isolated._contact_matrix = None
         isolated._reset_spectral_results()
