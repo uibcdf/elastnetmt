@@ -7,6 +7,7 @@ for signatures, units, array shapes and scientific errors.
 ```{toctree}
 :maxdepth: 2
 
+catalogue
 gnm/index
 anm/index
 analysis_workflows

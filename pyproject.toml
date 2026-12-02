@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 # https://packaging.python.org/en/latest/specifications/declaring-project-metadata/
 [project]
 name = "elastnetmt"
-description = "A short description of the project"
+description = "Elastic network models, normal modes and molecular flexibility analysis for MolSysSuite"
 dynamic = ["version"]
 readme = "README.md"
 authors = [

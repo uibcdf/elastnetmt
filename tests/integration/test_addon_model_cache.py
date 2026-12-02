@@ -29,6 +29,18 @@ def move_atom(source, displacement):
     msm.set(source, coordinates=puw.quantity(coordinates, "nm"))
 
 
+def test_studio_fingerprint_tracks_the_assigned_covalent_state(source):
+    from molsysviewer_elastnetmt.studio import source_fingerprint
+
+    second = source.chemical_states.append_state()
+    initial = source_fingerprint(source, 0)
+    msm.set(source, structure_chemical_state_index=[second])
+    assigned = source_fingerprint(source, 0)
+    assert assigned != initial
+    source.chemical_states.add_bonds([[0, 1]], chemical_state=second)
+    assert source_fingerprint(source, 0) != assigned
+
+
 def test_public_normalized_source_and_unchanged_reuse(builder, source):
     view = SimpleNamespace(molsys=source, molecular_system="unused.pdb", _molsys=None)
     before = msm.copy(source)

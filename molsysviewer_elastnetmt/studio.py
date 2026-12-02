@@ -83,7 +83,25 @@ def source_fingerprint(system, structure_index):
         chain_id=True,
         output_type="dictionary",
     )
-    data["bonds"] = msm.get(system, bonded_atom_pairs=True)
+    if (msm.get(system, n_chemical_states=True) or 0) > 1:
+        assigned = msm.get(
+            system,
+            structure_indices=structure_index,
+            structure_chemical_state_index=True,
+        )
+        state = (
+            int(assigned[0])
+            if assigned is not None and isinstance(assigned[0], (int, np.integer))
+            else None
+        )
+        data["chemical_state_index"] = state
+        data["bonds"] = (
+            None
+            if state is None
+            else msm.get(system, chemical_state=state, bonded_atom_pairs=True)
+        )
+    else:
+        data["bonds"] = msm.get(system, bonded_atom_pairs=True)
     coordinates, box = msm.get(
         system, structure_indices=structure_index, coordinates=True, box=True
     )
@@ -180,19 +198,20 @@ def build_model(system, request):
     )
     count = request["mode_count"]
     solver = request["solver"]
-    if solver == "auto":
-        sparse_supported = kind in ("gnm", "anm") and not (
-            isinstance(request["cutoff"], str) and request["cutoff"].lower() == "all"
-        )
-        solver = (
-            "shift-invert" if sparse_supported and len(selection) >= 100 else "dense"
-        )
+    sparse_supported = kind in ("gnm", "anm") and not (
+        isinstance(request["cutoff"], str) and request["cutoff"].lower() == "all"
+    )
+    if solver == "auto" and not sparse_supported:
+        solver = "dense"
     dimension = len(selection) if kind == "gnm" else 3 * len(selection)
     if solver == "dense" and dimension > 3000:
         invalid(
             "model", "a smaller dense operator or a certified low-mode solve in Studio"
         )
-    if solver != "dense" and (len(selection) > 6000 or count > 128):
+    if solver != "dense" and (
+        len(selection) > 6000
+        or (count > 128 and (solver != "auto" or dimension > 3000))
+    ):
         invalid("model", "at most 6000 nodes and 128 low modes in Studio")
     spring = options.pop("spring", 1.0)
     if isinstance(spring, dict):
@@ -222,6 +241,16 @@ def build_model(system, request):
         spring=spring,
         **options,
     )
+    if solver == "auto":
+        solver = model.select_mode_solver(count)
+        if solver != "dense" and count > 128:
+            if dimension > 3000:
+                invalid("model", "at most 128 low modes in Studio")
+            solver = "dense"
+        if solver == "dense" and dimension > 3000:
+            invalid(
+                "model", "a smaller dense operator or a partial mode window in Studio"
+            )
     effective_spring = model.spring_parameters
     boundary = "periodic" if model._network.periodic else "isolated"
     if kind == "rtb":
@@ -236,17 +265,22 @@ def build_model(system, request):
         model = model.reduce(retained, masses=masses, retain_environment=True)
 
     if solver == "dense":
-        spectrum = model
-        # Dense diagonalization retains the complete basis for downstream analyses.
-        if kind == "gnm":
-            nullity = int(np.count_nonzero(model.get_eigenvalues() == 0))
-        elif kind in ("rtb", "vsa"):
-            nullity = int(
-                np.count_nonzero(model.get_eigenvalues(include_null_modes=True) == 0)
-            )
-        else:
-            model.get_eigenvalues()
-            nullity = model.n_zero_modes
+        values = (
+            model.get_eigenvalues(include_null_modes=True)
+            if kind in ("rtb", "vsa")
+            else model.get_eigenvalues()
+        )
+        nullity = int(getattr(model, "n_zero_modes", np.count_nonzero(values == 0)))
+        available = int(np.count_nonzero(values > 0))
+        scope = request.get(
+            "spectrum_scope",
+            "complete" if request["solver"] == "dense" else "requested",
+        )
+        spectrum = (
+            model.solve_modes(min(count, available))
+            if scope == "requested" and available
+            else model
+        )
     else:
         spectrum = model.get_low_modes(count, solver=solver)
         nullity = int(spectrum.n_zero_modes)
@@ -260,6 +294,9 @@ def build_model(system, request):
         "boundary": boundary,
         "spring_parameters": effective_spring,
         "solved_with": solver,
+        "spectrum_scope": "requested"
+        if isinstance(spectrum, enm.LowModeSpectrum)
+        else "complete",
         "atom_indices": model.atom_indices.tolist(),
         "producer_version": enm.__version__,
         "attribution": getattr(

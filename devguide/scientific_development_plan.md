@@ -54,6 +54,47 @@ OpenMM until the public provider operation is available.
 [Prepared-context dynamics](https://git.uibcdf.org/MolI/molsysmt/issues/685) ·
 [Optimizer history](https://git.uibcdf.org/MolI/molsysmt/issues/708)
 
+### Scientific review and receiving evidence
+
+The five work packages were committed together in `01a9199`. Regression
+tests added after review exercise the following combinations through the
+public API.
+
+| Combination | Acceptance evidence |
+| --- | --- |
+| Structure-assigned chemistry and finite torsions | A 5XJH fixture toggles the Cys273–Cys289 bridge between two chemical states. Phi at residue 280 is rejected in the closed loop. The open state reaches its target and preserves every covalent length. Reusing its spectrum after a bond change is rejected. [Torsion tests](../tests/physical/test_torsional_modes.py) |
+| Reordered relaxed subsystems and longitudinal forces | On 1L2Y with a 10 Å cutoff, the full candidate list agrees with distances on the retained axis. The 16.19 Å pair is excluded and the 5.57 Å pair is available in either direction. [Directional response tests](../tests/physical/test_directional_response.py) |
+| Normalized and physically calibrated internal terms | Mixed normalized terms give the same calibration error for thermal covariance, Cartesian frequencies and torsional frequencies. Specifying an angular stiffness ratio in Å²/rad² recovers independently computed covariance and frequencies. [Interaction law tests](../tests/physical/test_interaction_laws.py) |
+| Undefined observables | Single-site self-only PRS reports zero valid sensitivity values. Repeating an identical structure two, three or five times gives no resolvable empirical variance. [Empirical tests](../tests/physical/test_empirical_dynamics.py) |
+| Spring-law comparison | Each replicate has its own map and contributes one PCA. Paired intervals use independent replicates as the statistical units. Source scores, atom indices, aligned-coordinate hashes, seed and bibliography survive reopening. The synthetic replicate control validates the computation. Independent simulation replicates are still needed to qualify fitted laws. [Comparison guide](../docs/contents/user/models/analysis_workflows.md#compare-spring-laws-across-independent-replicates) |
+
+Python and Studio share solver selection for central-spring networks and
+the scientific archive readers. An integer mode request returns the same
+positive subspace for covariance, PRS and sampling with either solver. A
+Studio recipe stores the selected solver and spectral extent. Older dense
+recipes retain their original complete-spectrum behavior. The Results panel
+can inspect detached directional responses, force fits, partitions, empirical
+comparisons and paired spring-law scores, and present stored torsional structures.
+The maintained model catalogue lists access, calibration and validation.
+[Model catalogue](../docs/contents/user/models/catalogue.md) ·
+[Studio integration tests](../tests/integration/test_addon_studio.py)
+
+Finite torsional sampling uses MolSysMT's public explicit-block setter once
+per axis, so nested torsions use the moving block from their own covalent
+state. The batched, state-aware molecular operation is tracked by its owner.
+[MolSysMT #714](https://git.uibcdf.org/MolI/molsysmt/issues/714)
+
+On 2026-12-02 the local Linux/Python 3.14.10 source gate passed 88
+selected tests covering the scientific packages, refinement, archive
+interchange, Studio and the runtime resource inventory. A second selection
+passed 23 additional sparse-solver and sampling controls, including signed
+mixtures, reordering, VSA and RTB. The seven warnings across both runs
+reported overlapping viewer regions, renamed bioassembly identifiers and
+structure attributes dropped during concatenation. Three reporting-protocol
+tests, the developer-guide index check, Ruff and the strict Sphinx HTML build
+with notebook execution disabled also passed. These results cover the
+development checkout with the existing local numerical extension.
+
 ### Local reference inputs and observations
 
 These implementation controls use Linux Python 3.14 with one worker per
@@ -223,6 +264,13 @@ numerical library.
   the complete LAPACK eigensolve agree within `3.67e-12` per displacement
   component. One serial run measured 16.17 s for the sparse solve and 1.09 s
   for the complete eigensolve, after constructing the model.
+  A subsequent replay through `model.solve_modes(20)` selected dense for
+  the 7,902-spring graph. The bounded dense window (NumPy LAPACK) took
+  1.47 s and an explicit shift-invert solve took 20.57 s on the same
+  prepared network with one numerical thread. Both results supplied all
+  20 requested modes directly to the response calculation. The maximum
+  relative eigenvalue difference was `3.97e-13` and the largest
+  directional-response component difference was `3.67e-12`.
 - **1L2Y independent dynamics and RTB.** The MolSysMT 1L2Y fixture (SHA-256
   `5d1bbb545a312dfff1ae1e64b6d8addecb2f561ddc4011aeb5bee9d1dfcd4438`)
   contains 20 Cα atoms and 38 NMR structures. Reference structure 0 and use

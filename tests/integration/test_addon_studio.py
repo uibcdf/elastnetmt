@@ -10,6 +10,146 @@ import numpy as np
 import pytest
 
 
+def test_automatic_dense_studio_recipe_reopens_the_requested_window():
+    import molsysmt as msm
+
+    msv = pytest.importorskip("molsysviewer")
+    msv.addons.discover(modules=["molsysviewer_elastnetmt"])
+    view = msv.MolSysView()
+    try:
+        view.load(msm.systems["Trp-Cage"]["1l2y.pdb"])
+        view.addons.enable("elastnetmt")
+        runtime = view.addons.elastnetmt
+
+        def act(panel_name, action, **payload):
+            panel = view.addons.resolve_panel_widget("elastnetmt", panel_name)
+            messages = []
+            panel.send = messages.append
+            panel.handle_action(view, action, payload)
+            assert messages[-1]["state"]["status"] != "error", messages[-1]["state"]
+
+        act("model", "solve", solver="auto", mode_count=3)
+        run = runtime.results[runtime.current_model].data
+        assert run.recipe["solved_with"] == "dense"
+        assert run.summary["n_modes"] == 3 < run.summary["total_modes"]
+        assert run.spectrum.perturbation_response().n_modes == 3
+        for recipe, expected in (
+            (run.recipe, 3),
+            (
+                {k: v for k, v in run.recipe.items() if k != "spectrum_scope"},
+                run.summary["total_modes"],
+            ),
+        ):
+            act(
+                "results",
+                "load",
+                name="model.json",
+                data=b64encode(json.dumps(recipe).encode()).decode(),
+            )
+            act("results", "show")
+            rebuilt = runtime.results[runtime.current_model].data
+            assert len(rebuilt.eigenvalues) == expected
+            np.testing.assert_allclose(rebuilt.eigenvalues[:3], run.eigenvalues)
+    finally:
+        view.close()
+
+
+def test_results_open_native_scientific_archives_and_page_numeric_axes(tmp_path):
+    import molsysmt as msm
+
+    import elastnetmt as enm
+
+    msv = pytest.importorskip("molsysviewer")
+    system = msm.systems["Trp-Cage"]["1l2y.pdb"]
+    model = enm.AnisotropicNetworkModel(system, pbc=False)
+    ids = model.atom_indices.tolist()
+    atom_map = dict(zip(ids, ids))
+    response = enm.directional_response(model, [[1.0, 0.0, 0.0]], n_modes=5)
+    empirical = enm.compare_empirical_dynamics(
+        model, system, atom_map=atom_map, n_modes=5
+    )
+    domains = enm.dynamic_domains(model, 2, n_modes=5)
+    target = enm.pyunitwizard.quantity(np.ones((model.n_nodes, 3)), "nm")
+    fit = enm.fit_directional_response(model, target, n_modes=5)
+    contacts = enm.fit_contact_forces(model, target, n_modes=5)
+    masses = enm.pyunitwizard.quantity(np.full(model.n_nodes, 110.0), "dalton")
+    frequencies = enm.vibrational_modes(model, masses, "2 kJ/mol/nm**2", n_modes=3)
+    spring_fit = enm.fit_heterogeneous_springs(
+        model, model.get_distance_fluctuations(model._network.edges), max_iterations=1
+    )
+    law = enm.compare_spring_laws(
+        {
+            "uniform": model,
+            "inverse": enm.AnisotropicNetworkModel(
+                system, pbc=False, spring=enm.InversePowerSpring()
+            ),
+        },
+        {"observation": system},
+        atom_maps={"observation": atom_map},
+        n_modes=5,
+    )
+    quartet = msm.chemical_states.get_dihedral_quartets(
+        model.molecular_system, phi=True
+    )[1]
+    modes = enm.torsional_modes(model, quartet)
+    samples = enm.sample_torsional_modes(
+        model, modes, enm.pyunitwizard.quantity([[0], [0.01]], "nm")
+    )
+    msv.addons.discover(modules=["molsysviewer_elastnetmt"])
+    view = msv.MolSysView()
+    try:
+        view.addons.enable("elastnetmt")
+        panel = view.addons.resolve_panel_widget("elastnetmt", "results")
+        messages = []
+        panel.send = messages.append
+
+        def act(action, **payload):
+            panel.handle_action(view, action, payload)
+            state = messages[-1]["state"]
+            assert state["status"] != "error", state
+            return state
+
+        for result, kind in (
+            (empirical, "empirical"),
+            (domains, "domains"),
+            (fit, "directional_fit"),
+            (contacts, "contact_fit"),
+            (frequencies, "frequencies"),
+            (spring_fit, "spring_fit"),
+            (modes, "torsional_modes"),
+            (law, "spring_laws"),
+            (response, "directional"),
+            (samples, "torsional"),
+        ):
+            path = tmp_path / f"{kind}.npz"
+            result.save(path)
+            state = act(
+                "load", name=path.name, data=b64encode(path.read_bytes()).decode()
+            )
+            assert state["result_kind"] == kind
+            state = act("show")
+            if kind == "torsional":
+                assert state["can_minimize"]
+                assert (
+                    view.addons.manager.presentations.get(
+                        state["presentation"]
+                    ).player.n_structures
+                    == 2
+                )
+            else:
+                assert state["rows"] and state["columns"]
+            if kind == "directional":
+                assert len(state["rows"]) == 64
+                assert act("next_rows")["rows"][0]["cells"][:3] == [ids[3], 0, ids[4]]
+                assert act("previous_rows")["rows"][0]["cells"][:3] == [
+                    ids[0],
+                    0,
+                    ids[0],
+                ]
+    finally:
+        view.close()
+
+
 def test_181l_studio_response_roundtrip_and_signed_mode_path(tmp_path):
     import molsysmt as msm
 

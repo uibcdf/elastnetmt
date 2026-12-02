@@ -96,6 +96,38 @@ mode counts that split a near-degenerate group. For a pair of nodes,
 average of Eyal and Bahar. It returns NaN when the selected modes produce
 zero longitudinal motion. [Eyal and Bahar](https://doi.org/10.1529/biophysj.107.120733)
 
+### Compare spring laws across independent replicates
+
+Give each experimental ensemble or independent simulation its own name and
+map reference atoms to target atoms for that replicate. Define the candidate
+models on the same reference coordinates and ordered node selection.
+
+```python
+report = enm.compare_spring_laws(
+    {"uniform": uniform_anm, "inverse_square": inverse_square_anm},
+    {"run_1": ensemble_1, "run_2": ensemble_2, "run_3": ensemble_3},
+    atom_maps={"run_1": map_1, "run_2": map_2, "run_3": map_3},
+    n_modes=10, seed=173,
+)
+print(report.parameters["observables"], report.mean_difference)
+report.save("spring-laws.npz")
+restored = enm.load_result("spring-laws.npz")
+```
+
+Scores retain replicate, model and observable order. Negative differences
+favor the candidate for normalized profile RMSE. Positive differences favor
+it for Cartesian RMSIP and captured variance fraction. Each replicate has
+equal weight. The percentile interval resamples paired replicate differences.
+One replicate yields scores and `interval=None`. Reserve independent data
+for evaluation when fitting spring weights. Adjacent windows of one simulation
+measure time-window transfer. Supply independent simulations for inference
+across replicates. [Bootstrap method](https://doi.org/10.1214/aos/1176344552)
+
+Identical aligned structures have no resolved empirical motion. In
+`mode_convergence`, inspect `valid_counts` and `reference_is_complete`.
+An observable with zero finite reference values returns an undefined
+convergence window (`None`).
+
 ## Choose spring laws and calibrate frequencies
 
 Pass `EDENMSpring()` to weight nearby peptide positions separately from
@@ -119,6 +151,14 @@ print(frequencies.frequencies)
 Set `nodal_masses` to one physical mass per ordered model node, for example
 as a PyUnitWizard quantity in dalton or g/mol. Use a stiffness calibrated
 for the chosen model when interpreting the resulting frequencies in Hz.
+
+Generalized ANM accepts physically scaled harmonic weights. For example,
+`HarmonicTerm("angle", (0, 1, 2), weight="0.5 nm**2/rad**2")` specifies
+the bending constant divided by the central spring stiffness. Torsions use
+the same ratio unit, curvature uses nm⁴ and distances use dimensionless
+weights. A bare angular or curvature weight defines a normalized model.
+Thermal covariance, Cartesian frequencies and torsional frequencies use
+the same calibration criterion.
 
 `fit_heterogeneous_springs` is an experimental dense calibration. Pass one
 normalized target variance per active upper-triangle contact. The result
@@ -289,6 +329,14 @@ The presets preserve the underlying molecular representation. Studio's
 image export captures the live canvas as PNG.
 
 ## Compute a few low modes
+
+Use `spectrum = model.solve_modes(10)` for the automatic choice shared with
+Studio. Calling `spectrum.get_covariance()` then uses exactly ten positive
+modes with either solver. `model.select_mode_solver(10, dense_memory_mib=128)`
+reports the choice under a specified dense workspace budget. A dense run
+caches the complete basis on the original model. Request `model.solve_modes()`
+or choose **Complete spectrum** in Studio to analyze every positive mode.
+A sparse run attaches its numerical certification to the returned window.
 
 Use `model.get_low_modes(k)` for a finite-cutoff GNM or central-spring ANM.
 The returned `diagnostics.factor_ordering` names the sparse ordering used

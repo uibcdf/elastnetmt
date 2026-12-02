@@ -29,28 +29,40 @@ from ..studio import (
 from .sampling import prepare_ensemble
 from .studio import StudioPanel, panel_script, uploaded_bytes
 
-_LOADERS = {
-    "elastnetmt.prs@1": ("response", enm.PerturbationResponse),
-    "elastnetmt.mode_comparison@1": ("mode_comparison", enm.ModeComparison),
-    "elastnetmt.prs_robustness@1": ("prs_robustness", enm.PRSRobustness),
-    "elastnetmt.mode_samples@1": ("samples", enm.ModeSamples),
-    "elastnetmt.scalar_mode_samples@1": ("scalar", enm.ScalarModeSamples),
-    "elastnetmt.fitted_mode_samples@1": ("samples", enm.ModeSamples),
-    "elastnetmt.force_response_samples@1": ("force", enm.ForceResponseSamples),
-    "elastnetmt.force_response_with_environment@1": ("force", enm.ForceResponseSamples),
-    "elastnetmt.force_response_rtb@1": ("force", enm.ForceResponseSamples),
-    "elastnetmt.mode_shift_scan@1": ("scan", enm.ModeShiftScan),
-    "elastnetmt.sampled_conformations@1": ("generational", enm.SampledConformations),
-    "elastnetmt.conformational_path@1": ("adaptive", enm.ConformationalPath),
-    "elastnetmt.conformational_path@2": ("adaptive", enm.ConformationalPath),
-    "elastnetmt.refined_mode_path@1": ("refined", enm.RefinedModePath),
-    "elastnetmt.refined_cartesian_path@1": ("refined", enm.RefinedModePath),
-    "elastnetmt.refined_mode_samples@1": ("refined", enm.RefinedModePath),
-    "elastnetmt.refined_force_response_samples@1": ("refined", enm.RefinedModePath),
-    "elastnetmt.guided_mode_path@1": ("guided", enm.GuidedModePath),
-    "elastnetmt.guided_cartesian_path@1": ("guided", enm.GuidedModePath),
-    "elastnetmt.umbrella_samples@1": ("umbrella", enm.UmbrellaSamples),
-    "elastnetmt.umbrella_cartesian_samples@1": ("umbrella", enm.UmbrellaSamples),
+_KINDS = {
+    enm.PerturbationResponse: "response",
+    enm.ModeComparison: "mode_comparison",
+    enm.PRSRobustness: "prs_robustness",
+    enm.ModeSamples: "samples",
+    enm.ScalarModeSamples: "scalar",
+    enm.ForceResponseSamples: "force",
+    enm.ModeShiftScan: "scan",
+    enm.SampledConformations: "generational",
+    enm.ConformationalPath: "adaptive",
+    enm.RefinedModePath: "refined",
+    enm.GuidedModePath: "guided",
+    enm.UmbrellaSamples: "umbrella",
+    enm.DynamicDomains: "domains",
+    enm.EmpiricalComparison: "empirical",
+    enm.SpringLawComparison: "spring_laws",
+    enm.TorsionalSamples: "torsional",
+    enm.DirectionalResponse: "directional",
+    enm.DirectionalForceFit: "directional_fit",
+    enm.ContactForceFit: "contact_fit",
+    enm.VibrationalModes: "frequencies",
+    enm.TorsionalModes: "torsional_modes",
+    enm.HeterogeneousSpringFit: "spring_fit",
+}
+_NUMERIC_KINDS = {
+    "contact_fit",
+    "frequencies",
+    "torsional_modes",
+    "spring_fit",
+    "domains",
+    "empirical",
+    "spring_laws",
+    "directional",
+    "directional_fit",
 }
 
 
@@ -68,12 +80,154 @@ def _parameter_text(value):
     return str(value)
 
 
+def _numeric_table(kind, data, page):
+    """Read one page directly from the archive's labeled numerical axes."""
+    if kind == "domains":
+        columns = ["Atom index", "Domain"]
+        size = len(data.atom_indices)
+
+        def values(i):
+            return [int(data.atom_indices[i]), int(data.membership[i])]
+    elif kind == "empirical":
+        columns = [
+            "Reference atom",
+            "Observed atom",
+            "Model variance (normalized)",
+            "Observed variance (nm²)",
+        ]
+        size = len(data.atom_indices)
+
+        def values(i):
+            return [
+                int(data.atom_indices[i]),
+                int(data.target_atom_indices[i]),
+                f"{data.model_variance[i]:.6g}",
+                f"{data.observed_variance_nm2[i]:.6g}",
+            ]
+    elif kind == "directional":
+        columns = [
+            "Source atom",
+            "Force trial",
+            "Receiver atom",
+            "Response norm (normalized)",
+        ]
+        size = data.norms.size
+
+        def values(i):
+            s, t, r = np.unravel_index(i, data.norms.shape)
+            return [
+                int(data.source_atoms[s]),
+                int(t),
+                int(data.receiver_atoms[r]),
+                f"{data.norms[s, t, r]:.6g}",
+            ]
+    elif kind == "directional_fit":
+        columns = ["Source atom", "Rank", "Overlap", "Residual RMS (nm)"]
+        size = len(data.source_atoms)
+
+        def values(i):
+            return [
+                int(data.source_atoms[i]),
+                int(data.rank[i]),
+                f"{data.overlap[i]:.6g}",
+                f"{data.residual_rms_nm[i]:.6g}",
+            ]
+    elif kind == "contact_fit":
+        columns = [
+            "Atom 1",
+            "Atom 2",
+            "Signed force (normalized)",
+            "Overlap",
+            "Residual RMS (nm)",
+        ]
+        size = len(data.source_atom_pairs)
+
+        def values(i):
+            return [
+                *map(int, data.source_atom_pairs[i]),
+                f"{data.signed_forces[i]:.6g}",
+                f"{data.overlap[i]:.6g}",
+                f"{data.residual_rms_nm[i]:.6g}",
+            ]
+    elif kind == "spring_fit":
+        columns = [
+            "Atom 1",
+            "Atom 2",
+            "Relative stiffness",
+            "Target variance (normalized)",
+            "Fitted variance (normalized)",
+        ]
+        size = len(data.weights)
+
+        def values(i):
+            return [
+                *map(int, data.atom_pairs[i]),
+                f"{data.weights[i]:.6g}",
+                f"{data.target_variance[i]:.6g}",
+                f"{data.fitted_variance[i]:.6g}",
+            ]
+    elif kind == "frequencies":
+        columns = ["Mode", "Vibrational frequency (Hz)"]
+        size = len(data.frequencies_hz)
+
+        def values(i):
+            return [i, f"{data.frequencies_hz[i]:.7g}"]
+    elif kind == "torsional_modes":
+        columns = ["Mode", "Projected eigenvalue (model units)"]
+        size = len(data.eigenvalues)
+
+        def values(i):
+            return [i, f"{data.eigenvalues[i]:.7g}"]
+    else:
+        columns = [
+            "Replicate",
+            "Model",
+            "Observable",
+            "Score",
+            "Mean difference",
+            "Confidence interval",
+        ]
+        size = data.scores.size
+        differences = data.mean_difference
+        params = data.parameters
+
+        def values(i):
+            r, m, o = np.unravel_index(i, data.scores.shape)
+            interval = data.interval
+            limits = (
+                "—"
+                if interval is None
+                else f"{interval[0, m, o]:.5g} to {interval[1, m, o]:.5g}"
+            )
+            return [
+                params["replicates"][r],
+                params["models"][m],
+                params["observables"][o],
+                f"{data.scores[r, m, o]:.5g}",
+                f"{differences[m, o]:.5g}",
+                limits,
+            ]
+
+    start = min(max(0, page), (size - 1) // 64) * 64
+    end = min(start + 64, size)
+    return dict(
+        columns=columns,
+        rows=[{"cells": values(i)} for i in range(start, end)],
+        page=start // 64,
+        previous_rows=start > 0,
+        next_rows=end < size,
+        message=f"Rows {start + 1}–{end} of {size}.",
+    )
+
+
 class ElastNetMTResultsPanel(StudioPanel):
     _esm = panel_script("""
 <form data-action="show">
   <div class="enm-toolbar">
     <h3>Saved results</h3>
     <button type="submit" value="refresh" data-when="inspecting_comparison=true">Back to results</button>
+    <button type="submit" value="previous_rows" data-when="inspecting_scientific=true" data-enable="previous_rows=true">Previous rows</button>
+    <button type="submit" value="next_rows" data-when="inspecting_scientific=true" data-enable="next_rows=true">Next rows</button>
     <details>
       <summary>Open archive</summary>
       <label>Model recipe or scientific archive <input type="file" accept=".json,.npz"></label>
@@ -99,9 +253,9 @@ class ElastNetMTResultsPanel(StudioPanel):
         <dl data-parameters></dl>
         <ul data-references></ul>
       </details>
-      <details data-when="result_kind=samples force adaptive refined">
+      <details data-when="has_mechanics=true">
         <summary>Atomistic mechanics</summary>
-        <div class="enm-fields" data-when="result_kind=samples force adaptive">
+        <div class="enm-fields" data-when="can_minimize=true">
           <label class="enm-check"><input type="checkbox" name="prepared"> Confirm prepared topology</label>
           <label>Force field <input name="forcefield" placeholder="AMBER14"></label>
           <label>Restraint strength <input name="restraint" value="5000 kJ/mol/nm^2"></label>
@@ -110,8 +264,8 @@ class ElastNetMTResultsPanel(StudioPanel):
             <input name="max_iterations" type="number" min="1" max="500" value="500">
           </label>
         </div>
-        <button type="submit" value="minimize" data-when="result_kind=samples force adaptive">Restrained minimization</button>
-        <div class="enm-actions" data-when="result_kind=refined">
+        <button type="submit" value="minimize" data-when="can_minimize=true">Restrained minimization</button>
+        <div class="enm-actions" data-when="ordered_refinement=true">
           <label>Steps per interval or window
             <input name="steps" type="number" min="1" max="1000" value="20">
           </label>
@@ -125,6 +279,7 @@ class ElastNetMTResultsPanel(StudioPanel):
 """)
     _selected = None
     _handle = None
+    _page = 0
 
     def on_unmount(self, view):
         super().on_unmount(view)
@@ -143,6 +298,13 @@ class ElastNetMTResultsPanel(StudioPanel):
 
     def act(self, view, action_id, payload):
         runtime = ensure_runtime(view)
+        if action_id in ("previous_rows", "next_rows"):
+            result = runtime.results.get(self._selected)
+            if result is not None and result.kind in _NUMERIC_KINDS:
+                self.show_numeric(
+                    view, result, self._page + (1 if action_id == "next_rows" else -1)
+                )
+            return
         if action_id == "load":
             self.load(view, payload)
             return
@@ -193,7 +355,7 @@ class ElastNetMTResultsPanel(StudioPanel):
             )
         if action == "minimize":
             if (
-                result.kind not in ("samples", "force", "adaptive")
+                result.kind not in ("samples", "force", "adaptive", "torsional")
                 or payload.get("prepared") is not True
             ):
                 invalid("result", "a geometric path with prepared topology confirmed")
@@ -204,6 +366,8 @@ class ElastNetMTResultsPanel(StudioPanel):
             if not 1 <= max_iterations <= 500:
                 invalid("max_iterations", "one to 500 iterations per structure")
             initialization = "previous" if ordered else "residue"
+            if result.kind == "torsional":
+                initialization = "proposal"
             if (
                 result.kind == "force"
                 and data.parameters.get("reconstruction") == "rigid_blocks"
@@ -300,7 +464,23 @@ class ElastNetMTResultsPanel(StudioPanel):
         if hasattr(data, "mode_indices"):
             diagnostic["Selected modes"] = ", ".join(map(str, data.mode_indices))
         can_show = matched or hasattr(data, "molecular_system")
-        if selected.kind == "mode_comparison":
+        if selected.kind in _NUMERIC_KINDS:
+            can_show = True
+            if selected.kind == "empirical":
+                diagnostic["Profile RMSE"] = f"{data.profile_rmse:.5g}"
+                if data.rmsip is not None:
+                    diagnostic["Subspace RMSIP"] = f"{data.rmsip:.5g}"
+                    diagnostic["Captured variance"] = (
+                        f"{data.parameters['captured_variance_fraction']:.2%}"
+                    )
+            elif selected.kind == "domains":
+                diagnostic["Domains"] = len(data.blocks)
+            elif selected.kind == "spring_laws":
+                diagnostic["Baseline"] = data.parameters["baseline"]
+                diagnostic["Independent replicates"] = len(
+                    data.parameters["replicates"]
+                )
+        elif selected.kind == "mode_comparison":
             diagnostic["Mapped nodes"] = len(data.first_atoms)
             diagnostic["Subspace RMSIP"] = f"{data.rmsip:.5f}"
             diagnostic["Reference and comparison modes"] = " × ".join(
@@ -345,8 +525,13 @@ class ElastNetMTResultsPanel(StudioPanel):
         if hasattr(data, "window_structure_indices"):
             diagnostic["Umbrella windows"] = len(data.window_structure_indices)
             diagnostic["Samples per window"] = ", ".join(map(str, data.sample_counts))
+        can_minimize = selected.kind in ("samples", "force", "adaptive", "torsional")
+        ordered_refinement = selected.kind == "refined" and data.is_ordered_path
         self.report(
             message=message or f"Selected {selected.label}.",
+            has_mechanics=can_minimize or ordered_refinement,
+            can_minimize=can_minimize,
+            ordered_refinement=ordered_refinement,
             result_kind=selected.kind,
             can_show=can_show,
             summary={
@@ -397,13 +582,28 @@ class ElastNetMTResultsPanel(StudioPanel):
                 ],
                 "focus_key": selected.key,
                 "inspecting_comparison": False,
+                "inspecting_scientific": False,
                 **extra,
             },
         )
 
+    def show_numeric(self, view, result, page):
+        table = _numeric_table(result.kind, result.data, page)
+        self._page = table.pop("page")
+        self.show_history(
+            view,
+            inspecting_comparison=True,
+            inspecting_scientific=True,
+            table_action=None,
+            focus_key=None,
+            **table,
+        )
+
     def use_result(self, view, result, *, sample_index=0):
         runtime = ensure_runtime(view)
-        if result.kind == "model":
+        if result.kind in _NUMERIC_KINDS:
+            self.show_numeric(view, result, 0)
+        elif result.kind == "model":
             check_binding(view, result)
             runtime.current_model = result.key
             runtime.active_mode_index = 0
@@ -416,6 +616,8 @@ class ElastNetMTResultsPanel(StudioPanel):
             request = make_request(
                 view, {**result.data, "solver": result.data["solved_with"]}
             )
+            if "spectrum_scope" in result.data:
+                request["spectrum_scope"] = result.data["spectrum_scope"]
 
             def receive(run):
                 if run.recipe["atom_indices"] != result.data["atom_indices"]:
@@ -523,15 +725,11 @@ class ElastNetMTResultsPanel(StudioPanel):
                     > 192 * 1024 * 1024
                 ):
                     invalid("file", "an archive with at most 192 MiB of numerical data")
-            with np.load(BytesIO(raw), allow_pickle=False) as archive:
-                schema = json.loads(archive["metadata"].item())["schema"]
-            if schema not in _LOADERS:
-                invalid("file", "a supported ElastNetMT numeric archive")
-            kind, writer = _LOADERS[schema]
             with TemporaryDirectory(prefix="elastnetmt-result-") as scratch:
                 path = Path(scratch, "result.npz")
                 path.write_bytes(raw)
-                data = writer.load(path)
+                data = enm.load_result(path)
+            kind = _KINDS[type(data)]
             recipe = (
                 {
                     "source": data.metadata.get("studio_source"),

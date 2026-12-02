@@ -35,12 +35,12 @@ graph LR
 
 ## Lazy Evaluation Pattern
 
-To optimize performance, ElastNetMT objects are initialized in a **dormant state**.
-
-1.  **Instantiation:** Only inputs (`molecular_system`, `selection`, `cutoff`) are stored.
-2.  **Contact Map:** Calculated only when needed for the Kirchhoff/Hessian construction.
-3.  **Spectral Solution:** Triggered only by a data request (e.g., `get_eigenvalues()`).
-4.  **Persistence:** Results are cached internally until parameters (`cutoff`, `selection`) are changed.
+Construction selects a structure and prepares active contact pairs and weights
+through MolSysMT. The dense Boolean adjacency is materialized when requested.
+Dense spectral queries reuse the solved operator and basis until a change of
+selection, cutoff, or spring rebuilds the model. A low-mode window retains
+its own positive modes. A relaxed window stores original physical contacts
+in retained-node order and gets its eigenvectors from the Schur operator.
 
 ## Private Modules Strategy
 

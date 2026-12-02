@@ -36,6 +36,15 @@ Models
 
 .. autofunction:: elastnetmt.scan_residues
 
+.. autofunction:: elastnetmt.compare_empirical_dynamics
+
+.. autofunction:: elastnetmt.compare_spring_laws
+
+.. autoclass:: elastnetmt.SpringLawComparison
+   :members: mean_difference, save, load
+
+.. autofunction:: elastnetmt.load_result
+
 .. autofunction:: elastnetmt.scan_essa2
 
 .. autofunction:: elastnetmt.scan_rotamers

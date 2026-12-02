@@ -12,6 +12,9 @@ Coverage: ElastNetMT Python tests, uploaded from Linux/Python 3.13 on eligible f
 
 Elastic Network Models Multi Toolkit (ElastNetMT) is an open source library to work with Elastic Network Models.
 
+Choose a model, spring law or observable and find its scientific references
+in the [model catalogue](docs/contents/user/models/catalogue.md).
+
 Distribution status: current source targets Python 3.11–3.14, while public delivery
 and admission remain [uibcdf/elastnetmt#18](https://github.com/uibcdf/elastnetmt/issues/18)
 and [uibcdf/elastnetmt#19](https://github.com/uibcdf/elastnetmt/issues/19).
