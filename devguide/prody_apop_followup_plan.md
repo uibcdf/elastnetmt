@@ -131,12 +131,12 @@ records including the diagonal. The prepared Cooler control kept those VC
 values unchanged and did not apply a second normalization. [GEO GSE63525](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63525) · [Straw source](https://github.com/aidenlab/straw)
 
 The source suite excluding heavy tests returned 433 passes and three
-failures in the GNM-variant metadata assertion, constrained OpenMM
+failures in the generalized ANM sampling metadata assertion, constrained OpenMM
 refinement and Studio's asynchronous source-change test. The two assertion
 failures reproduced with the baseline Python source and the rebuilt native
 extension. In both baseline and expansion, the Studio timeout also
 reproduced in a direct console exercise where the owner-loop callback
-was drained only at the timeout. These failures remain open. The 25 focused
+was drained only at the timeout. These failures were open at that checkpoint. The 25 focused
 checks for the new APIs, related analyses and detached Studio reopening
 passed with the rebuilt release-profile Rust extension. Ackredit observed
 reused references in the same session and reloading a result preserved its
@@ -168,6 +168,48 @@ extension loaded from that checkout and had SHA-256
 The 62 developer-tool tests passed with the reviewed MolSysSuite SDK
 `c866f0aa85f5fa0aec91973421eb23080daefdcc`. Sphinx built the documentation
 with warnings treated as errors and notebook execution disabled.
+
+### Stabilization and AlloMT receiving check, 2026-12-03
+
+The earlier Gaussian-variant assertion concerned sampling a generalized ANM.
+The harmonic term record includes `weight_unit: None` for a normalized
+weight. The sampling guard now verifies that field after the archive round
+trip. All 21 tests in `test_refined_mode_path.py` passed with the local
+MolSysMT source at `cc7242edd4748f6d83f74e2cabb46cee3dcdf35d`, including the
+direct comparison with MolSysMT minimization on 181L and the constrained
+restart and budget cases. The earlier refinement failure did not recur on
+this stack.
+
+The Studio source-change test passed with the original five-second limit
+outside the restricted tool sandbox. A minimal `asyncio` worker-thread
+probe reproduced the delay inside the sandbox, where the selector wakeup
+socket returned `EPERM`. The callback arrived on the next timer wakeup.
+[Sampling guard](../tests/physical/test_mode_sampling.py) · [Refinement checks](../tests/physical/test_refined_mode_path.py) · [Studio guard](../tests/integration/test_addon_studio.py)
+
+The 3LKF receiving check loaded seven fixed pockets through TopoMT
+`0c0ccf341215dd16d9c1e214f2f68ef31c0f5bc0` and used a 292-node, 10 Å
+Cα GNM. AlloMT `024116cecd5d58f6f0fff49e773fe166b5efc91d` consumed the
+reopened ESSA scan for the mean shifts of the 76 pocket residue groups.
+Its `assess_sites` API received both reopened pocket rankings as `SiteScore`
+records, preserving each pocket's atom selection, its modeled Cα nodes,
+rank availability, and residue coverage. The ESSA maximum order was
+`POC-3`, `POC-2`, `POC-5`, `POC-1`. The median order interchanged `POC-2`
+and `POC-5`. The bounded ESSA2 check rotated five native tryptophans and
+returned `POC-1`, `POC-4` for both orders. Only one of ten and two of nine
+groups were scored in those pockets, respectively. The check establishes
+the receiving contract on this prepared cohort. [3LKF replay](../devtools/pocket_handoff_reference.py)
+
+To reproduce the receiving check in the local development environment:
+
+```bash
+PYTHONPATH=../allomt/src python devtools/pocket_handoff_reference.py \
+  ../topomt/topomt/data/fpocket4/sample/3LKF.pdb \
+  ../topomt/topomt/data/fpocket4/sample/3LKF_out
+```
+
+This run used the `0.3.0` Git source. The existing editable metadata in the
+shared Python environment still reported `0.2.0`. The isolated editable
+installation above verified the `0.3.0` distribution version separately.
 
 ## 1. Pocket ranking with ESSA, ESSA2 and APOP
 

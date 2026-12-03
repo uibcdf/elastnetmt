@@ -1513,7 +1513,12 @@ def test_gaussian_variants_use_their_own_directions_and_eigenvalues(
     metadata = recovered.parameters["model"]
     if variant == "generalized":
         assert metadata["internal_terms"] == [
-            {"kind": "angle", "node_indices": [0, 1, 2], "weight": 1.25}
+            {
+                "kind": "angle",
+                "node_indices": [0, 1, 2],
+                "weight": 1.25,
+                "weight_unit": None,
+            }
         ]
     elif variant == "tensorial":
         assert metadata["tensorial"]["n_bending_terms"] > 0
