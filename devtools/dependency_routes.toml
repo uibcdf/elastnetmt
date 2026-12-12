@@ -272,7 +272,7 @@ reason = "Re-reviewed full source CI: explicit Viewer coverage and a common fixe
 
 [[contexts]]
 name = "forgejo-3.14"
-environment = "devtools/conda-envs/test_env_py314.yaml"
+environment = "devtools/conda-envs/test_env_forgejo_py314.yaml"
 python_minor = "3.14"
 sources = ["smonitor-forgejo", "depdigest-forgejo", "argdigest-forgejo", "pyunitwizard-forgejo", "lindelint-forgejo", "molsysviewer-forgejo", "molsysmt-forgejo"]
 overlays = []
@@ -368,6 +368,14 @@ channel_priority = "strict"
 narrowing_reason = "Retain reviewed interpreter and native scientific environment restrictions"
 additional_channels = ["ambermd"]
 channel_reason = "Preserve existing AmberTools scientific bootstrap"
+
+[[environments]]
+path = "devtools/conda-envs/test_env_forgejo_py314.yaml"
+reason = "Private installed checks under MolI/elastnetmt#15 use the fixed providers without the historical AmberTools and OpenFF Toolkit bundles"
+kind = "runtime"
+purpose = "test"
+channel_priority = "strict"
+narrowing_reason = "Linux Python 3.14 for the reviewed private provider set"
 
 [[workflows]]
 path = ".github/workflows/CI.yaml"

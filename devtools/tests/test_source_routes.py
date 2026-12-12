@@ -46,7 +46,7 @@ class TestSourceRoutes(unittest.TestCase):
     def test_all_current_routes_and_source_contexts_are_classified(self):
         result = self.audit()
         self.assertEqual(result["schema"], "molsyssuite.dependency-routes@3")
-        self.assertEqual(len(result["routes"]), 18)
+        self.assertEqual(len(result["routes"]), 19)
         self.assertEqual(len(result["source_routes"]), 21)
         self.assertEqual(len(result["contexts"]), 8)
         self.assertEqual(result["qualification"], "declared-only")
@@ -78,7 +78,18 @@ class TestSourceRoutes(unittest.TestCase):
         sources = {item["id"]: item for item in result["source_routes"]}
         current = contexts["forgejo-3.14"]
         hosted = contexts["ci-3.14"]
-        self.assertEqual(current["environment"], hosted["environment"])
+        self.assertEqual(
+            hosted["environment"], "devtools/conda-envs/test_env_py314.yaml"
+        )
+        self.assertEqual(
+            current["environment"], "devtools/conda-envs/test_env_forgejo_py314.yaml"
+        )
+        hosted_deps = set(hosted["bootstrap_selectors"])
+        private_deps = set(current["bootstrap_selectors"])
+        self.assertEqual(
+            hosted_deps - private_deps, {"ambertools", "openff-toolkit-base >=0.17.1"}
+        )
+        self.assertEqual(private_deps - hosted_deps, {"jinja2 >=3.1.2"})
         self.assertEqual(current["python_minor"], "3.14")
         expected = {sources[key]["name"]: sources[key] for key in hosted["sources"]}
         actual = {sources[key]["name"]: sources[key] for key in current["sources"]}

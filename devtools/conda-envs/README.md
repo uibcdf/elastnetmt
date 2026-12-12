@@ -65,7 +65,7 @@ actual context preflight separately before scientific tests.
 
 ## Private Forgejo provider check
 
-The `forgejo-3.14` context uses the Linux Python 3.14 test bootstrap with
+The `forgejo-3.14` context uses a [Linux Python 3.14 test environment](test_env_forgejo_py314.yaml) with
 seven [fixed Git sources](../requirements/forgejo_py314.txt). It is a manual
 integration check. The preserved `ci-3.14` context still selects the historical
 GitHub inputs. Public package availability requires separate evidence.
@@ -77,8 +77,16 @@ inventory before scheduling the installation.
 python devtools/check_dependency_routes.py --context forgejo-3.14 --declared-only
 ```
 
-Use a **disposable** environment created from `test_env_py314.yaml` with the
-required Rust toolchain. Reserve a heavy-work turn on Ixtlilton for the solve,
+Use a **disposable** environment created from `test_env_forgejo_py314.yaml`
+with the required Rust toolchain. The private environment explicitly includes
+Jinja2 for MolSysMT. It omits AmberTools and OpenFF Toolkit, which are outside
+the seven providers' runtime requirements. With Python 3.14, AmberTools 26.0
+bundled tools requiring NumPy below 2, and the OpenFF Toolkit base package
+declared Python dependencies absent from the Conda solve. Both caused `pip check`
+failures before installing ElastNetMT. The hosted `test_env_py314.yaml`
+retains its original scientific environment.
+
+Reserve a heavy-work turn on Ixtlilton for the solve,
 build and full suite. Keep the shared development prefix unchanged.
 
 The SDK records credential-free HTTPS identities. From a checkout with the

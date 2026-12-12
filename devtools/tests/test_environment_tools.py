@@ -61,6 +61,7 @@ class TestEnvironmentTools(unittest.TestCase):
                     "importable_env.yaml",
                     "test_env_py313.yaml",
                     "test_env_py314.yaml",
+                    "test_env_forgejo_py314.yaml",
                 )
             ),
         ]
