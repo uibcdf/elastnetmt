@@ -14,9 +14,14 @@ import json
 import sys
 import tomllib
 import zipfile
+from email.parser import BytesHeaderParser
+from importlib.util import find_spec
 from pathlib import Path, PurePosixPath
 
+from packaging.tags import parse_tag
 from packaging.utils import parse_wheel_filename
+
+PACKAGE_ROOTS = ("elastnetmt/", "molsysviewer_elastnetmt/")
 
 
 def inspect_wheel(wheel, inventory):
@@ -50,9 +55,25 @@ def inspect_wheel(wheel, inventory):
         required += extension
         if any(path not in names for path in required):
             raise ValueError("Missing required runtime resource")
-        wheel_metadata = archive.read(f"elastnetmt-{version}.dist-info/WHEEL").decode()
-        if "Root-Is-Purelib: false" not in wheel_metadata:
+        payload = {
+            p for p in names if p.startswith(PACKAGE_ROOTS) and not p.endswith("/")
+        }
+        unexpected = payload.difference(required)
+        if unexpected:
+            raise ValueError(
+                f"Runtime files missing from inventory: {sorted(unexpected)}"
+            )
+        header = f"elastnetmt-{version}.dist-info/WHEEL"
+        if header not in names:
+            raise ValueError("Missing wheel metadata")
+        metadata = BytesHeaderParser().parsebytes(archive.read(header))
+        if metadata.get_all("Root-Is-Purelib") != ["false"]:
             raise ValueError("Native wheel must not declare a pure Python payload")
+        declared = {
+            tag for value in metadata.get_all("Tag", []) for tag in parse_tag(value)
+        }
+        if declared != tags:
+            raise ValueError("Wheel metadata tags differ from the filename")
         return {
             "version": str(version),
             "wheel_sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(),
@@ -76,6 +97,12 @@ def verify_installed_wheel(wheel, inventory, checkout):
     root = Path(module.__file__).resolve().parent.parent
     if root.is_relative_to(checkout) or distribution.version != evidence["version"]:
         raise ValueError("Expected the exact installed wheel outside the checkout")
+    # The add-on is a separate top-level import. Check its resolution without
+    # importing the optional viewer into the core installation check.
+    addon = find_spec("molsysviewer_elastnetmt")
+    expected_addon = root / "molsysviewer_elastnetmt/__init__.py"
+    if not addon or not addon.origin or Path(addon.origin).resolve() != expected_addon:
+        raise ValueError("molsysviewer_elastnetmt must resolve to the installed wheel")
     for path, expected in evidence["files"].items():
         actual = root / path
         if (

@@ -101,21 +101,47 @@ the seven private repositories. It leaves the user's Git configuration intact.
 )
 ```
 
-Install the consumer candidate in the same isolated environment. Run the
-following checks there and require both provider tests to pass. When checking
-a wheel, run the tests outside the checkout against the installed bytes with
-the repository's installed-wheel verification.
+For a wheel candidate, set `ENM_WHEEL` to its absolute path and `ENM_SCRATCH`
+to an existing disk-backed directory outside the checkout. Use a disposable
+environment located outside the checkout. Start at the repository root.
+The two provider tests run in a fresh working directory. Isolated Python
+mode and pytest's importlib mode avoid adding the working directory and
+test tree to the import path. Editable installations can still redirect
+imports, so verify the actual module locations before and after the tests.
 
 ```bash
-python -m pip check
-python devtools/check_dependency_routes.py --context forgejo-3.14 --check-installed
-python -c "import molsysviewer"
-python -m pytest --receptor=llm -q tests/integration/test_provider_contract.py
+(
+  set -eu
+  checkout=$PWD
+  : "${ENM_WHEEL:?set the absolute wheel path}" "${ENM_SCRATCH:?set the scratch directory}"
+  run=$(mktemp -d "$ENM_SCRATCH/elastnetmt-wheel.XXXXXXXX")
+  printf 'Verification records in %s\n' "$run"
+  cd "$run"
+  unset PYTHONPATH
+  python -m pip install --no-deps --force-reinstall "$ENM_WHEEL"
+  python -m pip check
+  python "$checkout/devtools/check_dependency_routes.py" --context forgejo-3.14 --check-installed > providers.json
+  verify_elastnetmt_wheel() {
+    python -I "$checkout/devtools/native_wheel.py" "$ENM_WHEEL" \
+      --inventory "$checkout/devtools/conda-build/native_resources.toml" --checkout "$checkout"
+  }
+  verify_elastnetmt_wheel > before.json
+  python -I -c "import molsysviewer"
+  test_status=0
+  python -I -m pytest --receptor=llm --import-mode=importlib -q \
+    --junitxml=providers.xml "$checkout/tests/integration/test_provider_contract.py" || test_status=$?
+  verify_elastnetmt_wheel > after.json
+  cmp before.json after.json
+  exit "$test_status"
+)
 ```
 
-The installed check compares each provider's recorded Git origin and commit
-with the selected manifest. An editable checkout or a matching version from
-another source fails that check. Keep the source and artifact results separate
+Require both provider tests to pass. The installed check compares each
+provider's recorded Git origin and commit with the selected manifest.
+The wheel checks compare the filename and metadata tags, the runtime files
+against the inventory and both import roots against the installed wheel.
+An editable checkout or a matching version from another source fails the
+origin check. Keep the source and artifact results separate
 in [MolI/elastnetmt#15](https://git.uibcdf.org/MolI/elastnetmt/issues/15).
 
 ## Administrative verification
