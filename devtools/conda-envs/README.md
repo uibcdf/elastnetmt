@@ -63,6 +63,61 @@ the specialized files for 3.13 and 3.14 respectively. Creating an environment
 does not install those Git providers; execute the reviewed source route and
 actual context preflight separately before scientific tests.
 
+## Private Forgejo provider check
+
+The `forgejo-3.14` context uses the Linux Python 3.14 test bootstrap with
+seven [fixed Git sources](../requirements/forgejo_py314.txt). It is a manual
+integration check. The preserved `ci-3.14` context still selects the historical
+GitHub inputs. Public package availability requires separate evidence.
+
+Run from the repository root with the SDK selected above. Check the source
+inventory before scheduling the installation.
+
+```bash
+python devtools/check_dependency_routes.py --context forgejo-3.14 --declared-only
+```
+
+Use a **disposable** environment created from `test_env_py314.yaml` with the
+required Rust toolchain. Reserve a heavy-work turn on Ixtlilton for the solve,
+build and full suite. Keep the shared development prefix unchanged.
+
+The SDK records credential-free HTTPS identities. From a checkout with the
+verified MolI SSH origin, the following subshell uses that SSH transport for
+the seven private repositories. It leaves the user's Git configuration intact.
+
+```bash
+(
+  set -eu
+  origin=$(git remote get-url origin)
+  case "$origin" in
+    ssh://*/MolI/elastnetmt.git) forgejo_base=${origin%elastnetmt.git} ;;
+    *) echo "Check the MolI SSH origin first" >&2; exit 1 ;;
+  esac
+  git_config_index=${GIT_CONFIG_COUNT:-0}
+  export "GIT_CONFIG_KEY_$git_config_index=url.${forgejo_base}.insteadOf"
+  export "GIT_CONFIG_VALUE_$git_config_index=https://git.uibcdf.org/MolI/"
+  export GIT_CONFIG_COUNT=$((git_config_index + 1))
+  python -m pip install --no-deps --force-reinstall -r devtools/requirements/forgejo_py314.txt
+)
+```
+
+Install the consumer candidate in the same isolated environment. Run the
+following checks there and require both provider tests to pass. When checking
+a wheel, run the tests outside the checkout against the installed bytes with
+the repository's installed-wheel verification.
+
+```bash
+python -m pip check
+python devtools/check_dependency_routes.py --context forgejo-3.14 --check-installed
+python -c "import molsysviewer"
+python -m pytest --receptor=llm -q tests/integration/test_provider_contract.py
+```
+
+The installed check compares each provider's recorded Git origin and commit
+with the selected manifest. An editable checkout or a matching version from
+another source fails that check. Keep the source and artifact results separate
+in [MolI/elastnetmt#15](https://git.uibcdf.org/MolI/elastnetmt/issues/15).
+
 ## Administrative verification
 
 ```bash

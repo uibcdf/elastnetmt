@@ -43,12 +43,12 @@ class TestSourceRoutes(unittest.TestCase):
     def audit(self, **kwargs):
         return self.routes.audit(self.root, **kwargs)
 
-    def test_all_current_routes_fourteen_pins_and_seven_contexts_are_classified(self):
+    def test_all_current_routes_and_source_contexts_are_classified(self):
         result = self.audit()
         self.assertEqual(result["schema"], "molsyssuite.dependency-routes@3")
         self.assertEqual(len(result["routes"]), 18)
-        self.assertEqual(len(result["source_routes"]), 14)
-        self.assertEqual(len(result["contexts"]), 7)
+        self.assertEqual(len(result["source_routes"]), 21)
+        self.assertEqual(len(result["contexts"]), 8)
         self.assertEqual(result["qualification"], "declared-only")
         self.assertNotIn("installed_sources", result)
 
@@ -71,6 +71,79 @@ class TestSourceRoutes(unittest.TestCase):
             minors.add(context["python_minor"])
         self.assertEqual(minors, {"3.11", "3.12", "3.13", "3.14"})
         self.assertEqual(len(revisions), 1)
+
+    def test_forgejo_uses_distinct_pins_for_the_same_python_314_providers(self):
+        result = self.audit(context="forgejo-3.14")
+        contexts = {item["name"]: item for item in result["contexts"]}
+        sources = {item["id"]: item for item in result["source_routes"]}
+        current = contexts["forgejo-3.14"]
+        hosted = contexts["ci-3.14"]
+        self.assertEqual(current["environment"], hosted["environment"])
+        self.assertEqual(current["python_minor"], "3.14")
+        expected = {sources[key]["name"]: sources[key] for key in hosted["sources"]}
+        actual = {sources[key]["name"]: sources[key] for key in current["sources"]}
+        self.assertEqual(actual.keys(), expected.keys())
+        for name, source in actual.items():
+            with self.subTest(name=name):
+                self.assertEqual(source["role"], expected[name]["role"])
+                self.assertEqual(source["url"], f"https://git.uibcdf.org/MolI/{name}")
+                self.assertEqual(source["install"], "pip-no-deps-git")
+                self.assertEqual(
+                    source["input"], "devtools/requirements/forgejo_py314.txt"
+                )
+        for name in ("molsysmt", "molsysviewer"):
+            self.assertNotEqual(actual[name]["commit"], expected[name]["commit"])
+
+    def test_forgejo_manifest_changes_require_review(self):
+        path = self.root / "devtools/requirements/forgejo_py314.txt"
+        path.write_text(
+            path.read_text().replace("git.uibcdf.org/MolI", "github.com/uibcdf")
+        )
+        with self.assertRaisesRegex(ValueError, "source input changed"):
+            self.audit(context="forgejo-3.14")
+
+    def test_forgejo_preflight_rejects_one_historical_provider(self):
+        """Exercise the SDK with synthetic PEP 610 records for both source contexts."""
+        routes = {item["id"]: item for item in self.audit()["source_routes"]}
+        selected = {
+            route["name"]: route
+            for key, route in routes.items()
+            if key.endswith("-forgejo")
+        }
+
+        class Distribution:
+            version = "1.0.0"
+
+            def __init__(self, name):
+                self.name = name
+
+            def read_text(self, filename):
+                assert filename == "direct_url.json"
+                route = selected[self.name]
+                return json.dumps(
+                    {
+                        "url": route["url"] + ".git",
+                        "vcs_info": {
+                            "vcs": "git",
+                            "commit_id": route["commit"],
+                            "requested_revision": route["commit"],
+                        },
+                    }
+                )
+
+        options = dict(
+            context="forgejo-3.14",
+            check_installed=True,
+            python_version="3.14.10",
+            distribution_for=Distribution,
+        )
+        result = self.audit(**options)
+        self.assertEqual(
+            {item["name"] for item in result["installed_sources"]}, set(selected)
+        )
+        selected["molsysviewer"] = routes["molsysviewer-3.14"]
+        with self.assertRaisesRegex(ValueError, "source molsysviewer-forgejo"):
+            self.audit(**options)
 
     def test_native_recipe_audit_does_not_claim_native_or_release_qualification(self):
         route = next(

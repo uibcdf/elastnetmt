@@ -167,3 +167,28 @@ also pass (24 CI/native, 10 source routes, 10 distribution, 14 environment,
 3 reporting), together with Ruff, indexes, environment generation and suite
 conformance. Subsequent hosted qualification remains necessary for every
 supported interpreter/platform and original package bytes.
+
+## Private Python 3.14 provider check, 2026-12-11
+
+The [current source check](https://git.uibcdf.org/MolI/elastnetmt/issues/15)
+uses the new `forgejo-3.14` context. The hosted inputs recorded above predate
+the H5MSM 1.0 write option and the viewer's molecular-change callbacks.
+The [private manifest](../../devtools/requirements/forgejo_py314.txt) selects
+MolSysMT 0.24.0, MolSysViewer 0.25.0, PyUnitWizard 0.29.6, DepDigest 0.15.2,
+ArgDigest 0.17.1, SMonitor 0.27.0 and LinDelInt 0.3.0. MolSysMT 0.24.0
+requires PyUnitWizard >=0.29.2 and DepDigest >=0.15.1.
+
+All seven tag commits were verified against Forgejo. On Linux x86_64 with
+Python 3.14.10, clean source checkouts of those commits passed 40 focused
+checks covering molecular snapshots, viewer notifications, model caching,
+calibrated covariance response and prepared interpolation. The source probe
+verified the imported paths and versions without the editable providers'
+distribution metadata. It reused the local MolSysMT native extension with
+SHA-256 `0a0d24ae5f1c15c47eae91b22a089ff2f2f5f25a66762825437786f6e3e4a78a`.
+The Rust source trees matched. The extension was not rebuilt for this probe.
+
+The declaration audit passed. The installed-context check correctly rejected
+the shared editable environment at SMonitor. Keep the report open for a
+[normal isolated installation](../../devtools/conda-envs/README.md#private-forgejo-provider-check),
+full candidate checks and public delivery. The preserved GitHub contexts
+retain their original status.

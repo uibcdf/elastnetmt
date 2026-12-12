@@ -148,6 +148,82 @@ install = "pip-no-deps-git"
 input = "devtools/requirements/controlled_suite_dependencies_py314.txt"
 reason = "Adopt public empty-connectivity getters and undefined-metadata comparison fixes exercised by the installed cache suite"
 
+# The private source check shares the test bootstrap with the preserved hosted lane.
+[[source_routes]]
+id = "smonitor-forgejo"
+name = "smonitor"
+role = "required-runtime"
+url = "https://git.uibcdf.org/MolI/smonitor"
+commit = "ae7dd11f92b9093148a88d539a4a970e04159941"
+install = "pip-no-deps-git"
+input = "devtools/requirements/forgejo_py314.txt"
+reason = "Forgejo 0.27.0 supplies diagnostics to the selected molecular and support providers"
+
+[[source_routes]]
+id = "depdigest-forgejo"
+name = "depdigest"
+role = "required-runtime"
+url = "https://git.uibcdf.org/MolI/depdigest"
+commit = "028f8dd8fdcdbaae4d52897deabb690383379195"
+install = "pip-no-deps-git"
+input = "devtools/requirements/forgejo_py314.txt"
+reason = "Forgejo 0.15.2 satisfies the MolSysMT 0.24.0 requirement of at least 0.15.1"
+
+[[source_routes]]
+id = "argdigest-forgejo"
+name = "argdigest"
+role = "required-runtime"
+url = "https://git.uibcdf.org/MolI/argdigest"
+commit = "c9c9ee623dab5331fdfa4227bd784dd38620e18b"
+install = "pip-no-deps-git"
+input = "devtools/requirements/forgejo_py314.txt"
+reason = "Forgejo 0.17.1 supplies shared argument validation to the selected providers"
+
+[[source_routes]]
+id = "pyunitwizard-forgejo"
+name = "pyunitwizard"
+role = "required-runtime"
+url = "https://git.uibcdf.org/MolI/pyunitwizard"
+commit = "0be3c75ab2721847b0dce1b3ac13e0b2313b047e"
+install = "pip-no-deps-git"
+input = "devtools/requirements/forgejo_py314.txt"
+reason = "Forgejo 0.29.6 satisfies the MolSysMT 0.24.0 requirement of at least 0.29.2"
+
+[[source_routes]]
+id = "lindelint-forgejo"
+name = "lindelint"
+role = "required-runtime"
+url = "https://git.uibcdf.org/MolI/lindelint"
+commit = "1affe5b2c783b7f9fd481db1c111c7a55ec7088d"
+install = "pip-no-deps-git"
+input = "devtools/requirements/forgejo_py314.txt"
+reason = "Forgejo 0.3.0 for interpolation and prepared maps for mode sampling"
+
+[[source_routes]]
+id = "molsysviewer-forgejo"
+name = "molsysviewer"
+role = "integration"
+url = "https://git.uibcdf.org/MolI/molsysviewer"
+commit = "8d016bbc6032c8bba5288965115eea658cb0e26c"
+install = "pip-no-deps-git"
+input = "devtools/requirements/forgejo_py314.txt"
+reason = "Forgejo 0.25.0 for molecular-change registration and removal for add-on lifecycle"
+
+[[source_routes]]
+id = "molsysmt-forgejo"
+name = "molsysmt"
+role = "required-runtime"
+url = "https://git.uibcdf.org/MolI/molsysmt"
+commit = "600e76ad4f915fea9cdb9053eda03b170e16df09"
+install = "pip-no-deps-git"
+input = "devtools/requirements/forgejo_py314.txt"
+reason = "Forgejo 0.24.0 for H5MSM 1.0 writer with explicit format_version and atom maps"
+
+[[source_inputs]]
+path = "devtools/requirements/forgejo_py314.txt"
+sha256 = "d959c4c368e114514dd15db26f4e14cfe10549475b4ba950982f1b621b57406f"
+reason = "Review the seven private provider tags together for the Python 3.14 H5MSM and viewer contract checks"
+
 [[source_inputs]]
 path = "devtools/requirements/controlled_suite_dependencies.txt"
 sha256 = "979994babf028e0dca9eb5456a21da5caa99e4eec7e6df7a371b15eb77e95863"
@@ -193,6 +269,14 @@ sources = ["smonitor-3.14", "depdigest-3.14", "pyunitwizard-3.14", "argdigest-3.
 overlays = []
 overlay_reason = "Retain actual public Conda bootstrap and final fixed Git replacements separately"
 reason = "Re-reviewed full source CI: explicit Viewer coverage and a common fixed MolSysMT public topology contract across all supported minors"
+
+[[contexts]]
+name = "forgejo-3.14"
+environment = "devtools/conda-envs/test_env_py314.yaml"
+python_minor = "3.14"
+sources = ["smonitor-forgejo", "depdigest-forgejo", "argdigest-forgejo", "pyunitwizard-forgejo", "lindelint-forgejo", "molsysviewer-forgejo", "molsysmt-forgejo"]
+overlays = []
+reason = "Manual Linux Python 3.14 source qualification on Forgejo under MolI/elastnetmt#15. Installed artifacts and public availability require separate evidence."
 
 [[contexts]]
 name = "production-3.14"

@@ -38,9 +38,38 @@ python -m pytest --receptor=llm --cov=elastnetmt
 Maintained CI uses `--receptor=ci` and pytest-receptor 1.2.1. Scientific
 collection remains the complete `tests` directory. The test environments
 include Numba so the accelerated parity test executes a real backend;
-dependency-absence tests separately verify explicit failures and NumPy auto
-selection. GPU execution requires suitable hardware and is not claimed by
+dependency-absence tests separately verify explicit failures. The default
+dense path uses Rust for assembly and NumPy LAPACK for the solve.
+GPU execution requires suitable hardware and is not claimed by
 the CPU matrix.
+
+### Check the installed molecular providers
+
+In the environment receiving the source or artifact, run these checks before
+the full suite. The viewer must be present to qualify the add-on.
+
+```bash
+python -m pip check
+python -c "import molsysviewer"
+python -m pytest --receptor=llm tests/integration/test_provider_contract.py
+```
+
+Require both tests to pass. The first saves two structures through the public
+H5MSM 1.0 writer and checks the reopened coordinates and atom maps. The second
+checks delivery of molecular changes before and after disabling the add-on.
+Record the provider revisions and any local changes with the result.
+
+For an isolated Linux Python 3.14 installation, use the
+[Forgejo source context](../devtools/conda-envs/README.md#private-forgejo-provider-check)
+and verify installed Git origins before running these checks. A local editable
+run covers only that working tree.
+
+The historical hosted inputs predate these interfaces. MolSysMT `8ae160fc`
+lacks the writer's `format_version` option and MolSysViewer `ec4c71e5` lacks
+the molecular-change callbacks. The
+[stabilization issue](https://git.uibcdf.org/MolI/elastnetmt/issues/15)
+tracks requalification. Before resuming the hosted lanes, select compatible
+revisions accessible to those runners and repeat the checks on each lane.
 
 Reference tests resolve `molsysmt/data/pdb/1tcd.pdb` through installed package
 resources. Small physical-contract tests use the deterministic eight-node

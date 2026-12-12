@@ -1,0 +1,9 @@
+# Private Forgejo sources for the Linux Python 3.14 receiving check.
+# Use an isolated test environment and the forgejo-3.14 dependency context.
+smonitor @ git+https://git.uibcdf.org/MolI/smonitor.git@ae7dd11f92b9093148a88d539a4a970e04159941
+depdigest @ git+https://git.uibcdf.org/MolI/depdigest.git@028f8dd8fdcdbaae4d52897deabb690383379195
+argdigest @ git+https://git.uibcdf.org/MolI/argdigest.git@c9c9ee623dab5331fdfa4227bd784dd38620e18b
+pyunitwizard @ git+https://git.uibcdf.org/MolI/pyunitwizard.git@0be3c75ab2721847b0dce1b3ac13e0b2313b047e
+lindelint @ git+https://git.uibcdf.org/MolI/lindelint.git@1affe5b2c783b7f9fd481db1c111c7a55ec7088d
+molsysviewer @ git+https://git.uibcdf.org/MolI/molsysviewer.git@8d016bbc6032c8bba5288965115eea658cb0e26c
+molsysmt @ git+https://git.uibcdf.org/MolI/molsysmt.git@600e76ad4f915fea9cdb9053eda03b170e16df09
