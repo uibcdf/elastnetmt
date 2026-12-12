@@ -3,6 +3,7 @@
 import molsysmt as msm
 import numpy as np
 import pytest
+from scipy.spatial.distance import cdist
 
 from elastnetmt import (
     ArgumentError,
@@ -88,26 +89,57 @@ def test_essa2_existing_tryptophan_matches_independent_prepared_network(
         )
 
 
-def test_essa2_mutation_preserves_source_and_credits_actual_preparation(lysozyme):
+def test_essa2_mutation_preserves_source_and_credits_actual_preparation(
+    lysozyme, monkeypatch
+):
     pytest.importorskip("pdbfixer")
     target = 52
     source = lysozyme.molecular_system
-    before = msm.get(source, element="atom", coordinates=True)
+    before = pyunitwizard.get_value(
+        msm.get(source, element="atom", coordinates=True), to_unit="angstrom"
+    ).copy()
     group_name = msm.get(source, element="group", selection=[target], group_name=True)
     assert group_name == ["ASN"]
+    # PDBFixer reconstruction can vary. Independently measure the actual
+    # structures returned by MolSysMT before the distance filter runs.
+    neighbors = msm.select(source, f'group_index != {target} and atom_type != "H"')
+    set_angles = msm.structure.set_dihedral_angles
+    minima = []
+
+    def measure_pose(*args, **kwargs):
+        pose = set_angles(*args, **kwargs)
+        atoms = msm.select(pose, f'group_index == {target} and atom_type != "H"')
+        names = msm.get(pose, element="atom", selection=atoms, atom_name=True)
+        side = np.asarray(atoms)[~np.isin(names, ["N", "CA", "C", "O", "OXT"])]
+        xyz = msm.get(pose, element="atom", selection=side, coordinates=True)
+        coords = pyunitwizard.get_value(xyz, to_unit="angstrom")[0]
+        minima.append(cdist(coords, before[0, neighbors]).min())
+        return pose
+
+    monkeypatch.setattr(msm.structure, "set_dihedral_angles", measure_pose)
+    angles = [[-60, 90], [60, -90]]
     with attribution():
         result = scan_essa2(
             lysozyme,
             [target],
-            torsion_angles=pyunitwizard.quantity([[-60, 90], [60, -90]], "degree"),
+            torsion_angles=pyunitwizard.quantity(angles, "degree"),
         )
     assert result.targets == (target,)
-    assert result.rotamer_counts == (1,)
     assert result.preparation["source_structure_index"] == 0
-    assert [item["status"] for item in result.preparation["proposals"][target]] == [
-        "accepted",
-        "below_minimum_distance",
-    ]
+    assert result.preparation["minimum_intergroup_distance"] == {
+        "value": 2.0,
+        "unit": "angstrom",
+    }
+    proposals = result.preparation["proposals"][target]
+    for pair, distance, item in zip(angles, minima, proposals, strict=True):
+        assert item["torsions"] == {"value": pair, "unit": "degree"}
+        assert item["minimum_intergroup_distance"] == {
+            "value": pytest.approx(distance, abs=1e-6),
+            "unit": "angstrom",
+        }
+        expected = "accepted" if distance >= 2.0 else "below_minimum_distance"
+        assert item["status"] == expected
+    assert result.rotamer_counts == (sum(d >= 2.0 for d in minima),)
     assert np.isfinite(result.mean_fluctuations).all()
     assert set(result.preparation["software"]) == {"molsysmt", "pdbfixer"}
     references = {item["id"] for item in result.attribution["references"]}
@@ -119,6 +151,5 @@ def test_essa2_mutation_preserves_source_and_credits_actual_preparation(lysozyme
     )
     after = msm.get(source, element="atom", coordinates=True)
     np.testing.assert_array_equal(
-        pyunitwizard.get_value(after, to_unit="nm"),
-        pyunitwizard.get_value(before, to_unit="nm"),
+        pyunitwizard.get_value(after, to_unit="angstrom"), before
     )
