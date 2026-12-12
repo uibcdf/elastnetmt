@@ -33,6 +33,7 @@ class PreparedNetwork:
     periodic: bool
     edge_vectors: np.ndarray | None = None
     spring_context: object | None = None
+    spring: object | None = None
 
     def subset(self, axis):
         """Return physical contacts on the ordered local axis and their source mask."""
@@ -68,7 +69,7 @@ def get_contacts(
     directional=False,
 ):
     """Prepare one network on MolSysMT's public atom and structure axes."""
-    atom_indices = np.asarray(
+    atom_indices = np.array(
         msm.select(molecular_system, selection=selection, syntax=syntax), dtype=np.int64
     )
     if len(atom_indices) < minimum_nodes:

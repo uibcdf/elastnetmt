@@ -55,3 +55,63 @@ def test_gnm_predictions_are_invariant_to_application_units(network_pdb, engine)
             model.fit_to_experimental_b_factors()
             values.append(model.get_b_factors())
     np.testing.assert_allclose(*values)
+
+
+def test_pending_spring_cannot_relabel_prepared_results(network_pdb):
+    from elastnetmt import ArgumentError
+
+    model = GaussianNetworkModel(network_pdb, pbc=False)
+    original = model.perturbation_response()
+    for cached in (
+        model.get_eigenvalues(),
+        model.get_eigenvectors(),
+        model.kirchhoff_matrix,
+    ):
+        with pytest.raises(ValueError):
+            cached[0] = 0
+    model.spring = 2.0
+    pending = model.perturbation_response()
+    assert pending.metadata["spring"] == original.metadata["spring"]
+    assert model.solve_modes(1).spring_parameters == original.metadata["spring"]
+    np.testing.assert_array_equal(pending.raw, original.raw)
+    model.calculate_contacts()
+    updated = model.perturbation_response()
+    assert updated.metadata["spring"]["weight"] == 2.0
+    np.testing.assert_allclose(updated.raw, original.raw / 4, atol=1e-14)
+    model.spring = -1.0
+    with pytest.raises(ArgumentError):
+        model.calculate_contacts()
+    assert model.spring_parameters == updated.metadata["spring"]
+    np.testing.assert_array_equal(model.perturbation_response().raw, updated.raw)
+
+
+def test_contact_and_weight_snapshots_are_independent(network_pdb):
+    model = GaussianNetworkModel(network_pdb, pbc=False)
+    with pytest.raises(ValueError):
+        model.contacts[-1, :] = False
+    with pytest.raises(ValueError):
+        model.atom_indices[0] = 7
+    weights = np.full(model.contacts.sum() // 2, 2.0)
+    weighted = GaussianNetworkModel(network_pdb, pbc=False, spring=lambda *_: weights)
+    weights[:] = 3.0
+    np.testing.assert_allclose(
+        weighted.get_force_constant_matrix(), 2 * model.get_force_constant_matrix()
+    )
+    np.testing.assert_allclose(
+        weighted.get_low_modes(1).get_eigenvalues(), weighted.get_eigenvalues()[1:2]
+    )
+
+
+def test_weight_callback_preserves_dimensionless_values_only(network_pdb):
+    from elastnetmt import ArgumentError
+
+    def weights(distances, pairs):
+        return puw.quantity(np.full(len(pairs), 2.0), "dimensionless")
+
+    ordinary = GaussianNetworkModel(network_pdb, spring=2.0)
+    weighted = GaussianNetworkModel(network_pdb, spring=weights)
+    np.testing.assert_allclose(
+        weighted.get_force_constant_matrix(), ordinary.get_force_constant_matrix()
+    )
+    with pytest.raises(ArgumentError, match="spring"):
+        GaussianNetworkModel(network_pdb, spring=lambda distances, pairs: distances)

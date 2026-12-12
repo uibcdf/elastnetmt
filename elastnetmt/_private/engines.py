@@ -61,11 +61,26 @@ def diagonalize_rust(matrix):
         ) from error
 
 
-def build_edge_operator(n, edges, vectors, weights, components):
+@dep_digest("numba")
+def _parallel_edge_operator(n, edges, vectors, weights, components):
+    from .numba_kernels import build_edge_operator
+
+    return build_edge_operator(n, edges, vectors, weights, components)
+
+
+def build_edge_operator(n, edges, vectors, weights, components, *, engine="rust"):
+    """Use the selected constructor for scalar and directional weighted edges."""
     import numpy as np
+
+    if engine in ("vectorized", "gpu"):
+        from .matrix_kernels import build_edge_operator as vectorized
+
+        return vectorized(n, edges, vectors, weights, components)
+    if vectors is None:
+        vectors = np.zeros((len(edges), 3))
+    if engine == "parallel":
+        return _parallel_edge_operator(n, edges, vectors, weights, components)
 
     from elastnetmt import _rust
 
-    if vectors is None:
-        vectors = np.zeros((len(edges), 3))
     return _rust.edge_operator(n, edges, vectors, weights, components)

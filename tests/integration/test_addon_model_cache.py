@@ -241,3 +241,17 @@ def test_model_panel_uses_public_molsys(source, kind):
     runtime = ensure_runtime(view)
     runtime.model_kind = kind
     assert ElastNetMTModelPanel()._run_compute(view, runtime) == 8
+
+
+def test_all_pairs_cutoff_is_reusable_and_distinct_from_a_length(builder, source):
+    view = SimpleNamespace(molsys=source)
+    all_pairs = builder(view, cutoff="all")
+    assert builder(view, cutoff="all") is all_pairs
+    assert builder(view, cutoff="12 angstrom") is not all_pairs
+    all_pairs.calculate_contacts(cutoff="12 angstrom")
+    rebuilt = builder(view, cutoff="all")
+    assert rebuilt.cutoff == "all"
+    move_atom(source, 1e-6)
+    assert builder(view, cutoff="all") is not rebuilt
+    finite = builder(view, cutoff="12 A")
+    assert builder(view, cutoff="12 A") is finite

@@ -4,9 +4,12 @@ import os
 import subprocess
 import sys
 
+import molsysmt as msm
+import numpy as np
 import pytest
 
-from elastnetmt import GaussianNetworkModel
+from elastnetmt import AnisotropicNetworkModel, GaussianNetworkModel
+from elastnetmt import pyunitwizard as puw
 from elastnetmt._private import engines
 
 
@@ -69,3 +72,49 @@ def test_transitive_backend_failure_is_not_an_absence_fallback(
     assert model._eigenvalues is None
     assert model.kirchhoff_matrix is None
     assert model.engine_used is None
+
+
+@pytest.fixture(params=[False, True], ids=["isolated", "periodic"])
+def edge_system(network_pdb, request):
+    source = msm.convert(network_pdb, to_form="molsysmt.MolSys")
+    if request.param:
+        msm.set(source, box=puw.quantity(np.eye(3)[None] * 1.4, "nm"))
+    return source
+
+
+@pytest.mark.parametrize("factory", [GaussianNetworkModel, AnisotropicNetworkModel])
+def test_explicit_parallel_edge_assembly_needs_numba(edge_system, monkeypatch, factory):
+    from depdigest.core import checker
+
+    model = factory(edge_system, spring=2.0, engine="parallel")
+    real = checker.is_installed
+    monkeypatch.setattr(
+        checker, "is_installed", lambda name: False if name == "numba" else real(name)
+    )
+    with pytest.raises(ImportError, match="numba"):
+        model.get_eigenvalues()
+    assert model.engine_used is None
+
+
+@pytest.mark.parametrize("factory", [GaussianNetworkModel, AnisotropicNetworkModel])
+@pytest.mark.parametrize("engine", ["vectorized", "parallel"])
+def test_edge_operators_match_rust_and_record_assembly(
+    edge_system, monkeypatch, factory, engine
+):
+    from elastnetmt import InversePowerSpring, _rust
+
+    if engine == "parallel":
+        pytest.importorskip("numba")
+    options = dict(spring=InversePowerSpring(), cutoff="all")
+    reference = factory(edge_system, engine="auto", **options)
+    expected = reference.get_force_constant_matrix()
+
+    def unexpected_rust(*args):
+        pytest.fail("An explicitly selected CPU engine dispatched to Rust")
+
+    monkeypatch.setattr(_rust, "edge_operator", unexpected_rust)
+    model = factory(edge_system, engine=engine, **options)
+    metadata = model.perturbation_response().metadata
+    np.testing.assert_allclose(model.get_force_constant_matrix(), expected, atol=1e-14)
+    assert metadata["engine_requested"] == metadata["assembly_engine"] == engine
+    assert metadata["solver"] == "NumPy LAPACK"

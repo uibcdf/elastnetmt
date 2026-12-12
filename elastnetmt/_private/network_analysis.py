@@ -15,11 +15,11 @@ from smonitor import signal
 from .._ackredit import _without_tracking, record
 from .._pyunitwizard import puw
 from ..springs import InversePowerSpring, MultiscaleSpring, SequenceSpring, scalar
-from .arguments import invalid
+from .arguments import invalid, normalized_force_array
 from .contacts import minimum_image_vectors
 from .engines import diagonalize_rust, select_engine
 from .smonitor import DegenerateNetworkError, InvalidSpectrumError
-from .spectral import validate_spectrum
+from .spectral import positive_mode_window, validate_spectrum
 
 
 def positions(value, name):
@@ -107,8 +107,46 @@ class PerturbationResponse:
             return self.sensitivity
         return _prs_profiles(self.raw, self.source_atoms, self.receiver_atoms)[1]
 
+    def _check_arrays(self):
+        """Validate original atom identities, including noncontiguous selections."""
+        from .archive import atom_axis
+
+        source = atom_axis(self.source_atoms)
+        receiver = atom_axis(self.receiver_atoms)
+        shape = (len(source), len(receiver))
+        if (
+            self.raw.shape != shape
+            or self.matrix.shape != shape
+            or self.effectiveness.shape != (len(source),)
+            or self.sensitivity.shape != (len(receiver),)
+            or self.raw.dtype.kind not in "iuf"
+            or not np.isfinite(self.raw).all()
+            or np.any(self.raw < 0)
+            or any(
+                a.dtype.kind not in "iuf" or np.isinf(a).any()
+                for a in (self.matrix, self.effectiveness, self.sensitivity)
+            )
+        ):
+            invalid("path", "consistent PRS array axes and response values")
+        if self.metadata.get("type") == "External displacement covariance":
+            ids = self.metadata.get("original_atom_indices")
+        elif "node_map" in self.metadata:
+            node_map = self.metadata["node_map"]
+            if not isinstance(node_map, dict):
+                invalid("path", "a PRS node map with original atom indices")
+            ids = node_map.get("atom_index")
+        else:
+            # Older responses may have only the two explicit atom axes.
+            return
+        universe = atom_axis(ids)
+        if not np.isin(source, universe).all() or not np.isin(receiver, universe).all():
+            invalid(
+                "path", "PRS source and receiver atoms belonging to the recorded model"
+            )
+
     def save(self, path):
         """Write an independent NPZ result with explicit JSON flags and provenance."""
+        self._check_arrays()
         write_result_archive(
             path,
             {
@@ -130,57 +168,29 @@ class PerturbationResponse:
     @classmethod
     def load(cls, path):
         """Read stored arrays and original method metadata with pickle disabled."""
-        with np.load(path, allow_pickle=False) as archive:
-            fields = {
-                "metadata",
+        from .archive import read_numeric_archive
+
+        arrays, data = read_numeric_archive(
+            path,
+            "elastnetmt.prs@1",
+            (
                 "raw",
                 "matrix",
                 "source_atoms",
                 "receiver_atoms",
                 "effectiveness",
                 "sensitivity",
-            }
-            if set(archive.files) != fields:
-                invalid("path", "the fields of an ElastNetMT PRS archive")
-            data = json.loads(archive["metadata"].item())
-            if not isinstance(data, dict) or data.get("schema") != "elastnetmt.prs@1":
-                invalid("path", "the elastnetmt.prs@1 result format")
-            arrays = [
-                archive[name]
-                for name in (
-                    "raw",
-                    "matrix",
-                    "source_atoms",
-                    "receiver_atoms",
-                    "effectiveness",
-                    "sensitivity",
-                )
-            ]
-        raw, matrix, source, receiver, effectiveness, sensitivity = arrays
-        shape = (
-            (len(source), len(receiver)) if source.ndim == receiver.ndim == 1 else None
+            ),
         )
         if (
-            shape is None
-            or raw.shape != shape
-            or matrix.shape != shape
-            or effectiveness.shape != (len(source),)
-            or sensitivity.shape != (len(receiver),)
-            or source.dtype.kind not in "iu"
-            or receiver.dtype.kind not in "iu"
-            or not np.isfinite(raw).all()
-            or np.any(raw < 0)
-            or np.isinf(matrix).any()
-            or np.isinf(effectiveness).any()
-            or np.isinf(sensitivity).any()
-            or not isinstance(data.get("normalized"), bool)
+            not isinstance(data.get("normalized"), bool)
             or type(data.get("n_modes")) is not int
             or type(data.get("total_modes")) is not int
             or not 0 <= data["n_modes"] <= data["total_modes"]
             or not isinstance(data.get("model"), dict)
             or not isinstance(data.get("attribution"), dict)
         ):
-            invalid("path", "consistent PRS array axes and result metadata")
+            invalid("path", "consistent PRS result metadata")
         model = data["model"]
         if model.get("type") == "External displacement covariance" and (
             model.get("covariance_unit") != "nm**2"
@@ -189,14 +199,16 @@ class PerturbationResponse:
             != ("dimensionless" if data["normalized"] else "nm**4")
         ):
             invalid("path", "the recorded squared and fourth-power displacement units")
-        return cls(
-            *arrays,
-            data["n_modes"],
-            data["total_modes"],
-            data["normalized"],
-            data["attribution"],
-            data["model"],
+        result = cls(
+            **arrays,
+            n_modes=data["n_modes"],
+            total_modes=data["total_modes"],
+            normalized=data["normalized"],
+            attribution=data["attribution"],
+            metadata=model,
         )
+        result._check_arrays()
+        return result
 
     @dep_digest("matplotlib")
     def plot(self, *, ax=None, cmap="viridis"):
@@ -283,11 +295,12 @@ class NetworkAnalysis:
         methods = ["ANM" if self._components == 3 else "GNM"]
         if self._network.spring_context is not None:
             return [*methods, *self._network.spring_context.methods]
-        if isinstance(self.spring, InversePowerSpring):
+        spring = self._network.spring
+        if isinstance(spring, InversePowerSpring):
             methods.append("power")
-        if isinstance(self.spring, MultiscaleSpring):
+        if isinstance(spring, MultiscaleSpring):
             methods.append("multiscale_springs")
-        if isinstance(self.spring, SequenceSpring):
+        if isinstance(spring, SequenceSpring):
             methods.append("sequence")
         return methods
 
@@ -410,15 +423,11 @@ class NetworkAnalysis:
             self, n_modes, eigen_tolerance, max_iterations, solver=solver
         )
 
-    def _spectral_factors(self, n_modes="all"):
+    def _spectral_factors(self, n_modes="all", *, allow_split=False):
         self._solve()
-        positive = np.flatnonzero(self._eigenvalues > 0)
-        total = len(positive)
-        if n_modes != "all":
-            if n_modes > total:
-                invalid("n_modes", f"at most {total} positive modes")
-            positive = positive[:n_modes]
-        indices = positive
+        indices, total = positive_mode_window(
+            self._eigenvalues, n_modes, allow_split=allow_split
+        )
         values = self._eigenvalues[indices]
         vectors = self._eigenvectors[:, indices]
         with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
@@ -453,7 +462,14 @@ class NetworkAnalysis:
         return {"atom_index": self.atom_indices.copy(), **labels}
 
     def _spectrum_metadata(self):
-        return {"spectrum": "complete"}
+        metadata = {"spectrum": "complete"}
+        if getattr(self, "engine_used", None) is not None:
+            metadata["engine_requested"] = self._solved_engine
+            # GPU selection changes the eigensolver. The base matrix is built on CPU.
+            metadata["assembly_engine"] = (
+                "vectorized" if self.engine_used == "gpu" else self.engine_used
+            )
+        return metadata
 
     def _portable_node_map(self):
         identifiers = {}
@@ -504,37 +520,36 @@ class NetworkAnalysis:
         """Return detached spring parameters for the prepared source network."""
         if self._network.spring_context is not None:
             return deepcopy(self._network.spring_context.parameters)
-        if isinstance(self.spring, MultiscaleSpring):
-            return self.spring.parameters()
-        if isinstance(self.spring, InversePowerSpring):
+        spring = self._network.spring
+        if isinstance(spring, MultiscaleSpring):
+            return spring.parameters()
+        if isinstance(spring, InversePowerSpring):
             return {
                 "kind": "inverse_power",
-                "exponent": self.spring.exponent,
+                "exponent": spring.exponent,
                 "reference_distance": {
                     "value": float(
                         puw.get_value(
-                            puw.quantity(self.spring.reference_distance), to_unit="nm"
+                            puw.quantity(spring.reference_distance), to_unit="nm"
                         )
                     ),
                     "unit": "nm",
                 },
-                "scale": self.spring.scale,
+                "scale": spring.scale,
             }
-        if isinstance(self.spring, SequenceSpring):
+        if isinstance(spring, SequenceSpring):
             return {
                 "kind": "peptide_path",
-                "short_range_factor": float(self.spring.short_range_factor),
-                "max_separation": int(self.spring.max_separation),
-                "base_scale": float(self.spring.base_scale),
+                "short_range_factor": float(spring.short_range_factor),
+                "max_separation": int(spring.max_separation),
+                "base_scale": float(spring.base_scale),
             }
-        if callable(self.spring):
+        if callable(spring):
             return {
                 "kind": "callable",
-                "name": getattr(
-                    self.spring, "__qualname__", type(self.spring).__name__
-                ),
+                "name": getattr(spring, "__qualname__", type(spring).__name__),
             }
-        return {"kind": "uniform", "weight": scalar(self.spring, "spring")}
+        return {"kind": "uniform", "weight": scalar(spring, "spring")}
 
     def get_force_constant_matrix(self):
         """Return an independent matrix in node-major order and model units."""
@@ -600,8 +615,8 @@ class NetworkAnalysis:
     def get_covariance(self, nodes=None, *, receivers=None, n_modes="all"):
         """Return a dimensionless pseudoinverse block using positive modes.
 
-        The default uses the full positive spectrum. An integer explicitly
-        truncates it. Selections can be MolSysMT expressions or zero-based
+        The default uses the full positive spectrum. A truncated window must
+        include the entire final eigenvalue cluster. Selections can be MolSysMT expressions or zero-based
         positions. ANM blocks use node-major x, y, z order.
         """
         lhs = self._axis(nodes)
@@ -654,6 +669,7 @@ class NetworkAnalysis:
         """Scan isotropic unit forces with an exact mean-square block contraction.
 
         ANM averages over three Cartesian basis forces. GNM uses a scalar force.
+        A mode count that splits an eigenvalue cluster raises ArgumentError.
         Rows are sources and columns are receivers. Zero self-response or
         an empty off-diagonal average is reported as NaN.
         Rust contracts bounded covariance tiles from the selected spectral
@@ -691,7 +707,8 @@ class NetworkAnalysis:
     def respond_to_force(self, forces, sources=None, *, receivers=None, n_modes="all"):
         """Apply the spectral inverse to forces expressed in normalized spring units.
 
-        Forces are a vector for GNM or an (n_sources, 3) array for ANM.
+        Supply plain numbers in a vector for GNM or an (n_sources, 3) array
+        for ANM. Quantities carrying physical units raise ArgumentError.
         Contributions from multiple sources are superposed in the same solve.
         """
         source = self._axis(sources, "sources")
@@ -705,17 +722,8 @@ class NetworkAnalysis:
         components = self._components
         shape = (len(source),) if components == 1 else (len(source), components)
         requirement = f"finite real normalized forces with shape {shape}"
-        try:
-            values = np.asarray(forces)
-            if not np.iscomplexobj(values):
-                values = values.astype(float, copy=False)
-        except (TypeError, ValueError, OverflowError):
-            invalid("forces", requirement)
-        if (
-            values.shape != shape
-            or values.dtype.kind != "f"
-            or not np.isfinite(values).all()
-        ):
+        values = normalized_force_array(forces)
+        if values.shape != shape:
             invalid("forces", requirement)
         return values
 
@@ -807,7 +815,7 @@ class NetworkAnalysis:
     @arg_digest()
     def get_collectivity(self, *, n_modes="all"):
         """Return normalized exponential entropy of each mode's node amplitudes."""
-        factors, _ = self._spectral_factors(n_modes)
+        factors, _ = self._spectral_factors(n_modes, allow_split=True)
         amplitude = np.sum(
             factors.reshape(self.n_nodes, self._components, factors.shape[1]) ** 2,
             axis=1,
@@ -844,12 +852,8 @@ class NetworkAnalysis:
             invalid("displacement", "finite lengths")
         vectors = values.reshape((-1, len(axis) * components))
         self._solve()
-        positive = np.flatnonzero(self._eigenvalues > 0)
-        total = len(positive)
-        if n_modes != "all" and n_modes > total:
-            invalid("n_modes", f"at most {total} positive modes")
-        used = positive if n_modes == "all" else positive[:n_modes]
-        modes = self._eigenvectors[np.ix_(coordinates_axis(axis, components), used)].T
+        used, total = positive_mode_window(self._eigenvalues, n_modes, allow_split=True)
+        modes = self._eigenvectors[coordinates_axis(axis, components), used].T
         projections = _rust.covariance(vectors, modes)
         overlaps = divide(
             projections,
@@ -861,7 +865,7 @@ class NetworkAnalysis:
             puw.quantity(projections, "nm"),
             overlaps,
             self.atom_indices[axis],
-            len(used),
+            len(modes),
             getattr(self, "n_available_modes", total),
             self._credit("project_displacement"),
         )
@@ -1099,10 +1103,11 @@ class ReducedNetwork(NetworkAnalysis):
 
             self._source_options = _anm_reassembly_options(source)
         self._coordinate_snapshot = source._coordinates()[positions].copy()
-        self.spring = source.spring
+        self.spring = source._network.spring
         self._internal_scale_mixed = source._method_has_normalized_internal_terms()
         self.n_nodes = len(positions)
         self.atom_indices = source.atom_indices[positions].copy()
+        self.atom_indices.flags.writeable = False
         environment_axis = np.flatnonzero(
             ~np.isin(np.arange(source.n_nodes), positions)
         )

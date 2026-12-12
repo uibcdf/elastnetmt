@@ -215,3 +215,20 @@ def test_sparse_directional_fit_includes_orthogonal_residual():
     assert fit.residual_rms_nm[0] == pytest.approx(
         np.linalg.norm(operator @ expected - target.ravel()) / 2
     )
+
+
+@pytest.mark.parametrize("unit", ["kJ/(mol*nm)", "kJ/(mol*angstrom)", "ps"])
+def test_normalized_forces_reject_physical_quantities(network_pdb, unit):
+    model = enm.AnisotropicNetworkModel(network_pdb, pbc=False)
+    with enm.pyunitwizard.context(standard_units=["angstrom", "ns", "kcal/mol"]):
+        vector = enm.pyunitwizard.quantity([[1.0, 0.0, 0.0]], unit)
+        for forces in (vector, [vector[0]]):
+            with pytest.raises(enm.ArgumentError, match="forces"):
+                model.respond_to_force(forces, sources=[0])
+            with pytest.raises(enm.ArgumentError, match="forces"):
+                enm.directional_response(model, forces, sources=[0])
+            with pytest.raises(enm.ArgumentError, match="forces"):
+                enm.sample_force_response(
+                    model, forces, sources=[0], amplitudes="1 angstrom"
+                )
+    assert model.hessian_matrix is None

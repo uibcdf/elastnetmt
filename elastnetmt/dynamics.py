@@ -39,6 +39,7 @@ from ._private.network_analysis import (
 )
 from ._private.rigid_sampling import output_blocks, rigid_coordinates
 from ._private.smonitor import DegenerateNetworkError
+from ._private.spectral import positive_mode_window
 from ._pyunitwizard import puw
 from .model import AnisotropicNetworkModel, GaussianNetworkModel
 from .variants import (
@@ -135,10 +136,10 @@ class ModeComparison:
         )
 
 
-def _mode_columns(model, n_modes):
+def _mode_columns(model, n_modes, *, individual=False):
     model._solve()
-    positive = np.flatnonzero(model._eigenvalues > 0)
-    axis = positive if n_modes == "all" else positive[:n_modes]
+    values = model._eigenvalues
+    axis, _ = positive_mode_window(values, n_modes, allow_split=individual, cap=True)
     return model._eigenvectors[:, axis], model._eigenvalues[axis]
 
 
@@ -837,7 +838,7 @@ def _prepare_reassembly(model, *, sampling=False):
             if sampling
             else "a supported isolated ANM variant for adaptive reassembly",
         )
-    if callable(model.spring):
+    if callable(model._network.spring):
         invalid("spring", "a built-in spring law for conformational reassembly")
     working = _modeled_structure(model)
     system = working
@@ -850,7 +851,7 @@ def _prepare_reassembly(model, *, sampling=False):
         spring_atom_axis = np.arange(msm.get(system, n_atoms=True))
     elif reduction_axis is not None:
         system = _modeled_structure(model, source_atoms)
-    spring = model.spring
+    spring = model._network.spring
     source_frame = model._input_structure_index
     context = model._network.spring_context
     if context is not None:
@@ -935,7 +936,9 @@ class _LocalModes:
             self.methods.update(sparse_solver_citations(solver, ordering))
             modes, values = result["vectors"], result["eigenvalues"]
         else:
-            modes, values = _mode_columns(rebuilt, self.n_modes)
+            modes, values = _mode_columns(
+                rebuilt, self.n_modes, individual=self.mode_indices is not None
+            )
             self.solver = (
                 "Faer" if isinstance(rebuilt, ReducedNetwork) else rebuilt.solver_used
             )

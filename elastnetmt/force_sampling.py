@@ -408,15 +408,13 @@ def sample_force_response(
     if reconstruction not in choices:
         invalid("reconstruction", f"{' or '.join(choices)} for this force response")
     check_interpolation_engine(reconstruction, interpolation_engine)
-    if puw.is_quantity(forces):
-        invalid("forces", "numerical vectors in normalized spring units")
     if amplitudes is None or amplitudes.ndim > 1 or not amplitudes.size:
         invalid("amplitudes", "a signed length or a nonempty vector of signed lengths")
     amplitudes = np.atleast_1d(amplitudes)
     _check_budget(len(amplitudes), max_structures)
-    template, atoms, nodes, reference = _sampling_reference(model, output_selection)
     sources = model._axis(sources, "sources")
     values = model._force_values(forces, sources)
+    template, atoms, nodes, reference = _sampling_reference(model, output_selection)
     spectrum = _sampling_spectrum(model, spectrum, sparse)
     if sparse:
         if type(model) is not AnisotropicNetworkModel or n_modes == "all":

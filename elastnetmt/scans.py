@@ -652,7 +652,7 @@ def scan_residues(
     heavy = np.asarray(msm.select(source, selection='atom_type != "H"'), dtype=np.int64)
     axis = model._axis(nodes)
     targets = groups[axis]
-    spring = model._network.spring_context or model.spring
+    spring = model._network.spring_context or model._network.spring
     all_matches = []
     for group in targets:
         additional = heavy[

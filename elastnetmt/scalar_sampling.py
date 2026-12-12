@@ -314,7 +314,7 @@ def sample_scalar_modes(
             spectrum = model.get_low_modes(
                 ceiling, eigen_tolerance=eigen_tolerance, max_iterations=max_iterations
             )
-        modes_by_column, eigenvalues = _mode_columns(spectrum, ceiling)
+        modes_by_column, eigenvalues = _mode_columns(spectrum, ceiling, individual=True)
     if len(eigenvalues) < ceiling:
         invalid("modes", f"indices smaller than {len(eigenvalues)}")
     eigenvalues = eigenvalues[indices]

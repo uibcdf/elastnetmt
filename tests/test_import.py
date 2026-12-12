@@ -1,11 +1,18 @@
-"""
-Unit and regression test for the elastnetmt package.
-"""
+"""Import the package and the required native extension in a clean interpreter."""
 
-# Import package, test suite, and other packages as needed
+import subprocess
 import sys
 
 
-def test_openenm_imported():
-    """Sample test, will always pass so long as import statement worked"""
-    assert "elastnetmt" in sys.modules
+def test_elastnetmt_import():
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import elastnetmt; from elastnetmt import _rust; assert _rust.NUM_THREADS == 1",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

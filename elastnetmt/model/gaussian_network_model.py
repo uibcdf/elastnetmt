@@ -28,7 +28,7 @@ from elastnetmt._private.smonitor import (
     UndefinedCorrelationError,
     emit_catalog,
 )
-from elastnetmt._private.spectral import validate_spectrum
+from elastnetmt._private.spectral import positive_mode_window, validate_spectrum
 from elastnetmt.model.elastic_network_model import ElasticNetworkModel
 
 
@@ -139,7 +139,12 @@ class GaussianNetworkModel(NetworkAnalysis, ElasticNetworkModel):
     def _assemble_operator(self, engine_to_use):
         if not np.all(self._weights == 1.0):
             matrix = build_edge_operator(
-                self.n_nodes, self._network.edges, None, self._weights, 1
+                self.n_nodes,
+                self._network.edges,
+                None,
+                self._weights,
+                1,
+                engine=engine_to_use,
             )
         elif engine_to_use == "rust":
             matrix = build_kirchhoff_rust(self.contacts)
@@ -188,6 +193,9 @@ class GaussianNetworkModel(NetworkAnalysis, ElasticNetworkModel):
         self._eigenvalues, self._eigenvectors = values, vectors
         self._frequencies = np.sqrt(values)
         self._modes = vectors.T
+        for cached in (matrix, values, vectors, self._frequencies, self._modes):
+            cached.flags.writeable = False
+        self._solved_engine = self.engine
         self.engine_used = engine_to_use
         self.solver_used = solver
         self._credit("solve")
@@ -250,7 +258,8 @@ class GaussianNetworkModel(NetworkAnalysis, ElasticNetworkModel):
         Parameters
         ----------
         n_modes : int or {'all'}, default='all'
-            Positive number of lowest non-rigid modes; capped at n_nodes - 1.
+            Positive number of lowest non-rigid modes, capped at n_nodes - 1.
+            Include the complete final eigenvalue cluster.
 
         Returns
         -------
@@ -295,15 +304,12 @@ class GaussianNetworkModel(NetworkAnalysis, ElasticNetworkModel):
     def _get_unscaled_b_factors(self, n_modes="all"):
         """Calculate the uncalibrated diagonal of the Kirchhoff pseudoinverse."""
         self._solve()
-        if n_modes == "all":
-            n_modes = self.n_nodes
-        else:
-            n_modes = min(n_modes + 1, self.n_nodes)
+        selected, _ = positive_mode_window(self._eigenvalues, n_modes, cap=True)
         with np.errstate(over="raise", invalid="raise", divide="raise"):
             try:
-                inv_ev = 1.0 / self._eigenvalues[1:n_modes]
+                inv_ev = 1.0 / self._eigenvalues[selected]
                 prediction = np.einsum(
-                    "ik,k->i", self._eigenvectors[:, 1:n_modes] ** 2, inv_ev
+                    "ik,k->i", self._eigenvectors[:, selected] ** 2, inv_ev
                 )
             except FloatingPointError as exc:
                 raise InvalidSpectrumError(

@@ -136,7 +136,9 @@ class AnisotropicNetworkModel(NetworkAnalysis, ElasticNetworkModel):
             vectors = self._network.edge_vectors
             if vectors is None:
                 vectors = coords[j] - coords[i]
-            matrix = build_edge_operator(self.n_nodes, edges, vectors, self._weights, 3)
+            matrix = build_edge_operator(
+                self.n_nodes, edges, vectors, self._weights, 3, engine=engine_to_use
+            )
         elif engine_to_use == "rust":
             matrix = build_hessian_rust(coords, self.contacts)
         elif engine_to_use == "parallel":
@@ -203,6 +205,9 @@ class AnisotropicNetworkModel(NetworkAnalysis, ElasticNetworkModel):
         self._eigenvalues, self._eigenvectors = values, vectors
         self._frequencies = np.sqrt(values[nullity:])
         self._modes = modes
+        for cached in (matrix, values, vectors, self._frequencies, self._modes):
+            cached.flags.writeable = False
+        self._solved_engine = self.engine
         self.engine_used = engine_to_use
         self.solver_used = solver
         self._credit("solve")

@@ -1,4 +1,4 @@
-"""Dense unit-spring matrices from validated node arrays and adjacency.
+"""Dense matrices from validated node arrays, adjacency or weighted edges.
 
 Inputs are finite distinct float64 positions (N, 3) in nanometers and a
 symmetric boolean contact map (N, N) with a false diagonal. Model boundaries
@@ -8,6 +8,21 @@ arrays in node order: Kirchhoff (N, N), Hessian (3N, 3N), node-major XYZ blocks.
 """
 
 import numpy as np
+
+
+def build_edge_operator(n, edges, vectors, weights, components):
+    """Assemble unique undirected edges using the prepared pair displacements."""
+    matrix = np.zeros((n * components, n * components))
+    blocks = matrix.reshape(n, components, n, components).swapaxes(1, 2)
+    i, j = edges.T
+    off_diagonal = -weights[:, None, None]
+    if components == 3:
+        directions = vectors / np.linalg.norm(vectors, axis=1)[:, None]
+        off_diagonal = off_diagonal * np.einsum("ia,ib->iab", directions, directions)
+    blocks[i, j] = blocks[j, i] = off_diagonal
+    diagonal = np.arange(n)
+    blocks[diagonal, diagonal] = -blocks.sum(axis=1)
+    return matrix
 
 
 def build_kirchhoff(contacts):

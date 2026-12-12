@@ -10,6 +10,7 @@ import numpy as np
 from elastnetmt._private.arguments import invalid
 from elastnetmt._private.network_analysis import NetworkAnalysis
 from elastnetmt._private.smonitor import DegenerateNetworkError, InvalidSpectrumError
+from elastnetmt._private.spectral import positive_mode_window
 
 SPARSE_SOLVER_NAMES = {
     "shift-invert": "Faer sparse shift-invert",
@@ -74,7 +75,7 @@ class _ModeWindow(NetworkAnalysis):
             else model._network.subset(network_axis)[0]
         )
         self._internal_scale_mixed = model._method_has_normalized_internal_terms()
-        self.spring = model.spring
+        self.spring = model._network.spring
         self.atom_indices = _frozen(self._network.atom_indices.copy())
         self.n_nodes = len(self.atom_indices)
         self._eigenvalues = _frozen(values)
@@ -205,32 +206,19 @@ class _DenseModeSpectrum(LowModeSpectrum):
 
     def __init__(self, model, count):
         model._solve()
-        positive = np.flatnonzero(model._eigenvalues > 0)
-        if count > len(positive):
-            invalid("n_modes", f"at most {len(positive)} positive modes")
-        if count < len(positive) and np.isclose(
-            model._eigenvalues[positive[count - 1]],
-            model._eigenvalues[positive[count]],
-            rtol=1e-8,
-            atol=0,
-        ):
-            invalid(
-                "n_modes",
-                "a window containing the whole terminal eigenvalue cluster, or the complete spectrum",
-            )
-        selected = positive[:count]
+        selected, available = positive_mode_window(model._eigenvalues, count)
         self._source_model = ref(model)
         self._full_node_axis = True
         self._method = "dense"
         _ModeWindow.__init__(
             self,
             model,
-            model._eigenvalues[selected],
-            model._eigenvectors[:, selected],
+            model._eigenvalues[selected].copy(),
+            model._eigenvectors[:, selected].copy(),
             int(np.count_nonzero(model._eigenvalues == 0)),
             getattr(model, "solver_used", "Faer"),
         )
-        self.n_available_modes = len(positive)
+        self.n_available_modes = available
         self._source_metadata = model._model_metadata()
         self.attribution = self._credit("solve_modes")
 

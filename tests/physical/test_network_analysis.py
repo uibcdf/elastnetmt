@@ -1654,7 +1654,7 @@ def test_conformational_reassembly_keeps_the_source_peptide_graph(
     observed_weights = []
     solve = dynamics._mode_columns
 
-    def compare_with_full_model(rebuilt, n_modes):
+    def compare_with_full_model(rebuilt, n_modes, **options):
         moved = msm.extract(model.molecular_system)
         msm.set(
             moved,
@@ -1670,7 +1670,7 @@ def test_conformational_reassembly_keeps_the_source_peptide_graph(
             matrix, expected.get_force_constant_matrix(), atol=1e-13
         )
         observed_weights.append(-np.trace(matrix[:3, 3:6]))
-        return solve(rebuilt, n_modes)
+        return solve(rebuilt, n_modes, **options)
 
     monkeypatch.setattr(dynamics, "_mode_columns", compare_with_full_model)
     endpoint = reference_coordinates.copy()

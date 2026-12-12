@@ -550,7 +550,7 @@ def mode_convergence(
         model._axis(sources, "sources"),
         model._axis(receivers, "receivers"),
     )
-    factors, total = model._spectral_factors(int(windows[-1]))
+    factors, total = model._spectral_factors(int(windows[-1]), allow_split=True)
     components = model._components
     left, right = (
         factors[coordinates_axis(axis, components)] for axis in (source, receiver)

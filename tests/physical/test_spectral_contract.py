@@ -122,3 +122,63 @@ def test_anm_validates_backend_shape_before_reading_diagnostics(
     assert model._eigenvalues is None
     assert model.hessian_matrix is None
     assert model.engine_used is None
+
+
+@pytest.mark.parametrize("engine", ["auto", "rust"])
+def test_aggregate_windows_preserve_complete_positive_eigenspaces(network_pdb, engine):
+    from elastnetmt import (
+        ArgumentError,
+        compare_modes,
+        mode_convergence,
+    )
+    from elastnetmt import (
+        pyunitwizard as puw,
+    )
+
+    model = GaussianNetworkModel(network_pdb, cutoff="all", pbc=False, engine=engine)
+    for operation in (
+        model.solve_modes,
+        model.get_b_factors,
+        model.get_fluctuations,
+        model.get_covariance,
+        model.perturbation_response,
+    ):
+        with pytest.raises(ArgumentError, match="terminal eigenvalue cluster"):
+            operation(n_modes=1)
+    with pytest.raises(ArgumentError, match="terminal eigenvalue cluster"):
+        compare_modes(model, model, n_modes=1)
+    assert model.get_collectivity(n_modes=1).shape == (1,)
+    shift = puw.quantity(np.arange(model.n_nodes), "nm")
+    assert model.project_displacement(shift, n_modes=1).n_modes == 1
+    with pytest.raises(ArgumentError, match="terminal eigenvalue cluster"):
+        model.respond_to_force([1.0], sources=[0], n_modes=1)
+    assert mode_convergence(model, [1, 3])["near_degenerate_boundary"] == [True, True]
+    n = model.n_nodes
+    expected = (np.eye(n) - 1 / n) / n
+    np.testing.assert_allclose(model.get_covariance(n_modes=n - 1), expected)
+    np.testing.assert_allclose(model.get_b_factors(n_modes=n + 1), np.diag(expected))
+    np.testing.assert_allclose(model.get_fluctuations(), np.diag(expected))
+    np.testing.assert_allclose(model.perturbation_response().raw, expected**2)
+
+
+def test_complete_anm_cluster_is_invariant_to_solver_and_atom_order(network_pdb):
+    import molsysmt as msm
+
+    from elastnetmt import ArgumentError
+    from elastnetmt import pyunitwizard as puw
+
+    source = msm.convert(network_pdb, to_form="molsysmt.MolSys", selection=[0, 1, 2, 3])
+    tetrahedron = np.array([[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]]) * 0.1
+    results = []
+    for engine, order in (("auto", np.arange(4)), ("rust", np.array([2, 0, 3, 1]))):
+        msm.set(source, coordinates=puw.quantity(tetrahedron[order][None], "nm"))
+        model = AnisotropicNetworkModel(source, cutoff="all", engine=engine, pbc=False)
+        np.testing.assert_allclose(
+            model.get_eigenvalues(), [1, 1, 2, 2, 2, 4], atol=1e-12
+        )
+        with pytest.raises(ArgumentError, match="terminal eigenvalue cluster"):
+            model.get_covariance(n_modes=1)
+        result = model.perturbation_response(n_modes=2)
+        restore = np.argsort(order)
+        results.append(result.raw[np.ix_(restore, restore)])
+    np.testing.assert_allclose(*results, atol=1e-14)

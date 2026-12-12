@@ -5,6 +5,36 @@ from numba import njit, prange
 
 
 @njit(parallel=True)
+def build_edge_operator(n, edges, vectors, weights, components):
+    """Write disjoint off-diagonal blocks, then sum each node's own block row."""
+    size = n * components
+    matrix = np.zeros((size, size))
+    for k in prange(len(edges)):
+        i = components * edges[k, 0]
+        j = components * edges[k, 1]
+        if components == 1:
+            matrix[i, j] = matrix[j, i] = -weights[k]
+        else:
+            x, y, z = vectors[k]
+            length = np.sqrt(x * x + y * y + z * z)
+            for a in range(3):
+                for b in range(3):
+                    projection = (vectors[k, a] / length) * (vectors[k, b] / length)
+                    matrix[i + a, j + b] = matrix[j + a, i + b] = (
+                        -weights[k] * projection
+                    )
+    for i in prange(n):
+        for j in range(n):
+            if i != j:
+                for a in range(components):
+                    for b in range(components):
+                        matrix[i * components + a, i * components + b] -= matrix[
+                            i * components + a, j * components + b
+                        ]
+    return matrix
+
+
+@njit(parallel=True)
 def build_kirchhoff(contacts, n_nodes):
     kirchhoff = -contacts.astype(np.float64)
     for i in prange(n_nodes):

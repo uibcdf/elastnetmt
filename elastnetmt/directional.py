@@ -8,7 +8,7 @@ from argdigest import arg_digest
 from smonitor import signal
 
 from ._private.archive import NumericResultArchive, atom_axis, read_numeric_archive
-from ._private.arguments import integer, invalid
+from ._private.arguments import integer, invalid, normalized_force_array
 from ._private.low_modes import LowModeSpectrum
 from ._private.network_analysis import coordinates_axis, write_result_archive
 from ._pyunitwizard import puw
@@ -299,16 +299,14 @@ def directional_response(
     signed Cartesian displacements. The batch size bounds trial work space.
     """
     source, receiver = _axes(model, sources, receivers)
-    forces = np.asarray(forces)
-    if forces.dtype.kind not in "iuf" or forces.shape[-1:] != (3,) or not forces.size:
+    forces = normalized_force_array(forces)
+    if forces.shape[-1:] != (3,):
         invalid("forces", "a nonempty table of finite Cartesian trial vectors")
     if forces.ndim == 2:
         forces = np.broadcast_to(forces, (len(source), *forces.shape))
     if forces.ndim != 3 or forces.shape[0] != len(source):
         invalid("forces", "a common trial table or one table per source")
     forces = np.array(forces, dtype=float)
-    if not np.isfinite(forces).all():
-        invalid("forces", "finite normalized Cartesian coefficients")
     factors, receiver_factors, parameters = _factors(model, receiver, n_modes)
     shape = (*forces.shape[:2], len(receiver))
     norms = np.empty(shape)

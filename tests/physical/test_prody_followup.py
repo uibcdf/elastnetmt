@@ -597,3 +597,22 @@ def test_mrcfile_mapping_preserves_origin_axes_and_voxel_sizes(tmp_path):
     np.testing.assert_array_equal(grid.data, cartesian)
     np.testing.assert_allclose(grid.spacing_nm, [0.1, 0.2, 0.3])
     np.testing.assert_allclose(grid.origin_nm, [0.1, 0.2, 0.3])
+
+
+def test_density_provenance_cannot_replace_measured_fields():
+    grid = DensityMap(
+        np.arange(8).reshape(2, 2, 2),
+        spacing=puw.quantity([1] * 3, "nm"),
+        origin=puw.quantity([0] * 3, "nm"),
+        resolution="2 nm",
+        provenance={
+            "source": "test",
+            "map_sha256": "abc",
+            "shape_xyz": [6] * 3,
+            "mask_voxels": 1,
+        },
+    )
+    assert grid.parameters["source"] == "test"
+    assert grid.parameters["shape_xyz"] == [2] * 3
+    assert grid.parameters["mask_voxels"] == 8
+    assert len(grid.parameters["map_sha256"]) == 64

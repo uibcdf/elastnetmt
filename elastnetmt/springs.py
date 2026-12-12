@@ -6,7 +6,7 @@ from sys import modules
 
 import numpy as np
 
-from ._private.arguments import invalid, length
+from ._private.arguments import dimensionless_weights, invalid, length
 from ._private.smonitor import ArgumentError
 from ._pyunitwizard import puw
 
@@ -53,8 +53,9 @@ def edge_weights(spring, distances, atom_pairs, molecular_system):
         weights = spring.weights(distances, atom_pairs)
     elif callable(spring):
         weights = spring(puw.quantity(distances.copy(), "nm"), atom_pairs.copy())
+        weights = dimensionless_weights(weights, "spring")
         try:
-            weights = np.asarray(weights, dtype=float)
+            weights = np.array(weights, dtype=float, copy=True)
         except (TypeError, ValueError):
             invalid("spring", "a real weight for each edge")
     else:

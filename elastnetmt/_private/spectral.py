@@ -8,7 +8,34 @@ inside that tolerance is normalized to zero. The input arrays are not mutated.
 
 import numpy as np
 
+from .arguments import invalid
 from .smonitor import DegenerateNetworkError, InvalidSpectrumError
+
+
+def positive_mode_window(values, count, *, allow_split=False, cap=False):
+    """Return a slice and the positive count for a validated ascending spectrum.
+
+    Convergence diagnostics and explicit individual mode selection can
+    inspect a subset of a repeated eigenspace. Only callers that historically
+    accept oversized requests opt into capping.
+    """
+    start = int(np.searchsorted(values, 0, side="right"))
+    available = len(values) - start
+    if count == "all":
+        return slice(start, None), available
+    if count > available and not cap:
+        invalid("n_modes", f"at most {available} positive modes")
+    stop = start + min(count, available)
+    if (
+        not allow_split
+        and start < stop < len(values)
+        and np.isclose(values[stop - 1], values[stop], rtol=1e-8, atol=0)
+    ):
+        invalid(
+            "n_modes",
+            "a window containing the whole terminal eigenvalue cluster, or the complete spectrum",
+        )
+    return slice(start, stop), available
 
 
 def validate_spectrum(

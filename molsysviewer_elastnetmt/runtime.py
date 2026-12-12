@@ -111,13 +111,18 @@ def _model_matches_source(model, source, selection, structure_index, cutoff, syn
     import numpy as np
 
     from elastnetmt import pyunitwizard as puw
+    from elastnetmt._private.arguments import digest_cutoff
 
-    requested_cutoff = puw.parse.parse(cutoff) if isinstance(cutoff, str) else cutoff
-    if not np.array_equal(
-        puw.get_value(requested_cutoff, to_unit="nanometers"),
-        puw.get_value(model.cutoff, to_unit="nanometers"),
-    ):
+    requested_cutoff = digest_cutoff(cutoff)
+    all_pairs = isinstance(requested_cutoff, str)
+    if all_pairs != (isinstance(model.cutoff, str) and model.cutoff == "all"):
         return False
+    if not all_pairs:
+        if not np.array_equal(
+            puw.get_value(requested_cutoff, to_unit="nanometers"),
+            puw.get_value(model.cutoff, to_unit="nanometers"),
+        ):
+            return False
     if not np.array_equal(
         msm.select(
             source,

@@ -504,7 +504,7 @@ class ImplicitMembraneANM(AnisotropicNetworkModel):
         )
         ratio = np.einsum("ij,ij->i", scaled, scaled) / self._network.distances**2
         return build_edge_operator(
-            self.n_nodes, edges, scaled, self._weights * ratio, 3
+            self.n_nodes, edges, scaled, self._weights * ratio, 3, engine=engine_to_use
         )
 
     def _citations(self):
@@ -569,7 +569,7 @@ def explicit_environment(
     if (
         type(model) not in (AnisotropicNetworkModel, GaussianNetworkModel)
         or model._network.periodic
-        or callable(model.spring)
+        or callable(model._network.spring)
     ):
         invalid("model", "an isolated GNM or ANM with a built-in spring law")
     source_atoms = np.sort(model.atom_indices)
@@ -582,7 +582,7 @@ def explicit_environment(
     extra_atoms = msm.get(joined, n_atoms=True) - model.n_nodes
     if extra_atoms <= 0:
         invalid("environment_selection", "one or more explicit environment nodes")
-    spring = model.spring
+    spring = model._network.spring
     context = model._network.spring_context
     if context is not None and not isinstance(spring, TypedRadiusSpring):
         spring = context.on_atom_axis(

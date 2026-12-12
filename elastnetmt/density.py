@@ -105,6 +105,7 @@ class DensityMap:
     def parameters(self):
         """Describe the map, the mask, and the exact scoring convention."""
         return {
+            **self.provenance,
             "shape_xyz": list(self.data.shape),
             "spacing": {"value": self.spacing_nm.tolist(), "unit": "nm"},
             "origin": {"value": self.origin_nm.tolist(), "unit": "nm"},
@@ -114,7 +115,6 @@ class DensityMap:
             "mask_voxels": int(self.mask.sum()),
             "score_method": "masked Pearson correlation",
             "rendering": "equal-weight selected atoms, trilinear deposition, Gaussian blur",
-            **self.provenance,
         }
 
     def _citations(self):

@@ -83,14 +83,34 @@ def _real_scalar_array(value, name):
     invalid(name, "a nonempty array of finite real values")
 
 
+def normalized_force_array(forces):
+    """Check units before NumPy can discard them, including on individual rows."""
+
+    def check_units(value):
+        if isinstance(value, (tuple, list)):
+            for item in value:
+                check_units(item)
+        elif not isinstance(value, Real) and puw.is_quantity(value):
+            invalid("forces", "numerical vectors in normalized spring units")
+
+    check_units(forces)
+    return _real_scalar_array(forces, "forces")
+
+
+def dimensionless_weights(value, name):
+    """Convert a quantity before allowing NumPy to read the weight array."""
+    if puw.is_quantity(value):
+        try:
+            return puw.get_value(value, to_unit="dimensionless")
+        except (QuantityArgumentError, TypeError, ValueError):
+            invalid(name, "dimensionless weights")
+    return value
+
+
 def digest_modal_coefficients(value):
     if value is None:
         return None
-    if puw.is_quantity(value):
-        try:
-            value = puw.get_value(value, to_unit="dimensionless")
-        except (QuantityArgumentError, TypeError, ValueError):
-            invalid("modal_coefficients", "dimensionless modal weights")
+    value = dimensionless_weights(value, "modal_coefficients")
     return _real_scalar_array(value, "modal_coefficients")
 
 

@@ -120,3 +120,38 @@ def test_prs_robustness_refuses_unpaired_axes_and_unavailable_normalization():
     )
     np.testing.assert_array_equal(raw.zero, [1] * 5)
     np.testing.assert_array_equal(raw.top_k_count, [0] * 5)
+
+
+@pytest.mark.parametrize("field", ["source_atoms", "receiver_atoms"])
+@pytest.mark.parametrize("invalid_axis", [[-1, 3], [3, 3], [3, 999]])
+def test_prs_rejects_invalid_archived_axes(network_pdb, tmp_path, field, invalid_axis):
+    from elastnetmt import GaussianNetworkModel, load_result
+
+    result = GaussianNetworkModel(network_pdb).perturbation_response([5, 3], [3, 7])
+    path = tmp_path / "response.npz"
+    result.save(path)
+    with np.load(path, allow_pickle=False) as source:
+        contents = dict(source)
+    contents[field] = np.array(invalid_axis)
+    np.savez(path, **contents)
+    with pytest.raises(ArgumentError, match="path"):
+        load_result(path)
+
+
+def test_external_prs_checks_membership_by_identity(tmp_path):
+    from elastnetmt import load_result, prs_from_covariance
+    from elastnetmt import pyunitwizard as puw
+
+    result = prs_from_covariance(
+        puw.quantity(np.eye(9), "nm**2"),
+        atom_indices=[31, 17, 42],
+        layout="node-major",
+        alignment="fixed",
+        sources=[2, 0],
+        receivers=[1],
+    )
+    path = tmp_path / "external.npz"
+    result.save(path)
+    np.testing.assert_array_equal(load_result(path).source_atoms, [42, 31])
+    with pytest.raises(ArgumentError, match="path"):
+        replace(result, receiver_atoms=np.array([1])).save(tmp_path / "bad.npz")

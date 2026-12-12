@@ -180,7 +180,8 @@ def compose_atom_maps(atom_maps):
     return compose(atom_maps)
 
 
-def atom_axis(raw, size, *, allow_empty=False):
+def atom_axis(raw, size=None, *, allow_empty=False):
+    """Validate distinct atom IDs, bounding local positions when size is known."""
     if isinstance(raw, list) and any(type(index) is not int for index in raw):
         invalid("path", "integer atom indices on the recorded axes")
     try:
@@ -194,7 +195,7 @@ def atom_axis(raw, size, *, allow_empty=False):
         or not axis.size
         or axis.dtype.kind not in "iu"
         or np.any(axis < 0)
-        or np.any(axis >= size)
+        or (size is not None and np.any(axis >= size))
         or np.unique(axis).size != axis.size
     ):
         invalid("path", "distinct, in-bounds atom indices on the recorded axes")

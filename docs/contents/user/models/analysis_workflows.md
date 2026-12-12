@@ -32,7 +32,29 @@ MolSysMT selection expressions. Result objects retain their source atom indices
 and the original structure position. Set `pbc=False` for an isolated assembly.
 The default `pbc=True` applies minimum images when the input has a box.
 
+For a dense GNM or ANM, `response.metadata` records `engine_requested`,
+`assembly_engine` and `solver`. The `vectorized` and `parallel` settings build
+the base matrix with NumPy and Numba respectively, including weighted and
+periodic edges. The `gpu` setting builds it with NumPy and solves it with CuPy.
+
+Use `model.spring = 2.0` followed by `model.calculate_contacts()` to change
+the spring law. Until the rebuild succeeds, `model.spring_parameters` and
+all results refer to the previous network. The cached contacts, atom
+indices and eigenpairs are read-only. Use `model.get_force_constant_matrix()`
+for an independent matrix.
+
+When several modes share an eigenvalue, a solver can choose different bases
+for the same subspace. For covariance, fluctuations, B factors and perturbation
+responses, choose an `n_modes` that includes the whole final cluster. Cutting a
+cluster raises `ArgumentError`. Use `n_modes="all"` for the full positive
+spectrum or inspect `mode_convergence` for flagged boundaries.
+
 ## Directional perturbations and dynamic domains
+
+Pass plain numerical forces in normalized spring units to `respond_to_force`,
+`directional_response` and `sample_force_response`. Quantities with physical
+units raise `ArgumentError`. The amplitudes for sampled structures still
+require units of length.
 
 Use `directional_response` for independent force trials at each source.
 `fit_directional_response` finds the minimum-norm force at each source for

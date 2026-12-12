@@ -140,7 +140,7 @@ def scan_essa2(
     if (
         type(model) is not GaussianNetworkModel
         or model._network.periodic
-        or not isinstance(model.spring, Real)
+        or not isinstance(model._network.spring, Real)
     ):
         invalid("model", "a nonperiodic C-alpha GNM with a constant spring")
     if n_modes != "all" and n_modes >= model.n_nodes:
@@ -233,7 +233,7 @@ def scan_essa2(
                 side = _coordinate_structure(pose, side_chain)
                 augmented = msm.add(core, side, in_place=False)
                 augmentation = _prepare_augmentation(
-                    model, augmented, "all", retained, model.spring
+                    model, augmented, "all", retained, model._network.spring
                 )
                 if sparse:
                     try:

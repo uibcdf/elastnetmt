@@ -1,4 +1,5 @@
 from contextlib import contextmanager
+from copy import deepcopy
 
 import molsysmt as msm
 import numpy as np
@@ -12,6 +13,7 @@ from elastnetmt._private.smonitor import emit_catalog
 from elastnetmt.springs import (
     EDENMSpring,
     InversePowerSpring,
+    MultiscaleSpring,
     SecondaryStructureSpring,
     SequenceSpring,
     TypedRadiusSpring,
@@ -170,6 +172,8 @@ class ElasticNetworkModel:
 
         Notes
         -----
+        Assigning a new ``spring`` stages the law for the next contact build.
+        Results retain the last successfully prepared law until then.
         A failed update preserves the previous state. Diagnostics for isolated
         or low-degree nodes do not establish connectedness; spectral queries
         enforce the subclass's null-mode contract.
@@ -198,7 +202,11 @@ class ElasticNetworkModel:
     def _set_contacts(self, prepared):
         """Adopt validated contacts and invalidate every dependent calculation."""
 
+        # A pending change must never relabel an already solved network.
         spring = self.spring
+        if isinstance(spring, (InversePowerSpring, MultiscaleSpring)):
+            spring = deepcopy(spring)
+        prepared.spring = spring
         if (
             isinstance(spring, SequenceSpring)
             and type(spring).weights is SequenceSpring.weights
@@ -226,6 +234,7 @@ class ElasticNetworkModel:
             prepared.distances = prepared.distances[~inactive]
             weights = weights[~inactive]
 
+        prepared.atom_indices.flags.writeable = False
         self._network = prepared
         self._weights = weights
         self._contact_matrix = None
@@ -271,13 +280,14 @@ class ElasticNetworkModel:
     def contacts(self):
         """Symmetric Boolean adjacency of shape ``(n_nodes, n_nodes)``.
 
-        The diagonal is false. The matrix is materialized and cached on first
+        The diagonal is false. The read-only matrix is materialized and cached on first
         access.
         """
         if self._contact_matrix is None:
             contact_matrix = np.zeros((self.n_nodes, self.n_nodes), dtype=bool)
             i, j = self._network.edges.T
             contact_matrix[i, j] = contact_matrix[j, i] = True
+            contact_matrix.flags.writeable = False
             self._contact_matrix = contact_matrix
         return self._contact_matrix
 
@@ -293,6 +303,7 @@ class ElasticNetworkModel:
         self._eigenvectors = None
         self._frequencies = None
         self._modes = None
+        self._solved_engine = None
         self.engine_used = None
         self.solver_used = None
         self.last_attribution = None
