@@ -451,6 +451,7 @@ ARGUMENT_DIGESTERS = {
     "selection": lambda value: None if value is None else text(value, "selection"),
     "syntax": lambda value: None if value is None else text(value, "syntax"),
     "structure_index": lambda value: integer(value, "structure_index"),
+    "lattice_shell": lambda value: integer(value, "lattice_shell"),
     "cutoff": digest_cutoff,
     "engine": digest_engine,
     "skip_digestion": lambda value: boolean(value, "skip_digestion"),
@@ -623,6 +624,9 @@ ARGUMENT_DIGESTERS = {
         value, "minimization_iterations", 1
     ),
     "max_restarts": lambda value: integer(value, "max_restarts"),
+    "history_stride": lambda value: (
+        None if value is None else integer(value, "history_stride", 1)
+    ),
     "restraint_strength": lambda value: (
         mechanical_quantity(
             value, "restraint_strength", "kJ/mol/nm**2", allow_zero=True

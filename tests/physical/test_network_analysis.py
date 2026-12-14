@@ -29,6 +29,7 @@ from elastnetmt import (
     SubsystemResponse,
     TensorialNetworkModel,
     attribution,
+    crystal_environment,
     rigid_blocks,
     scan_pockets,
     scan_residues,
@@ -1074,6 +1075,117 @@ def test_real_ackredit_reuses_bibliography_in_each_response():
             assert payload["schema"] == "ackredit.attribution@1"
             assert len(payload["items"]) == 2
         assert len(ackredit.get_attribution().to_dict()["items"]) == 2
+
+
+@pytest.mark.skipif(
+    not hasattr(msm.pbc, "get_crystal_neighbors"),
+    reason="MolSysMT lacks crystal neighbors",
+)
+@pytest.mark.parametrize(
+    "shell,copies,sites,contacts", [(1, 5, 138, 794), (2, 6, 144, 816)]
+)
+def test_crystal_environment_181l_maps_copies_and_adds_fixed_contacts(
+    shell, copies, sites, contacts, tmp_path
+):
+    source = msm.systems["T4 lysozyme L99A"]["181l.pdb"]
+    model = GaussianNetworkModel(source, cutoff="12 angstrom", pbc=False)
+    isolated = model.get_force_constant_matrix()
+    result = crystal_environment(model, lattice_shell=shell)
+    mapping = result.crystal
+    assert mapping["lattice_shell"] == shell
+    assert mapping["structure_index"] == 0
+    assert mapping["source_atom_indices"] == model.atom_indices.tolist()
+    assert len(mapping["copies"]) == copies
+    assert len(result.environment_atom_indices) == sites
+    assert result.last_attribution["operation"] == "crystal_environment"
+    archive = tmp_path / "crystal-response.npz"
+    result.perturbation_response(sources=[0]).save(archive)
+    assert PerturbationResponse.load(archive).metadata["crystal"] == mapping
+    records = msm.pbc.get_crystal_neighbors(
+        source, "12 angstrom", selection='atom_name == "CA"', lattice_shell=shell
+    )
+    coordinates = puw.get_value(
+        msm.get(result.molecular_system, coordinates=True), to_unit="nm"
+    )[0]
+    mapped = []
+    for copy, record in zip(mapping["copies"], records, strict=True):
+        assert copy["operation_id"] == record["operation_id"]
+        assert copy["lattice_shift"] == list(record["lattice_shift"])
+        np.testing.assert_array_equal(
+            copy["source_atom_indices"], record["atom_indices"]
+        )
+        mapped.extend(copy["environment_atom_indices"])
+        np.testing.assert_allclose(
+            coordinates[copy["environment_atom_indices"]],
+            puw.get_value(record["coordinates"], to_unit="nm"),
+            atol=1e-12,
+            rtol=0,
+        )
+    np.testing.assert_array_equal(mapped, result.environment_atom_indices)
+    xyz = coordinates[result.atom_indices]
+    distances = np.linalg.norm(xyz[:, None] - coordinates[mapped], axis=2)
+    per_node = (distances <= 1.2).sum(axis=1)
+    assert per_node.sum() == contacts
+    np.testing.assert_array_equal(result.operator, isolated + np.diag(per_node))
+    np.testing.assert_array_equal(model.get_force_constant_matrix(), isolated)
+
+
+@pytest.mark.skipif(
+    not hasattr(msm.pbc, "get_crystal_neighbors"),
+    reason="MolSysMT lacks crystal neighbors",
+)
+def test_crystal_environment_preserves_anm_geometry_and_rejects_stale_nodes():
+    source = msm.systems["T4 lysozyme L99A"]["181l.pdb"]
+    model = AnisotropicNetworkModel(source, cutoff="12 angstrom", pbc=False)
+    result = crystal_environment(model, retain_environment=True)
+    xyz = puw.get_value(
+        msm.get(result.molecular_system, coordinates=True), to_unit="nm"
+    )[0]
+    vectors = xyz[result.environment_atom_indices] - xyz[result.atom_indices, None]
+    lengths = np.linalg.norm(vectors, axis=2)
+    unit = vectors / lengths[:, :, None]
+    unit[lengths > 1.2] = 0
+    isolated = model.get_force_constant_matrix()
+    expected = isolated.copy()
+    for node, directions in enumerate(unit):
+        block = slice(3 * node, 3 * node + 3)
+        expected[block, block] += directions.T @ directions
+    np.testing.assert_allclose(result.operator, expected, atol=1e-12, rtol=0)
+    relaxed = crystal_environment(model, environment_motion="relaxed")
+    assert relaxed.crystal == result.crystal
+    for operator, relative_change in (
+        (relaxed.operator, 0.23821),
+        (result.operator, 0.28500),
+    ):
+        change = np.linalg.norm(operator - isolated) / np.linalg.norm(isolated)
+        assert change == pytest.approx(relative_change, abs=5e-6)
+    for difference in (relaxed.operator - isolated, result.operator - relaxed.operator):
+        assert np.linalg.eigvalsh(difference)[0] >= -1e-12
+    positions = msm.get(model.molecular_system, coordinates=True)
+    msm.set(model.molecular_system, coordinates=positions + puw.quantity(0.1, "nm"))
+    with pytest.raises(ArgumentError, match="unchanged node coordinates"):
+        crystal_environment(model)
+
+
+def test_crystal_environment_requires_isolated_finite_model_and_provider(monkeypatch):
+    source = msm.systems["T4 lysozyme L99A"]["181l.pdb"]
+    with pytest.raises(ArgumentError, match="lattice_shell"):
+        crystal_environment(None, lattice_shell=-1)
+    with pytest.raises(ArgumentError, match="isolated"):
+        crystal_environment(GaussianNetworkModel(source, pbc=True))
+    with pytest.raises(ArgumentError, match="finite cutoff"):
+        crystal_environment(GaussianNetworkModel(source, cutoff="all", pbc=False))
+    finite = GaussianNetworkModel(source, cutoff="1 angstrom", pbc=False)
+    if hasattr(msm.pbc, "get_crystal_neighbors"):
+        with pytest.raises(ArgumentError, match="at least one crystal contact"):
+            crystal_environment(finite, lattice_shell=0)
+        with pytest.raises(ArgumentError, match="PDB source"):
+            crystal_environment(
+                GaussianNetworkModel(finite.molecular_system, pbc=False)
+            )
+    monkeypatch.delattr(msm.pbc, "get_crystal_neighbors", raising=False)
+    with pytest.raises(ArgumentError, match="get_crystal_neighbors"):
+        crystal_environment(finite)
 
 
 def test_membrane_variants_and_explicit_environment():

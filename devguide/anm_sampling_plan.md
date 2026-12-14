@@ -667,10 +667,11 @@ remain explicit. The archive records the assigned seeds, integration settings,
 last potential energy and minimization force RMS on the structure axis.
 
 ProDy ClustENMD similarly applies dynamics to selected structures before
-they become parents. ElastNetMT draws seeded thermal velocities directly and
-records a deterministic integration budget. MolSysMT constructs the context,
-assigns coordinates and minimizes it. A standalone provider operation for the
-remaining integration and observation is tracked in
+they become parents. ElastNetMT specifies the thermal seed and the integration
+budget. MolSysMT constructs the context, assigns coordinates and minimizes it.
+With `molecular_dynamics.run_steps`, MolSysMT initializes velocities on the
+first positive block and returns the endpoint and completed step count.
+Older providers use the same prepared context through OpenMM.
 [MolSysMT #685](https://git.uibcdf.org/MolI/molsysmt/issues/685).
 
 The pinned ProDy dynamics stage heats the representative until its measured
@@ -1021,8 +1022,11 @@ structure and reports a separate final error of `1.33e-7`. Across the raw
 trace, no observation satisfied both the gradient tolerance of 10 kJ/mol/nm
 and the callback constraint criterion of `1e-4`. The diagnostic ended at
 its observation budget. This resolves the origin of the gradient jump.
-The report history is provider work, and ElastNetMT's refinement continues
-to call the public MolSysMT minimizer. [MolSysMT #708](https://git.uibcdf.org/MolI/molsysmt/issues/708) ·
+The public `refine_mode_path(history_stride=...)` now requests MolSysMT's
+bounded history per attempt. Archive controls check the callback sequence
+and last observation within each attempt, including constrained restarts.
+Unconstrained runs still use the measured RMS force on mobile particles.
+[MolSysMT #708](https://git.uibcdf.org/MolI/molsysmt/issues/708) ·
 [OpenMM reporter contract](https://docs.openmm.org/latest/api-python/generated/openmm.openmm.MinimizationReporter.html)
 
 ```bash
@@ -1247,12 +1251,14 @@ platforms. The provider owns preparation, model construction, coordinate IO
 and general mechanics. ElastNetMT uses MolSysMT's `pin_atoms`,
 `set_pinned_atom_centers` and bounded in-place minimization on the live
 context. It reads coordinates, atomic forces and total energy through
-MolSysMT. The dedicated restraint group energy still uses a direct
-OpenMM group query.
+MolSysMT. The dedicated restraint energy uses
+`get_potential_energy(force_groups=[group])` where available. Earlier
+revisions use the direct OpenMM group query. The result records this
+choice in `restraint_energy_route`.
 
 - [MolSysMT #668](https://git.uibcdf.org/MolI/molsysmt/issues/668) delivered changing restraint centers on a live context.
 - [MolSysMT #669](https://git.uibcdf.org/MolI/molsysmt/issues/669) delivered bounded minimization on the existing context.
-- [MolSysMT #692](https://git.uibcdf.org/MolI/molsysmt/issues/692) covers reading selected group energies when other forces share a group.
+- [MolSysMT #692](https://git.uibcdf.org/MolI/molsysmt/issues/692) delivered selected group energies on a live context.
 - [MolSysMT #670](https://git.uibcdf.org/MolI/molsysmt/issues/670) covers composable atom maps from protein hydrogen addition.
 - [MolSysMT #671](https://git.uibcdf.org/MolI/molsysmt/issues/671) covers mapped mixed protein–ligand parameters. The bundled prepared 181L benzene has six heavy atoms. Adding it to the AMBER14 context gives an unmatched BNZ template, while the protein alone has finite energy. A physically refined complex requires a complete ligand model with explicit parameters.
 - [MolSysMT #672](https://git.uibcdf.org/MolI/molsysmt/issues/672) covers selecting the chemical state used to build the OpenMM model. The current conversion uses the reference bond graph. Refinement guards against a different assigned state and records the state used for mechanics.
@@ -1336,6 +1342,11 @@ holds the updated centers during each block of Langevin steps. It supports
 the forward and reverse schedules, independent seeds, an initial interval
 at fixed centers and terminal hold and release intervals. MolSysMT
 constructs the OpenMM context and assembles the saved molecular structures.
+Guided paths, fixed umbrella windows and representative dynamics record
+`integration_route` for positive step blocks. A zero-step initial observation
+sets velocities without advancing the context. Later blocks continue from
+the live state. Failure or an incomplete step count stops the operation
+because retrying could duplicate steps.
 The elapsed time starts after initial equilibration. The archive includes
 positions, velocities, exact target coefficients, mapped atoms, realized
 coefficients, Cartesian target error and separate restraint, force-field and

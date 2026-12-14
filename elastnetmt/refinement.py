@@ -1,6 +1,7 @@
 """Physical refinement of mapped elastic-network samples."""
 
 from dataclasses import dataclass
+from inspect import signature
 
 import molsysmt as msm
 import numpy as np
@@ -12,8 +13,12 @@ from ._ackredit import record
 from ._private.archive import compose_atom_maps
 from ._private.arguments import invalid
 from ._private.interpolation import interpolation_references, prepare_projection
+from ._private.mechanics import (
+    force_group_energy,
+    force_group_route,
+    minimization_report_record,
+)
 from ._private.mechanics import mechanical_fingerprint as _mechanical_fingerprint
-from ._private.mechanics import minimization_report_record
 from ._private.rigid_sampling import output_blocks
 from ._pyunitwizard import puw
 from .dynamics import ConformationalPath, _trajectory
@@ -260,12 +265,17 @@ def _check_result(molecular_system, samples, arrays, parameters):
         )
     constraint_count = parameters.get("constraint_count", 0)
     reports = parameters.get("minimization_reports")
+    stride = parameters.get("history_stride")
     if (
         type(constraint_count) is not int
         or constraint_count < 0
-        or bool(constraint_count) != (reports is not None)
+        or (stride is not None and (type(stride) is not int or stride < 1))
+        or bool(constraint_count or stride) != (reports is not None)
     ):
-        invalid("path", "a constraint count consistent with the minimization reports")
+        invalid(
+            "path",
+            "minimization reports consistent with constraints and history settings",
+        )
     if reports is not None:
         if (
             not isinstance(reports, list)
@@ -280,15 +290,25 @@ def _check_result(molecular_system, samples, arrays, parameters):
                 )
                 for report in reports
             )
-            or not np.array_equal(
-                arrays["converged"], [report["converged"] is True for report in reports]
+            or (
+                constraint_count
+                and not np.array_equal(
+                    arrays["converged"],
+                    [report["converged"] is True for report in reports],
+                )
             )
         ):
             invalid(
                 "path",
-                "ordered constrained minimization reports matching the convergence flags",
+                "ordered minimization reports matching the constrained convergence flags",
             )
     _check_minimization_restarts(parameters, reports, count)
+    if reports is not None:
+        for report in reports:
+            _check_optimizer_history(report, stride)
+        for previous in parameters.get("preceding_minimization_reports") or ():
+            for report in previous:
+                _check_optimizer_history(report, stride)
     modal = isinstance(samples, ModeSamples)
     for name in _UNITS if modal else _CARTESIAN_UNITS:
         values = arrays[name]
@@ -474,6 +494,35 @@ def _set_restraint_centers(context, restraint, centers):
     set_pinned_atom_centers(context, index, nodes, puw.quantity(centers, "nm"))
 
 
+def _check_optimizer_history(report, stride):
+    """Check the sampled callback axis for one attempt, including zero iterations."""
+    if stride is None and "optimizer_history" not in report:
+        return
+    history = report.get("optimizer_history")
+    iterations = report.get("iterations")
+    if (
+        stride is None
+        or not isinstance(history, dict)
+        or history.get("schema") != "molsysmt.openmm_optimizer_history@1"
+        or history.get("stride") != stride
+        or type(iterations) is not int
+        or iterations < 0
+        or not isinstance(history.get("rows"), list)
+        or type(history.get("max_records")) is not int
+        or len(history["rows"]) > history["max_records"]
+        or history.get("omitted_callbacks") != iterations - len(history["rows"])
+    ):
+        invalid("path", "a bounded optimizer history matching the minimization attempt")
+    previous = 0
+    for row in history["rows"]:
+        callback = row.get("callback") if isinstance(row, dict) else None
+        if type(callback) is not int or not previous < callback <= iterations:
+            invalid("path", "increasing optimizer history callback indices")
+        previous = callback
+    if previous != iterations:
+        invalid("path", "a final optimizer history row at the last callback")
+
+
 def _restartable_minimization(report):
     return (
         report.get("converged") is False
@@ -492,6 +541,7 @@ def _check_minimization_restarts(parameters, final_reports, count):
     budget = parameters.get("max_iterations")
     if (
         final_reports is None
+        or not parameters.get("constraint_count")
         or not isinstance(histories, list)
         or len(histories) != count
         or type(budget) is not int
@@ -527,14 +577,17 @@ def _minimize(
     tolerance,
     max_iterations,
     mobile,
-    constraint_reports=None,
+    reports=None,
     max_restarts=0,
+    history_stride=None,
 ):
     msm.set(context, coordinates=puw.quantity(positions[None], "nm"))
     if restraint is not None:
         _set_restraint_centers(context, restraint, centers)
     mechanics = msm.molecular_mechanics
-    report_options = {"return_report": True} if constraint_reports is not None else {}
+    report_options = {"return_report": True} if reports is not None else {}
+    if history_stride is not None:
+        report_options["history_stride"] = history_stride
     threshold = puw.quantity(tolerance, "kJ/mol/nm")
     remaining = max_iterations
     for _ in range(max_restarts + 1):
@@ -545,10 +598,10 @@ def _minimize(
             max_iterations=remaining,
             **report_options,
         )
-        if constraint_reports is None:
+        if reports is None:
             break
         report = minimization_report_record(result["report"])
-        constraint_reports.append(report)
+        reports.append(report)
         remaining -= report["iterations"]
         if remaining <= 0 or not _restartable_minimization(report):
             break
@@ -559,11 +612,7 @@ def _minimize(
     total = puw.get_value(mechanics.get_potential_energy(context), to_unit="kJ/mol")
     restraint_energy = 0.0
     if restraint is not None:
-        group = restraint[0].getForceGroup()
-        restrained = context.getState(
-            getEnergy=True, groups={group}
-        ).getPotentialEnergy()
-        restraint_energy = puw.get_value(restrained, to_unit="kJ/mol")
+        restraint_energy = force_group_energy(context, restraint[0].getForceGroup())
     force_rms = np.linalg.norm(forces) / np.sqrt(forces.size)
     diagnostics = (total - restraint_energy, restraint_energy, force_rms)
     if not np.isfinite(xyz).all() or not np.isfinite(diagnostics).all():
@@ -592,6 +641,7 @@ def refine_mode_path(
     force_tolerance="10 kJ/mol/nm",
     max_iterations=2000,
     max_restarts=0,
+    history_stride=None,
     skip_digestion=False,
 ):
     """Minimize an isolated mode path or a set of independent proposals.
@@ -655,6 +705,11 @@ def refine_mode_path(
     minimization per structure. When enabled, preceding attempts are saved
     in ``parameters["preceding_minimization_reports"]`` on the structure axis.
 
+    With a compatible MolSysMT, set ``history_stride`` to a positive integer
+    to save bounded optimizer diagnostics for each attempt, including free
+    minimizations. Each entry in ``parameters["minimization_reports"]`` then
+    includes ``optimizer_history``. Sampling preserves the convergence criterion.
+
     Minimization uses the RMS of the Cartesian force components on mobile
     particles and a per-structure iteration cap. A finite result above the
     tolerance is retained as a flagged structure and remains the next
@@ -663,6 +718,14 @@ def refine_mode_path(
     """
     import openmm
 
+    if (
+        history_stride is not None
+        and "history_stride"
+        not in signature(
+            msm.molecular_mechanics.potential_energy_minimization
+        ).parameters
+    ):
+        invalid("history_stride", "a MolSysMT version supporting optimizer history")
     if restraint_strength is None:
         invalid("restraint_strength", "an explicit nonnegative force constant")
     rigid = (
@@ -803,7 +866,7 @@ def refine_mode_path(
     structures = np.empty((len(centers), *initial.shape), dtype=float)
     energies = np.empty((len(centers), 3), dtype=float)
     parents = np.full(len(centers), -1, dtype=int)
-    attempts = [[] for _ in centers] if constraint_count else None
+    attempts = [[] for _ in centers] if constraint_count or history_stride else None
 
     def minimize_structure(index, start):
         structures[index], energies[index] = _minimize(
@@ -816,6 +879,7 @@ def refine_mode_path(
             mobile,
             attempts[index] if attempts is not None else None,
             max_restarts,
+            history_stride,
         )
 
     if reference_index is None:
@@ -881,7 +945,7 @@ def refine_mode_path(
     reports = None if attempts is None else [history[-1] for history in attempts]
     converged = (
         force_rms <= force_tolerance
-        if reports is None
+        if not constraint_count
         else np.array([report["converged"] is True for report in reports])
     )
     methods = [
@@ -935,6 +999,14 @@ def refine_mode_path(
             "implicit_solvent": implicit_solvent,
             "constraints": constraints,
             "constraint_count": constraint_count,
+            **(
+                {"restraint_energy_route": force_group_route()}
+                if restraint is not None
+                else {}
+            ),
+            **(
+                {"history_stride": history_stride} if history_stride is not None else {}
+            ),
             **({"minimization_reports": reports} if reports is not None else {}),
             **(
                 {

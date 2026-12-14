@@ -12,6 +12,12 @@ from smonitor import signal
 
 from ._ackredit import record
 from ._private.arguments import invalid, mechanical_quantity
+from ._private.mechanics import (
+    force_group_energy,
+    force_group_route,
+    integration_endpoint,
+    integration_route,
+)
 from ._pyunitwizard import puw
 from .dynamics import ConformationalPath
 from .refinement import (
@@ -324,15 +330,11 @@ def _model_for_path(template, refined_path, supplied):
     return msm.copy(supplied)
 
 
-def _observe(context, restraint):
-    state = context.getState(getPositions=True, getVelocities=True, getEnergy=True)
-    coordinates = puw.get_value(state.getPositions(asNumpy=True), to_unit="nm")
-    velocities = puw.get_value(state.getVelocities(asNumpy=True), to_unit="nm/ps")
-    potential = puw.get_value(state.getPotentialEnergy(), to_unit="kJ/mol")
-    kinetic = puw.get_value(state.getKineticEnergy(), to_unit="kJ/mol")
-    group = restraint[0].getForceGroup()
-    bias = context.getState(getEnergy=True, groups={group}).getPotentialEnergy()
-    bias = puw.get_value(bias, to_unit="kJ/mol")
+def _observe(context, restraint, steps, **initialization):
+    coordinates, velocities, potential, kinetic = integration_endpoint(
+        context, steps, **initialization
+    )
+    bias = force_group_energy(context, restraint[0].getForceGroup())
     if not (
         np.isfinite(coordinates).all()
         and np.isfinite(velocities).all()
@@ -458,23 +460,25 @@ def drive_mode_path(
     )
     msm.set(context, coordinates=puw.quantity(initial, "nm"))
     _set_restraint_centers(context, restraint, centers[0])
-    context.setVelocitiesToTemperature(temperature, seed + 2)
-    if equilibration_steps:
-        integrator.step(equilibration_steps)
 
     structures = np.empty((n_structures, *initial.shape[1:]))
     velocities = np.empty_like(structures)
     energies = np.empty((n_structures, 3))
-    structures[0], velocities[0], energies[0] = _observe(context, restraint)
+    structures[0], velocities[0], energies[0] = _observe(
+        context,
+        restraint,
+        equilibration_steps,
+        temperature=temperature,
+        velocity_seed=seed + 2,
+    )
     for index in range(1, n_structures):
         stage = stages[index]
         if stage == "pull":
             _set_restraint_centers(context, restraint, centers[index])
         elif stage == "release" and stages[index - 1] != stage:
             context.setParameter(restraint[0].getGlobalParameterName(0), 0.0)
-        integrator.step(increments[index])
         structures[index], velocities[index], energies[index] = _observe(
-            context, restraint
+            context, restraint, increments[index]
         )
 
     system = msm.remove(template, structure_indices=0, in_place=False)
@@ -530,6 +534,8 @@ def drive_mode_path(
             "chemical_state_index": state,
             "platform": context.getPlatform().getName(),
             "integrator": type(integrator).__name__,
+            "integration_route": integration_route(),
+            "restraint_energy_route": force_group_route(),
             "time_step": {"value": time_step, "unit": "ps"},
             "temperature": {"value": temperature, "unit": "kelvin"},
             "friction": {"value": friction, "unit": "1/ps"},

@@ -460,8 +460,38 @@ relaxed = enm.explicit_environment(model, environment, environment_motion="relax
 
 Fixed nodes contribute contact stiffness and have zero modal displacement.
 Relaxed nodes respond harmonically. Use `retain_environment=True` to
-include their positions in Cartesian samples. Set up crystal neighbors or
-membrane nodes before merging them into the network.
+include their positions in Cartesian samples.
+
+### Compare crystal contacts with an isolated network
+
+With a MolSysMT installation that provides `msm.pbc.get_crystal_neighbors`,
+start from the original PDB file or its parsed PDBFileHandler. The file must
+specify the unit cell and crystal symmetry operations. Use a finite cutoff
+and `pbc=False` so each transformed copy contributes exactly once.
+
+```python
+import elastnetmt as enm
+import molsysmt as msm
+
+pdb = msm.systems["T4 lysozyme L99A"]["181l.pdb"]
+isolated = enm.GaussianNetworkModel(pdb, cutoff="12 angstrom", pbc=False)
+fixed = enm.crystal_environment(isolated, lattice_shell=2)
+relaxed = enm.crystal_environment(isolated, lattice_shell=2, environment_motion="relaxed")
+print(len(fixed.crystal["copies"]), len(fixed.environment_atom_indices))  # 6 144
+```
+
+MolSysMT searches integer cell shifts from `-lattice_shell` to
+`+lattice_shell` on each axis, excluding the unshifted identity. The model
+includes only selected atoms within the cutoff of a reference node. Each
+entry in `fixed.crystal["copies"]` records the operation, shift and mapping
+from PDB atom indices to the merged environment. The same source atom can
+occur in several copies.
+
+Check how the result changes with a larger shell. For these 162 Cα nodes,
+the default shell of one gives 138 neighboring sites and 794 contacts to
+the reference. Shells two through four each give 144 sites and 816 contacts.
+Fixed sites supply stiffness. Relaxed sites can move independently, so this
+finite model imposes no symmetry constraint on their displacements.
 
 ## Explore a network in MolSysViewer Studio
 
@@ -1555,6 +1585,32 @@ restraint centers and force tolerance. All attempts for a structure share its
 and earlier attempts appear in `parameters["preceding_minimization_reports"]`.
 The default `max_restarts=0` runs one minimization per structure.
 
+### Inspect optimizer progress
+
+If MolSysMT supports `history_stride`, request sampled diagnostics with or
+without distance constraints. The default stores no callback history.
+This example reuses the residue-based `targets` from the previous section.
+
+```python
+tracked = enm.refine_mode_path(
+    targets, initialization="residue", independent=True, constraints="hbonds",
+    restraint_strength="0 kJ/mol/nm**2", history_stride=10,
+)
+report = tracked.parameters["minimization_reports"][0]
+history = report["optimizer_history"]
+for row in history["rows"]:
+    print(row["callback"], row["penalty_phase"], row["objective_gradient_rms"])
+```
+
+Each attempt has its own callback count. A new constraint penalty phase
+can reset the local optimizer iteration. Use `callback` to order the
+sampled rows. MolSysMT limits the number of rows and keeps the last callback
+when one exists. Check `omitted_callbacks` and `truncated_by_limit` before
+interpreting gaps. The raw constraint error at a callback can differ from
+the final error after projection. Use `tracked.converged` for the outcome.
+
+### Refine a set of independent proposals
+
 For separate sweeps, call `traverse_modes` once per mode. You can scale
 each amplitude by the square root of the reference-to-selected eigenvalue
 ratio. ElastNetMT measures the requested amplitude on the modeled nodes.
@@ -1639,6 +1695,12 @@ evaluate the corresponding centers. With an adaptive path, interpolate the
 saved Cartesian node positions directly. OpenMM integrates at the updated
 centers for the current block. Every saved structure has its own target,
 time, coordinates and velocities.
+
+Guided paths, umbrella windows and short representative dynamics use
+`molsysmt.molecular_dynamics.run_steps` when available. Earlier MolSysMT
+revisions use the OpenMM integrator directly. The dynamics settings record
+the operation in `integration_route`. Refinement and guided paths also
+record `restraint_energy_route` when a restraint group is present.
 
 ```python
 guided = enm.drive_mode_path(

@@ -1168,6 +1168,8 @@ class ReducedNetwork(NetworkAnalysis):
             }
         if hasattr(self, "membrane"):
             metadata["membrane"] = deepcopy(self.membrane.parameters)
+        if hasattr(self, "crystal"):
+            metadata["crystal"] = deepcopy(self.crystal)
         return metadata
 
     def get_force_constant_matrix(self):

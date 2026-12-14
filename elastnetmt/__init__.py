@@ -174,6 +174,7 @@ from .variants import (
     HarmonicTerm,
     ImplicitMembraneANM,
     TensorialNetworkModel,
+    crystal_environment,
     explicit_environment,
     rigid_blocks,
 )
@@ -274,6 +275,7 @@ __all__ = [
     "HarmonicTerm",
     "rigid_blocks",
     "ImplicitMembraneANM",
+    "crystal_environment",
     "explicit_environment",
     "PreparedMembrane",
     "prepared_membrane",

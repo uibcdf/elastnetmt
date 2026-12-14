@@ -12,6 +12,7 @@ from smonitor import signal
 
 from ._ackredit import record
 from ._private.arguments import invalid, mechanical_quantity
+from ._private.mechanics import integration_endpoint, integration_route
 from ._pyunitwizard import puw
 from .dynamics import ConformationalPath
 from .guided_dynamics import _model_for_path
@@ -451,18 +452,17 @@ def sample_umbrella(
         context.reinitialize(preserveState=False)
         context.setParameter("enm_umbrella_center", float(center))
         msm.set(context, coordinates=puw.quantity(starting[row : row + 1], "nm"))
-        context.setVelocitiesToTemperature(bath, seed + 2 * row + 2)
+        initialization = {"temperature": bath, "velocity_seed": seed + 2 * row + 2}
         if equilibration_steps:
-            integrator.step(equilibration_steps)
+            integration_endpoint(context, equilibration_steps, **initialization)
+            initialization = {}
         start = row * samples_per_window
         for index in range(start, start + samples_per_window):
-            integrator.step(sample_stride)
-            snapshot = context.getState(getPositions=True, getEnergy=True)
-            coordinates[index] = puw.get_value(
-                snapshot.getPositions(asNumpy=True), to_unit="nm"
+            coordinates[index], _, energy, _ = integration_endpoint(
+                context, sample_stride, **initialization
             )
+            initialization = {}
             coordinate[index] = _read_cv(restraint, context, distance)
-            energy = puw.get_value(snapshot.getPotentialEnergy(), to_unit="kJ/mol")
             force_field[index] = (
                 energy - 0.5 * strength * (coordinate[index] - center) ** 2
             )
@@ -515,6 +515,7 @@ def sample_umbrella(
             "restraint_strength": {"value": strength, "unit": "kJ/mol/nm**2"},
             "platform": context.getPlatform().getName(),
             "integrator": type(integrator).__name__,
+            "integration_route": integration_route(),
             "seed": seed,
             "equilibration_steps": equilibration_steps,
             "production_steps": production_steps,

@@ -89,6 +89,31 @@ def test_windows_are_independent_and_archive_preserves_cross_energies(
         seed=7,
     )
     assert assignments == [0, 0, 0]
+    continuous = enm.sample_umbrella(
+        refined,
+        window_structure_indices=[0, 2, 4],
+        equilibration_steps=0,
+        production_steps=30,
+        sample_stride=5,
+        platform="Reference",
+        seed=7,
+    )
+    assert assignments == [0] * 6
+    # Keeping the two initial observations must not change the remaining run.
+    for sample in (result, continuous):
+        assert sample.parameters["integration_route"] == (
+            "molsysmt.molecular_dynamics.run_steps"
+            if hasattr(getattr(msm, "molecular_dynamics", None), "run_steps")
+            else "openmm.Integrator.step"
+        )
+    np.testing.assert_allclose(
+        puw.get_value(result.reaction_coordinate, to_unit="nm").reshape(3, 4),
+        puw.get_value(continuous.reaction_coordinate, to_unit="nm").reshape(3, 6)[
+            :, 2:
+        ],
+        rtol=0,
+        atol=1e-12,
+    )
     np.testing.assert_array_equal(result.sample_counts, [4, 4, 4])
     np.testing.assert_array_equal(result.integration_steps, np.tile([5, 10, 15, 20], 3))
     np.testing.assert_allclose(

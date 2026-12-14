@@ -30,7 +30,12 @@ from ._private.low_modes import (
     sparse_solver_citations,
     validate_sparse_window,
 )
-from ._private.mechanics import mechanical_fingerprint, minimization_report_record
+from ._private.mechanics import (
+    integration_endpoint,
+    integration_route,
+    mechanical_fingerprint,
+    minimization_report_record,
+)
 from ._private.network_analysis import (
     NetworkAnalysis,
     ReducedNetwork,
@@ -1417,6 +1422,7 @@ def _prepare_representative_dynamics(
         "openmm_system_sha256": model_digest,
         "platform": context.getPlatform().getName(),
         "integrator": type(context.getIntegrator()).__name__,
+        "integration_route": integration_route(),
         "openmm_version": openmm.__version__,
         "records": [],
     }
@@ -1436,16 +1442,14 @@ def _evolve_representative(context, candidate, settings, structure_index, seed):
         force_tolerance=puw.quantity(tolerance, "kJ/mol/nm"),
         max_iterations=settings["minimization_iterations"],
     )["report"]
-    thermal = settings["temperature"]["value"]
-    from openmm import unit
-
-    context.setVelocitiesToTemperature(thermal * unit.kelvin, velocity_seed)
-    integrator.step(settings["steps"])
-    state = context.getState(getPositions=True, getEnergy=True)
-    xyz = puw.get_value(state.getPositions(asNumpy=True), to_unit="nm")
+    xyz, _, energy, _ = integration_endpoint(
+        context,
+        settings["steps"],
+        temperature=settings["temperature"]["value"],
+        velocity_seed=velocity_seed,
+    )
     report = minimization_report_record(minimized)
     force = report["force_rms"]
-    energy = float(puw.get_value(state.getPotentialEnergy(), to_unit="kJ/mol"))
     if (
         not np.isfinite(xyz).all()
         or not np.isfinite(energy)

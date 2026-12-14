@@ -540,6 +540,18 @@ def _anm_reassembly_options(model):
     return {}
 
 
+def _environment_source_atoms(model):
+    from .model import GaussianNetworkModel
+
+    if (
+        type(model) not in (AnisotropicNetworkModel, GaussianNetworkModel)
+        or model._network.periodic
+        or callable(model._network.spring)
+    ):
+        invalid("model", "an isolated GNM or ANM with a built-in spring law")
+    return np.sort(model.atom_indices)
+
+
 @signal(tags=["enm", "environment"])
 @arg_digest()
 def explicit_environment(
@@ -564,21 +576,23 @@ def explicit_environment(
     ``retain_environment=True`` to recover the explicit environment when
     sampling the reduced Cartesian model.
     """
-    from .model import GaussianNetworkModel
-
-    if (
-        type(model) not in (AnisotropicNetworkModel, GaussianNetworkModel)
-        or model._network.periodic
-        or callable(model._network.spring)
-    ):
-        invalid("model", "an isolated GNM or ANM with a built-in spring law")
-    source_atoms = np.sort(model.atom_indices)
+    source_atoms = _environment_source_atoms(model)
     joined = msm.merge(
         [model.molecular_system, environment],
         selections=[source_atoms, environment_selection],
         structure_indices=[0, 0],
         to_form="molsysmt.MolSys",
     )
+    result = _reduce_environment(
+        model, joined, source_atoms, masses, retain_environment, environment_motion
+    )
+    result._credit("explicit_environment")
+    return result
+
+
+def _reduce_environment(
+    model, joined, source_atoms, masses, retain_environment, environment_motion
+):
     extra_atoms = msm.get(joined, n_atoms=True) - model.n_nodes
     if extra_atoms <= 0:
         invalid("environment_selection", "one or more explicit environment nodes")
@@ -592,11 +606,104 @@ def explicit_environment(
         joined, selection="all", pbc=False, cutoff=model.cutoff, spring=spring
     )
     retained = np.searchsorted(source_atoms, model.atom_indices)
-    result = combined.reduce(
+    return combined.reduce(
         retained,
         masses=masses,
         retain_environment=retain_environment,
         environment_motion=environment_motion,
     )
-    result._credit("explicit_environment")
+
+
+@signal(tags=["enm", "environment"])
+@arg_digest()
+def crystal_environment(
+    model,
+    *,
+    lattice_shell=1,
+    environment_motion="fixed",
+    retain_environment=False,
+    masses=None,
+    skip_digestion=False,
+):
+    """Couple an isolated GNM or ANM to contacting copies of its selected atoms.
+
+    Build the model from a local PDB or MolSysMT PDBFileHandler with a unit
+    cell and explicit symmetry operators. MolSysMT searches integer shifts
+    from ``-lattice_shell`` to ``lattice_shell`` on each axis at the model
+    cutoff. Check shell convergence for the particular structure and cutoff.
+    Only contacting nodes enter this finite environment. By default they
+    remain fixed. With ``environment_motion="relaxed"`` they relax independently.
+
+    The reduced model's ``crystal`` dictionary maps each copy's original
+    ``source_atom_indices`` to its merged ``environment_atom_indices``.
+    As in ``explicit_environment``, masses follow the entire merged axis.
+    """
+    source_atoms = _environment_source_atoms(model)
+    if isinstance(model.cutoff, str):
+        invalid("model", "a finite cutoff for the crystal environment")
+    neighbors = getattr(msm.pbc, "get_crystal_neighbors", None)
+    if neighbors is None:
+        invalid("model", "a MolSysMT version providing get_crystal_neighbors")
+    source = model._input_molecular_system
+    if msm.get_form(source) not in ("file:pdb", "molsysmt.PDBFileHandler"):
+        invalid("model", "a model built from a PDB source with crystal symmetry")
+    index = model._input_structure_index
+    original = msm.get(
+        source, selection=model.atom_indices, structure_indices=index, coordinates=True
+    )
+    current = msm.get(
+        model.molecular_system, selection=model.atom_indices, coordinates=True
+    )
+    for coordinates in (original, current):
+        if not np.array_equal(
+            puw.get_value(coordinates, to_unit="nm")[0], model._coordinates()
+        ):
+            invalid("model", "unchanged node coordinates in the original PDB axes")
+    records = neighbors(
+        source,
+        model.cutoff,
+        selection=source_atoms,
+        structure_indices=index,
+        lattice_shell=lattice_shell,
+        include_identity=False,
+    )
+    if not records:
+        invalid("lattice_shell", "at least one crystal contact within the model cutoff")
+
+    merged = msm.merge(
+        [model.molecular_system] * (1 + len(records)),
+        selections=[source_atoms, *(record["atom_indices"] for record in records)],
+        to_form="molsysmt.MolSys",
+        return_report=True,
+    )
+    joined = merged["molecular_system"]
+    copies = []
+    for record, occurrence in zip(
+        records, merged["report"]["occurrences"][1:], strict=True
+    ):
+        source_indices, destination = np.asarray(occurrence["atom_correspondence"]).T
+        if not np.array_equal(source_indices, record["atom_indices"]):
+            invalid(
+                "model", "crystal copy coordinates aligned to the merged atom order"
+            )
+        msm.set(joined, selection=destination, coordinates=record["coordinates"][None])
+        copies.append(
+            {
+                "operation_id": record["operation_id"],
+                "lattice_shift": list(record["lattice_shift"]),
+                "source_atom_indices": source_indices.tolist(),
+                "environment_atom_indices": destination.tolist(),
+            }
+        )
+    result = _reduce_environment(
+        model, joined, source_atoms, masses, retain_environment, environment_motion
+    )
+    result.crystal = {
+        "structure_index": index,
+        "lattice_shell": lattice_shell,
+        "source_atom_indices": model.atom_indices.tolist(),
+        "copies": copies,
+    }
+    result._source_methods = (*result._source_methods, f"molsysmt:{msm.__version__}")
+    result._credit("crystal_environment")
     return result

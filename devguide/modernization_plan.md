@@ -1129,8 +1129,8 @@ this example are shared with the current source.
 The outputs describe mechanical response and prioritize candidate pockets.
 AlloMT owns the comparison with independent site references and the
 functional interpretation. ElastNetMT's radial reconstruction is documented
-with the sampling controls. Bounded mechanics integration retains the
-MolSysMT provider milestone.
+with the sampling controls. The [representative dynamics workflow](anm_sampling_plan.md#short-dynamics-of-cluster-representatives)
+now uses MolSysMT's bounded integration when available.
 [Radial reconstruction](anm_sampling_plan.md#optional-radial-reconstruction) ·
 [ElastNetMT #10](https://git.uibcdf.org/MolI/elastnetmt/issues/10) ·
 [LinDelInt #5](https://git.uibcdf.org/MolI/lindelint/issues/5) ·

@@ -152,6 +152,10 @@ environment with MolSysMT. For Cartesian sampling, set
 Set `environment_motion="fixed"` for a fixed-contact control.
 For an oriented membrane lattice, `prepared_membrane` saves the sites and
 orientation together, and `explicit_membrane` couples the saved lattice.
+For a PDB with explicit crystal symmetry, use
+[`crystal_environment(model, lattice_shell=2)`](analysis_workflows.md#compare-crystal-contacts-with-an-isolated-network)
+with a MolSysMT version that provides crystal neighbors. The default keeps
+the neighboring sites fixed.
 [Environment implementation](https://git.uibcdf.org/MolI/elastnetmt/src/branch/main/elastnetmt/variants.py)
 
 **Read.** Lezon and Bahar describe explicit and implicit membrane modeling.

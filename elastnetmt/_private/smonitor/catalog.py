@@ -51,6 +51,11 @@ CODES = {
         "user_message": "The {model} eigendecomposition is invalid: {reason}.",
         "user_hint": "Check the coordinates, matrix construction and numerical backend.",
     },
+    "ENM-E031": {
+        "title": "Incomplete Integration",
+        "user_message": "MolSysMT completed {completed} of {requested} requested integration steps.",
+        "user_hint": "Check the engine report and restart from a known structure. The live context may have advanced.",
+    },
 }
 
 SIGNALS = {

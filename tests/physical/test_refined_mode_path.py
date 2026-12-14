@@ -1,5 +1,8 @@
 """Physical controls for prescribed and realized restrained mode paths."""
 
+from functools import wraps
+from inspect import signature
+
 import molsysmt as msm
 import numpy as np
 import pytest
@@ -49,6 +52,73 @@ def test_preparameterized_system_reproduces_native_context_without_mutation():
 
 def _alanine_dipeptide():
     return msm.convert(msm.systems["alanine dipeptide"]["alanine_dipeptide.h5msm"])
+
+
+def test_optimizer_history_round_trip_preserves_unconstrained_results(tmp_path):
+    pytest.importorskip("openmm")
+    minimize = msm.molecular_mechanics.potential_energy_minimization
+    if "history_stride" not in signature(minimize).parameters:
+        pytest.skip("MolSysMT does not provide optimizer history")
+    source = _alanine_dipeptide()
+    model = enm.AnisotropicNetworkModel(
+        source, selection='atom_type != "H"', cutoff="all", pbc=False
+    )
+    targets = enm.traverse_modes(
+        model,
+        0,
+        amplitude="0.2 angstrom",
+        steps_per_direction=1,
+        output_selection="all",
+    )
+    options = dict(
+        restraint_strength="20000 kJ/mol/nm**2",
+        refinement_platform="Reference",
+        max_iterations=8,
+        force_tolerance="0.001 kJ/mol/nm",
+    )
+    plain = enm.refine_mode_path(targets, **options)
+    sampled = enm.refine_mode_path(targets, history_stride=3, **options)
+    assert "minimization_reports" not in plain.parameters
+    assert "history_stride" not in plain.parameters
+    np.testing.assert_array_equal(sampled.converged, plain.converged)
+    np.testing.assert_allclose(
+        _coordinates(sampled.molecular_system),
+        _coordinates(plain.molecular_system),
+        atol=1e-12,
+        rtol=0,
+    )
+    path = tmp_path / "optimizer-history.npz"
+    sampled.save(path)
+    reopened = enm.RefinedModePath.load(path)
+    reports = reopened.parameters["minimization_reports"]
+    assert reports == sampled.parameters["minimization_reports"]
+    assert len(reports) == 3
+    for report in reports:
+        history = report["optimizer_history"]
+        assert history["stride"] == 3
+        assert [row["callback"] for row in history["rows"]] == [1, 4, 7, 8]
+        assert history["omitted_callbacks"] == 4
+    reports[0]["optimizer_history"]["rows"][-1]["callback"] = 7
+    with pytest.raises(enm.ArgumentError, match="optimizer history"):
+        reopened.save(tmp_path / "corrupt.npz")
+
+
+def test_history_requires_positive_stride_and_provider_support(monkeypatch):
+    pytest.importorskip("openmm")
+    monkeypatch.setattr(
+        msm.molecular_mechanics,
+        "potential_energy_minimization",
+        lambda context: pytest.fail("unexpected minimization"),
+    )
+    for stride in (True, -1, 0, 1.5):
+        with pytest.raises(enm.ArgumentError, match="an integer"):
+            enm.refine_mode_path(
+                None, restraint_strength="1 kJ/mol/nm**2", history_stride=stride
+            )
+    with pytest.raises(enm.ArgumentError, match="MolSysMT version"):
+        enm.refine_mode_path(
+            None, restraint_strength="1 kJ/mol/nm**2", history_stride=2
+        )
 
 
 @pytest.fixture
@@ -193,7 +263,7 @@ def test_181l_torsional_refinement_preserves_proposal_starts_and_centers(
     assert restored.attribution == result.attribution
 
 
-@pytest.mark.parametrize("scenario", ["ordinary", "restart", "budget"])
+@pytest.mark.parametrize("scenario", ["ordinary", "restart", "budget", "history"])
 def test_constrained_convergence_uses_the_objective_gradient(
     scenario, monkeypatch, tmp_path
 ):
@@ -226,18 +296,22 @@ def test_constrained_convergence_uses_the_objective_gradient(
     calls = []
     stops = []
     minimize = msm.molecular_mechanics.potential_energy_minimization
+    if scenario == "history" and "history_stride" not in signature(minimize).parameters:
+        pytest.skip("MolSysMT does not provide optimizer history")
+    restart = scenario in ("restart", "history")
 
+    @wraps(minimize)
     def observe(context, **options):
         budget = options["max_iterations"]
         calls.append(budget)
-        if scenario == "restart" and budget == 160:
+        if restart and budget == 160:
             completed = minimize(context, **{**options, "max_iterations": 2})
             report = completed["report"]
             assert report["converged"] is False
             stops.append(_coordinates(context).copy())
             report.update(max_iterations=budget, stop_reason="engine_returned")
             return completed
-        if scenario == "restart":
+        if restart:
             np.testing.assert_array_equal(_coordinates(context), stops[-1])
         return minimize(context, **options)
 
@@ -256,6 +330,7 @@ def test_constrained_convergence_uses_the_objective_gradient(
         refinement_platform="Reference",
         max_iterations=2 if scenario == "budget" else 160,
         max_restarts=0 if scenario == "ordinary" else 1,
+        history_stride=2 if scenario == "history" else None,
     )
 
     if scenario == "budget":
@@ -263,7 +338,7 @@ def test_constrained_convergence_uses_the_objective_gradient(
         assert not result.converged.any()
         assert result.parameters["preceding_minimization_reports"] == [[], []]
         return
-    if scenario == "restart":
+    if restart:
         assert calls == [160, 158, 160, 158]
         earlier = result.parameters["preceding_minimization_reports"]
         assert [history[0]["iterations"] for history in earlier] == [2, 2]
@@ -271,6 +346,14 @@ def test_constrained_convergence_uses_the_objective_gradient(
         result.save(archive)
         reopened = enm.RefinedModePath.load(archive)
         assert reopened.parameters["preceding_minimization_reports"] == earlier
+        if scenario == "history":
+            assert earlier[0][0]["optimizer_history"]["rows"][-1]["callback"] == 2
+            assert (
+                reopened.parameters["minimization_reports"][0]["optimizer_history"][
+                    "stride"
+                ]
+                == 2
+            )
         np.testing.assert_array_equal(reopened.converged, result.converged)
         reopened.parameters["preceding_minimization_reports"][0][0]["iterations"] = 160
         with pytest.raises(enm.ArgumentError, match="shared iteration budget"):

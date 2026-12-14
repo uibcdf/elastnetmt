@@ -52,6 +52,10 @@ def test_guided_path_integrates_a_reversible_schedule_and_retains_velocities(
         platform="Reference",
     )
     guided = enm.drive_mode_path(refined, seed=7, **options)
+    assert (
+        guided.parameters["restraint_energy_route"]
+        == refined.parameters["restraint_energy_route"]
+    )
     assert resets == [0]
     steps = np.array([0, 5, 10, 12, 17, 22, 24, 29, 31, 36, 39])
     np.testing.assert_array_equal(guided.integration_steps, steps)
@@ -113,5 +117,9 @@ def test_guided_path_integrates_a_reversible_schedule_and_retains_velocities(
             recovered.node_indices_on_output, refined.node_indices_on_output
         )
         assert recovered.attribution == guided.attribution
+        assert (
+            recovered.parameters["integration_route"]
+            == guided.parameters["integration_route"]
+        )
     with pytest.raises(enm.ArgumentError, match="at least 11"):
         enm.drive_mode_path(refined, max_structures=5, **options)

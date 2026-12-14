@@ -38,18 +38,25 @@ mechanical model and matched initialization.
 | Dynamic domains | Longitudinal SPECTRUS-style affinity, fixed and eigengap-based counts, disconnected components, quantitative RTB and endpoint-distance comparisons on adenylate kinase, and independent ensemble controls on 1L2Y | Wider calibration of partition choice and RTB budget for local observables |
 | Empirical comparison | MolSysMT alignment and PCA, mapped ANM subspaces and GNM profiles, convergence by observable, separate inverse-compliance and Eyal–Bahar stiffness, independent controls on 2K39 and 1L2Y, and trajectory windows from villin and 1U19 | Validation across simulation replicates before model promotion |
 | Interaction laws | ED-ENM, typed radii, multiscale kernels, calibrated Cartesian frequencies, analytical and empirical dense heteroENM controls, explicit environments, and end-to-end ENCoM agreement with Vcontacts and NRGTEN on 2VVO and 181L | Qualified heterogeneous and multiscale model promotion and a [TopoMT provider for directed atomic contact areas](https://git.uibcdf.org/MolI/topomt/issues/157) |
-| Internal coordinates | Acyclic torsional projection with optional kinetic masses and calibrated frequencies. Finite signed mixtures, restrained torsional and radial refinement, matched ANMD proposals and constrained minimization on 181L, converged ANMD controls on HP35, and matched ClustENMD selection, minimization and integration on 181L. Converged fixed-endpoint two-state comparator on 4AKE → 1AKE | Mass-weighted spatial alignment, MolSysMT-owned integration, and broader comparisons of atomistic refinement and default heating protocols. A public two-state method needs geometry and convergence controls on more transitions |
+| Internal coordinates | Acyclic torsional projection with optional kinetic masses and calibrated frequencies. Finite signed mixtures, restrained torsional and radial refinement, matched ANMD proposals and constrained minimization on 181L, converged ANMD controls on HP35, and matched ClustENMD selection, minimization and integration on 181L. Converged fixed-endpoint two-state comparator on 4AKE → 1AKE | Mass-weighted spatial alignment, qualification with a published MolSysMT providing bounded integration, and broader comparisons of atomistic refinement and default heating protocols. A public two-state method needs geometry and convergence controls on more transitions |
 
 The main projections, force blocks and selected eigensolves use existing Rust
 kernels. MolSysMT owns alignment, atom and bond access, finite torsion
 rotations, and structure assembly. Torsional spectra can use a relative
 kinetic metric, and generated structures use an unweighted Cartesian fit in
 MolSysMT. The tangent error uses the same spatial alignment as the structures.
-A spatial fit in the kinetic metric, bounded prepared-context dynamics and
-optional optimizer history remain open provider work. The production
-representative dynamics path delegates context preparation, coordinate
-assignment and minimization to MolSysMT and advances the context through
-OpenMM until the public provider operation is available.
+A spatial fit in the kinetic metric remains open provider work.
+The 2026-12-14 integration uses MolSysMT's public operations for bounded
+dynamics, force-group energies, sampled optimizer histories and mapped
+crystal neighbors. The development source `158d776f8` provides all four.
+The installation pin `600e76ad4` retains direct OpenMM integration and
+group queries. Requesting history or crystal neighbors on that revision
+raises an explicit capability error. The integration leaves the pin unchanged.
+In separate Linux/Python 3.14 processes, the current ElastNetMT code with
+the older MolSysMT source reopened a refinement with sampled histories and
+an 181L perturbation response with six mapped crystal copies produced with
+the newer source. Both source revisions used the same local native extension.
+[Provider evidence](https://git.uibcdf.org/MolI/elastnetmt/issues/12) ·
 [Mass-weighted fit](https://git.uibcdf.org/MolI/molsysmt/issues/22) ·
 [Prepared-context dynamics](https://git.uibcdf.org/MolI/molsysmt/issues/685) ·
 [Optimizer history](https://git.uibcdf.org/MolI/molsysmt/issues/708)
@@ -243,6 +250,13 @@ numerical library.
   5 `(0, 0, 0)`. Relative Frobenius changes from the isolated operator
   are 0.23821 for relaxation and 0.28500 for fixed neighbors. The minimum
   eigenvalue of either successive operator difference is above `-3e-15`.
+  The public `crystal_environment` control reproduces both ANM changes
+  through MolSysMT. At shell two the corresponding changes are 0.23955
+  and 0.28866. For the same 162 reference nodes, shell one gives 794
+  contacts to 138 sites in five copies. Shells two through four give
+  816 contacts to 144 sites in six copies. The fixed GNM control checks
+  every diagonal increment against direct distances to the mapped sites.
+  [Network controls](../tests/physical/test_network_analysis.py) ·
   [MolSysMT #706](https://git.uibcdf.org/MolI/molsysmt/issues/706) ·
   [Crystal-environment ENMs](https://doi.org/10.1016/j.bpj.2008.10.010)
 - **1K4C lipid contacts.** Retain 103 chain-C Cα atoms and use a 12 Å
@@ -751,14 +765,14 @@ same inputs, along with the conditions under which the gain was observed.
    reached their budgets. The smaller HP35 fixture establishes equality at
    force convergence from a common start. The independently reconstructed
    ProDy endpoint also reached the criterion after a restart of its
-   inconclusive first minimization. Track the opt-in bounded history in
-   MolSysMT for use in the public refinement workflow. The independent HP35
+   inconclusive first minimization. Use `history_stride` to inspect bounded
+   optimizer diagnostics in the public refinement workflow. The independent HP35
    replay also qualifies the opt-in `refine_mode_path(max_restarts=1)`
    continuation within a shared iteration budget. The ClustENMD control
    matches bounded representative minimization and four Langevin steps on
    181L with the system built by ProDy, shared thermal velocity initialization
-   and a fixed integration seed. Adopt bounded prepared-context dynamics
-   when the owning MolSysMT API is available.
+   and a fixed integration seed. The representative workflow delegates
+   bounded integration to MolSysMT when `run_steps` is present.
    Retain the fixed-endpoint Plastic Network Model pilot as a geometric
    comparator against adaptive ANM.
    [ANMD stage comparison](anm_sampling_plan.md#local-implementation-of-restrained-refinement) ·
