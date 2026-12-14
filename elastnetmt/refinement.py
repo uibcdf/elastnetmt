@@ -42,6 +42,12 @@ _INDEPENDENT_SCHEMA = "elastnetmt.refined_mode_samples@1"
 _FORCE_SCHEMA = "elastnetmt.refined_force_response_samples@1"
 _TORSION_SCHEMA = "elastnetmt.refined_torsional_samples@1"
 _AXES = ("atom_map", "parent_structure_indices", "converged")
+_HISTORY_UNITS = {
+    "potential_energy": "kJ/mol",
+    "penalty_energy": "kJ/mol",
+    "penalty_strength": "kJ/(mol*nm**2)",
+    "objective_gradient_rms": "kJ/(mol*nm)",
+}
 _CARTESIAN_UNITS = {
     "target_rms_error": "nm",
     "force_field_energy": "kJ/mol",
@@ -305,10 +311,10 @@ def _check_result(molecular_system, samples, arrays, parameters):
     _check_minimization_restarts(parameters, reports, count)
     if reports is not None:
         for report in reports:
-            _check_optimizer_history(report, stride)
+            _check_optimizer_history(report, stride, constraint_count)
         for previous in parameters.get("preceding_minimization_reports") or ():
             for report in previous:
-                _check_optimizer_history(report, stride)
+                _check_optimizer_history(report, stride, constraint_count)
     modal = isinstance(samples, ModeSamples)
     for name in _UNITS if modal else _CARTESIAN_UNITS:
         values = arrays[name]
@@ -494,7 +500,7 @@ def _set_restraint_centers(context, restraint, centers):
     set_pinned_atom_centers(context, index, nodes, puw.quantity(centers, "nm"))
 
 
-def _check_optimizer_history(report, stride):
+def _check_optimizer_history(report, stride, constraint_count):
     """Check the sampled callback axis for one attempt, including zero iterations."""
     if stride is None and "optimizer_history" not in report:
         return
@@ -504,23 +510,83 @@ def _check_optimizer_history(report, stride):
         stride is None
         or not isinstance(history, dict)
         or history.get("schema") != "molsysmt.openmm_optimizer_history@1"
+        or history.get("units") != _HISTORY_UNITS
+        or type(history.get("stride")) is not int
         or history.get("stride") != stride
         or type(iterations) is not int
-        or iterations < 0
+        or type(report.get("max_iterations")) is not int
+        or not 0 <= iterations <= report["max_iterations"]
         or not isinstance(history.get("rows"), list)
         or type(history.get("max_records")) is not int
+        or history["max_records"] < 1
         or len(history["rows"]) > history["max_records"]
+        or type(history.get("omitted_callbacks")) is not int
         or history.get("omitted_callbacks") != iterations - len(history["rows"])
+        or type(history.get("truncated_by_limit")) is not bool
+        or (
+            history["truncated_by_limit"]
+            and (
+                len(history["rows"]) != history["max_records"]
+                or not history["omitted_callbacks"]
+            )
+        )
     ):
         invalid("path", "a bounded optimizer history matching the minimization attempt")
     previous = 0
+    phase = -1
     for row in history["rows"]:
         callback = row.get("callback") if isinstance(row, dict) else None
         if type(callback) is not int or not previous < callback <= iterations:
             invalid("path", "increasing optimizer history callback indices")
+        if (
+            type(row.get("phase_start")) is not bool
+            or type(row.get("local_iteration")) is not int
+            or row["local_iteration"] < 0
+            or type(row.get("penalty_phase")) is not int
+            or row["penalty_phase"] < 0
+            or row["penalty_phase"] < phase
+            or (previous and row["phase_start"] != (row["penalty_phase"] > phase))
+            or (
+                not previous
+                and not history["truncated_by_limit"]
+                and (
+                    callback != 1 or not row["phase_start"] or row["penalty_phase"] != 0
+                )
+            )
+        ):
+            invalid("path", "ordered penalty phases in the optimizer history")
+        for key in (*_HISTORY_UNITS, "max_relative_constraint_error"):
+            value = row.get(key)
+            if (
+                type(value) not in (float, int)
+                or not -float("inf") < value < float("inf")
+                or (key != "potential_energy" and value < 0)
+            ):
+                invalid(
+                    "path",
+                    "finite optimizer history measurements in the recorded units",
+                )
         previous = callback
+        phase = row["penalty_phase"]
     if previous != iterations:
         invalid("path", "a final optimizer history row at the last callback")
+    if iterations and constraint_count:
+        # The raw constrained objective and error precede the final projection.
+        last = history["rows"][-1]
+        force = report.get("force_rms")
+        if (
+            not isinstance(force, dict)
+            or force.get("unit") != "kJ/mol/nm"
+            or type(force.get("value")) not in (float, int)
+            or not np.isclose(
+                force["value"], last["objective_gradient_rms"], rtol=1e-12, atol=0
+            )
+            or report.get("last_reported_constraint_error")
+            != last["max_relative_constraint_error"]
+        ):
+            invalid(
+                "path", "optimizer history matching the last constrained observation"
+            )
 
 
 def _restartable_minimization(report):

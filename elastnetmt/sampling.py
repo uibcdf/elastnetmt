@@ -17,6 +17,7 @@ from ._private.archive import (
     _chemical_states,
     _coordinates_nm,
     atom_axis,
+    check_crystal_mapping,
     check_rigid_block_axes,
     checked_payload,
     read_molecular_payload,
@@ -299,8 +300,10 @@ def _check_archive_contents(result):
         or not len(result.coefficients_nm)
     ):
         invalid("path", "consistent source, node and mode indices")
+    model = result.parameters.get("model")
+    if isinstance(model, dict):
+        check_crystal_mapping(model, result.atom_indices[result.node_indices_on_output])
     if result.parameters.get("reconstruction") == "rigid_blocks":
-        model = result.parameters.get("model")
         blocks = model.get("rigid_blocks") if isinstance(model, dict) else None
         output = result.parameters.get("rigid_block_indices_on_output")
         check_rigid_block_axes(blocks, output, result.node_indices_on_output, n_atoms)

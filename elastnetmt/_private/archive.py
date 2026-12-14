@@ -202,6 +202,58 @@ def atom_axis(raw, size=None, *, allow_empty=False):
     return axis
 
 
+def check_crystal_mapping(metadata, nodes):
+    """Validate the original PDB and merged atom axes of a finite crystal shell."""
+    if "crystal" not in metadata:
+        return
+    crystal = metadata["crystal"]
+    relaxation = metadata.get("relaxation")
+    if (
+        not isinstance(crystal, dict)
+        or not isinstance(relaxation, dict)
+        or relaxation.get("environment_motion") not in ("fixed", "relaxed")
+        or any(
+            type(crystal.get(key)) is not int or crystal[key] < 0
+            for key in ("structure_index", "lattice_shell")
+        )
+        or not isinstance(crystal.get("copies"), list)
+        or not crystal["copies"]
+    ):
+        invalid("path", "a crystal shell and its environment motion")
+    source = atom_axis(crystal.get("source_atom_indices"))
+    # The merge places the asymmetric unit first, in ascending PDB atom order.
+    if not np.array_equal(np.searchsorted(np.sort(source), source), nodes):
+        invalid("path", "crystal reference atoms in model node order")
+    seen = set()
+    mapped = []
+    for copy in crystal["copies"]:
+        if not isinstance(copy, dict):
+            invalid("path", "a mapped crystal copy")
+        operation, shift = copy.get("operation_id"), copy.get("lattice_shift")
+        if (
+            type(operation) is not int
+            or operation < 1
+            or not isinstance(shift, list)
+            or len(shift) != 3
+            or any(
+                type(x) is not int or abs(x) > crystal["lattice_shell"] for x in shift
+            )
+            or (operation, *shift) in seen
+        ):
+            invalid("path", "distinct crystal operations and shifts within the shell")
+        seen.add((operation, *shift))
+        original = atom_axis(copy.get("source_atom_indices"))
+        destinations = atom_axis(copy.get("environment_atom_indices"))
+        if len(original) != len(destinations) or not np.isin(original, source).all():
+            invalid("path", "one selected PDB atom per crystal site")
+        mapped.extend(destinations)
+    environment = atom_axis(relaxation.get("environment_atom_indices"))
+    if not np.array_equal(mapped, environment) or not np.array_equal(
+        environment, np.arange(len(nodes), len(nodes) + len(mapped))
+    ):
+        invalid("path", "crystal sites covering the merged environment in order")
+
+
 def check_rigid_block_axes(blocks, output, node_positions, atom_count):
     if (
         not isinstance(blocks, list)

@@ -109,7 +109,7 @@ class PerturbationResponse:
 
     def _check_arrays(self):
         """Validate original atom identities, including noncontiguous selections."""
-        from .archive import atom_axis
+        from .archive import atom_axis, check_crystal_mapping
 
         source = atom_axis(self.source_atoms)
         receiver = atom_axis(self.receiver_atoms)
@@ -139,6 +139,7 @@ class PerturbationResponse:
             # Older responses may have only the two explicit atom axes.
             return
         universe = atom_axis(ids)
+        check_crystal_mapping(self.metadata, universe)
         if not np.isin(source, universe).all() or not np.isin(receiver, universe).all():
             invalid(
                 "path", "PRS source and receiver atoms belonging to the recorded model"

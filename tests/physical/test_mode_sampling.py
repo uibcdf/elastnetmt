@@ -2,6 +2,7 @@
 
 import json
 from importlib.resources import files
+from pathlib import Path
 
 import molsysmt as msm
 import numpy as np
@@ -21,6 +22,111 @@ from elastnetmt.sampling import _target_coordinates
 
 def coordinates(system):
     return puw.get_value(msm.get(system, coordinates=True), to_unit="nm")
+
+
+@pytest.mark.skipif(
+    not hasattr(msm.pbc, "get_crystal_neighbors"),
+    reason="MolSysMT lacks crystal neighbors",
+)
+@pytest.mark.parametrize("motion", ["fixed", "relaxed"])
+def test_crystal_sampling_preserves_images_and_balances_environment_forces(
+    network_pdb, tmp_path, motion
+):
+    # Only the two nearest translated copies along x can contact the reference.
+    pdb = tmp_path / "crystal.pdb"
+    pdb.write_text(
+        "REMARK 290   SMTRY1   1  1.000000  0.000000  0.000000        0.00000\n"
+        "REMARK 290   SMTRY2   1  0.000000  1.000000  0.000000        0.00000\n"
+        "REMARK 290   SMTRY3   1  0.000000  0.000000  1.000000        0.00000\n"
+        "CRYST1   11.500   30.000   30.000  90.00  90.00  90.00 P 1           1\n"
+        + Path(network_pdb).read_text()
+    )
+    model = enm.AnisotropicNetworkModel(str(pdb), cutoff="8.7 angstrom", pbc=False)
+    reduced = enm.crystal_environment(
+        model, environment_motion=motion, retain_environment=True
+    )
+    xyz = coordinates(model.molecular_system)[0]
+    left, right = [1, 4, 5, 7], [0, 1, 2, 3, 4, 6]
+    shift = np.array([1.15, 0, 0])
+    expected = np.vstack((xyz, xyz[left] - shift, xyz[right] + shift))
+    copies = reduced.crystal["copies"]
+    assert [entry["source_atom_indices"] for entry in copies] == [left, right]
+    assert [entry["lattice_shift"] for entry in copies] == [[-1, 0, 0], [1, 0, 0]]
+    np.testing.assert_allclose(
+        coordinates(reduced.molecular_system)[0], expected, atol=1e-14
+    )
+
+    sampled = enm.sample_conformations(
+        reduced,
+        mode_indices=[0],
+        relative_coefficients=[[1.0]],
+        amplitude="0.1 angstrom",
+        generations=2,
+        max_parents=1,
+        output_selection="all",
+    )
+    archive = tmp_path / "crystal-generations.npz"
+    sampled.save(archive)
+    reopened = enm.SampledConformations.load(archive)
+    assert reopened.parameters["crystal"] == reduced.crystal
+    np.testing.assert_array_equal(reopened.parents, [-1, 0, 1])
+    structures = coordinates(reopened.molecular_system)
+    np.testing.assert_allclose(structures[0], expected, atol=1e-14)
+    for generation, (parent, child) in enumerate(
+        zip(structures[:-1], structures[1:], strict=True)
+    ):
+        # Independently assemble the contact extension operator on each parent.
+        i, j = np.triu_indices(len(parent), 1)
+        delta = parent[i] - parent[j]
+        lengths = np.linalg.norm(delta, axis=1)
+        selected = lengths <= 0.87
+        incidence = np.eye(len(parent))[i] - np.eye(len(parent))[j]
+        directions = delta / lengths[:, None]
+        jacobian = (incidence[:, :, None] * directions[:, None, :])[selected].reshape(
+            -1, parent.size
+        )
+        protein, environment = jacobian[:, : xyz.size], jacobian[:, xyz.size :]
+        lift = np.zeros((environment.shape[1], protein.shape[1]))
+        if motion == "relaxed":
+            lift = np.linalg.lstsq(environment, -protein, rcond=None)[0]
+        residual = protein + environment @ lift
+        operator = residual.T @ residual
+        if generation == 0:
+            np.testing.assert_allclose(reduced.operator, operator, atol=1e-12)
+        values, vectors = np.linalg.eigh(operator)
+        mode = vectors[:, np.flatnonzero(values > 1e-10)[0]]
+        displacement = (
+            mode * np.sign(mode[np.argmax(abs(mode))]) * 0.01 * np.sqrt(len(xyz))
+        )
+        np.testing.assert_allclose(
+            (child - parent).ravel(),
+            np.r_[displacement, lift @ displacement],
+            atol=1e-11,
+            rtol=0,
+        )
+
+    reopened.parameters["crystal"]["copies"][1]["lattice_shift"] = [-1, 0, 0]
+    with pytest.raises(ArgumentError, match="distinct crystal"):
+        reopened.save(tmp_path / "duplicate.npz")
+    assert reduced.crystal["copies"][1]["lattice_shift"] == [1, 0, 0]
+
+    for name, result in (
+        ("mode", enm.sample_modes(reduced, 0, "[0.1] angstrom")),
+        (
+            "force",
+            enm.sample_force_response(
+                reduced, [[1, 0, 0]], [0], amplitudes="[0.1] angstrom"
+            ),
+        ),
+    ):
+        path = tmp_path / f"{name}.npz"
+        result.save(path)
+        restored = enm.load_result(path)
+        mapping = restored.parameters["model"]["crystal"]
+        assert mapping == reduced.crystal
+        mapping["copies"][0]["environment_atom_indices"][0] = 0
+        with pytest.raises(ArgumentError, match="crystal sites"):
+            restored.save(tmp_path / f"invalid-{name}.npz")
 
 
 @pytest.fixture

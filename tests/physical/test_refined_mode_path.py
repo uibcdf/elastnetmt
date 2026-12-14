@@ -98,9 +98,19 @@ def test_optimizer_history_round_trip_preserves_unconstrained_results(tmp_path):
         assert history["stride"] == 3
         assert [row["callback"] for row in history["rows"]] == [1, 4, 7, 8]
         assert history["omitted_callbacks"] == 4
-    reports[0]["optimizer_history"]["rows"][-1]["callback"] = 7
-    with pytest.raises(enm.ArgumentError, match="optimizer history"):
-        reopened.save(tmp_path / "corrupt.npz")
+    history = reports[0]["optimizer_history"]
+    for target, key, bad_value in (
+        (history["rows"][-1], "callback", 7),
+        (history["rows"][0], "phase_start", False),
+        (history["rows"][1], "objective_gradient_rms", -1.0),
+        (history["units"], "penalty_energy", "kcal/mol"),
+        (history, "truncated_by_limit", True),
+    ):
+        original = target[key]
+        target[key] = bad_value
+        with pytest.raises(enm.ArgumentError, match="optimizer history"):
+            reopened.save(tmp_path / "corrupt.npz")
+        target[key] = original
 
 
 def test_history_requires_positive_stride_and_provider_support(monkeypatch):
@@ -354,6 +364,10 @@ def test_constrained_convergence_uses_the_objective_gradient(
                 ]
                 == 2
             )
+            first = reopened.parameters["preceding_minimization_reports"][0][0]
+            first["optimizer_history"]["rows"][-1]["objective_gradient_rms"] += 1.0
+            with pytest.raises(enm.ArgumentError, match="last constrained observation"):
+                reopened.save(tmp_path / "invalid-restart-gradient.npz")
         np.testing.assert_array_equal(reopened.converged, result.converged)
         reopened.parameters["preceding_minimization_reports"][0][0]["iterations"] = 160
         with pytest.raises(enm.ArgumentError, match="shared iteration budget"):

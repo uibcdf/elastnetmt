@@ -17,6 +17,7 @@ from ._private.archive import (
     _chemical_states,
     _coordinates_nm,
     atom_axis,
+    check_crystal_mapping,
     check_rigid_block_axes,
     read_numeric_archive,
     read_snapshot_archive,
@@ -568,6 +569,7 @@ def _check_ensemble_archive(result):
     ):
         invalid("path", "an average-linkage representative rule")
 
+    check_crystal_mapping(params, atoms[nodes])
     if "relaxation" in params:
         relaxation = params["relaxation"]
         if not isinstance(relaxation, dict):
@@ -1717,6 +1719,8 @@ def sample_conformations(
     mass_parent_indices = []
     if reduced:
         environment = model.environment_atom_indices
+        if hasattr(model, "crystal"):
+            provenance["crystal"] = deepcopy(model.crystal)
         anchor_atoms = np.concatenate((model.atom_indices, environment))
         proposal_atoms = np.union1d(output_indices, anchor_atoms)
         if len(proposal_atoms) > len(output_indices):

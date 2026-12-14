@@ -493,6 +493,14 @@ the reference. Shells two through four each give 144 sites and 816 contacts.
 Fixed sites supply stiffness. Relaxed sites can move independently, so this
 finite model imposes no symmetry constraint on their displacements.
 
+For a crystal ANM, `sample_conformations` rebuilds contacts on each parent
+using the sites chosen on the original structure. The set of copies stays
+fixed across generations. Use `output_selection="all"` to save their
+coordinates. The correspondence is in `ensemble.parameters["crystal"]`
+even when the output contains only the reference nodes. Each copy maps
+`source_atom_indices` in the PDB to `environment_atom_indices` in the merged
+system. Use `ensemble.atom_indices` to locate those sites in a subset.
+
 ## Explore a network in MolSysViewer Studio
 
 Open **Studio → Add-ons → ElastNetMT** with a molecular system loaded.
@@ -1832,6 +1840,17 @@ constraint errors and the optimizer stop reason. If the engine reports no
 gradient, the force field in the record carries a null measurement and the
 convergence flag is false. A finite minimization that reaches the iteration
 cap still supplies the starting structure for dynamics.
+
+To find those structures after reopening the ensemble, inspect the
+minimization flags before comparing endpoint energies.
+
+```python
+saved = enm.SampledConformations.load("generational-ensemble.npz")
+for step in saved.parameters["dynamics"]["records"]:
+    if not step["minimization_converged"]:
+        index = step["structure_index"]
+        print(index, saved.parents[index], step["minimization_force_rms"])
+```
 
 Set `interpolation_scope="chain"` or `"component"` to use anchors from the
 same MolSysMT group as each destination atom. A group without anchors stays

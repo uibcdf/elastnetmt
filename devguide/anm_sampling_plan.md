@@ -724,6 +724,35 @@ PYTHONPATH=/path/to/ProDy python devtools/clustenm_reference.py --minimization
 OPENMM_CPU_THREADS=1 PYTHONPATH=/path/to/ProDy python devtools/clustenm_reference.py --integration
 ```
 
+#### Two generations with dynamics on the selected representatives
+
+The `--lineage` control combines the 13 signed proposals per parent with
+the four-iteration minimization and four-step integration above. It records
+the proposals before clustering and reopens the final ensemble. For each
+generation it checks the 0.25 Å nodal RMS from the recorded parent and
+runs ProDy clustering on the same Cα coordinates. It independently starts
+the ProDy-prepared simulation from each selected all-atom proposal, uses
+MolSysMT for bounded minimization and advances the reference with
+`Simulation.step` using the recorded seed schedule.
+
+On 181L with MolSysMT `a840cc5b5` and ProDy `cfbbacc6`, the chosen proposal
+indices were 1 and 5 from the first 13, then 14 and 8 from the next 26.
+The archived parents were `[-1, 0, 0, 2, 1]`. The maximum absolute deviation
+from the requested nodal RMS across the 39 proposals was below `3.2e-17 nm`.
+The second generation from the integrated parents gave six clusters with
+populations 3, 4, 3, 7, 3 and 6. The geometric control above gave five.
+The same selected indices refer to different proposals in these two runs.
+Within the matched dynamics comparison, all four reports, final
+potential energies and endpoint coordinates matched. All four minimizations
+exhausted their budgets above tolerance. The control verifies selection,
+lineage and bounded dynamics under the shared thermal initialization.
+ProDy's temperature-triggered heating schedule and an equilibrium ensemble
+remain outside this comparison.
+
+```bash
+OPENMM_CPU_THREADS=1 PYTHONPATH=/path/to/ProDy python devtools/clustenm_reference.py --lineage
+```
+
 ### Rebuild generalized, tensorial and implicit-membrane ANM
 
 `sample_conformations` and `adaptive_anm` now rebuild these models at each
@@ -1090,6 +1119,31 @@ The final objective-gradient RMS was 4.32829 kJ/mol/nm. The relative
 distance error was `1.48e-5` at the last optimizer observation and
 `3.33e-8` on the returned structure. This qualifies the mechanical
 comparison at force convergence on the HP35 fixture.
+
+The `--verify-history` control requires a MolSysMT revision supporting
+`history_stride`. It reopens the stored refinement and compares
+each retained row to a separate native OpenMM reporter starting at the
+same positive endpoint. It checks the callback and local iteration numbers,
+penalty phases, retention limit and stop reason. The potential energy,
+penalty energy, penalty strength, objective-gradient RMS and raw relative
+constraint error agreed exactly on every retained row with MolSysMT
+`a840cc5b5`, ProDy `cfbbacc6` and OpenMM 8.6.1 on one CPU thread.
+
+| Budget | Stride | Observations | Rows saved | Phase starts | Limit applied | Converged |
+|---:|---:|---:|---:|---|---|---|
+| 360 | 1 | 360 | 256 | 1, 265 | Yes | No |
+| 2200 | 10 | 1418 | 145 | 1, 265, 1411, 1415 | No | Yes |
+
+The first run's raw relative constraint error was `1.70e-3`. The projected
+structure had a relative error of `5.46e-6`. A small error after projection
+alone does not establish optimizer convergence.
+
+```bash
+OPENMM_CPU_THREADS=1 PYTHONPATH=/path/to/ProDy python devtools/anmd_reference.py \
+  --case villin --verify-history 1 --max-iterations 360
+OPENMM_CPU_THREADS=1 PYTHONPATH=/path/to/ProDy python devtools/anmd_reference.py \
+  --case villin --verify-history 10 --max-iterations 2200
+```
 
 The independently reconstructed positive endpoints agreed to `1.11e-15 nm`
 per component before refinement. The two optimizations had different final

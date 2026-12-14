@@ -259,6 +259,15 @@ numerical library.
   [Network controls](../tests/physical/test_network_analysis.py) ·
   [MolSysMT #706](https://git.uibcdf.org/MolI/molsysmt/issues/706) ·
   [Crystal-environment ENMs](https://doi.org/10.1016/j.bpj.2008.10.010)
+- **Finite crystal sampling.** An eight-node P1 cell with lengths
+  11.5, 30 and 30 Å and an 8.7 Å cutoff has four contacting sites on
+  the left and six on the right. Two source atoms occur on both sides.
+  The independent control assembles the contact extensions on each parent,
+  solves the relaxed displacements by least squares, and compares every
+  component with two generations of archived fixed and relaxed ANM samples
+  to `1e-11 nm`. The initial image set is retained throughout. A repeated
+  operation and shift in the saved mapping fails validation.
+  [Sampling controls](../tests/physical/test_mode_sampling.py)
 - **1K4C lipid contacts.** Retain 103 chain-C Cα atoms and use a 12 Å
   cutoff. The 31 deposited DGA heavy atoms give relative operator changes
   of 0.23645 relaxed and 0.28455 fixed. For a separate constructed shell,

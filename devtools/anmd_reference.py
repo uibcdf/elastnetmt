@@ -185,6 +185,95 @@ def _trace_optimizer(system, start, max_iterations):
     }
 
 
+def _verify_history(system, source, targets, max_iterations, stride):
+    """Replay one stored endpoint with an independent OpenMM reporter."""
+    start = _coordinates(targets.molecular_system)[0]
+    result = enm.refine_mode_path(
+        targets,
+        source,
+        atom_map=targets.atom_indices,
+        independent=True,
+        initialization="proposal",
+        restraint_strength="0 kJ/mol/nm**2",
+        force_tolerance=_FORCE_TOLERANCE,
+        max_iterations=max_iterations,
+        openmm_system=system,
+        history_stride=stride,
+    )
+    with TemporaryDirectory() as directory:
+        archive = Path(directory) / "refinement.npz"
+        result.save(archive)
+        reopened = enm.RefinedModePath.load(archive)
+    [report] = reopened.parameters["minimization_reports"]
+    history = report["optimizer_history"]
+    native = _trace_optimizer(system, start, max_iterations)
+    trace = native["rows"]
+    if not trace:
+        raise AssertionError("The reference minimization produced no observations")
+    expected_stop = (
+        "iteration_budget"
+        if native["stop_reason"] == "callback_budget"
+        else "engine_returned"
+    )
+    np.testing.assert_equal(report["stop_reason"], expected_stop)
+    np.testing.assert_equal(report["iterations"], len(trace))
+    rows = history["rows"]
+    indices = np.array([row["callback"] - 1 for row in rows])
+    np.testing.assert_equal(indices[-1], len(trace) - 1)
+    np.testing.assert_equal(history["stride"], stride)
+    np.testing.assert_equal(history["omitted_callbacks"], len(trace) - len(rows))
+    strength = [row["constraint_penalty_strength_kj_mol_nm2"] for row in trace]
+    starts = np.r_[True, np.diff(strength) != 0]
+    phases = starts.cumsum() - 1
+    np.testing.assert_array_equal([row["phase_start"] for row in rows], starts[indices])
+    np.testing.assert_array_equal(
+        [row["penalty_phase"] for row in rows], phases[indices]
+    )
+    np.testing.assert_array_equal(
+        [row["local_iteration"] for row in rows],
+        [trace[i]["lbfgs_iteration"] for i in indices],
+    )
+    requested = starts.copy()
+    requested[::stride] = True
+    requested[-1] = True
+    expected_count = min(int(requested.sum()), history["max_records"])
+    np.testing.assert_equal(len(rows), expected_count)
+    np.testing.assert_equal(
+        history["truncated_by_limit"], bool(requested.sum() > expected_count)
+    )
+    np.testing.assert_equal(bool(requested[indices].all()), True)
+    if starts.sum() < history["max_records"]:
+        np.testing.assert_array_equal(indices[starts[indices]], np.flatnonzero(starts))
+
+    differences = {}
+    for name, reference in (
+        ("objective_gradient_rms", "objective_gradient_rms_kj_mol_nm"),
+        ("potential_energy", "potential_energy_kj_mol"),
+        ("penalty_energy", "constraint_penalty_energy_kj_mol"),
+        ("penalty_strength", "constraint_penalty_strength_kj_mol_nm2"),
+        ("max_relative_constraint_error", "max_relative_constraint_error"),
+    ):
+        actual = np.array([row[name] for row in rows])
+        expected = np.array([trace[i][reference] for i in indices])
+        np.testing.assert_allclose(
+            actual, expected, atol=1e-12, rtol=1e-12, equal_nan=False
+        )
+        differences[reference] = float(np.max(np.abs(actual - expected)))
+    return {
+        "stride": stride,
+        "callbacks": len(trace),
+        "retained": len(rows),
+        "truncated_by_limit": history["truncated_by_limit"],
+        "phase_start_callbacks": (np.flatnonzero(starts) + 1).tolist(),
+        "maximum_absolute_errors": differences,
+        "last_objective_gradient_rms_kj_mol_nm": report["force_rms"]["value"],
+        "stop_reason": report["stop_reason"],
+        "converged": bool(reopened.converged[0]),
+        "last_relative_constraint_error": report["last_reported_constraint_error"],
+        "projected_relative_constraint_error": report["final_constraint_error"],
+    }
+
+
 def compare(
     *,
     case="181l",
@@ -193,9 +282,16 @@ def compare(
     positive_endpoint=False,
     shared_start=False,
     trace_optimizer=False,
+    verify_history=None,
     stage_iterations=None,
     reference_proposal=False,
 ):
+    if verify_history is not None:
+        if reference_proposal or verify_history < 1:
+            raise ValueError(
+                "History verification requires a positive stride on the stored proposal"
+            )
+        positive_endpoint = shared_start = True
     system_name, filename, selection = _CASES[case]
     fixture = msm.systems[system_name][filename]
     source = msm.convert(fixture, selection=selection)
@@ -263,6 +359,17 @@ def compare(
         geometry = _coordinates(targets.molecular_system)
         np.testing.assert_allclose(geometry, proposals, rtol=0, atol=1e-12)
         diagnostic_start = proposals[0] if reference_proposal else geometry[0]
+        if verify_history is not None:
+            results.append(
+                {
+                    "mode_index": index,
+                    "nodal_endpoint_rms_angstrom": float(nodal_rmsd),
+                    "optimizer_history_comparison": _verify_history(
+                        system, source, targets, max_iterations, verify_history
+                    ),
+                }
+            )
+            continue
         if stage_iterations is not None:
             results.append(
                 {
@@ -375,7 +482,9 @@ def compare(
         "shared_minimization_start": shared_start,
         **(
             {"diagnostic_start": "prody" if reference_proposal else "elastnetmt"}
-            if trace_optimizer or stage_iterations is not None
+            if trace_optimizer
+            or stage_iterations is not None
+            or verify_history is not None
             else {}
         ),
         "force_field_resources": resources,
@@ -404,6 +513,12 @@ def main():
         help="Observe the OpenMM optimizer for one positive endpoint",
     )
     diagnosis.add_argument(
+        "--verify-history",
+        type=int,
+        metavar="STRIDE",
+        help="Compare an archived history with native OpenMM on one stored positive endpoint",
+    )
+    diagnosis.add_argument(
         "--stage-iterations",
         type=int,
         nargs="+",
@@ -427,7 +542,16 @@ def main():
             parser.error("--stage-iterations requires positive budgets")
         if args.max_iterations is not None:
             parser.error("--stage-iterations supplies the iteration budgets")
-    single_proposal = args.trace_optimizer or args.stage_iterations is not None
+    if args.verify_history is not None:
+        if args.verify_history < 1 or args.reference_proposal:
+            parser.error(
+                "--verify-history requires a positive stride and the stored endpoint"
+            )
+    single_proposal = (
+        args.trace_optimizer
+        or args.stage_iterations is not None
+        or args.verify_history is not None
+    )
     if args.reference_proposal and not single_proposal:
         parser.error("--reference-proposal requires an optimizer diagnostic")
     if single_proposal and (args.shared_start or len(args.mode or []) > 1):
@@ -452,6 +576,7 @@ def main():
             positive_endpoint=args.positive_endpoint or single_proposal,
             shared_start=args.shared_start,
             trace_optimizer=args.trace_optimizer,
+            verify_history=args.verify_history,
             stage_iterations=args.stage_iterations,
             reference_proposal=args.reference_proposal,
         )

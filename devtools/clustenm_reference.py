@@ -5,6 +5,7 @@ import hashlib
 import json
 import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import ackredit
@@ -23,6 +24,10 @@ _COMMIT = "cfbbacc60722074c9e91f802f04dba0caee2f1f9"
 _ANGLES = [0, 0.02, 0.03, 0.55, 1.4, 1.5, 1.7, 3, 3.03, 3.08, 4.5, 4.53, 4.6]
 _RADIUS_ANGSTROM = 0.31
 _MAX_PARENTS = 2
+_RESOURCES = ["amber99sbildn.xml", "amber99_obc.xml"]
+_MINIMIZATION_BUDGET = 4
+_TEMPERATURE_KELVIN = 300
+_INTEGRATION_STEPS = 4
 
 
 def _prepared_181l():
@@ -31,11 +36,82 @@ def _prepared_181l():
     return fixture, source
 
 
-def compare():
+def _simulation(reference, source):
+    reference._topology = msm.convert(source, to_form="openmm.Topology")
+    reference._force_field = _RESOURCES.copy()
+    reference._sol = "imp"
+    reference._platform, reference._threads = "CPU", 1
+    reference._temp = _TEMPERATURE_KELVIN
+    return reference._prep_sim(
+        enm.pyunitwizard.get_value(
+            msm.get(source, coordinates=True), to_unit="angstrom"
+        )[0]
+    )
+
+
+def _minimize_reference(simulation, candidate, record, structure_index, seed):
+    """Reset the simulation to a selected proposal and check its minimization."""
+    integrator_seed = seed + 2 * structure_index - 1
+    velocity_seed = integrator_seed + 1
+    np.testing.assert_equal(record["structure_index"], structure_index)
+    np.testing.assert_equal(record["integrator_seed"], integrator_seed)
+    np.testing.assert_equal(record["velocity_seed"], velocity_seed)
+    simulation.integrator.setRandomNumberSeed(integrator_seed)
+    context = simulation.context
+    context.reinitialize(preserveState=False)
+    msm.set(context, coordinates=candidate)
+    minimized = msm.molecular_mechanics.potential_energy_minimization(
+        context,
+        in_place=True,
+        force_tolerance="10 kJ/mol/nm",
+        max_iterations=_MINIMIZATION_BUDGET,
+        return_report=True,
+    )
+    np.testing.assert_equal(
+        record["minimization_report"], minimization_report_record(minimized["report"])
+    )
+
+
+def _integrate_reference(simulation, record, steps):
+    """Advance OpenMM directly with the verified thermal seed."""
+    context = simulation.context
+    context.setVelocitiesToTemperature(
+        _TEMPERATURE_KELVIN * unit.kelvin, record["velocity_seed"]
+    )
+    simulation.step(steps)
+    np.testing.assert_equal(simulation.currentStep, steps)
+    energy = (
+        context.getState(getEnergy=True)
+        .getPotentialEnergy()
+        .value_in_unit(unit.kilojoule_per_mole)
+    )
+    np.testing.assert_equal(record["potential_energy"]["value"], energy)
+    xyz = enm.pyunitwizard.get_value(msm.get(context, coordinates=True), to_unit="nm")[
+        0
+    ]
+    return xyz, energy
+
+
+def compare(*, lineage=False):
     fixture, source = _prepared_181l()
     model = enm.AnisotropicNetworkModel(source, cutoff="8 angstrom", pbc=False)
     puw = enm.pyunitwizard
     proposals = []
+    reference = prody.ClustENM()
+    seed = 11
+    options = {}
+    if lineage:
+        simulation = _simulation(reference, source)
+        options = dict(
+            dynamics_steps=_INTEGRATION_STEPS,
+            minimization_iterations=_MINIMIZATION_BUDGET,
+            time_step="2 femtoseconds",
+            temperature=f"{_TEMPERATURE_KELVIN} kelvin",
+            friction="1/ps",
+            force_tolerance="10 kJ/mol/nm",
+            openmm_system=simulation.system,
+            seed=seed,
+        )
 
     def observe(system):
         xyz = msm.get(system, coordinates=True)
@@ -53,21 +129,41 @@ def compare():
         clustering="average",
         representative="prody",
         refine=observe,
+        **options,
     )
+    if lineage:
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "lineage.npz"
+            sampled.save(path)
+            sampled = enm.SampledConformations.load(path)
+        dynamics = sampled.parameters["dynamics"]
+        np.testing.assert_equal(
+            dynamics["openmm_system_sha256"], mechanical_fingerprint(simulation.system)
+        )
     actual = puw.get_value(
         msm.get(sampled.molecular_system, coordinates=True), to_unit="nm"
     )
-    reference = prody.ClustENM()
     reference._n_cg = model.n_nodes
+    nodes = sampled.parameters["node_indices_on_output"]
+    np.testing.assert_array_equal(sampled.atom_indices[nodes], model.atom_indices)
     counts = sampled.parameters["proposals_per_generation"]
     np.testing.assert_array_equal(counts, [len(_ANGLES), _MAX_PARENTS * len(_ANGLES)])
+    np.testing.assert_equal(len(proposals), sum(counts))
     reference._threshold = (None,) + (_RADIUS_ANGSTROM,) * len(counts)
     reports = []
     start = 0
+    parents = np.array([0])
     for generation, count in enumerate(counts, start=1):
         reference._cycle = generation
         candidates = np.asarray(proposals[start : start + count])
-        axis = puw.get_value(puw.quantity(candidates, "nm"), to_unit="angstrom")
+        # Measure every draw from its recorded parent, including evolved parents.
+        parent_for_draw = np.repeat(parents, len(_ANGLES))
+        displacement = candidates[:, nodes] - actual[parent_for_draw][:, nodes]
+        amplitudes = np.linalg.norm(displacement, axis=(1, 2)) / np.sqrt(model.n_nodes)
+        np.testing.assert_allclose(amplitudes, 0.025, atol=1e-12, rtol=0)
+        axis = puw.get_value(
+            puw.quantity(candidates[:, nodes], "nm"), to_unit="angstrom"
+        )
         labels = reference._hc(axis)
         centers, population = reference._centers(axis, labels)
         # Both paths use the same measured clusters and size-limited parent budget.
@@ -76,16 +172,33 @@ def compare():
             key=lambda i: (-population[i], np.flatnonzero(labels == i)[0]),
         )[:_MAX_PARENTS]
         selected = centers[ranked]
-        retained = actual[sampled.generations == generation]
-        np.testing.assert_array_equal(retained, candidates[selected])
+        indices = np.flatnonzero(sampled.generations == generation)
+        np.testing.assert_array_equal(
+            sampled.parents[indices], parent_for_draw[selected]
+        )
+        parents = indices
+        retained = actual[indices]
+        if lineage:
+            endpoints = []
+            for proposal, index in zip(selected, indices, strict=True):
+                record = dynamics["records"][index - 1]
+                candidate = puw.quantity(candidates[proposal][None], "nm")
+                _minimize_reference(simulation, candidate, record, int(index), seed)
+                xyz, _ = _integrate_reference(simulation, record, _INTEGRATION_STEPS)
+                endpoints.append(xyz)
+            expected = np.stack(endpoints)
+        else:
+            expected = candidates[selected]
+        np.testing.assert_array_equal(retained, expected)
         reports.append(
             {
                 "generation": generation,
                 "proposal_count": count,
+                "maximum_nodal_rms_error_nm": float(np.max(np.abs(amplitudes - 0.025))),
                 "cluster_populations": population,
                 "representative_proposal_indices": selected.tolist(),
                 "maximum_coordinate_difference_nm": float(
-                    np.max(np.abs(retained - candidates[selected]))
+                    np.max(np.abs(retained - expected))
                 ),
             }
         )
@@ -96,6 +209,16 @@ def compare():
         "n_nodes": model.n_nodes,
         "parents": sampled.parents.tolist(),
         "generations": reports,
+        **(
+            {
+                "dynamics": dynamics,
+                "force_field_resources": _RESOURCES,
+                "n_atoms": simulation.system.getNumParticles(),
+                "molsysmt_version": msm.__version__,
+            }
+            if lineage
+            else {}
+        ),
     }
 
 
@@ -104,19 +227,9 @@ def compare_mechanics(integration_steps=0):
     puw = enm.pyunitwizard
     mechanics = msm.molecular_mechanics
     minimize = mechanics.potential_energy_minimization
-    budget = 4
     seed = 11
-    temperature_kelvin = 300
-    resources = ["amber99sbildn.xml", "amber99_obc.xml"]
     reference = prody.ClustENM()
-    reference._topology = msm.convert(source, to_form="openmm.Topology")
-    reference._force_field = resources
-    reference._sol = "imp"
-    reference._platform, reference._threads = "CPU", 1
-    reference._temp = temperature_kelvin
-    simulation = reference._prep_sim(
-        puw.get_value(msm.get(source, coordinates=True), to_unit="angstrom")[0]
-    )
+    simulation = _simulation(reference, source)
     system = simulation.system
     captured = []
 
@@ -142,45 +255,32 @@ def compare_mechanics(integration_steps=0):
             clustering="average",
             representative="prody",
             dynamics_steps=max(1, integration_steps),
-            temperature=f"{temperature_kelvin} kelvin",
+            temperature=f"{_TEMPERATURE_KELVIN} kelvin",
             friction="1/ps",
             time_step="2 femtoseconds",
-            minimization_iterations=budget,
+            minimization_iterations=_MINIMIZATION_BUDGET,
             openmm_system=system,
             seed=seed,
         )
     [(candidate, actual, energy, context)] = captured
     record = result.parameters["dynamics"]
     [representative] = record["records"]
-    integrator_seed, velocity_seed = seed + 1, seed + 2
-    assert representative["integrator_seed"] == integrator_seed
-    assert representative["velocity_seed"] == velocity_seed
-    simulation.integrator.setRandomNumberSeed(integrator_seed)
-    simulation.context.reinitialize(preserveState=False)
-    msm.set(simulation.context, coordinates=candidate)
-    outcome = minimize(
-        simulation.context,
-        in_place=True,
-        force_tolerance="10 kJ/mol/nm",
-        max_iterations=budget,
-        return_report=True,
-    )
+    _minimize_reference(simulation, candidate, representative, 1, seed)
     expected = puw.get_value(
         msm.get(simulation.context, coordinates=True), to_unit="nm"
     )
     expected_energy = puw.get_value(
         mechanics.get_potential_energy(simulation.context), to_unit="kJ/mol"
     )
-    assert representative["minimization_report"] == minimization_report_record(
-        outcome["report"]
+    np.testing.assert_equal(
+        record["openmm_system_sha256"], mechanical_fingerprint(system)
     )
-    assert record["openmm_system_sha256"] == mechanical_fingerprint(system)
     np.testing.assert_array_equal(actual, expected)
     np.testing.assert_equal(energy, expected_energy)
     report = {
         "fixture_sha256": hashlib.sha256(fixture.read_bytes()).hexdigest(),
         "prody_commit": _COMMIT,
-        "force_field_resources": resources,
+        "force_field_resources": _RESOURCES,
         "n_atoms": system.getNumParticles(),
         "openmm_system_sha256": record["openmm_system_sha256"],
         "n_constraints": record["constraint_count"],
@@ -192,24 +292,15 @@ def compare_mechanics(integration_steps=0):
         "potential_energy_difference_kj_mol": float(abs(energy - expected_energy)),
     }
     if integration_steps:
-        # Use the same thermal distribution and seeds to isolate the integrator.
-        simulation.context.setVelocitiesToTemperature(
-            temperature_kelvin * unit.kelvin, velocity_seed
+        expected_endpoint, reference_energy = _integrate_reference(
+            simulation, representative, integration_steps
         )
-        simulation.step(integration_steps)
         endpoint = puw.get_value(
             msm.get(result.molecular_system, coordinates=True), to_unit="nm"
         )[representative["structure_index"]]
-        expected_endpoint = puw.get_value(
-            msm.get(simulation.context, coordinates=True), to_unit="nm"
-        )[0]
         np.testing.assert_array_equal(endpoint, expected_endpoint)
         final_energy = representative["potential_energy"]["value"]
-        reference_energy = puw.get_value(
-            mechanics.get_potential_energy(simulation.context), to_unit="kJ/mol"
-        )
-        np.testing.assert_equal(final_energy, reference_energy)
-        assert context.getStepCount() == simulation.currentStep == integration_steps
+        np.testing.assert_equal(context.getStepCount(), integration_steps)
         elapsed = context.getState().getTime().value_in_unit(unit.picosecond)
         reference_time = (
             simulation.context.getState().getTime().value_in_unit(unit.picosecond)
@@ -223,8 +314,8 @@ def compare_mechanics(integration_steps=0):
             "temperature": record["temperature"],
             "friction": record["friction"],
             "time_step": record["time_step"],
-            "integrator_seed": integrator_seed,
-            "velocity_seed": velocity_seed,
+            "integrator_seed": representative["integrator_seed"],
+            "velocity_seed": representative["velocity_seed"],
             "steps": integration_steps,
             "elapsed_ps": elapsed,
             "maximum_endpoint_difference_nm": float(
@@ -241,6 +332,11 @@ def compare_mechanics(integration_steps=0):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     stage = parser.add_mutually_exclusive_group()
+    stage.add_argument(
+        "--lineage",
+        action="store_true",
+        help="Replay cluster selection, parentage and short dynamics for two generations",
+    )
     stage.add_argument(
         "--minimization",
         action="store_true",
@@ -265,9 +361,11 @@ def main():
         enm.attribution(),
     ):
         if args.integration or args.minimization:
-            report = compare_mechanics(integration_steps=4 if args.integration else 0)
+            report = compare_mechanics(
+                integration_steps=_INTEGRATION_STEPS if args.integration else 0
+            )
         else:
-            report = compare()
+            report = compare(lineage=args.lineage)
         with ackredit.scope("Executed ProDy reference stage"):
             item_id = f"software:prody:{commit}"
             ackredit.register_item(

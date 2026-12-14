@@ -12,6 +12,7 @@ from ._private.archive import (
     _chemical_states,
     _coordinates_nm,
     atom_axis,
+    check_crystal_mapping,
     check_rigid_block_axes,
     read_snapshot_archive,
     write_snapshot_archive,
@@ -251,6 +252,7 @@ def _check_archive(result):
         labels.get("atom_index"), atoms[nodes]
     ):
         invalid("path", "a response node map consistent with the source model")
+    check_crystal_mapping(model, atoms[nodes])
     n_structures = result.amplitudes_nm.size
     if not n_structures:
         invalid("path", "at least one saved response structure")
