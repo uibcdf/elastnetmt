@@ -192,3 +192,26 @@ the shared editable environment at SMonitor. Keep the report open for a
 [normal isolated installation](../../devtools/conda-envs/README.md#private-forgejo-provider-check),
 full candidate checks and public delivery. The preserved GitHub contexts
 retain their original status.
+
+## View integration, 2026-12-25
+
+The add-on, examples and controls now use `molsysviewer.View` directly.
+On Linux x86_64 with Python 3.14.10, 29 focused checks passed with
+MolSysViewer `f91a6164a9f23205e59bba85f8cd427e498fc652` and MolSysMT
+`4c120436103b1086668e751b2431c5b71cadd73a`. The [demo and figure tests](../../tests/integration/test_molsysviewer_addon.py)
+verify the registered form, the normalized molecular system and a preset
+export that excludes a region while preserving the source scene. Other
+checks cover model caching, Studio, rendering and molecular notifications.
+The Studio worker check needs the local asyncio socket to wake its event loop.
+
+The [private source manifest](../../devtools/requirements/forgejo_py314.txt)
+pairs the same MolSysMT commit with MolSysViewer
+`cc5dbd34a04a58983410d76318735e9f3edee8c3`, available on Forgejo.
+Both Viewer revisions have the same `molsysviewer/` Git tree and
+`pyproject.toml`. With the five retained support tags, 33 checks passed,
+including the 29 above and the rest of the provider contract. Both runs
+used existing local native extensions. The declaration audit passed.
+
+The historical GitHub pins predate this API. Keep the viewer optional for
+ElastNetMT and review the public minimum against the first compatible
+published pair. Installed distributions and hosted workflows remain unverified.

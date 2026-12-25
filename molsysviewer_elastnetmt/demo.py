@@ -18,7 +18,7 @@ def build_demo_view(
     show_anisotropy_ellipsoids: bool = False,
     debug_js: bool = False,
 ):
-    view = msv.MolSysView(debug_js=debug_js)
+    view = msv.View(debug_js=debug_js)
     view.load(molecular_system)
     on_enable(view)
     view._elastnetmt_addon_runtime.active_mode_index = int(mode_index)

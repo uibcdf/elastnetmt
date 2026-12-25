@@ -49,9 +49,10 @@ A spatial fit in the kinetic metric remains open provider work.
 The 2026-12-14 integration uses MolSysMT's public operations for bounded
 dynamics, force-group energies, sampled optimizer histories and mapped
 crystal neighbors. The development source `158d776f8` provides all four.
-The installation pin `600e76ad4` retains direct OpenMM integration and
+The earlier installation pin `600e76ad4` retains direct OpenMM integration and
 group queries. Requesting history or crystal neighbors on that revision
-raises an explicit capability error. The integration leaves the pin unchanged.
+raises an explicit capability error. The [View migration](pending_proposals/adopt_required_python_314.md#view-integration-2026-12-25)
+subsequently moved the private source check to `4c1204361`.
 In separate Linux/Python 3.14 processes, the current ElastNetMT code with
 the older MolSysMT source reopened a refinement with sampled histories and
 an 181L perturbation response with six mapped crystal copies produced with

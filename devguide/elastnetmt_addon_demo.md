@@ -2,9 +2,15 @@
 
 This note provides the smallest reproducible flow to exercise the in-tree `molsysviewer_elastnetmt` add-on from this repository.
 
+Use the [paired source revisions](../devtools/requirements/forgejo_py314.txt)
+of MolSysViewer and MolSysMT. The demo creates a `molsysviewer.View`.
+MolSysMT must recognize it as `molsysviewer.View` and its `view.molsys`
+as `molsysmt.MolSys`. The add-on uses the same constructor for a separate
+figure so that exporting a preset leaves the original view unchanged.
+
 ## Goal
 
-Create a `MolSysView`, load a structure, and render the three MVP overlay families driven by ElastNetMT:
+Create a `View`, load a structure, and render the three MVP overlay families driven by ElastNetMT:
 
 - contact network,
 - ANM mode vectors,

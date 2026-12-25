@@ -35,11 +35,11 @@ def pocket_atoms(source):
 
 def export_difference(source, atoms, values, output):
     """Color the homologous receiver sites on the reference structure."""
-    from molsysviewer import MolSysView
+    from molsysviewer import View
 
     finite = np.isfinite(values)
     bound = float(np.max(np.abs(values[finite]), initial=0)) or 1.0
-    with MolSysView() as view:
+    with View() as view:
         view.load(source, structure_indices=[0], label="181L reference structure")
         view.whole.set_representation("cartoon")
         region = view.regions.add(

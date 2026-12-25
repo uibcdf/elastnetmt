@@ -9,7 +9,7 @@ To ensure consistency within the **MolSysSuite**, ElastNetMT follows a strict na
 | `get_` | Retrieves calculated data or attributes. No side effects. | `get_eigenvalues()` | Arrays, Quantities, or Scalars. |
 | `set_` | Modifies an internal parameter and resets dependent states. | `set_cutoff('10 A')` | `None`. |
 | `show_` | Generates static 2D plots (usually Matplotlib). | `show_b_factors()` | `None` (shows plot) or `Figure`. |
-| `view_` | Generates interactive 3D visualizations (MolSysViewer). | `view_mode(index=1)` | `MolSysView` (widget). |
+| `view_` | Generates interactive 3D visualizations (MolSysViewer). | `view_mode(index=1)` | `View` (widget). |
 | `calculate_`| Performs heavy computation and stores results internally. | `calculate_contacts()` | `None`. |
 | `write_` | Exports data to external file formats. | `write_gnm_vectors()` | `None`. |
 

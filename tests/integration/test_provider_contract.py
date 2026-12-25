@@ -120,7 +120,7 @@ def test_viewer_observes_changes_only_while_enabled(network_pdb):
     from molsysviewer_elastnetmt import on_disable, on_enable
     from molsysviewer_elastnetmt.runtime import ensure_runtime
 
-    view = viewer.MolSysView(debug_js=True)
+    view = viewer.View(debug_js=True)
     source = msm.convert(network_pdb, to_form="molsysmt.MolSys")
     on_enable(view)
     runtime = ensure_runtime(view)

@@ -3,7 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from molsysviewer import MolSysView
+from molsysviewer import View
 
 from elastnetmt._private.arguments import invalid
 
@@ -114,7 +114,7 @@ class ElastNetMTFiguresPanel(StudioPanel):
         figure = view
         try:
             if kinds is not None:
-                figure = MolSysView()
+                figure = View()
                 figure.load(view.molsys)
                 figure.import_state(view.export_state())
                 structure_index = runtime.overlay_parameters[visible[-1]].get(

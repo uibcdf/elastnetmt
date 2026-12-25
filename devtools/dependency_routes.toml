@@ -167,7 +167,7 @@ url = "https://git.uibcdf.org/MolI/depdigest"
 commit = "028f8dd8fdcdbaae4d52897deabb690383379195"
 install = "pip-no-deps-git"
 input = "devtools/requirements/forgejo_py314.txt"
-reason = "Forgejo 0.15.2 satisfies the MolSysMT 0.24.0 requirement of at least 0.15.1"
+reason = "Forgejo 0.15.2 satisfies the selected MolSysMT requirement of at least 0.15.1"
 
 [[source_routes]]
 id = "argdigest-forgejo"
@@ -187,7 +187,7 @@ url = "https://git.uibcdf.org/MolI/pyunitwizard"
 commit = "0be3c75ab2721847b0dce1b3ac13e0b2313b047e"
 install = "pip-no-deps-git"
 input = "devtools/requirements/forgejo_py314.txt"
-reason = "Forgejo 0.29.6 satisfies the MolSysMT 0.24.0 requirement of at least 0.29.2"
+reason = "Forgejo 0.29.6 satisfies the selected MolSysMT requirement of at least 0.29.2"
 
 [[source_routes]]
 id = "lindelint-forgejo"
@@ -204,25 +204,25 @@ id = "molsysviewer-forgejo"
 name = "molsysviewer"
 role = "integration"
 url = "https://git.uibcdf.org/MolI/molsysviewer"
-commit = "8d016bbc6032c8bba5288965115eea658cb0e26c"
+commit = "cc5dbd34a04a58983410d76318735e9f3edee8c3"
 install = "pip-no-deps-git"
 input = "devtools/requirements/forgejo_py314.txt"
-reason = "Forgejo 0.25.0 for molecular-change registration and removal for add-on lifecycle"
+reason = "Use the public View constructor for the add-on demo and isolated figure exports"
 
 [[source_routes]]
 id = "molsysmt-forgejo"
 name = "molsysmt"
 role = "required-runtime"
 url = "https://git.uibcdf.org/MolI/molsysmt"
-commit = "600e76ad4f915fea9cdb9053eda03b170e16df09"
+commit = "4c120436103b1086668e751b2431c5b71cadd73a"
 install = "pip-no-deps-git"
 input = "devtools/requirements/forgejo_py314.txt"
-reason = "Forgejo 0.24.0 for H5MSM 1.0 writer with explicit format_version and atom maps"
+reason = "Pair the molsysviewer.View form with the new constructor and retain H5MSM 1.0 writing and atom maps"
 
 [[source_inputs]]
 path = "devtools/requirements/forgejo_py314.txt"
-sha256 = "d959c4c368e114514dd15db26f4e14cfe10549475b4ba950982f1b621b57406f"
-reason = "Review the seven private provider tags together for the Python 3.14 H5MSM and viewer contract checks"
+sha256 = "917ee03838b03ec2602bd7501699922b0a2b144e1dfd9c9728dc447141da0e49"
+reason = "Review the coordinated View sources and five support tags for the Python 3.14 H5MSM and add-on checks"
 
 [[source_inputs]]
 path = "devtools/requirements/controlled_suite_dependencies.txt"

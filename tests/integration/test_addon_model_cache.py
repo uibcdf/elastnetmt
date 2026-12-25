@@ -65,7 +65,7 @@ def test_public_normalized_source_and_unchanged_reuse(builder, source):
 
 def test_scene_replacement_invalidates_both_model_kinds(builder, source):
     viewer = pytest.importorskip("molsysviewer")
-    view = viewer.MolSysView(debug_js=True)
+    view = viewer.View(debug_js=True)
     view.load(source)
     first = builder(view)
     replacement = msm.copy(source)
@@ -197,7 +197,7 @@ def test_frame_choice_and_append_keep_valid_frame_models(builder, source):
 
 def test_scene_addition_reselects_new_atoms(builder, source):
     viewer = pytest.importorskip("molsysviewer")
-    view = viewer.MolSysView(debug_js=True)
+    view = viewer.View(debug_js=True)
     view.load(source)
     first = builder(view)
     addition = msm.copy(source)

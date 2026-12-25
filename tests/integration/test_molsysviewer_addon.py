@@ -56,7 +56,7 @@ def test_molsysviewer_elastnetmt_lifecycle_initializes_runtime_and_tracks_action
 ):
     molsysviewer = pytest.importorskip("molsysviewer")
     module = importlib.import_module("molsysviewer_elastnetmt")
-    view = molsysviewer.MolSysView(debug_js=True)
+    view = molsysviewer.View(debug_js=True)
 
     module.on_enable(view)
     runtime = view._elastnetmt_addon_runtime
@@ -105,7 +105,7 @@ def test_molsysviewer_elastnetmt_contact_adapter_builds_atom_pairs_and_renders_l
     molsysviewer_module = importlib.import_module("molsysviewer")
 
     molecular_system = msm.convert(reference_pdb, to_form="molsysmt.MolSys")
-    view = molsysviewer_module.MolSysView(debug_js=True)
+    view = molsysviewer_module.View(debug_js=True)
     view.load(molecular_system)
 
     layer, model = adapter_module.render_contact_network(
@@ -130,7 +130,7 @@ def test_molsysviewer_elastnetmt_mode_adapter_builds_vectors_and_renders_displac
     molsysviewer_module = importlib.import_module("molsysviewer")
 
     molecular_system = msm.convert(reference_pdb, to_form="molsysmt.MolSys")
-    view = molsysviewer_module.MolSysView(debug_js=True)
+    view = molsysviewer_module.View(debug_js=True)
     view.load(molecular_system)
 
     layer, model, vectors = adapter_module.render_mode_vectors(
@@ -155,7 +155,7 @@ def test_molsysviewer_elastnetmt_mode_adapter_respects_active_mode_and_reuses_ca
     molsysviewer_module = importlib.import_module("molsysviewer")
 
     molecular_system = msm.convert(reference_pdb, to_form="molsysmt.MolSys")
-    view = molsysviewer_module.MolSysView(debug_js=True)
+    view = molsysviewer_module.View(debug_js=True)
     view.load(molecular_system)
     module.on_enable(view)
 
@@ -185,7 +185,7 @@ def test_molsysviewer_elastnetmt_anisotropy_adapter_builds_ellipsoids(reference_
     molsysviewer_module = importlib.import_module("molsysviewer")
 
     molecular_system = msm.convert(reference_pdb, to_form="molsysmt.MolSys")
-    view = molsysviewer_module.MolSysView(debug_js=True)
+    view = molsysviewer_module.View(debug_js=True)
     view.load(molecular_system)
 
     layer, model, eigenvalues, eigenvectors = (
@@ -218,7 +218,7 @@ def test_molsysviewer_elastnetmt_workbench_and_export_helpers_report_reproducibl
     molsysviewer_module = importlib.import_module("molsysviewer")
 
     molecular_system = msm.convert(reference_pdb, to_form="molsysmt.MolSys")
-    view = molsysviewer_module.MolSysView(debug_js=True)
+    view = molsysviewer_module.View(debug_js=True)
     view.load(molecular_system)
     module.on_enable(view)
 
@@ -259,7 +259,7 @@ def test_molsysviewer_elastnetmt_workbench_and_export_helpers_report_reproducibl
 
 
 def test_molsysviewer_elastnetmt_demo_bundle_builds_complete_mvp_state(reference_pdb):
-    pytest.importorskip("molsysviewer")
+    msv = pytest.importorskip("molsysviewer")
     demo_module = importlib.import_module("molsysviewer_elastnetmt.demo")
 
     bundle = demo_module.build_demo_bundle(
@@ -272,6 +272,9 @@ def test_molsysviewer_elastnetmt_demo_bundle_builds_complete_mvp_state(reference
     )
 
     view = bundle["view"]
+    assert isinstance(view, msv.View)
+    assert msm.get_form(view) == "molsysviewer.View"
+    assert msm.get_form(view.molsys) == "molsysmt.MolSys"
     assert (
         "elastnetmt:contacts"
         in bundle["network_overlays_section"]["snapshot"]["visible_overlays"]
@@ -305,7 +308,7 @@ def test_elastnetmt_model_panel_widget_class_is_resolvable_via_view_addons_manag
 
     molsysviewer.addons.clear()
     molsysviewer.addons.register(module.get_addon())
-    view = molsysviewer.MolSysView(debug_js=True)
+    view = molsysviewer.View(debug_js=True)
 
     widget = view.addons.resolve_panel_widget("elastnetmt", "model")
 
@@ -321,7 +324,7 @@ def test_elastnetmt_model_panel_on_mount_pushes_initial_state():
 
     molsysviewer.addons.clear()
     molsysviewer.addons.register(module.get_addon())
-    view = molsysviewer.MolSysView(debug_js=True)
+    view = molsysviewer.View(debug_js=True)
 
     widget = view.addons.resolve_panel_widget("elastnetmt", "model")
     sent = []
@@ -344,7 +347,7 @@ def test_elastnetmt_model_panel_set_model_kind_action_updates_runtime_and_pushes
 
     molsysviewer.addons.clear()
     molsysviewer.addons.register(module.get_addon())
-    view = molsysviewer.MolSysView(debug_js=True)
+    view = molsysviewer.View(debug_js=True)
 
     widget = view.addons.resolve_panel_widget("elastnetmt", "model")
     sent = []
@@ -369,7 +372,7 @@ def test_elastnetmt_model_panel_compute_action_builds_model_and_reports_n_nodes(
 
     molsysviewer.addons.clear()
     molsysviewer.addons.register(module.get_addon())
-    view = molsysviewer.MolSysView(debug_js=True)
+    view = molsysviewer.View(debug_js=True)
     view.load(molecular_system)
 
     widget = view.addons.resolve_panel_widget("elastnetmt", "model")
@@ -406,7 +409,7 @@ def test_elastnetmt_modes_panel_on_mount_pushes_initial_state():
 
     molsysviewer.addons.clear()
     molsysviewer.addons.register(module.get_addon())
-    view = molsysviewer.MolSysView(debug_js=True)
+    view = molsysviewer.View(debug_js=True)
 
     widget = view.addons.resolve_panel_widget("elastnetmt", "modes")
     sent = []
@@ -429,7 +432,7 @@ def test_elastnetmt_modes_panel_set_mode_index_action():
 
     molsysviewer.addons.clear()
     molsysviewer.addons.register(module.get_addon())
-    view = molsysviewer.MolSysView(debug_js=True)
+    view = molsysviewer.View(debug_js=True)
 
     widget = view.addons.resolve_panel_widget("elastnetmt", "modes")
     sent = []
@@ -454,7 +457,7 @@ def test_elastnetmt_modes_panel_show_vectors_action_renders_and_reports_n_vector
 
     molsysviewer.addons.clear()
     molsysviewer.addons.register(module.get_addon())
-    view = molsysviewer.MolSysView(debug_js=True)
+    view = molsysviewer.View(debug_js=True)
     view.load(molecular_system)
 
     widget = view.addons.resolve_panel_widget("elastnetmt", "modes")
@@ -494,7 +497,7 @@ def test_elastnetmt_figures_panel_on_mount_pushes_initial_state():
 
     molsysviewer.addons.clear()
     molsysviewer.addons.register(module.get_addon())
-    view = molsysviewer.MolSysView(debug_js=True)
+    view = molsysviewer.View(debug_js=True)
 
     widget = view.addons.resolve_panel_widget("elastnetmt", "figures")
     sent = []
@@ -519,7 +522,7 @@ def test_elastnetmt_figures_panel_set_preset_and_export_actions(reference_pdb):
 
     molsysviewer.addons.clear()
     molsysviewer.addons.register(module.get_addon())
-    view = molsysviewer.MolSysView(debug_js=True)
+    view = molsysviewer.View(debug_js=True)
     view.load(molecular_system)
     module.on_enable(view)
     module.on_context_action(view, "show-contact-network", {})
@@ -561,7 +564,7 @@ def test_figure_preset_disables_excluded_region_without_masking_atoms(
     )
 
     msv.addons.discover(modules=["molsysviewer_elastnetmt"])
-    view = msv.MolSysView(debug_js=True)
+    view = msv.View(debug_js=True)
     view.load(reference_pdb)
     view.addons.enable("elastnetmt")
     try:
@@ -576,7 +579,7 @@ def test_figure_preset_disables_excluded_region_without_masking_atoms(
         set_overlay_visibility(runtime, tag, True)
 
         def figure_with_inspection():
-            figure = msv.MolSysView()
+            figure = msv.View()
             original_export = figure.export.html
 
             def export_html(path, **kwargs):
@@ -593,7 +596,7 @@ def test_figure_preset_disables_excluded_region_without_masking_atoms(
             monkeypatch.setattr(figure.export, "html", export_html)
             return figure
 
-        monkeypatch.setattr(figures, "MolSysView", figure_with_inspection)
+        monkeypatch.setattr(figures, "View", figure_with_inspection)
         content, count = figures.ElastNetMTFiguresPanel.export(
             view, "structure_network", "html"
         )

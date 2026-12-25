@@ -504,7 +504,7 @@ system. Use `ensemble.atom_indices` to locate those sites in a subset.
 ## Explore a network in MolSysViewer Studio
 
 Open **Studio → Add-ons → ElastNetMT** with a molecular system loaded.
-In Jupyter, display the `MolSysView` itself (put `view` on the last line
+In Jupyter, display the `View` itself (put `view` on the last line
 of the cell) to make its independent result surface available.
 
 In **Model**, enter a MolSysMT node selection or use `active` for the
@@ -756,11 +756,11 @@ The add-on can color the original scene from the saved arrays.
 
 ```python
 from elastnetmt import PerturbationResponse
-from molsysviewer import MolSysView
+from molsysviewer import View
 from molsysviewer_elastnetmt.adapters import render_response
 
 response = PerturbationResponse.load("response.npz")
-view = MolSysView()
+view = View()
 view.load("structure.pdb")
 render_response(view, response, source_atom=int(response.source_atoms[0]))
 view
@@ -1033,7 +1033,7 @@ from elastnetmt import (
     attribution,
     scan_pockets,
 )
-from molsysviewer import MolSysView
+from molsysviewer import View
 from molsysviewer_elastnetmt.adapters import render_response, render_scan_target
 from topomt.third_party.fpocket.api import load_topography
 
@@ -1057,7 +1057,7 @@ scan = ModeShiftScan.load("pocket-scan.npz")
 prs = PerturbationResponse.load("pocket-prs.npz")
 target = prs.metadata["pocket_target"]
 print(target, scan.atom_indices_for(target))
-view = MolSysView()
+view = View()
 view.load(source)
 render_response(view, prs)
 render_scan_target(view, scan, target=target, representation=None)

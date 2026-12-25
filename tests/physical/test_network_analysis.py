@@ -751,7 +751,7 @@ def test_pocket_scan_reopens_with_source_atoms_and_original_attribution(
     viewer = pytest.importorskip("molsysviewer")
     from molsysviewer_elastnetmt.adapters import render_response, render_scan_target
 
-    view = viewer.MolSysView(debug_js=True)
+    view = viewer.View(debug_js=True)
     view.load(network_pdb)
     assert list(render_scan_target(view, saved, target="distal").atom_indices) == [2, 5]
     assert list(render_scan_target(view, saved, target="local").atom_indices) == [1, 3]
@@ -764,7 +764,7 @@ def test_pocket_scan_reopens_with_source_atoms_and_original_attribution(
 
     moved = msm.convert(network_pdb, to_form="molsysmt.MolSys")
     msm.set(moved, coordinates=msm.get(moved, coordinates=True) + puw.quantity(".1 nm"))
-    wrong_view = viewer.MolSysView(debug_js=True)
+    wrong_view = viewer.View(debug_js=True)
     wrong_view.load(moved)
     with pytest.raises(ArgumentError, match="geometry"):
         render_scan_target(wrong_view, saved)
@@ -1939,7 +1939,7 @@ def test_saved_response_can_be_reopened_and_rendered_without_recomputing(
     viewer = pytest.importorskip("molsysviewer")
     from molsysviewer_elastnetmt.adapters import render_response
 
-    view = viewer.MolSysView(debug_js=True)
+    view = viewer.View(debug_js=True)
     view.load(network_pdb)
     region = render_response(view, saved, source_atom=2)
     assert list(region.atom_indices) == [0, 1, 4]

@@ -15,7 +15,7 @@ def test_automatic_dense_studio_recipe_reopens_the_requested_window():
 
     msv = pytest.importorskip("molsysviewer")
     msv.addons.discover(modules=["molsysviewer_elastnetmt"])
-    view = msv.MolSysView()
+    view = msv.View()
     try:
         view.load(msm.systems["Trp-Cage"]["1l2y.pdb"])
         view.addons.enable("elastnetmt")
@@ -96,7 +96,7 @@ def test_results_open_native_scientific_archives_and_page_numeric_axes(tmp_path)
         model, modes, enm.pyunitwizard.quantity([[0], [0.01]], "nm")
     )
     msv.addons.discover(modules=["molsysviewer_elastnetmt"])
-    view = msv.MolSysView()
+    view = msv.View()
     try:
         view.addons.enable("elastnetmt")
         panel = view.addons.resolve_panel_widget("elastnetmt", "results")
@@ -170,7 +170,7 @@ def test_detached_communication_covariance_and_genomic_results(tmp_path):
     bins = [("chr22", 0, 1000), ("chr22", 1000, 2000)]
     genomic = enm.hic_gnm([[0, 1], [1, 0]], bins, assembly="demo").analyze()
     msv.addons.discover(modules=["molsysviewer_elastnetmt"])
-    view = msv.MolSysView()
+    view = msv.View()
     try:
         view.addons.enable("elastnetmt")
         panel = view.addons.resolve_panel_widget("elastnetmt", "results")
@@ -210,7 +210,7 @@ def test_181l_studio_response_roundtrip_and_signed_mode_path(tmp_path):
     from molsysviewer_elastnetmt.studio import add_result
 
     msv.addons.discover(modules=["molsysviewer_elastnetmt"])
-    view = msv.MolSysView(debug_js=True)
+    view = msv.View(debug_js=True)
     source = str(files("molsysmt").joinpath("data/pdb/181l.pdb"))
     view.load(source)
     view.addons.enable("elastnetmt")
@@ -479,7 +479,7 @@ def test_181l_studio_response_roundtrip_and_signed_mode_path(tmp_path):
             for message in widgets["results"][1]
             if message["type"] == "download"
         )
-        fresh = msv.MolSysView()
+        fresh = msv.View()
         try:
             fresh.addons.enable("elastnetmt")
             panel = fresh.addons.resolve_panel_widget("elastnetmt", "results")
@@ -660,7 +660,7 @@ def test_181l_compare_validates_response_sources_and_pages_receivers():
     from molsysviewer_elastnetmt.studio import add_result, source_fingerprint
 
     msv.addons.discover(modules=["molsysviewer_elastnetmt"])
-    view = msv.MolSysView(debug_js=True)
+    view = msv.View(debug_js=True)
     view.load(str(files("molsysmt").joinpath("data/pdb/181l.pdb")))
     view.addons.enable("elastnetmt")
     runtime = view.addons.elastnetmt
@@ -743,7 +743,7 @@ def test_181l_compare_validates_response_sources_and_pages_receivers():
         act("results", "pick", key=modes.key)
         act("results", "save")
         archive = next(message for message in messages if message["type"] == "download")
-        with msv.MolSysView() as fresh:
+        with msv.View() as fresh:
             fresh.addons.enable("elastnetmt")
             results = fresh.addons.resolve_panel_widget("elastnetmt", "results")
             results.send = messages.append
@@ -830,7 +830,7 @@ def test_studio_sampling_reuses_fixed_geometry_maps(monkeypatch, prepared_maps):
 
     monkeypatch.setattr(interpolation, "_prepare_interpolation_map", counted)
     msv.addons.discover(modules=["molsysviewer_elastnetmt"])
-    view = msv.MolSysView()
+    view = msv.View()
     source = str(files("molsysmt").joinpath("data/pdb/181l.pdb"))
     try:
         view.load(source)
@@ -897,7 +897,7 @@ def test_studio_prepared_181l_mechanics_round_trip():
     data = msm.systems["T4 lysozyme L99A"]["t4_lysozyme_L99A.h5msm"]
     source = msm.convert(data, selection='molecule_type == "protein"')
     msv.addons.discover(modules=["molsysviewer_elastnetmt"])
-    view = msv.MolSysView()
+    view = msv.View()
     try:
         view.load(source)
         view.addons.enable("elastnetmt")
@@ -995,7 +995,7 @@ def test_studio_discards_worker_completion_after_source_change(network_pdb):
 
     async def exercise():
         msv.addons.discover(modules=["molsysviewer_elastnetmt"])
-        view = msv.MolSysView()
+        view = msv.View()
         view.addons.enable("elastnetmt")
         view.load(str(network_pdb))
         release = Event()

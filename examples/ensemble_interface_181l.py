@@ -801,7 +801,7 @@ def _read_interface(directory, report, frame):
 def view_frame(directory, frame=0):
     """Open one saved structure with pocket motion, benzene and contact overlays."""
     _require("bindingmt", "molsysviewer")
-    from molsysviewer import MolSysView
+    from molsysviewer import View
 
     directory = Path(directory)
     report = json.loads((directory / "report.json").read_text(encoding="utf-8"))
@@ -820,7 +820,7 @@ def view_frame(directory, frame=0):
     )
     changes = _contact_changes(reference, current)
     ensemble = msm.h5msm.read(str(_saved_file(directory, report, _ENSEMBLE)))
-    view = MolSysView()
+    view = View()
     view.load(
         ensemble,
         structure_indices=[frame],
