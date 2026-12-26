@@ -4,7 +4,7 @@ Size decisions need actual coordinates, contact density, available memory,
 thread/backend configuration and the requested observable. No universal
 workstation node ceiling is qualified. Use the
 [reproducible benchmark](benchmarks/rust_enm_2026_10_10.md) and
-[tool contracts](../devtools/rust_enm/README.md).
+[tool contracts](../rust/README.md).
 
 ## Dense storage and solve cost
 

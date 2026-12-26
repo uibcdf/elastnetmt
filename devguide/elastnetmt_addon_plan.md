@@ -7,6 +7,10 @@ and reopen the resulting analysis with its molecular mapping and provenance.
 
 ## Implementation status
 
+The add-on uses `molsysviewer.View` directly. See the [demo](elastnetmt_addon_demo.md)
+and [tested provider pairs](validation/README.md#view-integration-on-25-december-2026)
+before updating the viewer or MolSysMT.
+
 Studio now opens at **Model**. The workspace has **Model**, **Modes**,
 **Response**, **Sampling**, **Results**, **Compare** and **Figures** panels.
 ElastNetMT keeps calculated runs under `view.addons.elastnetmt.results`

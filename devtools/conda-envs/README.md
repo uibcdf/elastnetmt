@@ -112,7 +112,7 @@ the seven private repositories. It leaves the user's Git configuration intact.
 For a wheel candidate, set `ENM_WHEEL` to its absolute path and `ENM_SCRATCH`
 to an existing disk-backed directory outside the checkout. Use a disposable
 environment located outside the checkout. Start at the repository root.
-The two provider tests run in a fresh working directory. Isolated Python
+The five provider cases run in a fresh working directory. Isolated Python
 mode and pytest's importlib mode avoid adding the working directory and
 test tree to the import path. Editable installations can still redirect
 imports, so verify the actual module locations before and after the tests.
@@ -144,7 +144,10 @@ imports, so verify the actual module locations before and after the tests.
 )
 ```
 
-Require both provider tests to pass. The installed check compares each
+Require all five provider cases to pass without skips. Keep the
+[two add-on source controls](../../devguide/testing_strategy.md#check-the-molecular-providers)
+separate because their test module adds the checkout to the import path.
+The installed check compares each
 provider's recorded Git origin and commit with the selected manifest.
 The wheel checks compare the filename and metadata tags, the runtime files
 against the inventory and both import roots against the installed wheel.

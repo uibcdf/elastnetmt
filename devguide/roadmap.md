@@ -1,12 +1,33 @@
 # ElastNetMT Roadmap
 
-This roadmap outlines the evolution of **ElastNetMT** from its current state to a high-performance, AI-ready dynamics engine for the **MolSysSuite**.
+Start with the [development checkpoint](CHECKPOINT.md) for the source
+revision, environment, commands and [validation records](validation/README.md).
 
-The [modernization plan](modernization_plan.md) defines the local Linux/Python
-3.14 acceptance criteria for the Rust core, ENM methods and the 1TCD workflow.
-The validated source snapshot is recorded in the
-[combined development checkpoint](modernization_plan.md#combined-development-checkpoint-2026-11-29).
-Installed-package qualification and publication are future distribution milestones.
+## Priorities toward 0.4.0
+
+The development line after the `0.3.1` source tag includes MolSysMT
+dynamics and optimizer history, crystal copy provenance and the
+MolSysViewer `View` migration. Work currently targets Linux and Python 3.14.
+
+1. **Check ClustENMD convergence.** Preserve the [short 181L replay](anm_sampling_plan.md#two-generations-with-dynamics-on-the-selected-representatives).
+   Add a converged control on a smaller structure, then assess how the
+   selected representatives and their energies vary across seeds.
+2. **Protect the provider interfaces.** Keep crystal mappings and minimizer
+   reports intact across saved results. Check the demo and figure export
+   when changing the [viewer pair](pending_proposals/adopt_required_python_314.md#view-integration-2026-12-25).
+3. **Repeat complete Linux validation** on a new candidate with the
+   [current Forgejo inputs](../devtools/requirements/forgejo_py314.txt).
+   Track source and installed results separately under
+   [ElastNetMT #15](https://git.uibcdf.org/MolI/elastnetmt/issues/15).
+   Other platforms, interpreter versions and package publication remain
+   future distribution work.
+
+## Implementation history
+
+The [modernization plan](modernization_plan.md) defines the local acceptance
+criteria for the Rust core, ENM methods and the 1TCD workflow. Its
+[November baseline](modernization_plan.md#combined-development-checkpoint-2026-11-29)
+records the earlier AlloMT handoff.
 
 The [scientific development plan](scientific_development_plan.md) records
 local implementations of directional response, dynamic domains, empirical
@@ -18,10 +39,10 @@ The [ProDy and APOP implementation checkpoint](prody_apop_followup_plan.md#local
 records all nine accepted deliveries, including automatic membrane lattices
 and the mechanical bridging reference replay.
 
-## Modernization priority, reviewed 2026-10-10
+## Modernization review of 2026-10-10
 
-The maintenance milestones below track source implementation, hosted
-qualification and public delivery.
+The following milestones describe the October review. Consult the
+[open reports](pending_proposals/README.md) for outstanding qualification.
 
 1. **Establish a measured baseline.** Inspect current suite policy, exact CI
    jobs and scientific assertions. The baseline is structurally conformant,
@@ -61,24 +82,17 @@ qualification and public delivery.
 
 ## Rust performance evaluation (#26)
 
-The sibling MolSysMT Rust architecture has been inspected without modifying
-its checkout. A bounded MKL-one-thread 497-node measurement finds warm ANM
-Numba solves spend about 99% in native NumPy eigh, while first-use non-eigh
-latency motivates ahead-of-time construction. Start with reproducible cold/
-warm/memory baselines and private Kirchhoff/Hessian prototypes, preserve the
-Python unit/error/state contracts and compare solvers separately. Native
-platform packaging replaces the current noarch candidate plan and must be
-coordinated with #18/#19 before production delivery. A standalone serial PyO3 construction prototype now passes native properties
-and 108 fresh-process comparisons on Linux/Python 3.14. Warm ANM construction
-improves over NumPy but remains slower than warmed Numba; first-use JIT costs
-are eliminated in the measured kernel. The owned crate is now integrated as
-`elastnetmt._rust`, `auto` selects Rust construction and explicit older engines
-remain available. Required matrix/model tests and per-platform ABI3 wheels with
-eight installed science cells are prepared and each platform now waits only
-for its own wheel. The qualified immutable MolSysSuite native SDK is adopted,
-and the ABI3 Conda recipe passes declaration review against the example plan.
-Hosted qualification and native Conda byte/installed delivery remain open;
-noarch publication is suspended under #18 and MolSysSuite #113.
+The first serial PyO3 construction prototype passed 108 fresh-process
+comparisons on Linux/Python 3.14. On the measured 497-node ANM, NumPy
+`eigh` dominated the warm solve. The [integrated Rust crate](../rust/README.md)
+provides matrix construction and optional dense and sparse solvers.
+The default dense path uses Rust construction and NumPy LAPACK.
+
+The ABI3 Conda recipe passed declaration review against the example plan.
+The [local wheel replay](validation/README.md#source-tag-031-on-12-december-2026)
+covers the recorded Linux build. Hosted qualification and native Conda
+delivery remain open. Noarch publication is suspended under #18 and
+MolSysSuite #113.
 See [the measured proposal](pending_proposals/rust_enm_kernels.md)
 and [the reproducible samples](benchmarks/rust_enm_2026_10_10.md).
 
@@ -113,8 +127,9 @@ and [the reproducible samples](benchmarks/rust_enm_2026_10_10.md).
 ## Phase 4: Scaling & Advanced Biology
 *Focus: Supramolecular Scale and AI-Readiness.*
 
-- [ ] **Large-Scale Solvers:** Implement iterative solvers for systems with >10k nodes (Ribosomes, Capsids).
-- [ ] **Conformational Morphing:** Implement transition path prediction between Apo and Holo states.
+- [x] Implement sparse low-mode solves with [shift-invert and Lanczos](../rust/README.md#kernel-contract).
+- [ ] Measure memory, runtime and certified mode counts on larger systems.
+- [ ] Extend the [two-state controls](scientific_development_plan.md#local-implementation-checkpoint) to additional transitions.
 - [ ] **Elastic Descriptors:** Build the featurization engine to extract "mechanical fingerprints" for ML models.
 - [ ] **Quaternary Assembly:** Develop mechanical complementarity metrics for predicting protein-protein association.
 
@@ -128,6 +143,7 @@ and [the reproducible samples](benchmarks/rust_enm_2026_10_10.md).
 - [x] **Studio Foundations:** Local 181L verification covers the display title, bound results, HTML delivery and separation from scientific archives.
 - [x] **Interactive Analysis:** Model spectra and perturbation response are available in the Studio interface with mapped selections.
 - [x] **Ensembles and Comparison:** Signed mode mixtures, independent result views, mapped comparisons and portable handoff are implemented.
+- [x] Use the paired `molsysviewer.View` form in the demo and figure export.
 - [ ] **Advanced Qualification:** Evaluate prepared atomistic cases and end-to-end downstream consumers on the current local stack.
 
 See [ElastNetMT Add-on Plan](elastnetmt_addon_plan.md) for the execution order and scope boundaries.

@@ -23,6 +23,9 @@ milestone. Component support and distribution evidence are tracked in the
 
 ## Current implementation priority
 
+See the [development checkpoint](CHECKPOINT.md) for the latest tested
+revisions and the [roadmap](roadmap.md) for the next convergence study.
+
 The active deliverable is the reusable ElastNetMT infrastructure. Continue
 the model family, numerical core, conformational tools and MolSysSuite
 interfaces in the local Linux/Python 3.14 checkout. Verify the core with small

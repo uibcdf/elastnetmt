@@ -1,0 +1,99 @@
+{
+  "elastnetmt": "437b2f2b808fc1d478fb75165cbefe6d22f2bef2",
+  "previous": "e9be14875650f6c6e58c9957fe442deaccc0db3f",
+  "origin_main": "fe78fcf995776a97b733b0f68d2a8f25cb1f499e",
+  "python": "3.14.10",
+  "machine": "x86_64",
+  "system": "Linux",
+  "molsysmt": "4c120436103b1086668e751b2431c5b71cadd73a",
+  "viewer": "f91a6164a9f23205e59bba85f8cd427e498fc652",
+  "forgejo_viewer": "cc5dbd34a04a58983410d76318735e9f3edee8c3",
+  "viewer_package_tree": "722113d135c23952eed996660a86a4d6ca2e863f",
+  "private_manifest_sha256": "917ee03838b03ec2602bd7501699922b0a2b144e1dfd9c9728dc447141da0e49",
+  "local_native_sha256": {
+    "molsysmt": "237a476b25326cc6a374f65fbd070ba1bfc7bfcb0da4ebf0d3d7c9d309a8f779",
+    "elastnetmt": "239331ab70f7ac84202a39e3cac33e216be2fdc68ea6f0225404f57a05fc7e87"
+  },
+  "results": {
+    "reception": {
+      "passed": 29,
+      "tests": [
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_module_exposes_valid_addon_contract",
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_lifecycle_initializes_runtime_and_tracks_actions",
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_contact_adapter_builds_atom_pairs_and_renders_links",
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_mode_adapter_builds_vectors_and_renders_displacements",
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_mode_adapter_respects_active_mode_and_reuses_cached_model",
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_anisotropy_adapter_builds_ellipsoids",
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_workbench_and_export_helpers_report_reproducible_state",
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_demo_bundle_builds_complete_mvp_state",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_model_panel_widget_class_is_resolvable_via_view_addons_manager",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_model_panel_on_mount_pushes_initial_state",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_model_panel_set_model_kind_action_updates_runtime_and_pushes_state",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_model_panel_compute_action_builds_model_and_reports_n_nodes",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_modes_panel_widget_class_is_registered",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_modes_panel_on_mount_pushes_initial_state",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_modes_panel_set_mode_index_action",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_modes_panel_show_vectors_action_renders_and_reports_n_vectors",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_figures_panel_widget_class_is_registered",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_figures_panel_on_mount_pushes_initial_state",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_figures_panel_set_preset_and_export_actions",
+        "tests.integration.test_molsysviewer_addon::test_figure_preset_disables_excluded_region_without_masking_atoms",
+        "tests.integration.test_provider_contract::test_viewer_observes_changes_only_while_enabled",
+        "tests.integration.test_addon_model_cache::test_scene_replacement_invalidates_both_model_kinds[get_or_build_contact_model]",
+        "tests.integration.test_addon_model_cache::test_scene_replacement_invalidates_both_model_kinds[get_or_build_anm_model]",
+        "tests.integration.test_addon_model_cache::test_scene_addition_reselects_new_atoms[get_or_build_contact_model]",
+        "tests.integration.test_addon_model_cache::test_scene_addition_reselects_new_atoms[get_or_build_anm_model]",
+        "tests.integration.test_addon_studio::test_automatic_dense_studio_recipe_reopens_the_requested_window",
+        "tests.integration.test_addon_studio::test_studio_discards_worker_completion_after_source_change",
+        "tests.physical.test_network_analysis::test_saved_response_can_be_reopened_and_rendered_without_recomputing",
+        "tests.physical.test_network_analysis::test_pocket_scan_reopens_with_source_atoms_and_original_attribution"
+      ]
+    },
+    "forgejo": {
+      "passed": 33,
+      "tests": [
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_module_exposes_valid_addon_contract",
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_lifecycle_initializes_runtime_and_tracks_actions",
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_contact_adapter_builds_atom_pairs_and_renders_links",
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_mode_adapter_builds_vectors_and_renders_displacements",
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_mode_adapter_respects_active_mode_and_reuses_cached_model",
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_anisotropy_adapter_builds_ellipsoids",
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_workbench_and_export_helpers_report_reproducible_state",
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_demo_bundle_builds_complete_mvp_state",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_model_panel_widget_class_is_resolvable_via_view_addons_manager",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_model_panel_on_mount_pushes_initial_state",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_model_panel_set_model_kind_action_updates_runtime_and_pushes_state",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_model_panel_compute_action_builds_model_and_reports_n_nodes",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_modes_panel_widget_class_is_registered",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_modes_panel_on_mount_pushes_initial_state",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_modes_panel_set_mode_index_action",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_modes_panel_show_vectors_action_renders_and_reports_n_vectors",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_figures_panel_widget_class_is_registered",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_figures_panel_on_mount_pushes_initial_state",
+        "tests.integration.test_molsysviewer_addon::test_elastnetmt_figures_panel_set_preset_and_export_actions",
+        "tests.integration.test_molsysviewer_addon::test_figure_preset_disables_excluded_region_without_masking_atoms",
+        "tests.integration.test_provider_contract::test_dynamics_continuation_and_force_groups_match_legacy_provider",
+        "tests.integration.test_provider_contract::test_dynamics_never_replay_a_partial_advance[exception]",
+        "tests.integration.test_provider_contract::test_dynamics_never_replay_a_partial_advance[incomplete]",
+        "tests.integration.test_provider_contract::test_molsysmt_reopens_sampled_structures",
+        "tests.integration.test_provider_contract::test_viewer_observes_changes_only_while_enabled",
+        "tests.integration.test_addon_model_cache::test_scene_replacement_invalidates_both_model_kinds[get_or_build_contact_model]",
+        "tests.integration.test_addon_model_cache::test_scene_replacement_invalidates_both_model_kinds[get_or_build_anm_model]",
+        "tests.integration.test_addon_model_cache::test_scene_addition_reselects_new_atoms[get_or_build_contact_model]",
+        "tests.integration.test_addon_model_cache::test_scene_addition_reselects_new_atoms[get_or_build_anm_model]",
+        "tests.integration.test_addon_studio::test_automatic_dense_studio_recipe_reopens_the_requested_window",
+        "tests.integration.test_addon_studio::test_studio_discards_worker_completion_after_source_change",
+        "tests.physical.test_network_analysis::test_saved_response_can_be_reopened_and_rendered_without_recomputing",
+        "tests.physical.test_network_analysis::test_pocket_scan_reopens_with_source_atoms_and_original_attribution"
+      ]
+    },
+    "confirmed": {
+      "passed": 2,
+      "tests": [
+        "tests.integration.test_molsysviewer_addon::test_molsysviewer_elastnetmt_demo_bundle_builds_complete_mvp_state",
+        "tests.integration.test_molsysviewer_addon::test_figure_preset_disables_excluded_region_without_masking_atoms"
+      ]
+    }
+  },
+  "scope": "Focused source checks on Linux. Existing native extensions. No package qualification or publication. Studio requires an unrestricted local asyncio self-pipe."
+}

@@ -24,16 +24,18 @@ qualification and public delivery.
 ## How
 
 Metadata, contributor instructions, required full CI, applicable recipe and
-installed-candidate matrices now cover `>=3.11,<3.15`. Routine development
-stays on 3.13. Recovery requires successful **executed** Linux full tests on
+installed-candidate matrices cover `>=3.11,<3.15`. Routine development
+uses Python 3.14. See the [development checkpoint](../CHECKPOINT.md) for
+the current Linux scope. Recovery requires successful **executed** Linux full tests on
 all four minors before advancing its watermark. PR/internal-push schedules
 and all existing scientific assertions/test selection are preserved.
 
-The new 3.14 lane uses the existing controlled-source mechanism, with MolSysMT
-`3eb5afd1de087f775b78d7fa45ad69cca3a02d43` and MolSysViewer `ec4c71e574d798b7c8675b7e7e983da878ce9889` (metadata inspected to admit 3.14;
-the suite transition records their qualified source pair). Older minors keep
-their prior source revisions. Where needed, the 3.14 environment keeps the
-3.13 scientific dependency surface and uses published Pytest Receptor 1.1.0.
+The original 3.14 lane used the controlled-source mechanism with MolSysMT
+`3eb5afd1de087f775b78d7fa45ad69cca3a02d43` and MolSysViewer
+`ec4c71e574d798b7c8675b7e7e983da878ce9889`. Their metadata allowed Python
+3.14 and the suite transition recorded that pair. Older minors kept
+their prior source revisions. Where needed, the 3.14 environment kept the
+3.13 scientific dependencies and used published Pytest Receptor 1.1.0.
 ElastNetMT's LinDelInt provider migration is owned by uibcdf/lindelint#14.
 These source routes remain test evidence, not publicly delivered closure;
 replace them after reviewed compatible public packages are independently

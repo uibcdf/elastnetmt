@@ -1,0 +1,705 @@
+{
+  "candidate": "e9be14875650f6c6e58c9957fe442deaccc0db3f",
+  "platform": "Linux x86_64",
+  "python": "3.14.10",
+  "molsysmt_source": {
+    "focused": "a840cc5b5f56c5e2fc54635f08b838b90c07be6a",
+    "pinned": "600e76ad4f915fea9cdb9053eda03b170e16df09"
+  },
+  "molsysmt_native_sha256": "0a0d24ae5f1c15c47eae91b22a089ff2f2f5f25a66762825437786f6e3e4a78a",
+  "scope": "Focused Linux source checks. Both MolSysMT revisions use the same local native binary. Reference replays used the development source.",
+  "threads": 1,
+  "pytest_command": "python -m pytest --receptor=llm -q --tb=short --maxfail=3 tests/physical/test_mode_sampling.py tests/physical/test_refined_mode_path.py tests/physical/test_network_analysis.py tests/integration/test_provider_contract.py -k \"crystal or explicit_environment or vsa or history or convergence_uses or short_dynamics or prody_cluster or average_linkage or ensemble_archive or saved_response or force_sampling or test_provider_contract\"",
+  "pytest": {
+    "focused": "PASS exit=0 | 45 passed, 99 deselected | 95.23s",
+    "pinned": "PASS exit=0 | 38 passed, 7 skipped, 99 deselected | 71.95s\n\nskipped: 7 in 2 groups\n  x5 | MolSysMT lacks crystal neighbors\n  x2 | MolSysMT does not provide optimizer history"
+  },
+  "references": {
+    "lineage-final": {
+      "command": "python devtools/clustenm_reference.py --lineage",
+      "output_sha256": "61a8096ea133776cca026f4faec8d04ab843eed6e26f79ad38f695390ae2b28c",
+      "result": {
+        "fixture_sha256": "aa27b48aaa3a7e8e9db797232db574193473e461765ad24a573fbaf2c4553c2a",
+        "prody_commit": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+        "n_nodes": 162,
+        "parents": [
+          -1,
+          0,
+          0,
+          2,
+          1
+        ],
+        "generations": [
+          {
+            "generation": 1,
+            "proposal_count": 13,
+            "maximum_nodal_rms_error_nm": 3.122502256758253e-17,
+            "cluster_populations": [
+              3,
+              4,
+              3,
+              3
+            ],
+            "representative_proposal_indices": [
+              1,
+              5
+            ],
+            "maximum_coordinate_difference_nm": 0.0
+          },
+          {
+            "generation": 2,
+            "proposal_count": 26,
+            "maximum_nodal_rms_error_nm": 2.7755575615628914e-17,
+            "cluster_populations": [
+              3,
+              4,
+              3,
+              7,
+              3,
+              6
+            ],
+            "representative_proposal_indices": [
+              14,
+              8
+            ],
+            "maximum_coordinate_difference_nm": 0.0
+          }
+        ],
+        "dynamics": {
+          "steps": 4,
+          "temperature": {
+            "value": 300.0,
+            "unit": "kelvin"
+          },
+          "friction": {
+            "value": 1.0,
+            "unit": "1/ps"
+          },
+          "time_step": {
+            "value": 0.002,
+            "unit": "ps"
+          },
+          "force_tolerance": {
+            "value": 10.0,
+            "unit": "kJ/mol/nm"
+          },
+          "minimization_iterations": 4,
+          "forcefield": null,
+          "implicit_solvent": null,
+          "constraints": null,
+          "constraint_count": 1318,
+          "openmm_system_sha256": "025925e8117e8d2913a998c596f781a078c634633ae8cd8ac988f44fd614d5f5",
+          "platform": "CPU",
+          "integrator": "LangevinIntegrator",
+          "integration_route": "molsysmt.molecular_dynamics.run_steps",
+          "openmm_version": "8.6.1",
+          "records": [
+            {
+              "structure_index": 1,
+              "integrator_seed": 12,
+              "velocity_seed": 13,
+              "minimization_force_rms": {
+                "value": 793.461566706752,
+                "unit": "kJ/mol/nm"
+              },
+              "minimization_converged": false,
+              "minimization_report": {
+                "schema": "molsysmt.energy_minimization@1",
+                "method": "L-BFGS",
+                "engine": "OpenMM",
+                "engine_version": "8.6.1.dev-b399af4",
+                "platform": "CPU",
+                "force_tolerance": {
+                  "value": 10.0,
+                  "unit": "kJ/mol/nm"
+                },
+                "max_iterations": 4,
+                "iterations": 4,
+                "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+                "force_rms": {
+                  "value": 793.461566706752,
+                  "unit": "kJ/mol/nm"
+                },
+                "last_reported_constraint_error": 0.1796762302265079,
+                "final_constraint_error": 8.918738307217566e-06,
+                "converged": false,
+                "stop_reason": "iteration_budget"
+              },
+              "potential_energy": {
+                "value": -22806.359727230207,
+                "unit": "kJ/mol"
+              }
+            },
+            {
+              "structure_index": 2,
+              "integrator_seed": 14,
+              "velocity_seed": 15,
+              "minimization_force_rms": {
+                "value": 780.2174025669149,
+                "unit": "kJ/mol/nm"
+              },
+              "minimization_converged": false,
+              "minimization_report": {
+                "schema": "molsysmt.energy_minimization@1",
+                "method": "L-BFGS",
+                "engine": "OpenMM",
+                "engine_version": "8.6.1.dev-b399af4",
+                "platform": "CPU",
+                "force_tolerance": {
+                  "value": 10.0,
+                  "unit": "kJ/mol/nm"
+                },
+                "max_iterations": 4,
+                "iterations": 4,
+                "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+                "force_rms": {
+                  "value": 780.2174025669149,
+                  "unit": "kJ/mol/nm"
+                },
+                "last_reported_constraint_error": 0.17695029031983112,
+                "final_constraint_error": 7.84734802516951e-06,
+                "converged": false,
+                "stop_reason": "iteration_budget"
+              },
+              "potential_energy": {
+                "value": -22434.667127663903,
+                "unit": "kJ/mol"
+              }
+            },
+            {
+              "structure_index": 3,
+              "integrator_seed": 16,
+              "velocity_seed": 17,
+              "minimization_force_rms": {
+                "value": 346.73339938486555,
+                "unit": "kJ/mol/nm"
+              },
+              "minimization_converged": false,
+              "minimization_report": {
+                "schema": "molsysmt.energy_minimization@1",
+                "method": "L-BFGS",
+                "engine": "OpenMM",
+                "engine_version": "8.6.1.dev-b399af4",
+                "platform": "CPU",
+                "force_tolerance": {
+                  "value": 10.0,
+                  "unit": "kJ/mol/nm"
+                },
+                "max_iterations": 4,
+                "iterations": 4,
+                "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+                "force_rms": {
+                  "value": 346.73339938486555,
+                  "unit": "kJ/mol/nm"
+                },
+                "last_reported_constraint_error": 0.018222389576650583,
+                "final_constraint_error": 4.710331894308695e-06,
+                "converged": false,
+                "stop_reason": "iteration_budget"
+              },
+              "potential_energy": {
+                "value": -24355.65034147705,
+                "unit": "kJ/mol"
+              }
+            },
+            {
+              "structure_index": 4,
+              "integrator_seed": 18,
+              "velocity_seed": 19,
+              "minimization_force_rms": {
+                "value": 337.24304556636014,
+                "unit": "kJ/mol/nm"
+              },
+              "minimization_converged": false,
+              "minimization_report": {
+                "schema": "molsysmt.energy_minimization@1",
+                "method": "L-BFGS",
+                "engine": "OpenMM",
+                "engine_version": "8.6.1.dev-b399af4",
+                "platform": "CPU",
+                "force_tolerance": {
+                  "value": 10.0,
+                  "unit": "kJ/mol/nm"
+                },
+                "max_iterations": 4,
+                "iterations": 4,
+                "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+                "force_rms": {
+                  "value": 337.24304556636014,
+                  "unit": "kJ/mol/nm"
+                },
+                "last_reported_constraint_error": 0.01481978460630196,
+                "final_constraint_error": 8.50227866666664e-06,
+                "converged": false,
+                "stop_reason": "iteration_budget"
+              },
+              "potential_energy": {
+                "value": -24994.886406453992,
+                "unit": "kJ/mol"
+              }
+            }
+          ]
+        },
+        "force_field_resources": [
+          "amber99sbildn.xml",
+          "amber99_obc.xml"
+        ],
+        "n_atoms": 2612,
+        "molsysmt_version": "0+unknown"
+      }
+    },
+    "geometric": {
+      "command": "python devtools/clustenm_reference.py",
+      "output_sha256": "1c9d8d0448b693588a6c977827e491a2cb261e55de12288f0491281b15fa6c0e",
+      "result": {
+        "fixture_sha256": "aa27b48aaa3a7e8e9db797232db574193473e461765ad24a573fbaf2c4553c2a",
+        "prody_commit": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+        "n_nodes": 162,
+        "parents": [
+          -1,
+          0,
+          0,
+          2,
+          1
+        ],
+        "generations": [
+          {
+            "generation": 1,
+            "proposal_count": 13,
+            "maximum_nodal_rms_error_nm": 3.122502256758253e-17,
+            "cluster_populations": [
+              3,
+              4,
+              3,
+              3
+            ],
+            "representative_proposal_indices": [
+              1,
+              5
+            ],
+            "maximum_coordinate_difference_nm": 0.0
+          },
+          {
+            "generation": 2,
+            "proposal_count": 26,
+            "maximum_nodal_rms_error_nm": 2.7755575615628914e-17,
+            "cluster_populations": [
+              3,
+              3,
+              6,
+              3,
+              11
+            ],
+            "representative_proposal_indices": [
+              14,
+              8
+            ],
+            "maximum_coordinate_difference_nm": 0.0
+          }
+        ]
+      }
+    },
+    "integration": {
+      "command": "python devtools/clustenm_reference.py --integration",
+      "output_sha256": "2fae6fcde3c89d8e9fc546c701be9bb7ef4f5b13133ea0b04dd5f14ea734b58e",
+      "result": {
+        "fixture_sha256": "aa27b48aaa3a7e8e9db797232db574193473e461765ad24a573fbaf2c4553c2a",
+        "prody_commit": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+        "force_field_resources": [
+          "amber99sbildn.xml",
+          "amber99_obc.xml"
+        ],
+        "n_atoms": 2612,
+        "openmm_system_sha256": "025925e8117e8d2913a998c596f781a078c634633ae8cd8ac988f44fd614d5f5",
+        "n_constraints": 1318,
+        "minimization_reports": [
+          {
+            "structure_index": 1,
+            "integrator_seed": 12,
+            "velocity_seed": 13,
+            "minimization_force_rms": {
+              "value": 759.7498545584571,
+              "unit": "kJ/mol/nm"
+            },
+            "minimization_converged": false,
+            "minimization_report": {
+              "schema": "molsysmt.energy_minimization@1",
+              "method": "L-BFGS",
+              "engine": "OpenMM",
+              "engine_version": "8.6.1.dev-b399af4",
+              "platform": "CPU",
+              "force_tolerance": {
+                "value": 10.0,
+                "unit": "kJ/mol/nm"
+              },
+              "max_iterations": 4,
+              "iterations": 4,
+              "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+              "force_rms": {
+                "value": 759.7498545584571,
+                "unit": "kJ/mol/nm"
+              },
+              "last_reported_constraint_error": 0.1733823435485554,
+              "final_constraint_error": 7.499712956327009e-06,
+              "converged": false,
+              "stop_reason": "iteration_budget"
+            },
+            "potential_energy": {
+              "value": -22796.00005656352,
+              "unit": "kJ/mol"
+            }
+          }
+        ],
+        "maximum_minimized_coordinate_difference_nm": 0.0,
+        "minimized_potential_energy_kj_mol": -21130.92511687914,
+        "potential_energy_difference_kj_mol": 0.0,
+        "integration": {
+          "integrator": "LangevinIntegrator",
+          "platform": "CPU",
+          "openmm_version": "8.6.1",
+          "velocity_initialization": "thermal",
+          "temperature": {
+            "value": 300.0,
+            "unit": "kelvin"
+          },
+          "friction": {
+            "value": 1.0,
+            "unit": "1/ps"
+          },
+          "time_step": {
+            "value": 0.002,
+            "unit": "ps"
+          },
+          "integrator_seed": 12,
+          "velocity_seed": 13,
+          "steps": 4,
+          "elapsed_ps": 0.008,
+          "maximum_endpoint_difference_nm": 0.0,
+          "potential_energy_kj_mol": -22796.00005656352,
+          "potential_energy_difference_kj_mol": 0.0
+        }
+      }
+    },
+    "minimized": {
+      "command": "python devtools/clustenm_reference.py --minimization",
+      "output_sha256": "4566e2ff6d982cfa4b3af39b700bb8ac31fba41d066c219f463adb11ee181a78",
+      "result": {
+        "fixture_sha256": "aa27b48aaa3a7e8e9db797232db574193473e461765ad24a573fbaf2c4553c2a",
+        "prody_commit": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+        "force_field_resources": [
+          "amber99sbildn.xml",
+          "amber99_obc.xml"
+        ],
+        "n_atoms": 2612,
+        "openmm_system_sha256": "025925e8117e8d2913a998c596f781a078c634633ae8cd8ac988f44fd614d5f5",
+        "n_constraints": 1318,
+        "minimization_reports": [
+          {
+            "structure_index": 1,
+            "integrator_seed": 12,
+            "velocity_seed": 13,
+            "minimization_force_rms": {
+              "value": 759.7498545584571,
+              "unit": "kJ/mol/nm"
+            },
+            "minimization_converged": false,
+            "minimization_report": {
+              "schema": "molsysmt.energy_minimization@1",
+              "method": "L-BFGS",
+              "engine": "OpenMM",
+              "engine_version": "8.6.1.dev-b399af4",
+              "platform": "CPU",
+              "force_tolerance": {
+                "value": 10.0,
+                "unit": "kJ/mol/nm"
+              },
+              "max_iterations": 4,
+              "iterations": 4,
+              "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+              "force_rms": {
+                "value": 759.7498545584571,
+                "unit": "kJ/mol/nm"
+              },
+              "last_reported_constraint_error": 0.1733823435485554,
+              "final_constraint_error": 7.499712956327009e-06,
+              "converged": false,
+              "stop_reason": "iteration_budget"
+            },
+            "potential_energy": {
+              "value": -20876.616109313774,
+              "unit": "kJ/mol"
+            }
+          }
+        ],
+        "maximum_minimized_coordinate_difference_nm": 0.0,
+        "minimized_potential_energy_kj_mol": -21130.92511687914,
+        "potential_energy_difference_kj_mol": 0.0
+      }
+    },
+    "hp35-sampled": {
+      "command": "python devtools/anmd_reference.py --case villin --verify-history 10 --max-iterations 2200",
+      "output_sha256": "29c4c6dd0e1a3fb2c2cd0a73a4a98c80695855c199ce89a452f9b41d7950448f",
+      "result": {
+        "case": "villin",
+        "fixture_sha256": "3f0c9fef2aa572a4189ac07733fb7106f8b497b5bb457e016e8e1c4508710ad0",
+        "n_atoms": 605,
+        "n_extended_atoms": 593,
+        "n_nodes": 36,
+        "n_constraints": 306,
+        "max_iterations": 2200,
+        "positive_endpoint_only": true,
+        "shared_minimization_start": true,
+        "diagnostic_start": "elastnetmt",
+        "force_field_resources": [
+          "amber99sbildn.xml",
+          "amber99_obc.xml"
+        ],
+        "force_tolerance": "10 kJ/mol/nm",
+        "molsysmt_version": "0+unknown",
+        "openmm_version": "8.6.1",
+        "prody_commit": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+        "modes": [
+          {
+            "mode_index": 0,
+            "nodal_endpoint_rms_angstrom": 0.1992688561820781,
+            "optimizer_history_comparison": {
+              "stride": 10,
+              "callbacks": 1418,
+              "retained": 145,
+              "truncated_by_limit": false,
+              "phase_start_callbacks": [
+                1,
+                265,
+                1411,
+                1415
+              ],
+              "maximum_absolute_errors": {
+                "objective_gradient_rms_kj_mol_nm": 0.0,
+                "potential_energy_kj_mol": 0.0,
+                "constraint_penalty_energy_kj_mol": 0.0,
+                "constraint_penalty_strength_kj_mol_nm2": 0.0,
+                "max_relative_constraint_error": 0.0
+              },
+              "last_objective_gradient_rms_kj_mol_nm": 4.328287673836854,
+              "stop_reason": "engine_returned",
+              "converged": true,
+              "last_relative_constraint_error": 1.4839261135562535e-05,
+              "projected_relative_constraint_error": 3.328276065861502e-08
+            }
+          }
+        ]
+      }
+    },
+    "hp35-limit": {
+      "command": "python devtools/anmd_reference.py --case villin --verify-history 1 --max-iterations 360",
+      "output_sha256": "43192aa07f46cd78379f49499bff74df46f42758341e5eb00ba469bb6403c640",
+      "result": {
+        "case": "villin",
+        "fixture_sha256": "3f0c9fef2aa572a4189ac07733fb7106f8b497b5bb457e016e8e1c4508710ad0",
+        "n_atoms": 605,
+        "n_extended_atoms": 593,
+        "n_nodes": 36,
+        "n_constraints": 306,
+        "max_iterations": 360,
+        "positive_endpoint_only": true,
+        "shared_minimization_start": true,
+        "diagnostic_start": "elastnetmt",
+        "force_field_resources": [
+          "amber99sbildn.xml",
+          "amber99_obc.xml"
+        ],
+        "force_tolerance": "10 kJ/mol/nm",
+        "molsysmt_version": "0+unknown",
+        "openmm_version": "8.6.1",
+        "prody_commit": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+        "modes": [
+          {
+            "mode_index": 0,
+            "nodal_endpoint_rms_angstrom": 0.1992688561820781,
+            "optimizer_history_comparison": {
+              "stride": 1,
+              "callbacks": 360,
+              "retained": 256,
+              "truncated_by_limit": true,
+              "phase_start_callbacks": [
+                1,
+                265
+              ],
+              "maximum_absolute_errors": {
+                "objective_gradient_rms_kj_mol_nm": 0.0,
+                "potential_energy_kj_mol": 0.0,
+                "constraint_penalty_energy_kj_mol": 0.0,
+                "constraint_penalty_strength_kj_mol_nm2": 0.0,
+                "max_relative_constraint_error": 0.0
+              },
+              "last_objective_gradient_rms_kj_mol_nm": 165.92526661841802,
+              "stop_reason": "iteration_budget",
+              "converged": false,
+              "last_relative_constraint_error": 0.0016980468272806877,
+              "projected_relative_constraint_error": 5.458199055397017e-06
+            }
+          }
+        ]
+      }
+    },
+    "anmd-original": {
+      "command": "python devtools/anmd_reference.py",
+      "output_sha256": "fcefb56067688a90c19d2644da234ee89a44843fbf73d4b20e3d6238149daf35",
+      "result": {
+        "case": "181l",
+        "fixture_sha256": "aa27b48aaa3a7e8e9db797232db574193473e461765ad24a573fbaf2c4553c2a",
+        "n_atoms": 2612,
+        "n_extended_atoms": 2600,
+        "n_nodes": 162,
+        "n_constraints": 1318,
+        "max_iterations": 4,
+        "positive_endpoint_only": false,
+        "shared_minimization_start": false,
+        "force_field_resources": [
+          "amber99sbildn.xml",
+          "amber99_obc.xml"
+        ],
+        "force_tolerance": "10 kJ/mol/nm",
+        "molsysmt_version": "0+unknown",
+        "openmm_version": "8.6.1",
+        "prody_commit": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+        "modes": [
+          {
+            "mode_index": 0,
+            "all_atom_endpoint_rms_angstrom": 0.20000400000000002,
+            "nodal_endpoint_rms_angstrom": 0.20351724121205364,
+            "proposal_max_abs_error_nm": 2.220446049250313e-14,
+            "minimized_max_abs_error_nm": 2.398081733190338e-14,
+            "minimized_nodal_rms_error_nm": [
+              1.1553547435213417e-14,
+              0.0,
+              1.1227572749908285e-14
+            ],
+            "max_abs_energy_error_kj_mol": 3.219611244276166e-10,
+            "reference_potential_energy_kj_mol": [
+              -13986.919956564494,
+              -14882.945569539905,
+              -14977.18698760481
+            ],
+            "converged": [
+              false,
+              false,
+              false
+            ],
+            "reference_converged": [
+              false,
+              false,
+              false
+            ],
+            "minimization_agrees": true,
+            "stop_reasons": [
+              "iteration_budget",
+              "iteration_budget",
+              "iteration_budget"
+            ],
+            "iterations": [
+              4,
+              4,
+              4
+            ],
+            "elastnetmt_iterations": [
+              4,
+              4,
+              4
+            ],
+            "elastnetmt_stop_reasons": [
+              "iteration_budget",
+              "iteration_budget",
+              "iteration_budget"
+            ],
+            "objective_gradient_rms_kj_mol_nm": [
+              740.4838354106167,
+              718.1198253840333,
+              751.0604878787719
+            ],
+            "elastnetmt_minimization_seconds": 9.959294783999212,
+            "elastnetmt_objective_gradient_rms_kj_mol_nm": [
+              740.4838354106188,
+              718.1198253840333,
+              751.0604878787624
+            ],
+            "reference_minimization_seconds": 8.318787284079008,
+            "max_relative_constraint_error": 9.057548848390162e-06,
+            "reference_last_reported_constraint_errors": [
+              0.17769817176851885,
+              0.16497981884642338,
+              0.1605901187689787
+            ]
+          },
+          {
+            "mode_index": 2,
+            "all_atom_endpoint_rms_angstrom": 0.09073083961452155,
+            "nodal_endpoint_rms_angstrom": 0.09190153158351728,
+            "proposal_max_abs_error_nm": 5.773159728050814e-15,
+            "minimized_max_abs_error_nm": 6.661338147750939e-15,
+            "minimized_nodal_rms_error_nm": [
+              2.8419335859029134e-15,
+              0.0,
+              2.9022599294024414e-15
+            ],
+            "max_abs_energy_error_kj_mol": 1.4551915228366852e-10,
+            "reference_potential_energy_kj_mol": [
+              -14545.949876070667,
+              -14882.945569539905,
+              -14938.516355792468
+            ],
+            "converged": [
+              false,
+              false,
+              false
+            ],
+            "reference_converged": [
+              false,
+              false,
+              false
+            ],
+            "minimization_agrees": true,
+            "stop_reasons": [
+              "iteration_budget",
+              "iteration_budget",
+              "iteration_budget"
+            ],
+            "iterations": [
+              4,
+              4,
+              4
+            ],
+            "elastnetmt_iterations": [
+              4,
+              4,
+              4
+            ],
+            "elastnetmt_stop_reasons": [
+              "iteration_budget",
+              "iteration_budget",
+              "iteration_budget"
+            ],
+            "objective_gradient_rms_kj_mol_nm": [
+              717.0754379382466,
+              718.1198253840333,
+              741.2967495886943
+            ],
+            "elastnetmt_minimization_seconds": 9.390952568035573,
+            "elastnetmt_objective_gradient_rms_kj_mol_nm": [
+              717.0754379382419,
+              718.1198253840333,
+              741.2967495886886
+            ],
+            "reference_minimization_seconds": 8.329092103987932,
+            "max_relative_constraint_error": 5.862812578971699e-06,
+            "reference_last_reported_constraint_errors": [
+              0.1704774797537849,
+              0.16497981884642338,
+              0.1620758489655945
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

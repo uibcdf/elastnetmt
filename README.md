@@ -38,6 +38,9 @@ The [analysis guide](docs/contents/user/models/analysis_workflows.md) covers
 weighted models, relaxed subsystems, directed forces, pocket perturbations,
 conformational sampling and visualization of saved results.
 
+For development, start with the [current checkpoint](devguide/CHECKPOINT.md)
+and the [developer guide](devguide/README.md).
+
 ## License
 
 This project is under an MIT License. [A copy of the license text is included in this repository](LICENSE).
