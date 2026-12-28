@@ -5,7 +5,7 @@ LIBRARIES = {
         "type": "soft",
         "pypi": None,
         "conda": "ackredit",
-        "conda_channel": "uibcdf",
+        "channel": "uibcdf",
     },
     "numpy": {"type": "hard", "pypi": "numpy"},
     "scipy": {"type": "hard", "pypi": "scipy", "conda": "scipy"},
@@ -15,7 +15,7 @@ LIBRARIES = {
         "type": "soft",
         "pypi": "openmm",
         "conda": "openmm",
-        "conda_channel": "conda-forge",
+        "channel": "conda-forge",
     },
     "pdbfixer": {"type": "soft", "pypi": None, "conda": "pdbfixer"},
     "tqdm": {"type": "hard", "pypi": "tqdm"},
@@ -30,13 +30,13 @@ LIBRARIES = {
         "type": "soft",
         "pypi": "cooler",
         "conda": "cooler",
-        "conda_channel": "bioconda",
+        "channel": "bioconda",
     },
     "mrcfile": {
         "type": "soft",
         "pypi": "mrcfile",
         "conda": "mrcfile",
-        "conda_channel": "conda-forge",
+        "channel": "conda-forge",
     },
 }
 
