@@ -394,7 +394,7 @@ reason = "Policy, producer, promotion or exact installed-artifact reader; separa
 
 [[workflows]]
 path = ".github/workflows/molsyssuite-policy.yml"
-sha256 = "6cc62208156f765ca0456e3bc5f398934263e03afc7063c69afa692c5dafdffd"
+sha256 = "7000a5b495c77a7dbceedfd4f1089df6919ab576169747bfe9047e3acc103da9"
 reason = "Policy, producer, promotion or exact installed-artifact reader; separate existing candidate/artifact controls retained"
 
 [[workflows]]
