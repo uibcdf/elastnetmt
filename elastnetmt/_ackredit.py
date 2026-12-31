@@ -191,6 +191,13 @@ _REFERENCES = {
         ["Erman, Burak"],
         2022,
     ),
+    "laplacian_minors": (
+        "doi:10.1002/prot.70188",
+        "The Geometry of Allostery: Quantifying Pathway Organization in Protein Networks",
+        "10.1002/prot.70188",
+        ["Senguler Ciftci, Fatma", "Erman, Burak"],
+        2026,
+    ),
     "ligand_mobility": (
         "doi:10.3389/fmolb.2021.733148",
         "Ligand Binding Introduces Significant Allosteric Shifts in the Locations of Protein Fluctuations",
@@ -732,6 +739,10 @@ def _entry(key):
 
 
 def _usage(key, item):
+    if key == "laplacian_minors":
+        return "scientific_criterion", {
+            "method": "normalized anchored Gram determinant",
+        }
     if key == "ligand_mobility":
         return "scientific_background", {
             "method": "GNM fluctuation changes on ligand addition",
@@ -817,6 +828,7 @@ def record(operation, methods):
     }
     enabled = _ENABLED.get()
     portable_uses = operation in (
+        "anchored_fluctuations",
         "compare_partner_mobility",
         "sample_conformations",
         "spanning_tree_statistics",

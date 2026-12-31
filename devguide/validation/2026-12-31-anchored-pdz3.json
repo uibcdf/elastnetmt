@@ -1,0 +1,651 @@
+{
+  "structure_index": 0,
+  "receptor": "group_type == \"amino acid\" and chain_id == \"A\" and atom_name == \"CA\"",
+  "peptide": "group_type == \"amino acid\" and chain_id == \"B\" and atom_type != \"H\" and atom_type != \"D\"",
+  "alternate_locations": "blank or A",
+  "cutoff_angstrom": 7.8,
+  "exponential_decay_length_angstrom": 1.0,
+  "pbc": false,
+  "n_modes": "all",
+  "quartet_anchor_first": [
+    320,
+    330,
+    372,
+    332
+  ],
+  "absolute_tolerance": 1e-08,
+  "settings_source": "https://github.com/fatmasenguler/laplacian-minor-hierarchy/blob/990c1cbdee23cf979dcf32204037f672f51dcc7e/FOURTHS.ipynb",
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.25.0+238.ga76597dd3",
+    "numpy": "2.5.5",
+    "ackredit": "0.12.2+24.gab80cbb"
+  },
+  "results": {
+    "1BFE": {
+      "receptor_nodes": 110,
+      "quartet_names": [
+        "SER",
+        "GLY",
+        "HIS",
+        "ASP"
+      ],
+      "peptide_nodes": 0,
+      "R_330_372": 29.122337279563766,
+      "chi": 0.08601963401857449,
+      "complement": 0.9139803659814255,
+      "minor_abs_error": 2.1371793224034263e-15,
+      "sha256": "005ee1e638355efb31902a8a40a0ad81c70a87494aaa7df4e1df71de6dc5f76d",
+      "skipped_atom_indices": []
+    },
+    "5HET": {
+      "receptor_nodes": 118,
+      "quartet_names": [
+        "SER",
+        "THR",
+        "HIS",
+        "ASP"
+      ],
+      "peptide_nodes": 0,
+      "R_330_372": 37.78037700198638,
+      "chi": 0.08371311734097221,
+      "complement": 0.9162868826590278,
+      "minor_abs_error": 1.0783041126671833e-14,
+      "sha256": "c604e3924088891d345bac1d141393b75b92c282e92153d0ea527d7fe08e3d00",
+      "skipped_atom_indices": []
+    },
+    "5HEB": {
+      "receptor_nodes": 119,
+      "quartet_names": [
+        "SER",
+        "GLY",
+        "HIS",
+        "ASP"
+      ],
+      "peptide_nodes": 49,
+      "R_330_372": 21.112872765038183,
+      "chi": 0.12398405995988551,
+      "complement": 0.8760159400401145,
+      "minor_abs_error": 5.924427615155992e-14,
+      "peptide_groups": [
+        "ASN3",
+        "TYR4",
+        "LYS5",
+        "GLN6",
+        "THR7",
+        "SER8",
+        "VAL9"
+      ],
+      "max_reduction_abs_error": 1.3130829756846651e-11,
+      "R_330_372_without_peptide": 26.608266173369906,
+      "chi_without_peptide": 0.0904279564845059,
+      "sha256": "fb61aabae020b978ce01d4150b7995f37302541015a4082274f41e745780021b",
+      "skipped_atom_indices": []
+    },
+    "5HED": {
+      "receptor_nodes": 118,
+      "quartet_names": [
+        "SER",
+        "GLY",
+        "HIS",
+        "ASP"
+      ],
+      "peptide_nodes": 68,
+      "R_330_372": 15.584439153848564,
+      "chi": 0.08566254553431223,
+      "complement": 0.9143374544656878,
+      "minor_abs_error": 7.067957330519903e-14,
+      "peptide_groups": [
+        "LYS2",
+        "ASN3",
+        "TYR4",
+        "LYS5",
+        "GLN6",
+        "PHE7",
+        "SER8",
+        "VAL9"
+      ],
+      "max_reduction_abs_error": 7.275957614183426e-12,
+      "R_330_372_without_peptide": 61.422141221165944,
+      "chi_without_peptide": 0.1552512771248926,
+      "sha256": "220e53ca1860cc715a2628e1acf76b8d0fc7e5e899a5fdcdad75a3bafc215b66",
+      "skipped_atom_indices": []
+    },
+    "5HEY": {
+      "receptor_nodes": 118,
+      "quartet_names": [
+        "SER",
+        "THR",
+        "HIS",
+        "ASP"
+      ],
+      "peptide_nodes": 68,
+      "R_330_372": 22.947677048038695,
+      "chi": 0.11889870179784186,
+      "complement": 0.8811012982021581,
+      "minor_abs_error": 1.0327849686575519e-13,
+      "peptide_groups": [
+        "LYS2",
+        "ASN3",
+        "TYR4",
+        "LYS5",
+        "GLN6",
+        "THR7",
+        "SER8",
+        "VAL9"
+      ],
+      "max_reduction_abs_error": 7.915446076367516e-12,
+      "R_330_372_without_peptide": 60.543612770953686,
+      "chi_without_peptide": 0.14155881659253647,
+      "sha256": "134c4f0ce0e652a31921256ba0f191acdfdb82d27d6e7dd61753ba57995542a2",
+      "skipped_atom_indices": [
+        1
+      ]
+    },
+    "5HF1": {
+      "receptor_nodes": 117,
+      "quartet_names": [
+        "SER",
+        "THR",
+        "HIS",
+        "ASP"
+      ],
+      "peptide_nodes": 60,
+      "R_330_372": 13.798369889070546,
+      "chi": 0.07877391670967472,
+      "complement": 0.9212260832903253,
+      "minor_abs_error": 3.680389326632394e-14,
+      "peptide_groups": [
+        "ASN3",
+        "TYR4",
+        "LYS5",
+        "GLN6",
+        "PHE7",
+        "SER8",
+        "VAL9"
+      ],
+      "max_reduction_abs_error": 1.7394086171407253e-11,
+      "R_330_372_without_peptide": 37.05277495233879,
+      "chi_without_peptide": 0.1015816831683522,
+      "sha256": "075409b888b4ca538f4d22bc519fe782e6f375e0c948e17535b6b186c41b5e19",
+      "skipped_atom_indices": []
+    },
+    "5HFB": {
+      "receptor_nodes": 117,
+      "quartet_names": [
+        "SER",
+        "GLY",
+        "ALA",
+        "ASP"
+      ],
+      "peptide_nodes": 47,
+      "R_330_372": 20.61837024900098,
+      "chi": 0.12815454871975734,
+      "complement": 0.8718454512802427,
+      "minor_abs_error": 4.6657122609872204e-14,
+      "peptide_groups": [
+        "TYR4",
+        "LYS5",
+        "GLN6",
+        "THR7",
+        "SER8",
+        "VAL9"
+      ],
+      "max_reduction_abs_error": 1.389821591146756e-11,
+      "R_330_372_without_peptide": 26.570187383954284,
+      "chi_without_peptide": 0.09482618382142069,
+      "sha256": "199e745a8197c57fbf92071049dd166c9d68a8e2dd5979e7fe5a728e111915bc",
+      "skipped_atom_indices": []
+    },
+    "5HFC": {
+      "receptor_nodes": 117,
+      "quartet_names": [
+        "SER",
+        "GLY",
+        "ALA",
+        "ASP"
+      ],
+      "peptide_nodes": 63,
+      "R_330_372": 18.138769112817013,
+      "chi": 0.12176889598067575,
+      "complement": 0.8782311040193242,
+      "minor_abs_error": 3.84969833788773e-14,
+      "peptide_groups": [
+        "ASN3",
+        "TYR4",
+        "LYS5",
+        "GLN6",
+        "PHE7",
+        "SER8",
+        "VAL9"
+      ],
+      "max_reduction_abs_error": 1.404032445861958e-11,
+      "R_330_372_without_peptide": 26.59151340078858,
+      "chi_without_peptide": 0.09645260166840217,
+      "sha256": "cff15eabbe266c285bef38a23064d53ce67e2bc4522fa63f93597cefad6333da",
+      "skipped_atom_indices": []
+    },
+    "5HFF": {
+      "receptor_nodes": 117,
+      "quartet_names": [
+        "SER",
+        "THR",
+        "ALA",
+        "ASP"
+      ],
+      "peptide_nodes": 63,
+      "R_330_372": 14.056037057471013,
+      "chi": 0.08793743018954123,
+      "complement": 0.9120625698104587,
+      "minor_abs_error": 2.8310687127941492e-14,
+      "peptide_groups": [
+        "LYS2",
+        "ASN3",
+        "TYR4",
+        "LYS5",
+        "GLN6",
+        "PHE7",
+        "SER8",
+        "VAL9"
+      ],
+      "max_reduction_abs_error": 1.546140993013978e-11,
+      "R_330_372_without_peptide": 37.13707981659694,
+      "chi_without_peptide": 0.10275527597749039,
+      "sha256": "06aa43d451e99c9e5fb832aa944d86510ec0f48c2a89ba74716633e37cb4c3db",
+      "skipped_atom_indices": [
+        1
+      ]
+    }
+  },
+  "t2f_common_nodes": {
+    "5HED": {
+      "receptor_nodes": 117,
+      "quartet_names": [
+        "SER",
+        "GLY",
+        "HIS",
+        "ASP"
+      ],
+      "peptide_nodes": 58,
+      "R_330_372": 17.89436464384501,
+      "chi": 0.10736058495902075,
+      "complement": 0.8926394150409792,
+      "minor_abs_error": 3.175237850427948e-14,
+      "peptide_groups": [
+        "ASN3",
+        "TYR4",
+        "LYS5",
+        "GLN6",
+        "PHE7",
+        "SER8",
+        "VAL9"
+      ],
+      "max_reduction_abs_error": 1.8758328224066645e-11,
+      "R_330_372_without_peptide": 61.4221412211661,
+      "chi_without_peptide": 0.15525127712489478
+    },
+    "5HF1": {
+      "receptor_nodes": 117,
+      "quartet_names": [
+        "SER",
+        "THR",
+        "HIS",
+        "ASP"
+      ],
+      "peptide_nodes": 58,
+      "R_330_372": 13.81796336992625,
+      "chi": 0.07884092646305871,
+      "complement": 0.9211590735369413,
+      "minor_abs_error": 4.85722573273506e-16,
+      "peptide_groups": [
+        "ASN3",
+        "TYR4",
+        "LYS5",
+        "GLN6",
+        "PHE7",
+        "SER8",
+        "VAL9"
+      ],
+      "max_reduction_abs_error": 1.9269918993813917e-11,
+      "R_330_372_without_peptide": 37.05277495233879,
+      "chi_without_peptide": 0.1015816831683522
+    },
+    "5HFC": {
+      "receptor_nodes": 117,
+      "quartet_names": [
+        "SER",
+        "GLY",
+        "ALA",
+        "ASP"
+      ],
+      "peptide_nodes": 58,
+      "R_330_372": 18.34091200714891,
+      "chi": 0.12270035513819443,
+      "complement": 0.8772996448618056,
+      "minor_abs_error": 1.8582357874663558e-14,
+      "peptide_groups": [
+        "ASN3",
+        "TYR4",
+        "LYS5",
+        "GLN6",
+        "PHE7",
+        "SER8",
+        "VAL9"
+      ],
+      "max_reduction_abs_error": 1.5916157281026244e-11,
+      "R_330_372_without_peptide": 26.59151340078858,
+      "chi_without_peptide": 0.09645260166840217
+    },
+    "5HFF": {
+      "receptor_nodes": 117,
+      "quartet_names": [
+        "SER",
+        "THR",
+        "ALA",
+        "ASP"
+      ],
+      "peptide_nodes": 58,
+      "R_330_372": 14.13809833572967,
+      "chi": 0.08834854697080194,
+      "complement": 0.911651453029198,
+      "minor_abs_error": 2.982336599899327e-14,
+      "peptide_groups": [
+        "ASN3",
+        "TYR4",
+        "LYS5",
+        "GLN6",
+        "PHE7",
+        "SER8",
+        "VAL9"
+      ],
+      "max_reduction_abs_error": 1.949729266925715e-11,
+      "R_330_372_without_peptide": 37.13707981659694,
+      "chi_without_peptide": 0.10275527597749039
+    }
+  },
+  "t2f_double_minus_singles_plus_wt": {
+    "observed_nodes": {
+      "R_330_372": -2.296662790567982,
+      "R_330_372_without_peptide": 34.91493268463552,
+      "chi": -0.02694283696649702,
+      "chi_without_peptide": 0.05997226826562861
+    },
+    "common_nodes": {
+      "R_330_372": -0.12641239750048072,
+      "R_330_372_without_peptide": 34.91493268463567,
+      "chi": -0.005832149671430448,
+      "chi_without_peptide": 0.059972268265630804
+    }
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "PDZ3 peptide and mutation control",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1016/S1359-0278(97)00024-2",
+        "type": "article",
+        "title": "Direct evaluation of thermal fluctuations in proteins using a single-parameter harmonic potential",
+        "year": 1997,
+        "doi": "10.1016/S1359-0278(97)00024-2",
+        "authors": [
+          "Bahar, Ivet",
+          "Atilgan, Ali Rana",
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.4936132",
+        "type": "article",
+        "title": "Multiscale Gaussian network model (mGNM) and multiscale anisotropic network model (mANM)",
+        "year": 2015,
+        "doi": "10.1063/1.4936132",
+        "authors": [
+          "Xia, Kelin",
+          "Opron, Kristopher",
+          "Wei, Guo-Wei"
+        ]
+      },
+      {
+        "id": "doi:10.1002/prot.70188",
+        "type": "article",
+        "title": "The Geometry of Allostery: Quantifying Pathway Organization in Protein Networks",
+        "year": 2026,
+        "doi": "10.1002/prot.70188",
+        "authors": [
+          "Senguler Ciftci, Fatma",
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.3013558",
+        "type": "article",
+        "title": "Vibrational subsystem analysis: A method for probing free energies and correlations in the harmonic limit",
+        "year": 2008,
+        "doi": "10.1063/1.3013558",
+        "authors": [
+          "Woodcock, H. Lee",
+          "Zheng, Wenjun",
+          "Ghysels, An",
+          "Shao, Yihan",
+          "Kong, Jing",
+          "Brooks, Bernard R."
+        ]
+      },
+      {
+        "id": "doi:10.1016/j.cell.2016.05.047",
+        "type": "article",
+        "title": "Origins of Allostery and Evolvability in Proteins: A Case Study",
+        "doi": "10.1016/j.cell.2016.05.047",
+        "authors": [
+          "Raman, A. S.",
+          "White, K. I.",
+          "Ranganathan, R."
+        ],
+        "year": 2016
+      },
+      {
+        "id": "doi:10.1016/S0092-8674(00)81307-0",
+        "type": "article",
+        "title": "Crystal structures of a complexed and peptide-free membrane protein-binding domain: molecular basis of peptide recognition by PDZ",
+        "doi": "10.1016/S0092-8674(00)81307-0",
+        "authors": [
+          "Doyle, D. A.",
+          "Lee, A.",
+          "Lewis, J.",
+          "Kim, E.",
+          "Sheng, M.",
+          "MacKinnon, R."
+        ],
+        "year": 1996
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "solve",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "solve",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "get_relative_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "get_relative_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "anchored_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "anchored_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1002/prot.70188",
+        "used_by": "anchored_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "method": "normalized anchored Gram determinant"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "reduce",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "reduce",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "reduce",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "get_relative_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "anchored_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1002/prot.70188",
+        "used_by": null,
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "panel": "PSD-95 PDZ3"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/j.cell.2016.05.047",
+        "used_by": null,
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "panel": "PSD-95 PDZ3"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0092-8674(00)81307-0",
+        "used_by": null,
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "panel": "PSD-95 PDZ3"
+        }
+      }
+    ],
+    "usage_tree": {
+      "solve": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.4936132"
+        ],
+        "children": []
+      },
+      "get_relative_fluctuations": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.3013558",
+          "doi:10.1063/1.4936132"
+        ],
+        "children": []
+      },
+      "anchored_fluctuations": {
+        "items": [
+          "doi:10.1002/prot.70188",
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.3013558",
+          "doi:10.1063/1.4936132"
+        ],
+        "children": []
+      },
+      "get_force_constant_matrix": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.4936132"
+        ],
+        "children": []
+      },
+      "reduce": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.3013558",
+          "doi:10.1063/1.4936132"
+        ],
+        "children": []
+      }
+    }
+  }
+}

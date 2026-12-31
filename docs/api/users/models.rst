@@ -30,6 +30,11 @@ Models
 
 .. autoclass:: elastnetmt.FootprintSpring
 
+.. autofunction:: elastnetmt.anchored_fluctuations
+
+.. autoclass:: elastnetmt.AnchoredFluctuations
+   :members: structure_index, normalized_determinant, complement, save, load
+
 .. autofunction:: elastnetmt.spanning_tree_statistics
 
 .. autofunction:: elastnetmt.find_spanning_tree_paths

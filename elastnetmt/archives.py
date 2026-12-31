@@ -12,6 +12,7 @@ from ._private.arguments import invalid
 def load_result(path):
     """Read a saved ElastNetMT NPZ and validate its schema, axes and units."""
     from . import (
+        AnchoredFluctuations,
         ConfigurationalWork,
         ConformationalPath,
         ContactChangeComparison,
@@ -57,6 +58,7 @@ def load_result(path):
     )
 
     readers = {
+        AnchoredFluctuations._schema: AnchoredFluctuations,
         ContactChangeComparison._schema: ContactChangeComparison,
         PreparedMembrane._schema: PreparedMembrane,
         DensityRanking._schema: DensityRanking,

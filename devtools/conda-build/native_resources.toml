@@ -35,6 +35,7 @@ required_paths = [
   "site-packages/elastnetmt/_smonitor.py",
   "site-packages/elastnetmt/_version.py",
   "site-packages/elastnetmt/access.py",
+  "site-packages/elastnetmt/anchored_fluctuations.py",
   "site-packages/elastnetmt/archives.py",
   "site-packages/elastnetmt/chromatin.py",
   "site-packages/elastnetmt/communication.py",

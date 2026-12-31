@@ -178,7 +178,9 @@ def _compare(code, source, receptor, partner):
     relative = retained.get_relative_fluctuations()
     projected = full.get_relative_fluctuations(nodes=axis)
     np.testing.assert_allclose(relative, projected, rtol=0, atol=_ATOL)
-    chi = _decoupling(relative, quartet)
+    measurement = enm.anchored_fluctuations(retained, quartet)
+    chi = measurement.normalized_determinant
+    np.testing.assert_allclose(chi, _decoupling(relative, quartet), rtol=0, atol=_ATOL)
     direct = _minor_check(source, full, axis[quartet])
     np.testing.assert_allclose(chi, direct, rtol=0, atol=_ATOL)
     pair = (quartet[1], quartet[2])
@@ -188,6 +190,7 @@ def _compare(code, source, receptor, partner):
         "peptide_nodes": len(partner),
         "R_330_372": float(relative[pair]),
         "chi": chi,
+        "complement": measurement.complement,
         "minor_abs_error": abs(chi - direct),
     }
     if len(partner):
@@ -205,7 +208,9 @@ def _compare(code, source, receptor, partner):
             ),
             max_reduction_abs_error=float(np.abs(relative - projected).max()),
             R_330_372_without_peptide=float(bare[pair]),
-            chi_without_peptide=_decoupling(bare, quartet),
+            chi_without_peptide=enm.anchored_fluctuations(
+                isolated, quartet
+            ).normalized_determinant,
         )
         if ligand not in row["peptide_groups"]:
             raise ValueError(f"Unexpected peptide sequence in {code}")
