@@ -157,7 +157,7 @@ def compare_partner_mobility(model, receptor, partner, *, dense_memory_mib=256):
     model : GaussianNetworkModel
         A prepared, connected, nonperiodic complex. The deletion control
         retains all other nodes, coordinates and pair stiffnesses.
-    receptor, partner : str or array-like
+    receptor, partner : str, list of int or numpy.ndarray
         Disjoint MolSysMT expressions or positions on the prepared model.
         Select at least two receptor nodes. Only their unweighted mean
         defines the common origin. Background nodes retain their dynamics.

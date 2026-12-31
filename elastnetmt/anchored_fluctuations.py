@@ -102,10 +102,10 @@ def anchored_fluctuations(model, nodes, *, dense_memory_mib=256):
 
     Parameters
     ----------
-    model : GaussianNetworkModel or ReducedNetwork
+    model : GaussianNetworkModel or ``ReducedNetwork``
         Connected, isolated GNM or its statically relaxed scalar reduction.
         All positive modes are used.
-    nodes : array-like of int
+    nodes : list of int or numpy.ndarray
         Three or four distinct zero-based model positions, anchor first.
         Permuting the other nodes preserves the normalized determinant.
     dense_memory_mib : float, default=256

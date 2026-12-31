@@ -128,13 +128,13 @@ def compare_sampled_access(
 
     Parameters
     ----------
-    parents : sequence of int
+    parents : ``sequence of int``
         One common lineage, with the reference at index zero.
-    observations, other_observations : mapping or iterable of pairs
+    observations, other_observations : ``mapping`` or ``iterable of pairs``
         Structure indices and states ("open", "closed" or "unknown") for
         the first and second views. Supply aligned structure indices and
         a common probe and site definition. Missing indices stay unknown.
-    unresolved_edges, other_unresolved_edges : iterable of pairs, optional
+    unresolved_edges, other_unresolved_edges : ``iterable of pairs``, optional
         Unreliable parent-to-child correspondences in each view. These
         block transition calls within a view. If the site cannot be matched
         across views, mark the relevant observation unknown as well.

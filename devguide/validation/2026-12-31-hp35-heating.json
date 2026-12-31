@@ -1,0 +1,600 @@
+{
+  "case": "villin",
+  "fixture_sha256": "3f0c9fef2aa572a4189ac07733fb7106f8b497b5bb457e016e8e1c4508710ad0",
+  "prody_commit": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+  "n_nodes": 36,
+  "parents": [
+    -1,
+    0,
+    0,
+    2,
+    2
+  ],
+  "generations": [
+    {
+      "generation": 1,
+      "proposal_count": 13,
+      "maximum_nodal_rms_error_nm": 1.0408340855860843e-17,
+      "cluster_populations": [
+        3,
+        4,
+        3,
+        3
+      ],
+      "representative_proposal_indices": [
+        1,
+        5
+      ],
+      "nodal_rms_displacements": [
+        {
+          "structure_index": 1,
+          "minimization_nm": 0.020847591345963618,
+          "integration_nm": 0.00460812477421772
+        },
+        {
+          "structure_index": 2,
+          "minimization_nm": 0.025054698462659463,
+          "integration_nm": 0.003674162605487032
+        }
+      ],
+      "maximum_coordinate_difference_nm": 0.0
+    },
+    {
+      "generation": 2,
+      "proposal_count": 26,
+      "maximum_nodal_rms_error_nm": 1.0408340855860843e-17,
+      "cluster_populations": [
+        3,
+        8,
+        6,
+        9
+      ],
+      "representative_proposal_indices": [
+        21,
+        14
+      ],
+      "nodal_rms_displacements": [
+        {
+          "structure_index": 3,
+          "minimization_nm": 0.009371685103048763,
+          "integration_nm": 0.004607004021773726
+        },
+        {
+          "structure_index": 4,
+          "minimization_nm": 0.010245611473765286,
+          "integration_nm": 0.004321664678673801
+        }
+      ],
+      "maximum_coordinate_difference_nm": 0.0
+    }
+  ],
+  "heating_comparison": {
+    "structure_index": 1,
+    "integrator_seed": 12,
+    "maximum_minimized_coordinate_difference_nm": 0.0,
+    "heating_steps": 1306,
+    "production_steps": 4,
+    "heated_potential_energy_kj_mol": -2862.034668094624,
+    "thermal_potential_energy_kj_mol": -3628.5710723462953,
+    "endpoint_nodal_rms_difference_nm": 0.09636179533191981
+  },
+  "seed": 11,
+  "nonbonded_method": "NoCutoff",
+  "minimization_summary": {
+    "representatives": 4,
+    "converged": 4,
+    "unconverged": 0,
+    "unmeasured": 0,
+    "budget_exhausted": 0
+  },
+  "dynamics": {
+    "steps": 4,
+    "temperature": {
+      "value": 300.0,
+      "unit": "kelvin"
+    },
+    "friction": {
+      "value": 1.0,
+      "unit": "1/ps"
+    },
+    "time_step": {
+      "value": 0.002,
+      "unit": "ps"
+    },
+    "force_tolerance": {
+      "value": 10.0,
+      "unit": "kJ/mol/nm"
+    },
+    "minimization_iterations": 2200,
+    "require_convergence": false,
+    "forcefield": null,
+    "implicit_solvent": null,
+    "constraints": null,
+    "constraint_count": 306,
+    "openmm_system_sha256": "9e6325e88124530649ac099c0fdff2448418b2a8d8e99cdd1e3f120258cf54a6",
+    "platform": "CPU",
+    "integrator": "LangevinIntegrator",
+    "integration_route": "molsysmt.molecular_dynamics.run_steps",
+    "openmm_version": "8.6.1",
+    "records": [
+      {
+        "structure_index": 1,
+        "integrator_seed": 12,
+        "velocity_seed": 13,
+        "minimization_force_rms": {
+          "value": 4.544042532856045,
+          "unit": "kJ/mol/nm"
+        },
+        "minimization_converged": true,
+        "minimization_report": {
+          "schema": "molsysmt.energy_minimization@1",
+          "method": "L-BFGS",
+          "engine": "OpenMM",
+          "engine_version": "8.6.1.dev-b399af4",
+          "platform": "CPU",
+          "force_tolerance": {
+            "value": 10.0,
+            "unit": "kJ/mol/nm"
+          },
+          "max_iterations": 2200,
+          "iterations": 1037,
+          "last_reported_constraint_error": 1.4828962367647672e-05,
+          "final_constraint_error": 3.648359558905412e-08,
+          "stop_reason": "engine_returned",
+          "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+          "force_rms": {
+            "value": 4.544042532856045,
+            "unit": "kJ/mol/nm"
+          },
+          "converged": true
+        },
+        "potential_energy": {
+          "value": -3628.5710723462953,
+          "unit": "kJ/mol"
+        }
+      },
+      {
+        "structure_index": 2,
+        "integrator_seed": 14,
+        "velocity_seed": 15,
+        "minimization_force_rms": {
+          "value": 5.3264059194450155,
+          "unit": "kJ/mol/nm"
+        },
+        "minimization_converged": true,
+        "minimization_report": {
+          "schema": "molsysmt.energy_minimization@1",
+          "method": "L-BFGS",
+          "engine": "OpenMM",
+          "engine_version": "8.6.1.dev-b399af4",
+          "platform": "CPU",
+          "force_tolerance": {
+            "value": 10.0,
+            "unit": "kJ/mol/nm"
+          },
+          "max_iterations": 2200,
+          "iterations": 1191,
+          "last_reported_constraint_error": 1.4649931496934821e-05,
+          "final_constraint_error": 3.4194382880770036e-08,
+          "stop_reason": "engine_returned",
+          "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+          "force_rms": {
+            "value": 5.3264059194450155,
+            "unit": "kJ/mol/nm"
+          },
+          "converged": true
+        },
+        "potential_energy": {
+          "value": -3648.8273252197314,
+          "unit": "kJ/mol"
+        }
+      },
+      {
+        "structure_index": 3,
+        "integrator_seed": 16,
+        "velocity_seed": 17,
+        "minimization_force_rms": {
+          "value": 7.086323095736102,
+          "unit": "kJ/mol/nm"
+        },
+        "minimization_converged": true,
+        "minimization_report": {
+          "schema": "molsysmt.energy_minimization@1",
+          "method": "L-BFGS",
+          "engine": "OpenMM",
+          "engine_version": "8.6.1.dev-b399af4",
+          "platform": "CPU",
+          "force_tolerance": {
+            "value": 10.0,
+            "unit": "kJ/mol/nm"
+          },
+          "max_iterations": 2200,
+          "iterations": 413,
+          "last_reported_constraint_error": 1.4381386142722774e-05,
+          "final_constraint_error": 3.686725069673713e-08,
+          "stop_reason": "engine_returned",
+          "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+          "force_rms": {
+            "value": 7.086323095736102,
+            "unit": "kJ/mol/nm"
+          },
+          "converged": true
+        },
+        "potential_energy": {
+          "value": -3524.3162539388504,
+          "unit": "kJ/mol"
+        }
+      },
+      {
+        "structure_index": 4,
+        "integrator_seed": 18,
+        "velocity_seed": 19,
+        "minimization_force_rms": {
+          "value": 4.905973045699386,
+          "unit": "kJ/mol/nm"
+        },
+        "minimization_converged": true,
+        "minimization_report": {
+          "schema": "molsysmt.energy_minimization@1",
+          "method": "L-BFGS",
+          "engine": "OpenMM",
+          "engine_version": "8.6.1.dev-b399af4",
+          "platform": "CPU",
+          "force_tolerance": {
+            "value": 10.0,
+            "unit": "kJ/mol/nm"
+          },
+          "max_iterations": 2200,
+          "iterations": 434,
+          "last_reported_constraint_error": 1.4777342385198278e-05,
+          "final_constraint_error": 3.362675049523034e-08,
+          "stop_reason": "engine_returned",
+          "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+          "force_rms": {
+            "value": 4.905973045699386,
+            "unit": "kJ/mol/nm"
+          },
+          "converged": true
+        },
+        "potential_energy": {
+          "value": -3690.80877034924,
+          "unit": "kJ/mol"
+        }
+      }
+    ]
+  },
+  "force_field_resources": [
+    "amber99sbildn.xml",
+    "amber99_obc.xml"
+  ],
+  "n_atoms": 605,
+  "molsysmt_version": "0.25.0+238.ga76597dd3",
+  "ackredit": {
+    "schema": "ackredit.attribution@1",
+    "name": "VILLIN matched ClustENM stages",
+    "context": {},
+    "items": [
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ],
+        "doi": "10.5281/zenodo.1298752",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3"
+      },
+      {
+        "id": "software:openmm:8.6.1.dev-b399af4",
+        "type": "software",
+        "title": "OpenMM",
+        "url": "https://openmm.org",
+        "version": "8.6.1.dev-b399af4"
+      },
+      {
+        "id": "doi:10.1016/S0006-3495(01)76033-X",
+        "type": "article",
+        "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+        "year": 2001,
+        "doi": "10.1016/S0006-3495(01)76033-X",
+        "authors": [
+          "Atilgan, Ali Rana",
+          "Durell, Stewart R.",
+          "Jernigan, Robert L.",
+          "Demirel, Melik C.",
+          "Keskin, Ozlem",
+          "Bahar, Ivet"
+        ]
+      },
+      {
+        "id": "pmcid:PMC5088496",
+        "type": "article",
+        "title": "ClustENM: ENM-Based Sampling of Essential Conformational Space at Full Atomic Resolution",
+        "year": 2016,
+        "doi": "10.1021/acs.jctc.6b00319",
+        "authors": [
+          "Kurkcuoglu, Zeynep",
+          "Bahar, Ivet",
+          "Doruker, Pemra"
+        ]
+      },
+      {
+        "id": "ref:prody:clustenm:cfbbacc6",
+        "type": "software",
+        "title": "ProDy ClustENM and ClustRTB reference implementation",
+        "authors": [
+          "ProDy developers"
+        ],
+        "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+        "url": "https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/clustenm.py"
+      },
+      {
+        "id": "software:scipy:1.18.1",
+        "type": "software",
+        "title": "SciPy",
+        "url": "https://scipy.org",
+        "version": "1.18.1"
+      },
+      {
+        "id": "doi:10.1093/bioinformatics/btab496",
+        "type": "article",
+        "title": "ClustENMD: efficient sampling of biomolecular conformational space at atomic resolution",
+        "year": 2021,
+        "doi": "10.1093/bioinformatics/btab496",
+        "authors": [
+          "Kaynak, Burak T.",
+          "Zhang, She",
+          "Bahar, Ivet",
+          "Doruker, Pemra"
+        ]
+      },
+      {
+        "id": "doi:10.1007/BF01589116",
+        "type": "article",
+        "title": "On the limited memory BFGS method for large scale optimization",
+        "year": 1989,
+        "doi": "10.1007/BF01589116",
+        "authors": [
+          "Liu, Dong C.",
+          "Nocedal, Jorge"
+        ]
+      },
+      {
+        "id": "software:openmm:8.6.1",
+        "type": "software",
+        "title": "OpenMM",
+        "url": "https://openmm.org",
+        "version": "8.6.1"
+      },
+      {
+        "id": "doi:10.1021/acs.jpcb.3c06662",
+        "type": "article",
+        "title": "OpenMM 8: Molecular Dynamics Simulation with Machine Learning Potentials",
+        "year": 2024,
+        "doi": "10.1021/acs.jpcb.3c06662",
+        "authors": [
+          "Eastman, Peter",
+          "Galvelis, Raimondas",
+          "Pel\u00e1ez, Ra\u00fal P.",
+          "Abreu, Charlles R. A.",
+          "Farr, Stephen E.",
+          "Gallicchio, Emilio",
+          "Gorenko, Anton",
+          "Henry, Michael M.",
+          "Hu, Frank",
+          "Huang, Jing",
+          "Kr\u00e4mer, Andreas",
+          "Michel, Julien",
+          "Mitchell, Joshua A.",
+          "Pande, Vijay S.",
+          "Rodrigues, Jo\u00e3o P. G. L. M.",
+          "Rodriguez-Guerra, Jaime",
+          "Simmonett, Andrew C.",
+          "Singh, Sukrit",
+          "Swails, Jason",
+          "Turner, Philip",
+          "Wang, Yuanqing",
+          "Zhang, Ivy",
+          "Chodera, John D.",
+          "De Fabritiis, Gianni",
+          "Markland, Thomas E."
+        ]
+      },
+      {
+        "id": "software:lindelint:0.3.0",
+        "type": "software",
+        "title": "LinDelInt",
+        "url": "https://github.com/uibcdf/lindelint",
+        "version": "0.3.0"
+      },
+      {
+        "id": "software:prody:cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+        "type": "software",
+        "title": "ProDy",
+        "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+        "url": "https://github.com/prody/ProDy/tree/cfbbacc60722074c9e91f802f04dba0caee2f1f9"
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "molsysmt.structure.get_pairwise_rmsd",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "relationship": [
+            "executed_software"
+          ],
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "software:openmm:8.6.1.dev-b399af4",
+        "used_by": "molsysmt.molecular_mechanics.potential_energy_minimization",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "relationship": [
+            "executed_software"
+          ],
+          "version": "8.6.1.dev-b399af4",
+          "method": "LocalEnergyMinimizer",
+          "max_iterations": 2200
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "sample_conformations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "pmcid:PMC5088496",
+        "used_by": "sample_conformations",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "ClustENM",
+          "stage": "generational_sampling",
+          "implementation": "adaptation"
+        }
+      },
+      {
+        "item_id": "ref:prody:clustenm:cfbbacc6",
+        "used_by": "sample_conformations",
+        "roles": [
+          "reference_implementation"
+        ],
+        "context": {
+          "software": "ProDy",
+          "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "sample_conformations",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "software:scipy:1.18.1",
+        "used_by": "sample_conformations",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "scipy",
+          "version": "1.18.1"
+        }
+      },
+      {
+        "item_id": "doi:10.1093/bioinformatics/btab496",
+        "used_by": "sample_conformations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "method": "ClustENMD",
+          "stage": "representative_dynamics",
+          "implementation": "adaptation"
+        }
+      },
+      {
+        "item_id": "doi:10.1007/BF01589116",
+        "used_by": "sample_conformations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "software:openmm:8.6.1",
+        "used_by": "sample_conformations",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "openmm",
+          "version": "8.6.1"
+        }
+      },
+      {
+        "item_id": "doi:10.1021/acs.jpcb.3c06662",
+        "used_by": "sample_conformations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "software:lindelint:0.3.0",
+        "used_by": "sample_conformations",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "lindelint",
+          "version": "0.3.0"
+        }
+      },
+      {
+        "item_id": "software:prody:cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+        "used_by": "Executed ProDy reference stage",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "ProDy",
+          "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9"
+        }
+      }
+    ],
+    "usage_tree": {
+      "molsysmt.structure.get_pairwise_rmsd": {
+        "items": [
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      },
+      "molsysmt.molecular_mechanics.potential_energy_minimization": {
+        "items": [
+          "software:openmm:8.6.1.dev-b399af4"
+        ],
+        "children": []
+      },
+      "sample_conformations": {
+        "items": [
+          "doi:10.1007/BF01589116",
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1021/acs.jpcb.3c06662",
+          "doi:10.1093/bioinformatics/btab496",
+          "pmcid:PMC5088496",
+          "ref:prody:clustenm:cfbbacc6",
+          "software:lindelint:0.3.0",
+          "software:molsysmt:0.25.0+238.ga76597dd3",
+          "software:openmm:8.6.1",
+          "software:scipy:1.18.1"
+        ],
+        "children": []
+      },
+      "Executed ProDy reference stage": {
+        "items": [
+          "software:prody:cfbbacc60722074c9e91f802f04dba0caee2f1f9"
+        ],
+        "children": []
+      }
+    }
+  }
+}

@@ -154,7 +154,7 @@ def summarize_mutation_sensitivity(comparison, *, zero_tolerance=1e-8):
 
     Parameters
     ----------
-    comparison : ContactChangeComparison, PartnerFluctuationComparison, PartnerMutationCycle, MutationCycleDecomposition or path
+    comparison : ContactChangeComparison, PartnerFluctuationComparison, PartnerMutationCycle, MutationCycleDecomposition or ``path``
         A complete comparison or its saved archive. A decomposition also
         supplies the statically relaxed operators. No new modes are solved.
     zero_tolerance : float, default=1e-8
