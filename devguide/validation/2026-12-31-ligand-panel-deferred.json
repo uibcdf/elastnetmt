@@ -1,0 +1,191 @@
+{
+  "structure_index": 0,
+  "assembly": "asymmetric unit",
+  "cutoff_angstrom": 7.5,
+  "pbc": false,
+  "n_modes": "all",
+  "spring": 1,
+  "receptor": "group_type==\"amino acid\" and atom_name==\"CA\"",
+  "units": "dimensionless",
+  "tolerance": 1e-10,
+  "node_limit": 3200,
+  "dense_memory_mib": 512,
+  "measured": 2,
+  "cases": {
+    "1M8P": {
+      "ligands": [
+        "PPS"
+      ],
+      "sha256": "a9284e88a18b72b987bc81b99b0ca04878ae4a60b3bd6b92602ae7c0b606e178",
+      "alternate_A_atoms": [],
+      "other_alternate_atoms": [],
+      "receptor_nodes": 1719,
+      "ligand_nodes": 93,
+      "copies": {
+        "PPS": 3
+      },
+      "components_without": 1,
+      "components_with": 1,
+      "status": "measured",
+      "maximum_control_error": 1.1612932837579137e-13,
+      "raw": {
+        "increased": 1158,
+        "decreased": 561,
+        "neutral": 0,
+        "minimum": -0.2657768977815389,
+        "maximum": 0.002449128827776259,
+        "maximum_position": 93
+      },
+      "centered": {
+        "increased": 0,
+        "decreased": 1719,
+        "neutral": 0,
+        "minimum": -0.2610108242134103,
+        "maximum": -0.00010876777296303652,
+        "maximum_position": 1712
+      },
+      "fraction_of_receptor_trace": {
+        "increased": 1466,
+        "decreased": 253,
+        "neutral": 0,
+        "minimum": -0.0003599082569046789,
+        "maximum": 3.424375234429861e-05,
+        "maximum_position": 1495
+      }
+    },
+    "3ETE": {
+      "ligands": [
+        "GTP"
+      ],
+      "sha256": "edde900160899abb78e2406006d2a553c45001cf050e73df97e54239c72b8a2b",
+      "alternate_A_atoms": [],
+      "other_alternate_atoms": [],
+      "receptor_nodes": 2976,
+      "ligand_nodes": 192,
+      "copies": {
+        "GTP": 6
+      },
+      "components_without": 1,
+      "components_with": 1,
+      "status": "measured",
+      "maximum_control_error": 1.6264767310758543e-14,
+      "raw": {
+        "increased": 203,
+        "decreased": 2773,
+        "neutral": 0,
+        "minimum": -0.19295414288009974,
+        "maximum": 7.38875812356099e-05,
+        "maximum_position": 1123
+      },
+      "centered": {
+        "increased": 0,
+        "decreased": 2976,
+        "neutral": 0,
+        "minimum": -0.1919120237799113,
+        "maximum": -0.00023039770699392892,
+        "maximum_position": 2166
+      },
+      "fraction_of_receptor_trace": {
+        "increased": 2335,
+        "decreased": 641,
+        "neutral": 0,
+        "minimum": -0.0002641207949621738,
+        "maximum": 2.976992628916193e-05,
+        "maximum_position": 0
+      }
+    }
+  },
+  "uncompressed_profile_sha256": "cbc13ee5afffcc6faf0ed24077e38fb779c058e8db7737e4326374f8cad4ab29",
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.25.0+238.ga76597dd3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "ackredit": "0.12.2+24.gab80cbb"
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "GNM deletion panel from Table 1",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1016/S1359-0278(97)00024-2",
+        "type": "article",
+        "title": "Direct evaluation of thermal fluctuations in proteins using a single-parameter harmonic potential",
+        "year": 1997,
+        "doi": "10.1016/S1359-0278(97)00024-2",
+        "authors": [
+          "Bahar, Ivet",
+          "Atilgan, Ali Rana",
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "doi:10.3389/fmolb.2021.733148",
+        "type": "article",
+        "title": "Ligand Binding Introduces Significant Allosteric Shifts in the Locations of Protein Fluctuations",
+        "year": 2021,
+        "doi": "10.3389/fmolb.2021.733148",
+        "authors": [
+          "Kumar, Ambuj",
+          "Jernigan, Robert L."
+        ]
+      },
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "compare_partner_mobility",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.3389/fmolb.2021.733148",
+        "used_by": "compare_partner_mobility",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "GNM fluctuation changes on ligand addition",
+          "implementation": "adaptation",
+          "stage": "raw comparison"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "compare_partner_mobility",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      }
+    ],
+    "usage_tree": {
+      "compare_partner_mobility": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.3389/fmolb.2021.733148",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      }
+    }
+  }
+}

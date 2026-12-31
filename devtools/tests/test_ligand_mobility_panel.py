@@ -75,6 +75,35 @@ def test_first_pass_keeps_the_entire_panel_and_the_original_size_budget():
     } == {"4JAF", "1W96", "3H30"}
 
 
+def test_two_deferred_inputs_complete_the_panel_without_changing_selections():
+    first = _read("ligand-panel")
+    later = _read("ligand-panel-deferred")
+    assert set(later) == set(panel.DEFERRED)
+    for code, row in later.items():
+        assert first[code]["status"] == "size_limit"
+        assert row["status"] == "measured"
+        for key in (
+            "receptor_nodes",
+            "ligand_nodes",
+            "alternate_A_atoms",
+            "other_alternate_atoms",
+            "copies",
+            "sha256",
+        ):
+            assert first[code][key] == row[key]
+    completed = {**first, **later}
+    assert len(completed) == 9
+    assert all(row["status"] == "measured" for row in completed.values())
+    for observable, count in (
+        ("raw", 5),
+        ("centered", 0),
+        ("fraction_of_receptor_trace", 9),
+    ):
+        assert (
+            sum(row[observable]["increased"] > 0 for row in completed.values()) == count
+        )
+
+
 def test_raw_increase_and_trace_redistribution_can_disagree():
     data = dict(
         without_partner=[1.0, 1.0],

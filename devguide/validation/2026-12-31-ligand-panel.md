@@ -9,6 +9,13 @@ at `95c0108`. The code credits the published study through Ackredit as
 scientific background for the raw profile. The common-origin and
 trace-normalized comparisons are separate diagnostics.
 
+**All nine complexes were evaluable.** Five have at least one increase
+in the raw diagonal. None has an increase with the common receptor
+origin. All nine have some sites with a larger fraction of total
+receptor fluctuations. The latter comparison measures redistribution
+by construction. These three outcomes give different answers to the
+question of what becomes more mobile when a ligand binds.
+
 ## First pass
 
 The [input hashes and measurements](2026-12-31-ligand-panel.json) and
@@ -48,10 +55,24 @@ Changes in that diagonal alone cannot establish local softening.
 ## Larger inputs
 
 The first pass deferred 1M8P (1,812 nodes) and 3ETE (3,168). The separate
-`--deferred` run allows 3,200 nodes and a 512 MiB dense spectrum estimate
-per graph. These are the only two targets eligible for this extension.
-Retain the first receipt. Keep the node sets, threshold, sign tolerance
-and independent control unchanged.
+[larger run](2026-12-31-ligand-panel-deferred.json) used the installed
+wheel from `95c0108`, the script at `048e8fc`, a limit of 3,200 nodes and
+a 512 MiB dense spectrum estimate per graph. The node sets, threshold,
+sign tolerance and independent control are unchanged. The
+[per-site profiles](2026-12-31-ligand-panel-deferred-profiles.json.gz)
+include all three PPS and six GTP copies respectively.
+
+| PDB | Cα | Ligand atoms | Raw increases | Centred increases | Increases in share of trace |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1M8P | 1,719 | 93 | 1,158 | 0 | 1,466 |
+| 3ETE | 2,976 | 192 | 203 | 0 | 2,335 |
+
+The raw calculation recovered some increases in 4JAF, 1M8P, 3ETE,
+1W96 and 3H30. For 3O2M, 2RDE, 3EPS and 2LDB every raw change was
+negative. The strongest raw gain in 3ETE is only 7.39 × 10⁻⁵ in
+normalized units. Its independent numerical error is below 1.7 × 10⁻¹⁴.
+The sign test measures existence. It leaves the location, physical scale
+and experimental relevance of the change open.
 
 ## Reproduction
 
