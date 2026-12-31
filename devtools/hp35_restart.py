@@ -1,4 +1,4 @@
-"""Replay one bounded restart for both 1 nm HP35 representative starts."""
+"""Replay bounded restarts for both 1 nm HP35 representative starts."""
 
 import argparse
 import json
@@ -74,7 +74,7 @@ def _attempt(context, start, atom_indices, remaining):
     )
 
 
-def run(max_budget):
+def run(max_budget, max_restarts=1):
     import ackredit
 
     expected = json.loads(BASELINE.read_text())
@@ -95,7 +95,7 @@ def run(max_budget):
     fingerprint = mechanical_fingerprint(system)
     if fingerprint != pinned["system_sha256"]:
         raise ValueError(f"Unexpected mechanical fingerprint {fingerprint}")
-    with ackredit.capture("HP35 one bounded restart") as cap, enm.attribution():
+    with ackredit.capture("HP35 bounded restarts") as cap, enm.attribution():
         starts, nodes = _starts(source, expected)
         context = original._context(system, starts[0])
         rows = []
@@ -114,23 +114,41 @@ def run(max_budget):
                     rtol=0,
                 )
             remaining = max_budget - report["iterations"]
-            follow = None
-            if remaining and report["iterations"] and not report["converged"]:
-                follow = _attempt(context, start, nodes, remaining)
-                if follow["report"]["iterations"] + report["iterations"] > max_budget:
+            attempts = []
+            stop = "restart_limit"
+            for _ in range(max_restarts):
+                if report["converged"] or not remaining or not report["iterations"]:
+                    stop = report["stop_reason"]
+                    break
+                attempt = _attempt(context, start, nodes, remaining)
+                attempts.append(attempt)
+                previous = report["force_rms"]["value"]
+                report = attempt["report"]
+                remaining -= report["iterations"]
+                if remaining < 0:
                     raise ValueError("Restart exceeded the shared observation budget")
+                if report["converged"] or not remaining or not report["iterations"]:
+                    stop = report["stop_reason"]
+                    break
+                if report["force_rms"]["value"] >= previous:
+                    stop = "objective_rms_did_not_decrease"
+                    break
             rows.append(
                 dict(
                     structure_index=case["structure_index"],
                     start_sha256=digest,
                     first=first,
-                    restart=follow,
+                    restart=attempts[0] if attempts else None,
+                    further_restarts=attempts[1:],
+                    remaining_budget=remaining,
+                    stop=stop,
                 )
             )
     return dict(
         prepared_sha256=fixture_sha,
         mechanical_fingerprint=fingerprint,
         overall_budget=max_budget,
+        max_restarts=max_restarts,
         constraints=system.getNumConstraints(),
         rows=rows,
         attribution=cap.attribution.to_dict(),
@@ -140,7 +158,10 @@ def run(max_budget):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--budget", type=int, default=BUDGET)
+    parser.add_argument("--max-restarts", type=int, default=1)
     args = parser.parse_args()
     if not 1 <= args.budget <= BUDGET:
         parser.error("the budget must be between 1 and 2200")
-    print(json.dumps(run(args.budget), allow_nan=False, indent=2))
+    if not 0 <= args.max_restarts <= args.budget:
+        parser.error("restart count must fit within the total budget")
+    print(json.dumps(run(args.budget, args.max_restarts), allow_nan=False, indent=2))

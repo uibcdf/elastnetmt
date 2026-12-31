@@ -873,6 +873,72 @@ def test_generational_sampling_accepts_explicit_signed_mode_mixtures(compact_mod
         )
 
 
+def test_signed_local_coefficients_reconstruct_each_generation(compact_model, tmp_path):
+    with puw.context(standard_units=["nm", "ps"]):
+        sampled = enm.sample_conformations(
+            compact_model,
+            mode_indices=[2, 0],
+            relative_coefficients=[[1, 0], [1, -0.4]],
+            generations=2,
+            max_parents=2,
+            cluster_radius="0.00001 nm",
+            amplitude="0.4 angstrom",
+        )
+    path = tmp_path / "directions.npz"
+    sampled.save(path)
+    result = enm.load_result(path)
+    assert result.parameters["proposal_history_version"] == 2
+    xyz = coordinates(result.molecular_system)
+    rows = result.proposal_history
+    assert {r["parent_structure_index"] for r in rows} == {0, 1, 2}
+    for row in rows:
+        parent = row["parent_structure_index"]
+        local = enm.AnisotropicNetworkModel(
+            result.molecular_system,
+            structure_index=parent,
+            selection="all",
+            cutoff="all",
+            pbc=False,
+        )
+        path = enm.traverse_modes(
+            local,
+            [2, 0],
+            weights=row["parent_mode_coefficients"],
+            amplitude="0.4 angstrom",
+            direction="positive",
+            steps_per_direction=1,
+        )
+        np.testing.assert_allclose(
+            np.asarray(row["parent_mode_coefficients"]) * 0.04,
+            path.coefficients_nm[-1],
+            atol=1e-13,
+        )
+        if "structure_index" in row:
+            np.testing.assert_allclose(
+                xyz[row["structure_index"]],
+                coordinates(path.molecular_system)[-1],
+                atol=1e-13,
+            )
+    ledger = result.parameters["proposals"]
+    for key, bad in (
+        ("mode_signs", [True, -1]),
+        ("mode_rms", [1, 1]),
+        ("parent_mode_coefficients", [0, 0]),
+    ):
+        before = ledger[1][key]
+        ledger[1][key] = bad
+        with pytest.raises(enm.ArgumentError, match="proposal history"):
+            result.save(tmp_path / "bad.npz")
+        ledger[1][key] = before
+    for row in ledger:
+        for key in ("mode_signs", "mode_rms", "parent_mode_coefficients"):
+            del row[key]
+    result.parameters["proposal_history_version"] = 1
+    legacy = tmp_path / "legacy.npz"
+    result.save(legacy)
+    assert enm.load_result(legacy).proposal_history == ledger
+
+
 def test_proposal_history_maps_each_draw_to_its_parent_and_outcome(
     compact_model, tmp_path
 ):

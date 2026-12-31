@@ -488,6 +488,14 @@ class SampledConformations:
         index. Node RMS distances from the parent are in nm, before and after
         optional refinement and before representative dynamics. Dynamics
         have separate convergence records keyed by structure index.
+        For explicit mixtures since history version 2, ``mode_signs``
+        maps each parent's local eigensolver directions to the sampling
+        convention. ``mode_rms`` gives the RMS of each column used in the
+        draw, after any mass conversion. ``parent_mode_coefficients`` are
+        dimensionless weights on the original signed unit-RMS directions,
+        in ``mode_indices`` order. Multiply by the requested amplitude to
+        reconstruct the linear node displacement. This is the tangent
+        before finite block rotations, interpolation or refinement.
         Older archives return their original density records or None.
         """
         table = self.parameters.get("density_selection", self.parameters)
@@ -744,7 +752,7 @@ def _check_proposals(params, parents, generations, xyz, nodes):
 
     version = params.get("proposal_history_version")
     density = params.get("density_selection")
-    require(type(version) is int and version == 1)
+    require(type(version) is int and version in (1, 2))
     require(density is None or isinstance(density, dict) and "proposals" not in params)
     rows = (params if density is None else density).get("proposals")
     target = params.get("samples_per_parent")
@@ -757,6 +765,14 @@ def _check_proposals(params, parents, generations, xyz, nodes):
     ranks = params.get("mode_indices")
     width = params.get("n_modes")
     require(ranks is None or isinstance(ranks, list) and len(ranks) > 0)
+    if version == 2:
+        fixed = params.get("relative_coefficients")
+        amplitude = params.get("amplitude")
+        require(ranks is not None and all(type(i) is int and i >= 0 for i in ranks))
+        require(len(set(ranks)) == len(ranks) and not extra)
+        require(isinstance(fixed, list) and len(fixed) == target)
+        require(isinstance(amplitude, dict) and amplitude.get("unit") == "nm")
+        require(number(amplitude.get("value")) and amplitude["value"] > 0)
     require(width == "all" or type(width) is int and width > 0)
     counts = params.get("proposals_per_generation")
     limit = params.get("max_parents")
@@ -791,6 +807,37 @@ def _check_proposals(params, parents, generations, xyz, nodes):
                 parent_width = len(coefficients)
                 require(width == "all" or parent_width <= width)
             require(len(coefficients) == parent_width)
+            if version == 2:
+                signs = row.get("mode_signs")
+                sizes = row.get("mode_rms")
+                weights = row.get("parent_mode_coefficients")
+                for vector in (signs, sizes, weights, fixed[draw]):
+                    require(isinstance(vector, list) and len(vector) == parent_width)
+                    require(all(map(number, vector)))
+                require(all(type(s) is int and abs(s) == 1 for s in signs))
+                require(all(s > 0 for s in sizes) and any(fixed[draw]))
+                if not draw:
+                    basis = signs, sizes
+                require(basis == (signs, sizes))
+                raw = np.asarray(fixed[draw])
+                require(
+                    np.allclose(
+                        coefficients / np.max(np.abs(coefficients)),
+                        raw / np.max(np.abs(raw)),
+                        rtol=1e-12,
+                        atol=0,
+                    )
+                )
+                expected = np.asarray(coefficients) * signs * sizes / amplitude["value"]
+                require(np.allclose(weights, expected, rtol=1e-12, atol=0))
+            else:
+                require(
+                    not {
+                        "mode_signs",
+                        "mode_rms",
+                        "parent_mode_coefficients",
+                    }.intersection(row)
+                )
             require(number(row.get("node_rms_nm")) and row["node_rms_nm"] >= 0)
             if params.get("refinement") is not None:
                 rms = row.get("refined_node_rms_nm")
@@ -1837,6 +1884,9 @@ def sample_conformations(
     proposal and one column per explicit mode index. This replaces random
     draws and ``samples_per_parent``. For these mixtures, the largest absolute
     Cartesian component fixes each eigenvector's sign at each parent.
+    Use the signed weights in ``proposal_history`` to compare with
+    ``traverse_modes`` on that parent when the eigensolver bases agree.
+    Rank alone cannot identify a vector across degenerate eigenspaces.
     Optional refinement takes
     and returns a mapped MolSysMT system. Set output_selection="all" to
     interpolate onto all source atoms. Set interpolation_scope="chain" or
@@ -2088,7 +2138,9 @@ def sample_conformations(
                 )
             else:
                 peaks = np.argmax(np.abs(modes), axis=0)
-                modes = modes * np.sign(modes[peaks, np.arange(len(values))])
+                signs = np.sign(modes[peaks, np.arange(len(values))]).astype(int)
+                sizes = np.linalg.norm(modes, axis=0) / np.sqrt(model.n_nodes)
+                modes = modes * signs
                 draws = fixed_draws
             for coefficients in draws:
                 shift = (modes @ coefficients).reshape(coordinates.shape)
@@ -2137,6 +2189,14 @@ def sample_conformations(
                     "node_rms_nm": _rms(candidate[node_positions] - coordinates),
                     "status": "clustered_out",
                 }
+                if fixed_draws is not None:
+                    ledger.update(
+                        mode_signs=signs.tolist(),
+                        mode_rms=sizes.tolist(),
+                        parent_mode_coefficients=(
+                            scaled_coefficients[index] * signs * sizes / amplitude_nm
+                        ).tolist(),
+                    )
                 proposal_records.append(ledger)
                 if refine is not None:
                     candidate = _refine_frame(
@@ -2265,7 +2325,7 @@ def sample_conformations(
             "samples_per_parent": samples_per_parent,
             "max_parents": max_parents,
             "proposals_per_generation": proposals_per_generation,
-            "proposal_history_version": 1,
+            "proposal_history_version": 2 if fixed_draws is not None else 1,
             **(
                 {
                     "density_selection": {

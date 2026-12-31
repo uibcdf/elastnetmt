@@ -1,0 +1,323 @@
+{
+  "input_sha256": "078ab972bb9725fd3d47a3d44220f886d8899fe05297fff1986e82b6fcdfa14a",
+  "n_atoms": 2637,
+  "n_nodes": 164,
+  "cutoff_angstrom": 12,
+  "pbc": false,
+  "mode_indices": [
+    0,
+    2,
+    5
+  ],
+  "relative_coefficients": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      -0.4
+    ]
+  ],
+  "options": {
+    "amplitude": "0.40 angstrom",
+    "output_selection": "all",
+    "interpolation_scope": "component"
+  },
+  "steps_per_direction": 2,
+  "mode_zero_structure_index": 0,
+  "projected": [
+    [
+      -0.9999999999999998,
+      5.627273714754033e-16,
+      -5.415722071342227e-16
+    ],
+    [
+      1.438551175200279e-16,
+      -0.9284766908852587,
+      -0.37139067635410417
+    ]
+  ],
+  "history": [
+    {
+      "proposal_index": 0,
+      "generation": 1,
+      "parent_structure_index": 0,
+      "draw_index": 0,
+      "scaled_modal_coefficients": [
+        0.5122499389946279,
+        0.0,
+        0.0
+      ],
+      "node_rms_nm": 0.04,
+      "status": "retained",
+      "mode_signs": [
+        -1,
+        -1,
+        1
+      ],
+      "mode_rms": [
+        0.07808688094430304,
+        0.07808688094430302,
+        0.07808688094430302
+      ],
+      "parent_mode_coefficients": [
+        -1.0,
+        -0.0,
+        0.0
+      ],
+      "cluster_index": 0,
+      "structure_index": 1
+    },
+    {
+      "proposal_index": 1,
+      "generation": 1,
+      "parent_structure_index": 0,
+      "draw_index": 1,
+      "scaled_modal_coefficients": [
+        0.0,
+        0.4756121282639082,
+        -0.1902448513055633
+      ],
+      "node_rms_nm": 0.03999999999999999,
+      "status": "retained",
+      "mode_signs": [
+        -1,
+        -1,
+        1
+      ],
+      "mode_rms": [
+        0.07808688094430304,
+        0.07808688094430302,
+        0.07808688094430302
+      ],
+      "parent_mode_coefficients": [
+        -0.0,
+        -0.9284766908852593,
+        -0.3713906763541038
+      ],
+      "cluster_index": 1,
+      "structure_index": 2
+    }
+  ],
+  "max_abs_error_nm": [
+    8.881784197001252e-16,
+    8.881784197001252e-16
+  ],
+  "archive_max_abs_error_nm": 0.0,
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.25.0+238.ga76597dd3",
+    "ackredit": "0.12.2+24.gab80cbb"
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "187L parent directions",
+    "context": {},
+    "items": [
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ],
+        "doi": "10.5281/zenodo.1298752",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3"
+      },
+      {
+        "id": "doi:10.1016/S0006-3495(01)76033-X",
+        "type": "article",
+        "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+        "year": 2001,
+        "doi": "10.1016/S0006-3495(01)76033-X",
+        "authors": [
+          "Atilgan, Ali Rana",
+          "Durell, Stewart R.",
+          "Jernigan, Robert L.",
+          "Demirel, Melik C.",
+          "Keskin, Ozlem",
+          "Bahar, Ivet"
+        ]
+      },
+      {
+        "id": "pmcid:PMC5088496",
+        "type": "article",
+        "title": "ClustENM: ENM-Based Sampling of Essential Conformational Space at Full Atomic Resolution",
+        "year": 2016,
+        "doi": "10.1021/acs.jctc.6b00319",
+        "authors": [
+          "Kurkcuoglu, Zeynep",
+          "Bahar, Ivet",
+          "Doruker, Pemra"
+        ]
+      },
+      {
+        "id": "ref:prody:clustenm:cfbbacc6",
+        "type": "software",
+        "title": "ProDy ClustENM and ClustRTB reference implementation",
+        "authors": [
+          "ProDy developers"
+        ],
+        "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+        "url": "https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/clustenm.py"
+      },
+      {
+        "id": "software:scipy:1.18.1",
+        "type": "software",
+        "title": "SciPy",
+        "url": "https://scipy.org",
+        "version": "1.18.1"
+      },
+      {
+        "id": "software:lindelint:0.3.0",
+        "type": "software",
+        "title": "LinDelInt",
+        "url": "https://github.com/uibcdf/lindelint",
+        "version": "0.3.0"
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "molsysmt.structure.get_pairwise_rmsd",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "relationship": [
+            "executed_software"
+          ],
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "sample_conformations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "pmcid:PMC5088496",
+        "used_by": "sample_conformations",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "ClustENM",
+          "stage": "generational_sampling",
+          "implementation": "adaptation"
+        }
+      },
+      {
+        "item_id": "ref:prody:clustenm:cfbbacc6",
+        "used_by": "sample_conformations",
+        "roles": [
+          "reference_implementation"
+        ],
+        "context": {
+          "software": "ProDy",
+          "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "sample_conformations",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "software:scipy:1.18.1",
+        "used_by": "sample_conformations",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "scipy",
+          "version": "1.18.1"
+        }
+      },
+      {
+        "item_id": "software:lindelint:0.3.0",
+        "used_by": "sample_conformations",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "lindelint",
+          "version": "0.3.0"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "solve",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "traverse_modes",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "software:lindelint:0.3.0",
+        "used_by": "traverse_modes",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "lindelint",
+          "version": "0.3.0"
+        }
+      }
+    ],
+    "usage_tree": {
+      "molsysmt.structure.get_pairwise_rmsd": {
+        "items": [
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      },
+      "sample_conformations": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "pmcid:PMC5088496",
+          "ref:prody:clustenm:cfbbacc6",
+          "software:lindelint:0.3.0",
+          "software:molsysmt:0.25.0+238.ga76597dd3",
+          "software:scipy:1.18.1"
+        ],
+        "children": []
+      },
+      "solve": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X"
+        ],
+        "children": []
+      },
+      "traverse_modes": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "software:lindelint:0.3.0"
+        ],
+        "children": []
+      }
+    }
+  }
+}
