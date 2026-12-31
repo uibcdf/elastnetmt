@@ -189,6 +189,15 @@ def test_unchanged_springs_cancellation_and_reporter_coverage(tmp_path):
     (row,) = enm.summarize_mutation_sensitivity(path)
     assert row["outcome"] == "incomplete" and row["missing_pairs"] == 2
     assert row["unmapped_reference"] == row["unmapped_variant"] == 2
+    (missing,) = enm.summarize_mutation_sensitivity(path, reporter_atoms=[2, 1])
+    assert missing["reporter_change"] is None
+    assert missing["reporter_direction"] == "unavailable"
+    (same,) = enm.summarize_mutation_sensitivity(path, reporter_atoms=[0, 1])
+    assert same["reporter_change"] == 0
+    assert same["reporter_direction"] == "unresolved"
+    for bad in ([2, 2], [0, 1, 2], [1, 3], [True, 0], "all"):
+        with pytest.raises(enm.ArgumentError):
+            enm.summarize_mutation_sensitivity(parts, reporter_atoms=bad)
     for bad in (-1, np.nan, True):
         with pytest.raises(enm.ArgumentError):
             enm.summarize_mutation_sensitivity(parts, zero_tolerance=bad)
@@ -202,3 +211,9 @@ def test_unchanged_springs_cancellation_and_reporter_coverage(tmp_path):
     assert rows[4]["cycle_compared_pairs"] == rows[4]["changed_pairs"] == 1
     assert rows[4]["compared_edges"] == 3
     assert rows[4]["outcome"] == "response_changed"
+    for source in (cycle, enm.decompose_mutation_cycle(cycle), cycle.single_a):
+        matched = enm.summarize_mutation_sensitivity(source, reporter_atoms=[1, 0])
+        row = next(r for r in matched if r["context"] == "with_partner")
+        assert row["reporter_atoms"] == [1, 0]
+        assert row["reporter_change"] == pytest.approx(-1 / 6)
+        assert row["reporter_direction"] == "decrease"

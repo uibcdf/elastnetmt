@@ -82,3 +82,24 @@ def test_public_scans_replay_all_mapped_control_values():
             )
             assert row["target"]["absolute_rank"] == value["target_absolute_rank"]
             assert row["absolute_peak_site"] == value["absolute_peak_site"]
+
+
+def test_direction_by_preparation_retains_partial_and_failed_edits():
+    from devtools import pdz3_preparation_sensitivity as prep
+
+    result = prep.run()
+    assert result == json.loads(
+        prep.SOURCE.with_name("2026-12-31-pdz3-preparations.json").read_text()
+    )
+    assert len(result["contrasts"]) == 48
+    for context, opposite in (("B", 9), ("C", 4), ("C_minus_B", 9)):
+        assert result["counts"][context] == dict(
+            same=22 - opposite, opposite=opposite, unavailable=40, prepared_unresolved=2
+        )
+    assert result["rejected"]["5HFC"]["reference"]["overlaps"] == 14
+    assert all(r["prepared"]["5HFC"] is None for r in result["contrasts"])
+    values = json.loads(prep.SOURCE.read_text())
+    row = values["5HED"]["4.5"]["partial"]["binary"]["C"]["372_on_reference"]
+    row["states"].reverse()
+    with pytest.raises(ValueError, match="reversed"):
+        prep.compare(values)

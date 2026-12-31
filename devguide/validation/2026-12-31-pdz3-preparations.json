@@ -1,0 +1,1027 @@
+{
+  "source_sha256": "11f134560338d506f39d6699fb3525937969d8957c0002af45b48482f48de113",
+  "reporter": [
+    330,
+    372
+  ],
+  "zero_tolerance": 1e-08,
+  "rejected": {
+    "5HED": {
+      "single_a": {
+        "status": "incomplete",
+        "overlaps": null
+      },
+      "double": {
+        "status": "incomplete",
+        "overlaps": null
+      }
+    },
+    "5HF1": {},
+    "5HFC": {
+      "reference": {
+        "status": "changed",
+        "overlaps": 14
+      },
+      "single_a": {
+        "status": "incomplete",
+        "overlaps": null
+      },
+      "double": {
+        "status": "incomplete",
+        "overlaps": null
+      }
+    },
+    "5HFF": {
+      "reference": {
+        "status": "changed",
+        "overlaps": 13
+      },
+      "single_a": {
+        "status": "changed",
+        "overlaps": 13
+      }
+    }
+  },
+  "counts": {
+    "B": {
+      "same": 13,
+      "unavailable": 40,
+      "opposite": 9,
+      "prepared_unresolved": 2
+    },
+    "C": {
+      "same": 18,
+      "unavailable": 40,
+      "opposite": 4,
+      "prepared_unresolved": 2
+    },
+    "C_minus_B": {
+      "same": 13,
+      "unavailable": 40,
+      "opposite": 9,
+      "prepared_unresolved": 2
+    }
+  },
+  "contrasts": [
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "binary",
+      "edit": "330_on_reference",
+      "context": "B",
+      "deposited": -0.08702661448382554,
+      "prepared": {
+        "5HF1": -0.019743250998269124,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "binary",
+      "edit": "330_on_reference",
+      "context": "C",
+      "deposited": -0.008734242118628957,
+      "prepared": {
+        "5HF1": -0.001910574664713477,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "binary",
+      "edit": "330_on_reference",
+      "context": "C_minus_B",
+      "deposited": 0.07829237236519658,
+      "prepared": {
+        "5HF1": 0.017832676333555647,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "binary",
+      "edit": "330_on_mutated_372",
+      "context": "B",
+      "deposited": 0.006350849424683697,
+      "prepared": {
+        "5HF1": -0.02111643810630978,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": -0.01234173212630077
+      },
+      "sign_agreement": {
+        "5HF1": "opposite",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "opposite"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "binary",
+      "edit": "330_on_mutated_372",
+      "context": "C",
+      "deposited": -0.020624065188386845,
+      "prepared": {
+        "5HF1": -0.0019162137701529275,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": -0.0008694572134353151
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "same"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "binary",
+      "edit": "330_on_mutated_372",
+      "context": "C_minus_B",
+      "deposited": -0.02697491461307054,
+      "prepared": {
+        "5HF1": 0.019200224336156854,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": 0.011472274912865454
+      },
+      "sign_agreement": {
+        "5HF1": "opposite",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "opposite"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "binary",
+      "edit": "372_on_reference",
+      "context": "B",
+      "deposited": -0.07467860524219067,
+      "prepared": {
+        "5HF1": 0.018670768564043455,
+        "5HED": 0.15839652336403204,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "opposite",
+        "5HED": "opposite",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "binary",
+      "edit": "372_on_reference",
+      "context": "C",
+      "deposited": 0.013396948384724564,
+      "prepared": {
+        "5HF1": 0.0012209814907768318,
+        "5HED": 0.007478740685966934,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "same",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "binary",
+      "edit": "372_on_reference",
+      "context": "C_minus_B",
+      "deposited": 0.08807555362691523,
+      "prepared": {
+        "5HF1": -0.017449787073266623,
+        "5HED": -0.1509177826780651,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "opposite",
+        "5HED": "opposite",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "binary",
+      "edit": "372_on_mutated_330",
+      "context": "B",
+      "deposited": 0.01869885866631857,
+      "prepared": {
+        "5HF1": 0.017297581456002797,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "binary",
+      "edit": "372_on_mutated_330",
+      "context": "C",
+      "deposited": 0.0015071253149666758,
+      "prepared": {
+        "5HF1": 0.0012153423853373813,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "binary",
+      "edit": "372_on_mutated_330",
+      "context": "C_minus_B",
+      "deposited": -0.017191733351351893,
+      "prepared": {
+        "5HF1": -0.016082239070665416,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "count",
+      "edit": "330_on_reference",
+      "context": "B",
+      "deposited": -0.030315210392544673,
+      "prepared": {
+        "5HF1": -0.0032282339510921985,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "count",
+      "edit": "330_on_reference",
+      "context": "C",
+      "deposited": -0.015277106726565924,
+      "prepared": {
+        "5HF1": -0.0021280252675623876,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "count",
+      "edit": "330_on_reference",
+      "context": "C_minus_B",
+      "deposited": 0.015038103665978748,
+      "prepared": {
+        "5HF1": 0.001100208683529811,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "count",
+      "edit": "330_on_mutated_372",
+      "context": "B",
+      "deposited": -0.011056000397281125,
+      "prepared": {
+        "5HF1": -0.0066426757937800285,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": -0.005945062861309348
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "same"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "count",
+      "edit": "330_on_mutated_372",
+      "context": "C",
+      "deposited": -0.007384299287243084,
+      "prepared": {
+        "5HF1": -0.003503323545738353,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": -0.0031434307772291725
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "same"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "count",
+      "edit": "330_on_mutated_372",
+      "context": "C_minus_B",
+      "deposited": 0.0036717011100380406,
+      "prepared": {
+        "5HF1": 0.0031393522480416755,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": 0.002801632084080175
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "same"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "count",
+      "edit": "372_on_reference",
+      "context": "B",
+      "deposited": -0.010137676556470916,
+      "prepared": {
+        "5HF1": 0.0223305927220102,
+        "5HED": 0.01603276495148489,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "opposite",
+        "5HED": "opposite",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "count",
+      "edit": "372_on_reference",
+      "context": "C",
+      "deposited": -0.0023144699103535386,
+      "prepared": {
+        "5HF1": 0.01097831049218801,
+        "5HED": 0.00551160509842126,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "opposite",
+        "5HED": "opposite",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "count",
+      "edit": "372_on_reference",
+      "context": "C_minus_B",
+      "deposited": 0.007823206646117378,
+      "prepared": {
+        "5HF1": -0.01135228222982219,
+        "5HED": -0.010521159853063629,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "opposite",
+        "5HED": "opposite",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "count",
+      "edit": "372_on_mutated_330",
+      "context": "B",
+      "deposited": 0.009121533438792632,
+      "prepared": {
+        "5HF1": 0.01891615087932237,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "count",
+      "edit": "372_on_mutated_330",
+      "context": "C",
+      "deposited": 0.005578337528969302,
+      "prepared": {
+        "5HF1": 0.009603012214012045,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 4.5,
+      "law": "count",
+      "edit": "372_on_mutated_330",
+      "context": "C_minus_B",
+      "deposited": -0.0035431959098233302,
+      "prepared": {
+        "5HF1": -0.009313138665310326,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "binary",
+      "edit": "330_on_reference",
+      "context": "B",
+      "deposited": -0.03458136606112866,
+      "prepared": {
+        "5HF1": -0.01233041454997974,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "binary",
+      "edit": "330_on_reference",
+      "context": "C",
+      "deposited": -0.00568147011444789,
+      "prepared": {
+        "5HF1": -0.0016444519951681752,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "binary",
+      "edit": "330_on_reference",
+      "context": "C_minus_B",
+      "deposited": 0.02889989594668077,
+      "prepared": {
+        "5HF1": 0.010685962554811565,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "binary",
+      "edit": "330_on_mutated_372",
+      "context": "B",
+      "deposited": -0.030863083906127242,
+      "prepared": {
+        "5HF1": -0.01233041454997974,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": -0.016173514886929558
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "same"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "binary",
+      "edit": "330_on_mutated_372",
+      "context": "C",
+      "deposited": -0.0245018202515582,
+      "prepared": {
+        "5HF1": -0.0016444519951681752,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": -0.0017720846201727813
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "same"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "binary",
+      "edit": "330_on_mutated_372",
+      "context": "C_minus_B",
+      "deposited": 0.006361263654569044,
+      "prepared": {
+        "5HF1": 0.010685962554811565,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": 0.014401430266756776
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "same"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "binary",
+      "edit": "372_on_reference",
+      "context": "B",
+      "deposited": -0.009771842106175765,
+      "prepared": {
+        "5HF1": 0.0,
+        "5HED": 0.05918576744906501,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "prepared_unresolved",
+        "5HED": "opposite",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "binary",
+      "edit": "372_on_reference",
+      "context": "C",
+      "deposited": 0.01829957336617946,
+      "prepared": {
+        "5HF1": 0.0,
+        "5HED": 0.0050481890790616685,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "prepared_unresolved",
+        "5HED": "same",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "binary",
+      "edit": "372_on_reference",
+      "context": "C_minus_B",
+      "deposited": 0.028071415472355227,
+      "prepared": {
+        "5HF1": 0.0,
+        "5HED": -0.05413757837000334,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "prepared_unresolved",
+        "5HED": "opposite",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "binary",
+      "edit": "372_on_mutated_330",
+      "context": "B",
+      "deposited": -0.006053559951174348,
+      "prepared": {
+        "5HF1": 0.0,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "prepared_unresolved",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "binary",
+      "edit": "372_on_mutated_330",
+      "context": "C",
+      "deposited": -0.0005207767709308475,
+      "prepared": {
+        "5HF1": 0.0,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "prepared_unresolved",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "binary",
+      "edit": "372_on_mutated_330",
+      "context": "C_minus_B",
+      "deposited": 0.0055327831802435,
+      "prepared": {
+        "5HF1": 0.0,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "prepared_unresolved",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "count",
+      "edit": "330_on_reference",
+      "context": "B",
+      "deposited": -0.013411029105203075,
+      "prepared": {
+        "5HF1": -0.0026640954200985462,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "count",
+      "edit": "330_on_reference",
+      "context": "C",
+      "deposited": -0.008993073519339853,
+      "prepared": {
+        "5HF1": -0.001962519880706398,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "count",
+      "edit": "330_on_reference",
+      "context": "C_minus_B",
+      "deposited": 0.004417955585863222,
+      "prepared": {
+        "5HF1": 0.0007015755393921484,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "count",
+      "edit": "330_on_mutated_372",
+      "context": "B",
+      "deposited": -0.003522809234152831,
+      "prepared": {
+        "5HF1": -0.003928257638257309,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": -0.0037512769686692607
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "same"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "count",
+      "edit": "330_on_mutated_372",
+      "context": "C",
+      "deposited": -0.0032598226266751344,
+      "prepared": {
+        "5HF1": -0.0026324122333350117,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": -0.002452570014500128
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "same"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "count",
+      "edit": "330_on_mutated_372",
+      "context": "C_minus_B",
+      "deposited": 0.0002629866074776964,
+      "prepared": {
+        "5HF1": 0.0012958454049222974,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": 0.0012987069541691328
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "same"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "count",
+      "edit": "372_on_reference",
+      "context": "B",
+      "deposited": -0.0036922845357280354,
+      "prepared": {
+        "5HF1": 0.01039063166420185,
+        "5HED": 0.013226695063094096,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "opposite",
+        "5HED": "opposite",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "count",
+      "edit": "372_on_reference",
+      "context": "C",
+      "deposited": -0.0012884781361865612,
+      "prepared": {
+        "5HF1": 0.006693039258082683,
+        "5HED": 0.006989705197762746,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "opposite",
+        "5HED": "opposite",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "count",
+      "edit": "372_on_reference",
+      "context": "C_minus_B",
+      "deposited": 0.002403806399541474,
+      "prepared": {
+        "5HF1": -0.0036975924061191674,
+        "5HED": -0.00623698986533135,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "opposite",
+        "5HED": "opposite",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": false
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "count",
+      "edit": "372_on_mutated_330",
+      "context": "B",
+      "deposited": 0.006195935335322209,
+      "prepared": {
+        "5HF1": 0.009126469446043088,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "count",
+      "edit": "372_on_mutated_330",
+      "context": "C",
+      "deposited": 0.0044447727564781575,
+      "prepared": {
+        "5HF1": 0.006023146905454069,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    },
+    {
+      "cutoff_angstrom": 5.0,
+      "law": "count",
+      "edit": "372_on_mutated_330",
+      "context": "C_minus_B",
+      "deposited": -0.0017511625788440514,
+      "prepared": {
+        "5HF1": -0.0031033225405890184,
+        "5HED": null,
+        "5HFC": null,
+        "5HFF": null
+      },
+      "sign_agreement": {
+        "5HF1": "same",
+        "5HED": "unavailable",
+        "5HFC": "unavailable",
+        "5HFF": "unavailable"
+      },
+      "opposite_prepared_signs": null
+    }
+  ]
+}

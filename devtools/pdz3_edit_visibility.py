@@ -63,7 +63,9 @@ def _measure(result, reporter):
     cycle = result.cycle
     rows = {
         (row["context"], row["start"], row["end"]): row
-        for row in enm.summarize_mutation_sensitivity(result, zero_tolerance=ATOL)
+        for row in enm.summarize_mutation_sensitivity(
+            result, reporter_atoms=reporter, zero_tolerance=ATOL
+        )
     }
     # Preserve the original study denominator, including contacts absent
     # on both backgrounds of this contrast but present elsewhere in the quartet.
@@ -99,7 +101,7 @@ def _measure(result, reporter):
                 max_abs_operator_change=op_max,
                 max_abs_response_change=response_max,
                 reporter_before_after=[before, after] if observed else None,
-                reporter_change=after - before if observed else None,
+                reporter_change=row["reporter_change"],
             )
         report[label] = dict(
             retained_sites=len(context.retained_atoms["reference"]),
@@ -147,7 +149,9 @@ def _partial(inputs, keys, cutoff, law):
             ("B", comparison.without_partner, without),
             ("C", comparison.with_partner, retained),
         ):
-            (summary,) = enm.summarize_mutation_sensitivity(result, zero_tolerance=ATOL)
+            (summary,) = enm.summarize_mutation_sensitivity(
+                result, reporter_atoms=reporter, zero_tolerance=ATOL
+            )
             before = result.reference_relative_fluctuations
             after = result.variant_relative_fluctuations
             rows[context][name] = dict(
@@ -158,7 +162,7 @@ def _partial(inputs, keys, cutoff, law):
                 ),
                 max_abs_response_change=summary["max_abs_response_change"],
                 reporter_before_after=[float(before[pair]), float(after[pair])],
-                reporter_change=float(after[pair] - before[pair]),
+                reporter_change=summary["reporter_change"],
             )
     return rows
 

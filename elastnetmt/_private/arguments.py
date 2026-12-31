@@ -606,6 +606,9 @@ ARGUMENT_DIGESTERS = {
     "nodes": digest_nodes,
     "site_nodes": lambda value: component_nodes(value, "site_nodes"),
     "reporter_nodes": lambda value: component_nodes(value, "reporter_nodes"),
+    "reporter_atoms": lambda value: (
+        None if value is None else component_nodes(value, "reporter_atoms")
+    ),
     "control_nodes": lambda value: (
         None if value is None else component_nodes(value, "control_nodes")
     ),

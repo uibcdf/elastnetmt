@@ -149,7 +149,9 @@ def _cycle_counts(first, second, tolerance):
 
 @signal(tags=["enm", "mutation", "sensitivity"])
 @arg_digest()
-def summarize_mutation_sensitivity(comparison, *, zero_tolerance=1e-8):
+def summarize_mutation_sensitivity(
+    comparison, *, reporter_atoms=None, zero_tolerance=1e-8
+):
     """Identify where each substitution first loses a measurable effect.
 
     Parameters
@@ -157,6 +159,10 @@ def summarize_mutation_sensitivity(comparison, *, zero_tolerance=1e-8):
     comparison : ContactChangeComparison, PartnerFluctuationComparison, PartnerMutationCycle, MutationCycleDecomposition or ``path``
         A complete comparison or its saved archive. A decomposition also
         supplies the statically relaxed operators. No new modes are solved.
+    reporter_atoms : list of int, numpy.ndarray or None, default=None
+        Two distinct original atom indices on the reference reporter
+        axis. Include the directed edit's signed change for this pair.
+        Select the equivalent atoms explicitly for each preparation.
     zero_tolerance : float, default=1e-8
         Nonnegative absolute threshold in each reported model scale.
         Edge presence is exact. Weights and operators use normalized spring
@@ -174,6 +180,10 @@ def summarize_mutation_sensitivity(comparison, *, zero_tolerance=1e-8):
         ``cycle_compared_pairs`` and ``cancelled_pairs`` counts. The latter
         counts nonzero changes on both backgrounds that agree to tolerance
         and therefore cancel in the cycle. Do not add the two counts.
+        With a requested pair, ``reporter_change`` is end minus start,
+        or None for a missing measurement. ``reporter_direction`` is
+        increase, decrease, unresolved or unavailable. A response within
+        the tolerance is unresolved even if its signed value is retained.
 
     Notes
     -----
@@ -199,6 +209,7 @@ def summarize_mutation_sensitivity(comparison, *, zero_tolerance=1e-8):
         comparison = load_result(comparison)
     rows = []
     pending = {}
+    pair = None
     for context, edit, start, end, edges, delta, op in _comparison_rows(comparison):
         row = dict(
             context=context,
@@ -208,6 +219,40 @@ def summarize_mutation_sensitivity(comparison, *, zero_tolerance=1e-8):
             zero_tolerance=zero_tolerance,
             **_summary(edges, delta, op, zero_tolerance),
         )
+        if reporter_atoms is not None:
+            if pair is None:
+                source = (
+                    comparison.cycle
+                    if isinstance(comparison, MutationCycleDecomposition)
+                    else comparison
+                )
+                axis = source.reference_atoms.tolist()
+                if (
+                    isinstance(reporter_atoms, str)
+                    or len(reporter_atoms) != 2
+                    or reporter_atoms[0] == reporter_atoms[1]
+                    or any(i not in axis for i in reporter_atoms)
+                ):
+                    invalid(
+                        "reporter_atoms",
+                        "two different original atoms on the reference reporter axis",
+                    )
+                pair = tuple(axis.index(i) for i in reporter_atoms)
+            value = float(delta[pair])
+            direction = "unavailable"
+            if np.isfinite(value):
+                direction = (
+                    "unresolved"
+                    if abs(value) <= zero_tolerance
+                    else "increase"
+                    if value > 0
+                    else "decrease"
+                )
+            row.update(
+                reporter_atoms=reporter_atoms.tolist(),
+                reporter_change=value if np.isfinite(value) else None,
+                reporter_direction=direction,
+            )
         rows.append(row)
         if edit != "variant":
             key = (context, edit)
