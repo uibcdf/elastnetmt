@@ -138,6 +138,15 @@ correspondence on that edge is uncertain despite two measured endpoints.
 These fractions describe the submitted sample. Estimating a population
 requires a separately justified sampling distribution.
 
+To compare the same site before and after refinement or in two occupancy
+views, pass the shared parents and both observation tables to
+`enm.compare_sampled_access(parents, first, second)`. The paired difference
+uses structures measured in both views. The bounds allow every unmeasured
+outcome, including observations missing on opposite sides. The
+[branch example](../cookbook/pocket_access.ipynb) also counts persistence
+among structures open in the first view. Check exclusion by an occupied
+ligand separately from the connectivity of a free center to the exterior.
+
 ## Compare routes in a weighted spanning tree ensemble
 
 Which contacts occur most often when the network has to connect all
@@ -1038,6 +1047,34 @@ PRS archives, mapped fluctuations, pocket summaries and Ackredit references. The
 {download}`companion notebook <../../../../examples/subsystem_prs_1tcd.ipynb>`
 reads those archives and compares a pocket on a shared color scale.
 
+## Compare fluctuation origins and anchored sites
+
+The [ATP example](../cookbook/partner_mobility.ipynb) uses a GNM with protein
+Cα nodes, explicit ligand atoms and 7.5 Å springs. For a connected complex
+and its connected deletion control, compute the full positive spectrum.
+
+```python
+pair = enm.compare_partner_mobility(model, receptor, partner)
+print(pair.receptor_atoms, pair.delta, pair.centered_delta)
+print(pair.origin_contribution)
+quartet = enm.anchored_fluctuations(model, [0, 31, 65, 300])
+print(quartet.node_atoms, quartet.normalized_determinant, quartet.complement)
+```
+
+The raw profile uses the diagonal of each graph's pseudoinverse, following
+[Kumar and Jernigan](https://doi.org/10.3389/fmolb.2021.733148). Both
+differences are complex minus deletion. The centered profile subtracts
+the unweighted mean displacement of the selected receptor in each mode
+before squaring. The resulting change cannot be positive beyond rounding
+when adding passive springs to an unchanged network. Additional components
+present in both graphs are excluded from that mean.
+
+For three or four distinct model positions, the first is the anchor.
+The [normalized Gram determinant](https://doi.org/10.1002/prot.70188)
+measures how close the relative displacements are to orthogonality.
+Preserve the anchor under atom mapping. Changing to its complement reverses
+the sign of a difference. Both result types support `save` and `load_result`.
+
 ## Remove one partner at fixed geometry
 
 Use `compare_partner_response` when an assembly includes one component
@@ -1322,7 +1359,7 @@ interaction energy or a functional effect.
 
 The [five-node example](../cookbook/mutation_cycle_decomposition.ipynb)
 isolates three ways that additivity can fail. Apply the same test to a
-`PartnerMutationCycle` from **GNMs with all positive modes**. You can
+`PartnerMutationCycle` with **all positive modes**. You can
 pass its archive path directly. The operation uses the recorded graphs
 and atom maps. Each of the eight reduced networks must reproduce the
 original pair fluctuations.
@@ -1341,6 +1378,22 @@ parts.save("cycle_parts.npz")
 reopened = enm.load_result("cycle_parts.npz")
 ```
 
+For a Cartesian ANM, supply
+`enm.decompose_mutation_cycle(restored, reference_model=complex_anm)`.
+Each state's node map must be complete. All mapped coordinates must
+match the reference exactly, including the partner before deletion. This
+makes addition of directional stiffness matrices meaningful in one frame.
+The saved result contains the verified coordinates. If the structure
+changes across variants, inspect the original pair measurements.
+
+Use `enm.summarize_mutation_sensitivity(parts)` to inspect each edit on
+both backgrounds. Check the counts of unmapped edges, changed weights,
+operator changes and missing reporter pairs. The same `cancelled_pairs`
+count appears in both rows for an edit. It counts nonzero responses
+that agree across the two backgrounds within the absolute tolerance.
+The function also accepts an undecomposed cycle, a partner fluctuation
+comparison or a contact change. Operator changes require a decomposition.
+
 ### Compare two predictions of the double
 
 For each context B and C, retain **every receptor site matched in all
@@ -1353,7 +1406,7 @@ The `measurements` and all pair contributions follow the original
 reporter order.
 
 Write $A(X)=X_1+X_2-X_{ref}$ for an additive prediction using the two
-singles. Let $L$ be the raw Kirchhoff matrix, $K=S(L)$ the stiffness
+singles. Let $L$ be the raw Kirchhoff matrix or Hessian, $K=S(L)$ the stiffness
 after static relaxation and $R=F(K)$ the relative fluctuation from the
 positive modes. Compare the measured double $R_{12}$ with
 $P=F(S(A(L)))$ (`spring_prediction`) and
@@ -1392,16 +1445,16 @@ interpreting a missing term.
 | `invalid_spectrum` | The prediction failed a stability or numerical check. |
 
 The effective prediction allows signed couplings provided the operator
-is positive on the subspace orthogonal to the constant mode. When a
+is positive on the subspace orthogonal to the constant GNM mode or
+the six rigid ANM motions. When a
 prediction fails, only terms requiring it become `None`. A missing
 individual reporter pair appears as NaN in a matrix and `None` in a
 row. Reopening a decomposition restores the original cycle and credits
 without recalculating any modes.
 
 The dense workspace estimate defaults to 256 MiB. Allow additional
-memory for the input archive and cycle. Truncated spectra and Cartesian
-ANMs are outside this decomposition. Use the original cycle to examine
-those measurements.
+memory for the input archive and cycle. Use the original cycle to examine
+truncated spectra.
 
 ## Check mutation cycles across model settings
 
@@ -3084,6 +3137,16 @@ Cartesian RMS displacement from the parent after reconstruction. With
 precede any representative dynamics. These distances do not determine
 optimizer convergence. Earlier archives can have only the density records
 or return `None` for the history.
+
+For explicit mixtures, version 2 of the history records `mode_signs`
+relative to the local solver, `mode_rms` for the columns used in the
+draw and `parent_mode_coefficients` on the signed unit-RMS directions.
+To [replay a draw](../cookbook/mode_mixtures.ipynb), supply those last
+weights to `traverse_modes` with the same parent, basis, reconstruction,
+output selection and amplitude. Compare original atom indices before
+comparing coordinates. The weights refer to the linear displacement
+before any finite block rotations or refinement. A repeated eigenvalue
+can change the entire basis of its subspace between solves.
 
 #### Which sampling methods should I cite?
 

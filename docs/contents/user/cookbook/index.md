@@ -11,6 +11,7 @@ workflows and the [model catalogue](../models/catalogue.md) lists references.
 | How does spring weighting change the preferred route between nodes? | [Compare weighted spanning trees](spanning_trees.ipynb) | Trp-Cage (1L2Y) from MolSysMT |
 | How can a substitution remove routes and increase their total probability? | [Find and compare short routes](tree_path_changes.ipynb) | Villin F47G (1VII) from MolSysMT |
 | How can a ligand stay atomistic in a residue network? | [Sum atomic distance contributions](atomic_distance.ipynb) | ATP and protein kinase A (1ATP) from MolSysMT |
+| Does the origin affect a fluctuation profile? | [Compare origins and check an anchored quartet](partner_mobility.ipynb) | ATP and protein kinase A (1ATP) from MolSysMT |
 | How does restraining a binding site change configurational work? | [Restrain the ATP site](configurational_work.ipynb) | Protein kinase A (1ATP) from MolSysMT |
 | How many openings did we observe if some structures could not be measured? | [Count access along a branching sample](pocket_access.ipynb) | Four proposals and one reference |
 | How can I compare contact regions at equal total added stiffness? | [Reinforce two regions](matched_reinforcement.ipynb) | 1TCD from MolSysMT |
@@ -40,6 +41,7 @@ Test1
 spanning_trees
 tree_path_changes
 atomic_distance
+partner_mobility
 configurational_work
 pocket_access
 matched_reinforcement
