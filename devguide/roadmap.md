@@ -17,14 +17,15 @@ the milestones with implementation evidence and open questions.
    and the [cutoff controls](anm_sampling_plan.md#hp35-cutoff-diagnostics).
    The [opt-in stop](anm_sampling_plan.md#require-convergence-before-integration)
    and Studio generation table are implemented. Bounded restarts at 1 nm
-   left both gradients above tolerance. Use the [matched replica control](validation/2026-12-31-mobility-followup.md#9-hp35-initialization)
-   to separate differences in protocol from variation across seeds.
+   left both gradients above tolerance. The [three matched replicas](validation/2026-12-31-mobility-followup.md#9-hp35-initialization)
+   retain differences across protocols. Match elapsed integration time
+   next to isolate the effect of thermal initialization.
 2. **Protect the provider interfaces.** Keep crystal mappings and minimizer
    reports intact across saved results. Preserve the [MolSysMT group
    contact controls](molecular_reuse_audit.md#group-contact-receipt) on
    provider updates. Check the demo and figure export
    when changing the [viewer pair](pending_proposals/adopt_required_python_314.md#view-integration-2026-12-25).
-3. **Preserve the [95c0108 Linux checks](validation/2026-12-31-qualification.md)**
+3. **Preserve the [9b111fe Linux checks](validation/2026-12-31-mobility-followup.md#linux-qualification)**
    on each new candidate. Verify the OpenFF Toolkit dependencies when
    qualifying a fresh environment with the
    [current Forgejo inputs](../devtools/requirements/forgejo_py314.txt).

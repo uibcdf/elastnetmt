@@ -1,0 +1,547 @@
+{
+  "revision": "9b111fe64e55d71c7d21e60a5ddcaac4000e98c1",
+  "tree": "cc33566b370327806902be6cfa3fffb4ea3a675e",
+  "source_archive": {
+    "prefix": "elastnetmt-9b111fe/",
+    "sha256": "ef5d847bc0f2c3a6d069f78e3cf16b894895616aa9a29b2226072ac6943622d7"
+  },
+  "platform": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "3.14.10",
+    "profile": "MolI_dev@3.14"
+  },
+  "providers": {
+    "timestamp": "2026-12-31T14:33:37-06:00",
+    "providers": {
+      "molsysmt": {
+        "installed_metadata": "0.25.0+238.ga76597dd3",
+        "revision": "a76597dd3dd6fb8adf6b5a955085ed9ee2563097",
+        "tracked_changes": false,
+        "runtime_tracked_changes": false
+      },
+      "molsysviewer": {
+        "installed_metadata": "0.26.0+363.g8407a860",
+        "revision": "8407a860d5484399f0b6d55f6772fd9c8d7ba6fd",
+        "tracked_changes": false,
+        "runtime_tracked_changes": false
+      },
+      "numpy": {
+        "installed_metadata": "2.5.5"
+      },
+      "scipy": {
+        "installed_metadata": "1.18.1"
+      },
+      "numba": {
+        "installed_metadata": "0.68.1"
+      },
+      "openmm": {
+        "installed_metadata": "8.6.1"
+      },
+      "pytest": {
+        "installed_metadata": "9.2.0"
+      },
+      "pytest-receptor": {
+        "installed_metadata": "1.2.3+7.g894c3b6",
+        "revision": "894c3b65df7f4c9afcc1c720994c5e848da01c3c",
+        "tracked_changes": false,
+        "runtime_tracked_changes": false
+      },
+      "ackredit": {
+        "installed_metadata": "0.12.2+24.gab80cbb",
+        "revision": "cf7d8951c883126ccd6e25007d8b18fa806eb1d8",
+        "tracked_changes": false,
+        "runtime_tracked_changes": false
+      },
+      "argdigest": {
+        "installed_metadata": "0.18.0+1.g6401c8d",
+        "revision": "6401c8dbf25f93af38cbf04cf4c528d3d7b97e8a",
+        "tracked_changes": false,
+        "runtime_tracked_changes": false
+      },
+      "depdigest": {
+        "installed_metadata": "0.16.0+2.g00703b0",
+        "revision": "00703b03abf276d75d3a963073eba11af6e45b6d",
+        "tracked_changes": false,
+        "runtime_tracked_changes": false
+      },
+      "pyunitwizard": {
+        "installed_metadata": "0.29.8+1.g0185077",
+        "revision": "0185077ff7654830a2f58be71b4d999e76f034a1",
+        "tracked_changes": false,
+        "runtime_tracked_changes": false
+      },
+      "smonitor": {
+        "installed_metadata": "0.27.0+46.g6f402c2",
+        "revision": "d9132ddeff6c57d0ee0effa46a90c45c8c38d180",
+        "tracked_changes": false,
+        "runtime_tracked_changes": false
+      },
+      "versioningit": {
+        "installed_metadata": "2.3.0"
+      },
+      "topomt": {
+        "installed_metadata": "0.5.0+581.gf36d4bc.dirty",
+        "revision": "40f3c2d85afc9299f0821b056a24f136c427138b",
+        "tracked_changes": false,
+        "runtime_tracked_changes": false
+      },
+      "allomt": {
+        "installed_metadata": "0.1.0+142.g260e609",
+        "revision": "abbd8fef1f5c11a33040aecbdb62b16a0e24ae3c",
+        "tracked_changes": false,
+        "runtime_tracked_changes": false
+      },
+      "sphinx": {
+        "installed_metadata": "9.2.0"
+      },
+      "cooler": null,
+      "membranemt": null
+    }
+  },
+  "providers_last_check": "2026-12-31T14:49:59-06:00",
+  "provider_changes": {
+    "versioningit": {
+      "installed_metadata": "3.3.0"
+    }
+  },
+  "source_date_epoch": 1798749180,
+  "private_build_override": "versioningit 2.3.0",
+  "sdist": {
+    "name": "elastnetmt-0.3.1.tar.gz",
+    "sha256": "4fb4180aaa7b43494930609fe70c2167a7d20d05c7d0a3da07484e9a9db0e3bd"
+  },
+  "wheel": {
+    "name": "elastnetmt-0.3.1-cp311-abi3-linux_x86_64.whl",
+    "sha256": "1e77cc55726f9112ea5fa0c3d0d06e6dc90daed2993db3cfc132feb1c65d1caf",
+    "metadata_version": "0.3.1",
+    "runtime_inventory_files": 103,
+    "native_sha256": "164e90cce7c865bad7893457ba9bff9e6dbed904642ee84426ea362f7020247e",
+    "verified_before_and_after": true,
+    "source_suite_used_built_extension": true,
+    "rebuilt_sha256": "1e77cc55726f9112ea5fa0c3d0d06e6dc90daed2993db3cfc132feb1c65d1caf",
+    "rebuild_verified": true,
+    "byte_identical": true
+  },
+  "sdk_revision": "c866f0aa85f5fa0aec91973421eb23080daefdcc",
+  "sdk_path_variable": "ELASTNETMT_SUITE_ROOT",
+  "optional_replay": {
+    "membranemt_source": "605a7d57c21c101d6b75cb7a422958968699b1ef",
+    "cooler_private_inputs": {
+      "asciitree-0.3.3.tar.gz": "4aa4b9b649f85e3fcb343363d97564aa1fb62e249677f2e18a96765145cc0f6e",
+      "click-8.5.1-py3-none-any.whl": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+      "cooler-0.10.4-py3-none-any.whl": "f245de63d05cd9e25961f85a8226929faa3607575be38dd5b6e33a200cef319e",
+      "cytoolz-1.2.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": "bb854a744dc7fed783dd1a20731c1c0eeccde747260c5591e4265daa435b3148",
+      "dill-0.4.1-py3-none-any.whl": "1e1ce33e978ae97fcfcff5638477032b801c46c7c65cf717f95fbc2248f79a9d",
+      "multiprocess-0.70.19-py314-none-any.whl": "e8cc7fbdff15c0613f0a1f1f8744bef961b0a164c0ca29bdff53e9d2d93c5e5f",
+      "pyfaidx-0.9.5-py3-none-any.whl": "b9ce46562794059c76b3a1ffc550df0d37ded31228fa37d2ec62d45265be1dcc",
+      "simplejson-4.3.0-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl": "c0eb226f43b76c1056d90b7e6998d5be3ed3f29e4467ecc4ee50c30d73c27fec",
+      "toolz-1.2.0-py3-none-any.whl": "890f820b1cb8152785aaf9386d8707770110809035800985ca65cb24ce1120ef"
+    }
+  },
+  "tests_and_build": {
+    "sdist": {
+      "exit_status": 0,
+      "wall_seconds": 1.87,
+      "peak_rss_kib": 44256
+    },
+    "wheel": {
+      "exit_status": 0,
+      "wall_seconds": 117.89,
+      "peak_rss_kib": 957424
+    },
+    "install": {
+      "exit_status": 0,
+      "wall_seconds": 0.95,
+      "peak_rss_kib": 59012
+    },
+    "wheel_before": {
+      "exit_status": 0,
+      "wall_seconds": 1.43,
+      "peak_rss_kib": 155276
+    },
+    "wheel_tests": {
+      "exit_status": 0,
+      "wall_seconds": 32.17,
+      "peak_rss_kib": 547452,
+      "junit_tests_including_subtests": 179,
+      "tests": 179,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 179
+    },
+    "wheel_after": {
+      "exit_status": 0,
+      "wall_seconds": 1.4,
+      "peak_rss_kib": 155248
+    },
+    "source_tests": {
+      "exit_status": 0,
+      "wall_seconds": 241.82,
+      "peak_rss_kib": 1203496,
+      "junit_tests_including_subtests": 983,
+      "tests": 983,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "passed": 981,
+      "skipped_cases": [
+        "tests.physical.test_prody_followup.test_cooler_region_reader_uses_balancing_mask",
+        "tests.physical.test_prody_followup.test_membranemt_recipe_rebuilds_the_archived_environment"
+      ]
+    },
+    "declared": {
+      "exit_status": 0,
+      "wall_seconds": 0.28,
+      "peak_rss_kib": 34164
+    },
+    "broadcast": {
+      "exit_status": 0,
+      "wall_seconds": 0.23,
+      "peak_rss_kib": 30184
+    },
+    "study_guards": {
+      "exit_status": 0,
+      "wall_seconds": 58.96,
+      "peak_rss_kib": 454864,
+      "junit_tests_including_subtests": 432,
+      "tests": 399,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 399
+    },
+    "standalone_import": {
+      "exit_status": 0,
+      "wall_seconds": 2.14,
+      "peak_rss_kib": 153156
+    },
+    "reporting": {
+      "exit_status": 0,
+      "wall_seconds": 0.27,
+      "peak_rss_kib": 19588
+    },
+    "inventory": {
+      "exit_status": 0,
+      "wall_seconds": 0.11,
+      "peak_rss_kib": 17640
+    },
+    "pip_check": {
+      "exit_status": 1,
+      "wall_seconds": 0.63,
+      "peak_rss_kib": 42400
+    },
+    "docs": {
+      "exit_status": 0,
+      "wall_seconds": 141.51,
+      "peak_rss_kib": 440264
+    },
+    "optional_install": {
+      "exit_status": 0,
+      "wall_seconds": 2.71,
+      "peak_rss_kib": 74536
+    },
+    "optional_import": {
+      "exit_status": 0,
+      "wall_seconds": 1.58,
+      "peak_rss_kib": 154608
+    },
+    "optional_tests": {
+      "exit_status": 0,
+      "wall_seconds": 4.36,
+      "peak_rss_kib": 230912,
+      "junit_tests_including_subtests": 2,
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 2
+    }
+  },
+  "notes_on_pip_check": [
+    "openff-toolkit 0.19.1 requires openff-forcefields, which is not installed.",
+    "openff-toolkit 0.19.1 requires openff-nagl, which is not installed.",
+    "openff-toolkit 0.19.1 requires openff-nagl-models, which is not installed."
+  ],
+  "docs": {
+    "notebooks": 29,
+    "notebooks_with_code": 26,
+    "code_cells": 120,
+    "executed_cells_by_notebook": {
+      "contents/developer/documentation/web/myst.ipynb": 0,
+      "contents/showcase/GNM_Foundations.ipynb": 3,
+      "contents/showcase/Quickstart.ipynb": 4,
+      "contents/user/cookbook/Test1.ipynb": 2,
+      "contents/user/cookbook/anchored_scans.ipynb": 5,
+      "contents/user/cookbook/atomic_distance.ipynb": 4,
+      "contents/user/cookbook/configurational_work.ipynb": 3,
+      "contents/user/cookbook/contact_changes.ipynb": 6,
+      "contents/user/cookbook/inspect_triangles.ipynb": 4,
+      "contents/user/cookbook/linear_rotation.ipynb": 5,
+      "contents/user/cookbook/local_direction.ipynb": 3,
+      "contents/user/cookbook/matched_reinforcement.ipynb": 3,
+      "contents/user/cookbook/modal_amplitudes.ipynb": 4,
+      "contents/user/cookbook/mode_mixtures.ipynb": 5,
+      "contents/user/cookbook/mutation_cycle_decomposition.ipynb": 8,
+      "contents/user/cookbook/mutation_cycle_robustness.ipynb": 6,
+      "contents/user/cookbook/partner_effects.ipynb": 4,
+      "contents/user/cookbook/partner_fluctuations.ipynb": 7,
+      "contents/user/cookbook/partner_mobility.ipynb": 6,
+      "contents/user/cookbook/partner_mutation_cycle.ipynb": 7,
+      "contents/user/cookbook/partner_representations.ipynb": 6,
+      "contents/user/cookbook/partner_response.ipynb": 4,
+      "contents/user/cookbook/pocket_access.ipynb": 4,
+      "contents/user/cookbook/spanning_trees.ipynb": 5,
+      "contents/user/cookbook/tree_path_changes.ipynb": 4,
+      "contents/user/intro/ENM.ipynb": 0,
+      "contents/user/models/anm/Test_ANM.ipynb": 3,
+      "contents/user/models/gnm/Test_GNM.ipynb": 5,
+      "index.ipynb": 0
+    }
+  },
+  "systemd_limits": {
+    "cpu_quota_percent": 400,
+    "memory_high_gib": 10,
+    "memory_max_gib": 12,
+    "swap_bytes": 0,
+    "tasks": 128
+  },
+  "units": {
+    "validate": {
+      "result": "success",
+      "exit": "code=exited, status=0/SUCCESS",
+      "wall": "10min 11.662s",
+      "cpu_time": "10min 54.021s",
+      "peak": "1.2G (swap: 0B)",
+      "sampling_interval_seconds": 6,
+      "sampled_memory_peak_bytes": 1375047680,
+      "sampled_tasks_peak": 109,
+      "sampled_swap_peak_bytes": 0,
+      "memory_high_events": 0,
+      "oom_kills": 0,
+      "minimum_host_memory_available_kib": 49275452,
+      "minimum_host_disk_available_bytes": 29107691520,
+      "max_pressure_avg10": {
+        "cpu": 3.68,
+        "memory": 0.0,
+        "io": 1.99
+      }
+    },
+    "heating": {
+      "result": "success",
+      "exit": "code=exited, status=0/SUCCESS",
+      "wall": "3min 44.050s",
+      "cpu_time": "3min 41.931s",
+      "peak": "314.6M (swap: 0B)",
+      "sampling_interval_seconds": 6,
+      "sampled_memory_peak_bytes": 329928704,
+      "sampled_tasks_peak": 26,
+      "sampled_swap_peak_bytes": 0,
+      "memory_high_events": 0,
+      "oom_kills": 0,
+      "minimum_host_memory_available_kib": 50095324,
+      "minimum_host_disk_available_bytes": 29236240384,
+      "max_pressure_avg10": {
+        "cpu": 4.5,
+        "memory": 0.0,
+        "io": 0.0
+      }
+    },
+    "rebuild": {
+      "result": "success",
+      "exit": "code=exited, status=0/SUCCESS",
+      "wall": "1min 59.236s",
+      "cpu_time": "2min 47.218s",
+      "peak": "1G (swap: 0B)",
+      "sampling_interval_seconds": 6,
+      "sampled_memory_peak_bytes": 1166880768,
+      "sampled_tasks_peak": 36,
+      "sampled_swap_peak_bytes": 0,
+      "memory_high_events": 0,
+      "oom_kills": 0,
+      "minimum_host_memory_available_kib": 49385876,
+      "minimum_host_disk_available_bytes": 28989755392,
+      "max_pressure_avg10": {
+        "cpu": 4.48,
+        "memory": 0.0,
+        "io": 0.0
+      }
+    }
+  },
+  "publication": false,
+  "superseded_candidate": {
+    "revision": "fd452db1653ea91aa5926253ad66c274180a87ff",
+    "source_archive": {
+      "prefix": "elastnetmt-fd452db/",
+      "sha256": "cb91a1f79ad29c447e78dcdd3a30d4785572eaeaf6afbf4b04a44c36b2ef56ac"
+    },
+    "tests_and_build": {
+      "sdist": {
+        "exit_status": 0,
+        "wall_seconds": 1.6,
+        "peak_rss_kib": 44000
+      },
+      "wheel": {
+        "exit_status": 0,
+        "wall_seconds": 121.49,
+        "peak_rss_kib": 957396
+      },
+      "install": {
+        "exit_status": 0,
+        "wall_seconds": 1.01,
+        "peak_rss_kib": 61172
+      },
+      "wheel_before": {
+        "exit_status": 0,
+        "wall_seconds": 1.48,
+        "peak_rss_kib": 155144
+      },
+      "wheel_tests": {
+        "exit_status": 0,
+        "wall_seconds": 32.07,
+        "peak_rss_kib": 546468,
+        "junit_tests_including_subtests": 179,
+        "tests": 179,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 179
+      },
+      "wheel_after": {
+        "exit_status": 0,
+        "wall_seconds": 1.54,
+        "peak_rss_kib": 154876
+      },
+      "source_tests": {
+        "exit_status": 0,
+        "wall_seconds": 234.26,
+        "peak_rss_kib": 1198728,
+        "junit_tests_including_subtests": 983,
+        "tests": 983,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 2,
+        "passed": 981,
+        "skipped_cases": [
+          "tests.physical.test_prody_followup.test_cooler_region_reader_uses_balancing_mask",
+          "tests.physical.test_prody_followup.test_membranemt_recipe_rebuilds_the_archived_environment"
+        ]
+      },
+      "declared": {
+        "exit_status": 0,
+        "wall_seconds": 0.29,
+        "peak_rss_kib": 33368
+      },
+      "broadcast": {
+        "exit_status": 0,
+        "wall_seconds": 0.24,
+        "peak_rss_kib": 29908
+      },
+      "study_guards": {
+        "exit_status": 0,
+        "wall_seconds": 57.45,
+        "peak_rss_kib": 454688,
+        "junit_tests_including_subtests": 432,
+        "tests": 399,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 399
+      },
+      "standalone_import": {
+        "exit_status": 0,
+        "wall_seconds": 2.22,
+        "peak_rss_kib": 153060
+      },
+      "reporting": {
+        "exit_status": 0,
+        "wall_seconds": 0.26,
+        "peak_rss_kib": 19704
+      },
+      "inventory": {
+        "exit_status": 0,
+        "wall_seconds": 0.11,
+        "peak_rss_kib": 17624
+      },
+      "pip_check": {
+        "exit_status": 1,
+        "wall_seconds": 0.63,
+        "peak_rss_kib": 42184
+      },
+      "docs": {
+        "exit_status": 1,
+        "wall_seconds": 137.54,
+        "peak_rss_kib": 440428
+      },
+      "optional_install": {
+        "exit_status": 0,
+        "wall_seconds": 2.65,
+        "peak_rss_kib": 74732
+      },
+      "optional_import": {
+        "exit_status": 0,
+        "wall_seconds": 1.48,
+        "peak_rss_kib": 154684
+      },
+      "optional_tests": {
+        "exit_status": 0,
+        "wall_seconds": 4.19,
+        "peak_rss_kib": 230824,
+        "junit_tests_including_subtests": 2,
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 2
+      }
+    },
+    "units": {
+      "validate": {
+        "result": "exit-code",
+        "exit": "code=exited, status=1/FAILURE",
+        "wall": "10min 2.842s",
+        "cpu_time": "10min 44.959s",
+        "peak": "1.6G (swap: 0B)",
+        "sampling_interval_seconds": 6,
+        "sampled_memory_peak_bytes": 1725493248,
+        "sampled_tasks_peak": 89,
+        "sampled_swap_peak_bytes": 0,
+        "memory_high_events": 0,
+        "oom_kills": 0,
+        "minimum_host_memory_available_kib": 49140740,
+        "minimum_host_disk_available_bytes": 29884420096,
+        "max_pressure_avg10": {
+          "cpu": 7.31,
+          "memory": 0.0,
+          "io": 0.84
+        }
+      }
+    },
+    "correction": "Four unresolved type references in strict Sphinx. Three docstring-only edits and a complete clean replay."
+  },
+  "hp35": {
+    "sha256": "c5c23ee5286e094a5ea668c13056712ff66ee6ef37aac39b8d10b0120fc2f11a",
+    "replicas": 3,
+    "prody_revision": "cfbbacc60722074c9e91f802f04dba0caee2f1f9"
+  },
+  "source_suite_warnings": [
+    "BioassemblyIdentifierCollisionWarning x3",
+    "RegionOverlapWarning x2",
+    "DeprecationWarning x1",
+    "RegionOverlapWarning x1",
+    "RegionOverlapWarning x1",
+    "RegionOverlapWarning x1",
+    "StructuralAttributeDropWarning x1"
+  ],
+  "turn": {
+    "date": "2026-12-31",
+    "zone": "America/Mexico_City",
+    "start": "14:22",
+    "authorized_end": "15:00",
+    "last_measurement": "2026-12-31T14:49:59-06:00",
+    "released": "14:50",
+    "owned_units_and_process_groups_absent": true,
+    "coordination_issue": "https://git.uibcdf.org/MolI/MolI-Infraestructura/issues/1"
+  }
+}

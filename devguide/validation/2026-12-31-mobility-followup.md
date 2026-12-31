@@ -187,7 +187,72 @@ heating step. ProDy heats until the first threshold crossing with a
 4096-step bound, then runs four production steps. The direct thermal
 start runs four steps. Their endpoint difference includes elapsed time.
 
+All [three installed replicas](2026-12-31-hp35-heating-replicates.json)
+converged in the all-pairs model. Each minimization reported 1,037
+iterations and a final reported objective gradient RMS of 4.544
+kJ/mol/nm against a 10 kJ/mol/nm target. The proposal and minimized
+coordinate hashes agree across seeds. The maximum difference between
+the two minimized starts is exactly zero in each pair. Seed 11
+reproduces the earlier comparison, including the energies.
+
+| Root seed | Heating steps | Heated energy (kJ/mol) | Thermal energy (kJ/mol) | Endpoint Cα RMS difference (nm) |
+| ---: | ---: | ---: | ---: | ---: |
+| 11 | 1,306 | −2,862.03 | −3,628.57 | 0.09636 |
+| 12 | 1,304 | −2,895.56 | −3,659.27 | 0.13086 |
+| 13 | 1,557 | −2,936.27 | −3,636.14 | 0.07906 |
+
+The table uses the common Cartesian axes without refitting. The
+integrator seed is the root plus one and the direct thermal velocity
+seed is the root plus two. These are paired protocol checks from a
+single starting structure. They support neither equilibration nor a
+preference for a model. A time-matched arm is needed to isolate the
+initialization effect. The 1 nm convergence problem remains separate.
+
 ## 10. Reproduce the controls
+
+### Linux qualification
+
+The [machine-readable receipt](2026-12-31-mobility-qualification.json)
+identifies clean local source `9b111fe64e55d71c7d21e60a5ddcaac4000e98c1`.
+The first run at `fd452db` executed the notebooks but failed strict Sphinx
+on four unresolved type references in the two new scan docstrings.
+Three docstring edits fixed those references. The corrected run repeated
+the entire build, installation, tests and documentation from clean copies.
+
+| Check | Result for 9b111fe |
+| --- | --- |
+| Source | 981 passed, 2 skipped, 10 warnings. The source suite used the extension from the new wheel. |
+| Installed | 179 selected cases passed. The two source skips for Cooler and MembraneMT passed in a separate private installation overlay. |
+| Developer checks | 399 tests passed with the reviewed SDK at `c866f0aa`. Declared dependency routes, generated inputs, import, reporting and index checks passed. |
+| Documentation | Sphinx HTML with `-n -W` and forced execution rendered 29 notebooks. All 120 code cells in the 26 notebooks with code completed without errors. |
+| Scientific replay | Three HP35 replicas passed on the installed wheel. The later [receipt guard](../../devtools/tests/test_clustenm_cutoff.py) passed in a focused five-test run outside the 399 count. |
+| Build | All 103 inventory files matched before and after installed tests. Rebuilding the wheel from the same sdist and installing it again reproduced the inventory and the exact bytes. |
+| Shared environment | `pip check` exited 1. OpenFF Toolkit 0.19.1 still lacks `openff-forcefields`, `openff-nagl` and `openff-nagl-models`. No shared packages were modified. |
+
+These overlapping selections have separate denominators. Source warnings
+concerned bioassembly identifiers, viewer overlaps, a NumPy deprecation
+and dropped structure attributes. The optional Cooler test issued a
+NumPy timedelta warning. Importing the pinned ProDy checkout also emitted
+two syntax warnings for escape sequences in its GUI modules.
+
+The private build used CPython 3.14.10 on Linux x86-64, cached Cargo
+inputs, two build jobs, Versioningit 2.3.0 and
+`SOURCE_DATE_EPOCH=1798749180`. The provider snapshot taken at build
+start includes that override. The later snapshot uses the shared
+Versioningit 3.3.0. The wheel metadata still reads `0.3.1`. Its SHA-256
+is `1e77cc55726f9112ea5fa0c3d0d06e6dc90daed2993db3cfc132feb1c65d1caf`.
+Reproducibility here covers the same build environment and source archive.
+No package, tag or public release was published.
+
+Four serial services ran within the approved
+[Ixtlilton turn](https://git.uibcdf.org/MolI/MolI-Infraestructura/issues/1)
+from 14:22 to 14:50 CDMX. The maximum sampled peaks were 1.61 GiB and
+109 tasks with zero swap or OOM kills. The previous
+[qualification](2026-12-31-qualification.md) belongs to a different
+source revision. Track this Linux work in
+[ElastNetMT #15](https://git.uibcdf.org/MolI/elastnetmt/issues/15).
+
+### Scientific replay
 
 Use the [development environment](../README.md#installation-for-development).
 The notebook catalogue links [1ATP and 1VII](../examples.md#run-a-notebook).

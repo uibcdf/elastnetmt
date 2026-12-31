@@ -845,6 +845,13 @@ The respective endpoint energies were −2862.03 and −3628.57 kJ/mol.
 This comparison changes the elapsed time as well as the initialization.
 One such pair cannot establish equilibration or either protocol's accuracy.
 
+The [first-structure replicas](validation/2026-12-31-mobility-followup.md#9-hp35-initialization)
+reproduced seed 11 and added seeds 12 and 13. The all-pairs minimized
+starts matched exactly. Endpoint Cα RMS differences ranged from 0.07906
+to 0.13086 nm. Compare a time-matched direct thermal arm next, keeping
+the number of steps in each heated trajectory. Preserve the four-step
+control and the separate 1 nm failure.
+
 Use the [pinned ProDy source](validation/README.md#reference-calculations-on-14-december-2026)
 and one thread per numerical library. The following controls use fresh
 archive paths. Omitting `--archive` still checks a temporary NPZ round trip.

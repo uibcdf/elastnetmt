@@ -123,3 +123,49 @@ def test_trace_file_is_never_overwritten(control, tmp_path):
     with pytest.raises(FileExistsError):
         control.study(None, [], path, seed=11)
     assert path.read_text() == "previous"
+
+
+def test_matched_hp35_replicas_retained_the_reference_start_and_first_replay():
+    import json
+    from hashlib import sha256
+    from pathlib import Path
+
+    root = Path(__file__).parents[2] / "devguide/validation"
+    raw = (root / "2026-12-31-hp35-heating.json").read_bytes()
+    previous = json.loads(raw)
+    result = json.loads((root / "2026-12-31-hp35-heating-replicates.json").read_text())
+    assert result["baseline_sha256"] == sha256(raw).hexdigest()
+    assert not result["proposal_check_only"]
+    assert result["fixture_sha256"] == previous["fixture_sha256"]
+    assert result["prody_commit"] == previous["prody_commit"]
+    assert result["system_sha256"] == previous["dynamics"]["openmm_system_sha256"]
+    assert result["nonbonded_method"] == "NoCutoff"
+    assert (
+        result["minimization_report"]
+        == previous["dynamics"]["records"][0]["minimization_report"]
+    )
+    assert result["minimization_report"]["converged"]
+    replicas = result["replicas"]
+    assert [r["seed"] for r in replicas] == [11, 12, 13]
+    assert [r["heating_steps"] for r in replicas] == [1306, 1304, 1557]
+    for key in ("proposal_sha256", "minimized_sha256"):
+        assert len({r[key] for r in replicas}) == 1
+    for k, v in previous["heating_comparison"].items():
+        assert replicas[0][k] == v
+    for row in replicas:
+        assert row["proposal_index"] == row["structure_index"] == 1
+        assert row["integrator_seed"] == row["seed"] + 1
+        assert row["velocity_seed"] == row["seed"] + 2
+        assert row["minimization_converged"]
+        assert row["maximum_minimized_coordinate_difference_nm"] == 0
+        assert row["production_steps"] == 4
+        assert np.isfinite(
+            [
+                row["thermal_potential_energy_kj_mol"],
+                row["heated_potential_energy_kj_mol"],
+                row["endpoint_nodal_rms_difference_nm"],
+            ]
+        ).all()
+    assert f"software:prody:{result['prody_commit']}" in {
+        item["id"] for item in result["attribution"]["items"]
+    }

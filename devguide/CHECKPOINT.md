@@ -3,7 +3,8 @@
 **31 December 2026 · Linux x86_64 · Python 3.14**
 
 The [mobility and access follow-up](validation/2026-12-31-mobility-followup.md)
-extends the [first ten-milestone cycle](validation/2026-12-31-development-cycle.md)
+uses [Linux candidate 9b111fe](validation/2026-12-31-mobility-followup.md#linux-qualification).
+It extends the [first ten-milestone cycle](validation/2026-12-31-development-cycle.md)
 at `95c0108`. Compare the checkout with
 [Forgejo main](https://git.uibcdf.org/MolI/elastnetmt/src/branch/main)
 before relying on the new APIs.
@@ -57,6 +58,7 @@ selects a compatible MolSysMT and MolSysViewer together. The add-on uses
 | `eb3fb4c`–`28c03bc` | Preserve [group contacts](molecular_reuse_audit.md#group-contact-receipt), both mutation backgrounds, ANM coordinate checks and each parent's signed coefficients. |
 | `bbe8aae`–`421a9bf` | [Mobility and anchored fluctuations](validation/2026-12-31-development-cycle.md#4-ligand-and-higher-order-measurements) retain the reference convention and original atom identities. |
 | `890e340`–`95c0108` | Keep missing access observations, study inputs, [worked examples](examples.md) and the matched HP35 heating control together. |
+| `9fc0aa5`–`9b111fe` | [Matched controls, anchored scans, preparation sensitivity and access evidence](validation/2026-12-31-mobility-followup.md) with three matched HP35 replicas. |
 
 ## Current controls
 
@@ -231,11 +233,13 @@ before extending any of those measurements.
 
 ## Outstanding checks
 
-The [95c0108 run](validation/2026-12-31-qualification.md) passed 973
-source tests with two optional skips. Both passed on separate installed
-replay. The wheel passed 171 selected tests and rebuilt byte for byte.
-The 388 developer tests passed with the pinned SDK. Sphinx rendered 28
-notebooks. The shared OpenFF Toolkit dependency check remains incomplete.
+The [9b111fe run](validation/2026-12-31-mobility-qualification.json)
+passed 981 source tests with two optional skips. Both passed on separate
+installed replay. The wheel passed 179 selected tests and rebuilt byte
+for byte. The 399 developer tests passed with the pinned SDK. Sphinx
+rendered 29 notebooks. The shared OpenFF Toolkit dependency check
+remains incomplete. Keep the [95c0108 results](validation/2026-12-31-qualification.md)
+with their own build inputs.
 Keep the [earlier snapshot](validation/2026-12-31-five-milestones.md#linux-source-and-wheel-candidate)
 separate. Use the [manual validation procedure](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/MOLI_GIT_GUIDE.md#interim-manual-linux-validation)
 and [ElastNetMT #15](https://git.uibcdf.org/MolI/elastnetmt/issues/15)

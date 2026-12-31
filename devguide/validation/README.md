@@ -11,8 +11,10 @@ For the 27 and 28 December manifests use the
 The [second cycle](2026-12-31-mobility-followup.md) links the
 [fixed comparisons](2026-12-31-followup-protocol.md), receptor controls,
 PDZ3 preparation and anchored scans, TopoMT access evidence and the
-occupied-center negative. Its [replay commands](2026-12-31-mobility-followup.md#10-reproduce-the-controls)
-include the matched HP35 driver.
+occupied-center negative. The [HP35 replicas](2026-12-31-hp35-heating-replicates.json)
+used the installed wheel. See the [Linux checks](2026-12-31-mobility-followup.md#linux-qualification)
+and [qualification receipt](2026-12-31-mobility-qualification.json)
+for `9b111fe`, then the [replay commands](2026-12-31-mobility-followup.md#scientific-replay).
 
 ## Ten development milestones on 31 December 2026
 
