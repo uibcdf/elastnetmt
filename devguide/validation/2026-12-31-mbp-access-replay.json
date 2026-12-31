@@ -1,0 +1,613 @@
+{
+  "source_sha256": "6ceaf66481bccd5d820f14ea74146532b4f3329843df43cdf84e525b0e3ffa80",
+  "fit_sha256": "1e7c8200a270eda49f4bedec90e7d4437c4d9e465c9397cc36820350293af26a",
+  "provider_evidence_revision": "70365b15b5aa5a07288054e950a71d258a232431",
+  "provider_calculation_revision": "0d5ff9df",
+  "provider_sha256": {
+    "R1.0": "75fa6cbf5005e5fb61e2b205304fc6fa811461d11c16a8ca2b00feaf65240562",
+    "R1.4": "e083af2aa32c01aee0d9a2d57bc1e0f25f7d55ce8846b554accc415e9bf38dc3",
+    "RF1.0": "8e3260da3f27601e347e6bafa235a0748e0c7ff3b438bc518265ffccfcdc8ef8",
+    "RF1.4": "a782f5fe39df7267b474c6764acd6bd03add3c3bf6abc076b02bc943fe36e133"
+  },
+  "source_rings": {
+    "1": [
+      6075,
+      6076,
+      6077,
+      6078,
+      6079,
+      6085
+    ],
+    "2": [
+      6087,
+      6088,
+      6089,
+      6090,
+      6091,
+      6096
+    ]
+  },
+  "captures": {
+    "R1.0": {
+      "view": "R",
+      "probe_angstrom": 1.0,
+      "atoms": 2777,
+      "indices_sha256": "665b08db036707c9d2b3ee60bfc8a8a2b6435a2b24561ba394fce0f7d1a43423",
+      "observations": {
+        "1": {
+          "center_nm": [
+            -1.0097333333333334,
+            1.7595166666666666,
+            -0.2632333333333334
+          ],
+          "fit_interval_nm": [
+            0.2531732929112297,
+            0.25317329291122975
+          ],
+          "fit": "free",
+          "access": "open",
+          "ray_clear": true
+        },
+        "2": {
+          "center_nm": [
+            -0.6279499999999999,
+            1.4767833333333333,
+            -0.12928333333333333
+          ],
+          "fit_interval_nm": [
+            0.22537874212231254,
+            0.22537874212231257
+          ],
+          "fit": "free",
+          "access": "open",
+          "ray_clear": true
+        }
+      },
+      "result_key": "result-03fdb61d44b895bbb3d7f31a21e987a2f682cd859c08662702331bee3601abd1",
+      "component_key": "component-46c8e3814ee33d7650cbbb2e5043c64535bf6facecd00e03db15295c1904cb04",
+      "feature_id": "POC-1",
+      "opening": {
+        "mouth_id": "MOU-1",
+        "patch_count": 173,
+        "atom_indices": [
+          8,
+          24,
+          25,
+          33,
+          34,
+          191,
+          200,
+          220,
+          228,
+          229,
+          233,
+          234,
+          241,
+          246,
+          248,
+          265,
+          320,
+          415,
+          566,
+          636,
+          641,
+          642,
+          644,
+          645,
+          650,
+          678,
+          725,
+          793,
+          809,
+          810,
+          950,
+          973,
+          981,
+          982,
+          1004,
+          1064,
+          1088,
+          1098,
+          1119,
+          1120,
+          1124,
+          1128,
+          1317,
+          1318,
+          1319,
+          1331,
+          1512,
+          1521,
+          1560,
+          1652,
+          1653,
+          1666,
+          1804,
+          1805,
+          1894,
+          1898,
+          1899,
+          1901,
+          1903,
+          2055,
+          2177,
+          2333,
+          2364,
+          2454,
+          2672,
+          2676,
+          2692,
+          2707,
+          2716,
+          2738,
+          2774,
+          2775
+        ],
+        "mapping_overlap": []
+      }
+    },
+    "R1.4": {
+      "view": "R",
+      "probe_angstrom": 1.4,
+      "atoms": 2777,
+      "indices_sha256": "665b08db036707c9d2b3ee60bfc8a8a2b6435a2b24561ba394fce0f7d1a43423",
+      "observations": {
+        "1": {
+          "center_nm": [
+            -1.0097333333333334,
+            1.7595166666666666,
+            -0.2632333333333334
+          ],
+          "fit_interval_nm": [
+            0.2531732929112297,
+            0.25317329291122975
+          ],
+          "fit": "free",
+          "access": "open",
+          "ray_clear": true
+        },
+        "2": {
+          "center_nm": [
+            -0.6279499999999999,
+            1.4767833333333333,
+            -0.12928333333333333
+          ],
+          "fit_interval_nm": [
+            0.22537874212231254,
+            0.22537874212231257
+          ],
+          "fit": "free",
+          "access": "open",
+          "ray_clear": true
+        }
+      },
+      "result_key": "result-7ba3a02eeb66d27bc0ebce2c92921f7bc31cfe5e2a4e6e91e15084e7cf6ce1ce",
+      "component_key": "component-9ddf202e52e1ea1f5a7e33ee5761e6356c77901179c88bf9bd22ef1df3773ec7",
+      "feature_id": "POC-1",
+      "opening": {
+        "mouth_id": "MOU-1",
+        "patch_count": 167,
+        "atom_indices": [
+          8,
+          24,
+          25,
+          33,
+          34,
+          191,
+          200,
+          220,
+          228,
+          229,
+          233,
+          234,
+          241,
+          246,
+          248,
+          265,
+          320,
+          415,
+          566,
+          636,
+          641,
+          642,
+          644,
+          645,
+          650,
+          678,
+          725,
+          793,
+          809,
+          810,
+          950,
+          973,
+          981,
+          982,
+          1004,
+          1064,
+          1088,
+          1098,
+          1119,
+          1120,
+          1124,
+          1128,
+          1317,
+          1318,
+          1319,
+          1331,
+          1512,
+          1521,
+          1560,
+          1652,
+          1653,
+          1666,
+          1804,
+          1805,
+          1894,
+          1898,
+          1899,
+          1901,
+          1903,
+          2055,
+          2177,
+          2333,
+          2364,
+          2454,
+          2672,
+          2676,
+          2692,
+          2707,
+          2716,
+          2738,
+          2774,
+          2775
+        ],
+        "mapping_overlap": []
+      }
+    },
+    "RF1.0": {
+      "view": "RF",
+      "probe_angstrom": 1.0,
+      "atoms": 6075,
+      "indices_sha256": "e9a32dfce4e60f649f7a61c0d8977b5a965415c821abc90c8753e7cde1cce3bb",
+      "observations": {
+        "1": {
+          "center_nm": [
+            -1.0097333333333334,
+            1.7595166666666666,
+            -0.2632333333333334
+          ],
+          "fit_interval_nm": [
+            0.2531732929112297,
+            0.25317329291122975
+          ],
+          "fit": "free",
+          "access": "open",
+          "ray_clear": true
+        },
+        "2": {
+          "center_nm": [
+            -0.6279499999999999,
+            1.4767833333333333,
+            -0.12928333333333333
+          ],
+          "fit_interval_nm": [
+            0.22537874212231254,
+            0.22537874212231257
+          ],
+          "fit": "free",
+          "access": "open",
+          "ray_clear": true
+        }
+      },
+      "result_key": "result-49bb86b388010facc3f6ff78ecdb2a8ddbb218a07c8751dd88d3936b7a6de33b",
+      "component_key": "component-759b67e1f42642b1ca03cd6f24a195786039e1642dcb70a79d649b119a11ff17",
+      "feature_id": "POC-1",
+      "opening": {
+        "mouth_id": "MOU-1",
+        "patch_count": 210,
+        "atom_indices": [
+          8,
+          24,
+          25,
+          33,
+          34,
+          191,
+          220,
+          228,
+          229,
+          233,
+          241,
+          246,
+          248,
+          265,
+          320,
+          415,
+          950,
+          1087,
+          1088,
+          1098,
+          1119,
+          1120,
+          1124,
+          1128,
+          1512,
+          1521,
+          1560,
+          1652,
+          1653,
+          1666,
+          1804,
+          2672,
+          2676,
+          2692,
+          2707,
+          2716,
+          2738,
+          2774,
+          2775,
+          2857,
+          2862,
+          3408,
+          3426,
+          3441,
+          3699,
+          3710,
+          3826,
+          3827,
+          3828,
+          3830,
+          3832,
+          4236,
+          4240,
+          4243,
+          4258,
+          4348,
+          4397,
+          4435,
+          4439,
+          4558,
+          4566,
+          4616,
+          4936,
+          5268,
+          5390,
+          5394,
+          5395,
+          5601,
+          5606,
+          5613,
+          5629,
+          5830,
+          5863,
+          5868,
+          5873,
+          5890,
+          5892,
+          5980,
+          5981,
+          5982,
+          5987,
+          5988,
+          6054,
+          6067
+        ],
+        "mapping_overlap": []
+      }
+    },
+    "RF1.4": {
+      "view": "RF",
+      "probe_angstrom": 1.4,
+      "atoms": 6075,
+      "indices_sha256": "e9a32dfce4e60f649f7a61c0d8977b5a965415c821abc90c8753e7cde1cce3bb",
+      "observations": {
+        "1": {
+          "center_nm": [
+            -1.0097333333333334,
+            1.7595166666666666,
+            -0.2632333333333334
+          ],
+          "fit_interval_nm": [
+            0.2531732929112297,
+            0.25317329291122975
+          ],
+          "fit": "free",
+          "access": "open",
+          "ray_clear": true
+        },
+        "2": {
+          "center_nm": [
+            -0.6279499999999999,
+            1.4767833333333333,
+            -0.12928333333333333
+          ],
+          "fit_interval_nm": [
+            0.22537874212231254,
+            0.22537874212231257
+          ],
+          "fit": "free",
+          "access": "open",
+          "ray_clear": true
+        }
+      },
+      "result_key": "result-5268dacdd94b2742da314d3d4bdf039479d926a323702510aa248dcfbe53ce91",
+      "component_key": "component-681ec9933b2ad925e1dd69b2820eb3968c1b0cacd8d8f623dc68570058a305f6",
+      "feature_id": "POC-1",
+      "opening": {
+        "mouth_id": "MOU-1",
+        "patch_count": 191,
+        "atom_indices": [
+          8,
+          24,
+          25,
+          33,
+          34,
+          191,
+          220,
+          228,
+          229,
+          233,
+          241,
+          246,
+          248,
+          265,
+          320,
+          415,
+          950,
+          1087,
+          1088,
+          1098,
+          1119,
+          1120,
+          1124,
+          1128,
+          1512,
+          1521,
+          1560,
+          1652,
+          1653,
+          1666,
+          1804,
+          2672,
+          2676,
+          2692,
+          2707,
+          2716,
+          2738,
+          2774,
+          2775,
+          2857,
+          3408,
+          3426,
+          3441,
+          3699,
+          3710,
+          3826,
+          3827,
+          3828,
+          3830,
+          3832,
+          4236,
+          4240,
+          4243,
+          4258,
+          4348,
+          4397,
+          4435,
+          4439,
+          4558,
+          4566,
+          4616,
+          4936,
+          5268,
+          5390,
+          5394,
+          5395,
+          5601,
+          5606,
+          5613,
+          5629,
+          5830,
+          5863,
+          5868,
+          5873,
+          5890,
+          5892,
+          5980,
+          5981,
+          5982,
+          5987,
+          5988,
+          6054,
+          6067
+        ],
+        "mapping_overlap": []
+      }
+    }
+  },
+  "opening_support": {
+    "1.0": {
+      "common": 38,
+      "receptor_only": 34,
+      "assembly_only": 46
+    },
+    "1.4": {
+      "common": 38,
+      "receptor_only": 34,
+      "assembly_only": 45
+    }
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "3PGF reference access reconciliation",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1038/nsmb.2002",
+        "type": "article",
+        "doi": "10.1038/nsmb.2002",
+        "title": "Allosteric control of ligand-binding affinity using engineered conformation-specific effector proteins",
+        "authors": [
+          "Rizk, S. S.",
+          "Paduch, M.",
+          "Heithaus, J. H.",
+          "Duguid, E. M.",
+          "Sandstrom, A.",
+          "Kossiakoff, A. A."
+        ],
+        "year": 2011
+      },
+      {
+        "id": "doi:10.1006/jmbi.2001.4695",
+        "type": "article",
+        "doi": "10.1006/jmbi.2001.4695",
+        "title": "Ligand-induced structural changes to maltodextrin-binding protein as studied by solution NMR spectroscopy",
+        "authors": [
+          "Even\u00e4s, J.",
+          "Tugarinov, V.",
+          "Skrynnikov, N. R.",
+          "Goto, N. K.",
+          "Muhandiram, R.",
+          "Kay, L. E."
+        ],
+        "year": 2001
+      },
+      {
+        "id": "software:topomt:70365b15b5aa5a07288054e950a71d258a232431",
+        "type": "software",
+        "title": "TopoMT",
+        "url": "https://git.uibcdf.org/MolI/topomt/src/commit/70365b15b5aa5a07288054e950a71d258a232431/devguide/evidence/paired_3pgf_v1"
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1038/nsmb.2002",
+        "used_by": null,
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "structure": "3PGF"
+        }
+      },
+      {
+        "item_id": "doi:10.1006/jmbi.2001.4695",
+        "used_by": null,
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "structure": "3PGF"
+        }
+      },
+      {
+        "item_id": "software:topomt:70365b15b5aa5a07288054e950a71d258a232431",
+        "used_by": null,
+        "roles": [
+          "provider_evidence"
+        ],
+        "context": {}
+      }
+    ],
+    "usage_tree": {}
+  }
+}
