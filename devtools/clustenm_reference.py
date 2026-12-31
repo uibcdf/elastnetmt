@@ -166,7 +166,7 @@ def _compare_heating(
     }
 
 
-def _sample(model, observe, *, generations, **options):
+def _sample(model, observe, *, generations, max_parents=_MAX_PARENTS, **options):
     return enm.sample_conformations(
         model,
         mode_indices=[0, 2],
@@ -174,7 +174,7 @@ def _sample(model, observe, *, generations, **options):
         amplitude="0.25 angstrom",
         cluster_radius=enm.pyunitwizard.quantity(_RADIUS_ANGSTROM, "angstrom"),
         generations=generations,
-        max_parents=_MAX_PARENTS,
+        max_parents=max_parents,
         clustering="average",
         representative="prody",
         refine=observe,
@@ -493,6 +493,35 @@ def compare_cutoffs(trace_path):
     }
 
 
+def _check_revision():
+    commit = subprocess.run(
+        ["git", "-C", str(Path(prody.__file__).resolve().parent), "rev-parse", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    if commit != _COMMIT:
+        raise ValueError(f"Load ProDy from the reference checkout at {_COMMIT}")
+    return commit
+
+
+def _credit_prody(commit):
+    with ackredit.scope("Executed ProDy reference stage"):
+        item_id = f"software:prody:{commit}"
+        ackredit.register_item(
+            id=item_id,
+            type="software",
+            title="ProDy",
+            version=commit,
+            url=f"https://github.com/prody/ProDy/tree/{commit}",
+        )
+        ackredit.track_item(
+            item_id,
+            roles=["executed_software"],
+            context={"software": "ProDy", "version": commit},
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     stage = parser.add_mutually_exclusive_group()
@@ -566,14 +595,7 @@ def main():
         args.max_iterations = _MINIMIZATION_BUDGET
     if args.max_iterations < 1 or args.seed < 0:
         parser.error("use a positive iteration budget and a nonnegative seed")
-    commit = subprocess.run(
-        ["git", "-C", str(Path(prody.__file__).resolve().parent), "rev-parse", "HEAD"],
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout.strip()
-    if commit != _COMMIT:
-        raise ValueError(f"Load ProDy from the reference checkout at {_COMMIT}")
+    commit = _check_revision()
     with (
         ackredit.capture(f"{args.case.upper()} matched ClustENM stages") as provenance,
         enm.attribution(),
@@ -594,20 +616,7 @@ def main():
                 no_cutoff=args.no_cutoff,
                 compare_heating=args.compare_heating,
             )
-        with ackredit.scope("Executed ProDy reference stage"):
-            item_id = f"software:prody:{commit}"
-            ackredit.register_item(
-                id=item_id,
-                type="software",
-                title="ProDy",
-                version=commit,
-                url=f"https://github.com/prody/ProDy/tree/{commit}",
-            )
-            ackredit.track_item(
-                item_id,
-                roles=["executed_software"],
-                context={"software": "ProDy", "version": commit},
-            )
+        _credit_prody(commit)
     report["ackredit"] = provenance.attribution.to_dict()
     print(json.dumps(report, indent=2))
     if args.require_convergence:
