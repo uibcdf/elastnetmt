@@ -110,8 +110,8 @@ def _verify(result, pair, baseline, shared):
     )
 
 
-def credit_panel():
-    """Credit the PDZ3 criterion and the four T-2F structures after a replay."""
+def credit_panel(codes=None):
+    """Credit the PDZ3 criterion with the actual structures used."""
     import ackredit
 
     for doi, title, authors, year, role in prior._ARTICLES[:2]:
@@ -119,10 +119,15 @@ def credit_panel():
         ackredit.register_item(
             id=key, type="article", title=title, doi=doi, authors=authors, year=year
         )
-        context = {"panel": "PSD-95 PDZ3", "pdb": list(CODES.values())}
+        context = {
+            "panel": "PSD-95 PDZ3",
+            "pdb": list(CODES.values() if codes is None else codes),
+        }
         if role == "scientific_criterion":
             context.update(implementation="adaptation", observable="R(330,372)")
-        with ackredit.scope("PDZ3 T-2F calibration"):
+        with ackredit.scope(
+            "PDZ3 T-2F calibration" if codes is None else "PDZ3 preparation comparison"
+        ):
             ackredit.track_item(key, roles=[role], context=context)
 
 

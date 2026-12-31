@@ -1,0 +1,698 @@
+{
+  "pdb": "3UUO",
+  "uncompressed_profile_sha256": "6970f152c66e7c206b307f01e94f4888fc14f4696364c1ee2befe4fb488f8f57",
+  "exploratory_common_sites": {
+    "sites": 305,
+    "rmse_angstrom2": {
+      "uniform/deleted": {
+        "node": 26.554524268747,
+        "group_heavy_mean": 29.297063513458784
+      },
+      "uniform/retained": {
+        "node": 27.03925199309194,
+        "group_heavy_mean": 29.840232951179516
+      },
+      "atomic_distance/deleted": {
+        "node": 23.869205886141486,
+        "group_heavy_mean": 26.475197717865743
+      },
+      "atomic_distance/retained": {
+        "node": 23.59478043456157,
+        "group_heavy_mean": 26.158352318676595
+      }
+    }
+  },
+  "sha256": "f83dcd5d9fd07bb30c0456affc79d9e57cdb20681001e71d022e77347f365af3",
+  "ligand": "0CV",
+  "fit_chain": "A",
+  "test_chain": "B",
+  "settings": {
+    "uniform_cutoff_angstrom": 12,
+    "atomic_cutoff_angstrom": 10,
+    "decay_length_angstrom": 4,
+    "exponent": 2,
+    "positive_ranks": 10,
+    "b_factor_modes": "all",
+    "pbc": false
+  },
+  "chains": {
+    "A": {
+      "ligand_nodes": 23,
+      "models": {
+        "uniform": {
+          "deleted": {
+            "node": {
+              "sites": 305,
+              "atoms": 305,
+              "pearson": 0.611295655190216,
+              "local_scale_angstrom2": 49.01680726550885,
+              "local_rmse_angstrom2": 23.72368551757426,
+              "digest": "78c12ee27e01a05c007eb4adf399c07a59847f7a27e95c824d1a90bd2ec08e11"
+            },
+            "group_heavy_mean": {
+              "sites": 305,
+              "atoms": 2473,
+              "pearson": 0.5949811152550548,
+              "local_scale_angstrom2": 55.28397415046041,
+              "local_rmse_angstrom2": 26.980068982583994,
+              "digest": "dadc714e30913bb13f586e0b303c575dc64f2cfd5415b45bcc5a3f7f66c715ba"
+            }
+          },
+          "retained": {
+            "node": {
+              "sites": 305,
+              "atoms": 305,
+              "pearson": 0.630383608539555,
+              "local_scale_angstrom2": 51.24401846719434,
+              "local_rmse_angstrom2": 24.763016727660922,
+              "digest": "992026454f3f83dfd1dffc727f1dfb5f568ea4c7dcc501f8a2415d28d4aa9c74"
+            },
+            "group_heavy_mean": {
+              "sites": 305,
+              "atoms": 2473,
+              "pearson": 0.6170010032653596,
+              "local_scale_angstrom2": 57.84741614215526,
+              "local_rmse_angstrom2": 28.0817483776477,
+              "digest": "2c5782857417dc7155406f68797bc0b3cd951261c3cc11bfe4c76d50ad3c681c"
+            }
+          },
+          "frequencies": {
+            "eigenvalues_without_partner": [
+              0.1278208752259497,
+              0.1890557417275716,
+              0.21665086579145398,
+              0.24867361129641405,
+              0.2873939836567871,
+              0.3502294893537575,
+              0.3765831139492241,
+              0.4146290371995241,
+              0.49899201540856014,
+              0.5175354412384917
+            ],
+            "eigenvalues_with_partner": [
+              0.16904334610778216,
+              0.2219551888820944,
+              0.248660511275578,
+              0.29813597722970586,
+              0.3060831285176578,
+              0.38550651226044896,
+              0.4323681831304841,
+              0.4576626672412653,
+              0.5258882902251976,
+              0.5267431673257567
+            ],
+            "log_frequency_ratios": [
+              0.13976264817529094,
+              0.08021680413153598,
+              0.06890070659995706,
+              0.09070422162493119,
+              0.03150134357402423,
+              0.04798473119966201,
+              0.06906936198490976,
+              0.04937407206090966,
+              0.026249359873381395,
+              0.008817536470493326
+            ],
+            "subspace_overlap": 0.8925034257204996,
+            "spring_blocks": {
+              "receptor": {
+                "edges": 4281,
+                "weight_sum": 4281.0,
+                "curvature": 3.457175394247198
+              },
+              "interface": {
+                "edges": 738,
+                "weight_sum": 738.0,
+                "curvature": 0.11169714498750818
+              },
+              "partner": {
+                "edges": 253,
+                "weight_sum": 253.0,
+                "curvature": 0.0031744329612529453
+              }
+            }
+          },
+          "graph_digest": "48c45fb50a7c771505d72dc69adb4fb505a322bd8bede6db3543923c8258ca70"
+        },
+        "atomic_distance": {
+          "deleted": {
+            "node": {
+              "sites": 305,
+              "atoms": 305,
+              "pearson": 0.652883649113188,
+              "local_scale_angstrom2": 95.94030991838167,
+              "local_rmse_angstrom2": 19.79623207694569,
+              "digest": "96edfa3780bb95d6ff54f4f79f0885b7802abb351c516c6abab3d3d863148219"
+            },
+            "group_heavy_mean": {
+              "sites": 305,
+              "atoms": 2473,
+              "pearson": 0.6306227661803876,
+              "local_scale_angstrom2": 108.10039655786011,
+              "local_rmse_angstrom2": 22.690542292922196,
+              "digest": "c4c8437eb8d1bca74382d4dff09c83eeca2b0f99693c0833a0222cc1d9584408"
+            }
+          },
+          "retained": {
+            "node": {
+              "sites": 305,
+              "atoms": 305,
+              "pearson": 0.6653449481929391,
+              "local_scale_angstrom2": 98.55841852774122,
+              "local_rmse_angstrom2": 19.855964360662288,
+              "digest": "6a16e4be50db6b4008e20af60c28403d9c1c01a7009e6ef291f3b9097c7db88c"
+            },
+            "group_heavy_mean": {
+              "sites": 305,
+              "atoms": 2473,
+              "pearson": 0.6440061503789615,
+              "local_scale_angstrom2": 111.0778687280954,
+              "local_rmse_angstrom2": 22.73265148920339,
+              "digest": "9c340b1d27c62bcb217dc76239cc046df4d8003051bcc2aec3ff7d94589e4054"
+            }
+          },
+          "frequencies": {
+            "eigenvalues_without_partner": [
+              0.13719450840429484,
+              0.23362080907333072,
+              0.27731023984336794,
+              0.3532344455284281,
+              0.3892850488601627,
+              0.444036321610777,
+              0.5044631529330674,
+              0.5620336737828862,
+              0.6001887500788013,
+              0.6532189347628529
+            ],
+            "eigenvalues_with_partner": [
+              0.1633842343968675,
+              0.24508501877544606,
+              0.2864713726882454,
+              0.3503382531246272,
+              0.3915341021427674,
+              0.44686675228263295,
+              0.5067500285431596,
+              0.5327812282394553,
+              0.5719994584540918,
+              0.6268231876094174
+            ],
+            "log_frequency_ratios": [
+              0.0873525023843541,
+              0.023952919417447815,
+              0.01625086573151613,
+              -0.004116431419232791,
+              0.0028803846570055747,
+              0.0031770461657286697,
+              0.00226152066716101,
+              -0.02672543976981645,
+              -0.024053072294521527,
+              -0.020623922470443146
+            ],
+            "subspace_overlap": 0.886724932471612,
+            "spring_blocks": {
+              "receptor": {
+                "edges": 5471,
+                "weight_sum": 13197.162442206067,
+                "curvature": 3.8112268725021834
+              },
+              "interface": {
+                "edges": 654,
+                "weight_sum": 143.87193295949703,
+                "curvature": 0.2737706528506132
+              },
+              "partner": {
+                "edges": 253,
+                "weight_sum": 93.87738622068866,
+                "curvature": 0.0370361109039043
+              }
+            }
+          },
+          "graph_digest": "f35ceebc4b593796700e29135556f820746b8abaf93f8e3e1a96b92a6fdab43b"
+        }
+      }
+    },
+    "B": {
+      "ligand_nodes": 23,
+      "models": {
+        "uniform": {
+          "deleted": {
+            "node": {
+              "sites": 315,
+              "atoms": 315,
+              "pearson": 0.4712350593338331,
+              "local_scale_angstrom2": 56.39858918105858,
+              "local_rmse_angstrom2": 27.477257585432238,
+              "digest": "fc060bc088388b5dd1f7360a1a44f67bcd2b876c18a99b0d8cf884537a5f48aa",
+              "transferred_rmse_angstrom2": 28.074780069701443,
+              "transferred_scale_angstrom2": 49.01680726550885,
+              "scale_source_digest": "78c12ee27e01a05c007eb4adf399c07a59847f7a27e95c824d1a90bd2ec08e11"
+            },
+            "group_heavy_mean": {
+              "sites": 315,
+              "atoms": 2560,
+              "pearson": 0.4892085508674877,
+              "local_scale_angstrom2": 62.89595820612629,
+              "local_rmse_angstrom2": 30.166020436575437,
+              "digest": "3b059f6279ae2ffa4dea6f4bf3b5b12419cf82cb28c3215ccb9902d906255c97",
+              "transferred_rmse_angstrom2": 30.74548678304395,
+              "transferred_scale_angstrom2": 55.28397415046041,
+              "scale_source_digest": "dadc714e30913bb13f586e0b303c575dc64f2cfd5415b45bcc5a3f7f66c715ba"
+            }
+          },
+          "retained": {
+            "node": {
+              "sites": 315,
+              "atoms": 315,
+              "pearson": 0.5244906178616285,
+              "local_scale_angstrom2": 60.023208428165724,
+              "local_rmse_angstrom2": 27.697858620006357,
+              "digest": "07b177bc58a6b15a19b2e178d17c0e972f5fdebf7e688981422a1165e1cc83e8",
+              "transferred_rmse_angstrom2": 28.431713702549768,
+              "transferred_scale_angstrom2": 51.24401846719434,
+              "scale_source_digest": "992026454f3f83dfd1dffc727f1dfb5f568ea4c7dcc501f8a2415d28d4aa9c74"
+            },
+            "group_heavy_mean": {
+              "sites": 315,
+              "atoms": 2560,
+              "pearson": 0.5416722377382492,
+              "local_scale_angstrom2": 66.92063459017288,
+              "local_rmse_angstrom2": 30.436482959150965,
+              "digest": "b91c6acda90a7e6d8d5aab88993a8c84b069cd388a28a534d24cfc0b3b784e04",
+              "transferred_rmse_angstrom2": 31.150854999960945,
+              "transferred_scale_angstrom2": 57.84741614215526,
+              "scale_source_digest": "2c5782857417dc7155406f68797bc0b3cd951261c3cc11bfe4c76d50ad3c681c"
+            }
+          },
+          "frequencies": {
+            "eigenvalues_without_partner": [
+              0.12036244420579907,
+              0.19756433585563887,
+              0.22793453836267127,
+              0.26257814598352025,
+              0.31512957269470915,
+              0.35065952381740956,
+              0.36664873072379034,
+              0.4178271465801501,
+              0.4665522207175731,
+              0.48314876541747087
+            ],
+            "eigenvalues_with_partner": [
+              0.17628612802421006,
+              0.22785690369806985,
+              0.25301149800070355,
+              0.30487215365441583,
+              0.346769969952917,
+              0.36853194822170104,
+              0.4182706883900111,
+              0.45068193824638525,
+              0.49895371662297233,
+              0.5108526637621815
+            ],
+            "log_frequency_ratios": [
+              0.1908004216846072,
+              0.07132676704927876,
+              0.05218822952630109,
+              0.07467189183632916,
+              0.04783887659505748,
+              0.024855835407423588,
+              0.06586227505086145,
+              0.03784701596508688,
+              0.033571691826002614,
+              0.027878305116094793
+            ],
+            "subspace_overlap": 0.9007552079399727,
+            "spring_blocks": {
+              "receptor": {
+                "edges": 4440,
+                "weight_sum": 4440.0,
+                "curvature": 3.4403013409364145
+              },
+              "interface": {
+                "edges": 737,
+                "weight_sum": 737.0,
+                "curvature": 0.11280635087157304
+              },
+              "partner": {
+                "edges": 253,
+                "weight_sum": 253.0,
+                "curvature": 0.002979916765575644
+              }
+            }
+          },
+          "graph_digest": "aa2a231a8cc2c5b8fb552b948d88558eb3e83ad84f724d3e0801ffa32326043d"
+        },
+        "atomic_distance": {
+          "deleted": {
+            "node": {
+              "sites": 315,
+              "atoms": 315,
+              "pearson": 0.5213465608761964,
+              "local_scale_angstrom2": 103.42895286797676,
+              "local_rmse_angstrom2": 24.662783934974474,
+              "digest": "540f711a7248ebaa5b3e28b44dda3493591661ddc770c9c816760101f5848c99",
+              "transferred_rmse_angstrom2": 24.883323398246695,
+              "transferred_scale_angstrom2": 95.94030991838167,
+              "scale_source_digest": "96edfa3780bb95d6ff54f4f79f0885b7802abb351c516c6abab3d3d863148219"
+            },
+            "group_heavy_mean": {
+              "sites": 315,
+              "atoms": 2560,
+              "pearson": 0.5283042324584312,
+              "local_scale_angstrom2": 115.02212368170777,
+              "local_rmse_angstrom2": 27.238751372095845,
+              "digest": "756e802bb5b50288938399d65a5f9f2916e585cbad0986b26ad15aa148b19354",
+              "transferred_rmse_angstrom2": 27.4095725472362,
+              "transferred_scale_angstrom2": 108.10039655786011,
+              "scale_source_digest": "c4c8437eb8d1bca74382d4dff09c83eeca2b0f99693c0833a0222cc1d9584408"
+            }
+          },
+          "retained": {
+            "node": {
+              "sites": 315,
+              "atoms": 315,
+              "pearson": 0.5488752066070451,
+              "local_scale_angstrom2": 107.19910607113646,
+              "local_rmse_angstrom2": 24.298447509827735,
+              "digest": "c003c86aac39bbd12e7d1711d84e31eb6dc4b6565582b0d881d9a0c6e54d9938",
+              "transferred_rmse_angstrom2": 24.577888713226617,
+              "transferred_scale_angstrom2": 98.55841852774122,
+              "scale_source_digest": "6a16e4be50db6b4008e20af60c28403d9c1c01a7009e6ef291f3b9097c7db88c"
+            },
+            "group_heavy_mean": {
+              "sites": 315,
+              "atoms": 2560,
+              "pearson": 0.5558178620855939,
+              "local_scale_angstrom2": 119.20461816734874,
+              "local_rmse_angstrom2": 26.839060140907257,
+              "digest": "e1ae39ea4a070287b96213ce84be417bd460a7df2abf73c73cca82a0d845d333",
+              "transferred_rmse_angstrom2": 27.063200079416188,
+              "transferred_scale_angstrom2": 111.0778687280954,
+              "scale_source_digest": "9c340b1d27c62bcb217dc76239cc046df4d8003051bcc2aec3ff7d94589e4054"
+            }
+          },
+          "frequencies": {
+            "eigenvalues_without_partner": [
+              0.12719095019321713,
+              0.22748845439088886,
+              0.2685645300011285,
+              0.3350731911870531,
+              0.3576659030486399,
+              0.4425006104674151,
+              0.516784863249752,
+              0.5749694102516621,
+              0.6122183006672132,
+              0.6191733356145108
+            ],
+            "eigenvalues_with_partner": [
+              0.15379446383343848,
+              0.2436311980062415,
+              0.27286083733286565,
+              0.33520148451233095,
+              0.3669713009107465,
+              0.44786626517644296,
+              0.5116759988764132,
+              0.5355376807833823,
+              0.5952660178388615,
+              0.6128254154497355
+            ],
+            "log_frequency_ratios": [
+              0.09496377922349808,
+              0.03427805554777441,
+              0.00793534579215216,
+              0.00019140410863760504,
+              0.01284216344120559,
+              0.006026414292439497,
+              -0.00496752631438141,
+              -0.03552279339952985,
+              -0.014040262455226937,
+              -0.005152583423006812
+            ],
+            "subspace_overlap": 0.9012109535915401,
+            "spring_blocks": {
+              "receptor": {
+                "edges": 5689,
+                "weight_sum": 13579.874337917981,
+                "curvature": 3.7899399235442948
+              },
+              "interface": {
+                "edges": 663,
+                "weight_sum": 149.6949150816353,
+                "curvature": 0.25521784329376984
+              },
+              "partner": {
+                "edges": 253,
+                "weight_sum": 94.34460916558591,
+                "curvature": 0.030472895882360403
+              }
+            }
+          },
+          "graph_digest": "56806fefbb0606b00ac8f3dba402c75b77016bec3c9e11f0f766e0e2a5565ad0"
+        }
+      }
+    }
+  },
+  "versions": {
+    "molsysmt": "0.25.0+238.ga76597dd3",
+    "elastnetmt": "0.3.1",
+    "numpy": "2.5.5",
+    "ackredit": "0.12.2+24.gab80cbb"
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "3UUO paired B factors and ordered frequencies",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.2210/pdb3UUO/pdb",
+        "doi": "10.2210/pdb3UUO/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 3UUO"
+      },
+      {
+        "id": "doi:10.1016/S0006-3495(01)76033-X",
+        "type": "article",
+        "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+        "year": 2001,
+        "doi": "10.1016/S0006-3495(01)76033-X",
+        "authors": [
+          "Atilgan, Ali Rana",
+          "Durell, Stewart R.",
+          "Jernigan, Robert L.",
+          "Demirel, Melik C.",
+          "Keskin, Ozlem",
+          "Bahar, Ivet"
+        ]
+      },
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      },
+      {
+        "id": "doi:10.1021/acs.jcim.2c00138",
+        "type": "article",
+        "title": "Quantitative Analysis of Dynamic Allostery",
+        "year": 2022,
+        "doi": "10.1021/acs.jcim.2c00138",
+        "authors": [
+          "Huang, Qiaojing",
+          "Lai, Luhua",
+          "Liu, Zhirong"
+        ]
+      },
+      {
+        "id": "doi:10.1021/acs.jpcb.7b10325",
+        "type": "article",
+        "title": "RESPEC Incorporates Residue Specificity and the Ligand Effect into the Elastic Network Model",
+        "year": 2018,
+        "doi": "10.1021/acs.jpcb.7b10325",
+        "authors": [
+          "Kaynak, Burak T.",
+          "Findik, Doga",
+          "Doruker, Pemra"
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.4936132",
+        "type": "article",
+        "title": "Multiscale Gaussian network model (mGNM) and multiscale anisotropic network model (mANM)",
+        "year": 2015,
+        "doi": "10.1063/1.4936132",
+        "authors": [
+          "Xia, Kelin",
+          "Opron, Kristopher",
+          "Wei, Guo-Wei"
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.2210/pdb3UUO/pdb",
+        "used_by": "Deposited experimental structure",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "3UUO",
+          "structure_index": 0
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "solve",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "compare_b_factors",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "compare_b_factors",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "compare_partner_frequencies",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1021/acs.jcim.2c00138",
+        "used_by": "compare_partner_frequencies",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "ordered log frequency shifts on ligand binding",
+          "implementation": "equal-mass central ANM comparison"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "compare_partner_frequencies",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "doi:10.1021/acs.jpcb.7b10325",
+        "used_by": "solve",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "atomic contributions to reduced spring weights",
+          "implementation": "exponential atomic distance spring"
+        }
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "solve",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1021/acs.jpcb.7b10325",
+        "used_by": "compare_b_factors",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "atomic contributions to reduced spring weights",
+          "implementation": "exponential atomic distance spring"
+        }
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "compare_b_factors",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1021/acs.jpcb.7b10325",
+        "used_by": "compare_partner_frequencies",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "atomic contributions to reduced spring weights",
+          "implementation": "exponential atomic distance spring"
+        }
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "compare_partner_frequencies",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      }
+    ],
+    "usage_tree": {
+      "Deposited experimental structure": {
+        "items": [
+          "doi:10.2210/pdb3UUO/pdb"
+        ],
+        "children": []
+      },
+      "solve": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1021/acs.jpcb.7b10325",
+          "doi:10.1063/1.4936132"
+        ],
+        "children": []
+      },
+      "compare_b_factors": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1021/acs.jpcb.7b10325",
+          "doi:10.1063/1.4936132",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      },
+      "compare_partner_frequencies": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1021/acs.jcim.2c00138",
+          "doi:10.1021/acs.jpcb.7b10325",
+          "doi:10.1063/1.4936132",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      }
+    }
+  }
+}

@@ -21,9 +21,9 @@ _BASELINE = (
 _ATOL = reference._ATOL
 
 
-def _load(directory, baseline):
+def _load(directory, baseline, codes=reference._T2F):
     systems, receptors, peptides, maps = {}, {}, {}, {}
-    for code in reference._T2F:
+    for code in codes:
         path = directory / f"{code}.pdb"
         with path.open("rb") as stream:
             digest = file_digest(stream, "sha256").hexdigest()
