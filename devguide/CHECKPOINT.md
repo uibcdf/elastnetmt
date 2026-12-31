@@ -228,9 +228,13 @@ before extending any of those measurements.
 
 ## Outstanding checks
 
-The [earlier snapshot](validation/2026-12-31-five-milestones.md#linux-source-and-wheel-candidate)
-passed 952 source tests and 75 installed tests. The source revision above
-has separate evidence. Use the [manual validation procedure](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/MOLI_GIT_GUIDE.md#interim-manual-linux-validation)
+The [95c0108 run](validation/2026-12-31-qualification.md) passed 973
+source tests with two optional skips. Both passed on separate installed
+replay. The wheel passed 171 selected tests and rebuilt byte for byte.
+The 388 developer tests passed with the pinned SDK. Sphinx rendered 28
+notebooks. The shared OpenFF Toolkit dependency check remains incomplete.
+Keep the [earlier snapshot](validation/2026-12-31-five-milestones.md#linux-source-and-wheel-candidate)
+separate. Use the [manual validation procedure](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/MOLI_GIT_GUIDE.md#interim-manual-linux-validation)
 and [ElastNetMT #15](https://git.uibcdf.org/MolI/elastnetmt/issues/15)
 for Linux validation of each candidate.
 The historical hosted inputs still need compatible providers. Other

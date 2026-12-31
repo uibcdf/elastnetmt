@@ -23,7 +23,9 @@ connects the ten milestones with implementation evidence and open questions.
    contact controls](molecular_reuse_audit.md#group-contact-receipt) on
    provider updates. Check the demo and figure export
    when changing the [viewer pair](pending_proposals/adopt_required_python_314.md#view-integration-2026-12-25).
-3. **Repeat complete Linux validation** on a new candidate with the
+3. **Preserve the [95c0108 Linux checks](validation/2026-12-31-qualification.md)**
+   on each new candidate. Verify the OpenFF Toolkit dependencies when
+   qualifying a fresh environment with the
    [current Forgejo inputs](../devtools/requirements/forgejo_py314.txt).
    Track source and installed results separately under
    [ElastNetMT #15](https://git.uibcdf.org/MolI/elastnetmt/issues/15).
@@ -41,6 +43,11 @@ unmapped routes. Next, match site separation and contact degree across
 controls and test an independent functional reporter in AlloMT.
 For atomistic ligands, qualify [RESPEC and uANM](binding_partner_effects_plan.md#residue-specific-and-unified-networks)
 against their respective experimental and numerical observables.
+The [nine-complex deletion panel](validation/2026-12-31-ligand-panel.md)
+finds raw increases in five complexes. Recentring on the same receptor
+removes them in every case. The [PDZ3 profiles](erman_mutation_binding_review.md#two-readings-of-figure-4)
+retain two published triad choices. Recover the original figure data
+before attributing a difference to a change in mechanism.
 The [1ATP and 3AKE controls](validation/README.md#mixed-resolution-atomic-distance-springs-on-30-december-2026)
 establish a common mixed-resolution baseline with a specified
 exponential distance kernel.

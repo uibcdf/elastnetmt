@@ -8,12 +8,20 @@ For the 27 and 28 December manifests use the
 
 ## Ten development milestones on 31 December 2026
 
+The [Linux qualification](2026-12-31-qualification.md) and
+[receipt](2026-12-31-qualification.json) identify the clean source,
+installed and rebuilt wheels, optional provider rerun, developer tests
+and 28 rendered notebooks for `95c0108`.
+
 The [cycle report](2026-12-31-development-cycle.md) connects the public
 operations to the molecular contact, mutation, ligand, sampling and access
 controls. It retains the glucokinase and PDZ3 discrepancies, the limits
 of the sealed localization pilot and the MBP observations for AlloMT and
 LandscapeMT. Use the [replay commands](2026-12-31-development-cycle.md#replaying-the-measurements)
 with the inputs and provider revisions in the individual records.
+The [nine-complex panel](2026-12-31-ligand-panel.md) tests the origin
+of raw mobility changes. The [PDZ3 scans](../erman_mutation_binding_review.md#two-readings-of-figure-4)
+evaluate both descriptions of the fixed triad in Figure 4.
 
 ## Five milestone checks on 30–31 December 2026
 

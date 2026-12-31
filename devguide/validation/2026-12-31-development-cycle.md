@@ -2,9 +2,11 @@
 
 Use these results with the [integrated research plan](../integrated_research_plan.md)
 and the [previous five checks](2026-12-31-five-milestones.md).
-The sources for this cycle end at
+The package source for this cycle is
 `95c010845ec56468ae3e26f5992de29884e72f3e`.
 The earlier package receipt describes a different snapshot.
+The ligand panel and four-site profile scans extend the study evidence
+after the package build inputs were frozen.
 The studies below are development and calibration results. Only the
 [sealed predictions](2026-12-31-pocket-pilot-seal.json) were frozen before
 opening their respective holo inputs. Repeated settings within a family
@@ -14,7 +16,10 @@ share observations.
 
 The source history now includes the partner, sampling and pocket workflows
 from the previous snapshot, the declared Conda channels for DepDigest
-installation hints and the changes below. Identify development artifacts
+installation hints and the changes below. The [clean-clone qualification](2026-12-31-qualification.md)
+includes chemical-state propagation in [mode sampling](../../tests/physical/test_mode_sampling.py),
+[add-on cache invalidation](../../tests/integration/test_addon_model_cache.py)
+and the package's attribution tests. Identify development artifacts
 by revision and digest. The fallback version still reads `0.3.1`.
 Keep the [source qualification](https://github.com/uibcdf/elastnetmt/issues/19)
 and [Linux run](https://git.uibcdf.org/MolI/elastnetmt/issues/15)

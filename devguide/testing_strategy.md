@@ -53,6 +53,9 @@ the checkout to the import path, so use it for source testing.
 | Partner effects on receptor pair fluctuations | [Four native graphs, common ANM alignment, partial maps and deletion checks](../tests/physical/test_partner_fluctuations.py) and [independent 1ATP loads](validation/README.md#partner-pair-fluctuations-on-28-december-2026) |
 | Double substitution cycle | [Eight graphs, additive springs, incomplete maps and archive checks](../tests/physical/test_partner_mutation_cycle.py), [offline PDZ3 checks](../devtools/tests/test_pdz3_mutation_cycle.py) and [two molecular controls](validation/README.md#partner-mutation-cycles-on-29-december-2026) |
 | GNM cycle decomposition | [Independent reductions, signed terms and invalid predictions](../tests/physical/test_mutation_cycle_decomposition.py), [offline prediction checks](../devtools/tests/test_pdz3_cycle_stiffness.py) and [balanced PDZ3 loads](validation/README.md#mutation-cycle-decomposition-on-29-december-2026) |
+| Cartesian ANM cycles and edit visibility | [Operator and reporter controls](../tests/physical/test_mutation_sensitivity.py) and [per-edit PDZ3 results](validation/2026-12-31-five-milestones.md#pdz3-edit-visibility) |
+| Ligand mobility or anchored fluctuations | [Receptor origins](../tests/physical/test_partner_mobility.py), [Gram determinants](../tests/physical/test_anchored_fluctuations.py), [ligand panel](../devtools/tests/test_ligand_mobility_panel.py) and [PDZ3 mediator scans](../devtools/tests/test_pdz3_quartets.py) |
+| Matched access or projection evidence | [Paired observations](../tests/physical/test_sampled_access.py) and [study controls](../devtools/tests/test_study_controls.py) |
 | Robustness across mutation cycles | [Pair maps, support, signs and archives](../tests/physical/test_mutation_cycle_robustness.py), [PDZ3 regression](../devtools/tests/test_pdz3_cycle_robustness.py) and [twelve settings](validation/README.md#mutation-cycle-robustness-on-29-december-2026) |
 | Native optimizer histories, penalty phases or cutoff probes | [Offline OpenMM tests](../devtools/tests/test_clustenm_cutoff.py) followed by the [matched HP35 study](anm_sampling_plan.md#hp35-cutoff-diagnostics) for changes to the reference calculation |
 | Convergence before representative dynamics | [Policy and integration tests](../tests/physical/test_representative_convergence.py) and [Studio results](../tests/integration/test_addon_studio.py) |
@@ -97,6 +100,31 @@ revisions accessible to those runners and repeat the checks on each lane.
 Reference tests resolve `molsysmt/data/pdb/1tcd.pdb` through installed package
 resources. Small physical-contract tests use the deterministic eight-node
 PDB fixture in `tests/conftest.py`. Both inputs are available offline.
+
+## Developer tests and the pinned SDK
+
+The separate `devtools/tests/` run includes dependency and distribution
+contracts. Prepare a clean MolSysSuite checkout at the exact revision
+in [the SDK loader](../devtools/dependency_sdk.py) and
+[CI configuration](../.github/workflows/CI.yaml). A clean clone of
+ElastNetMT alone lacks this second checkout. Use a dedicated copy to
+avoid switching an active MolSysSuite workspace. Set
+`ELASTNETMT_SUITE_ROOT` to its absolute path, or use the CI location
+`.molsyssuite` at the root of ElastNetMT.
+
+```bash
+export ELASTNETMT_SUITE_ROOT=/path/to/pinned/MolSysSuite
+git -C "$ELASTNETMT_SUITE_ROOT" rev-parse HEAD
+git -C "$ELASTNETMT_SUITE_ROOT" status --short
+python devtools/check_dependency_routes.py --declared-only
+python devtools/broadcast_requirements.py --check
+python -m pytest --receptor=llm devtools/tests/
+```
+
+Keep the scientific and developer counts separate. Report the first
+attempt and any rerun after resolving a setup failure. Use the test
+case count for modules with unittest subtests. JUnit summary attributes
+can count subtests separately.
 
 ## Optional imports
 
