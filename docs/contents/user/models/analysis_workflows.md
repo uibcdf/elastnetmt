@@ -1067,13 +1067,79 @@ differences are complex minus deletion. The centered profile subtracts
 the unweighted mean displacement of the selected receptor in each mode
 before squaring. The resulting change cannot be positive beyond rounding
 when adding passive springs to an unchanged network. Additional components
-present in both graphs are excluded from that mean.
+present in both graphs are excluded from that mean. The contribution
+of the origin splits into a common change in variance of the mean and
+twice the change in covariance of each site residual with that mean.
+
+For a central-spring ANM, each site contributes a trace over three
+Cartesian coordinates. Subtracting the receptor mean leaves rotations.
+Use at least three noncollinear receptor nodes to fit the six rigid
+motions. Only the internal comparison has the same nonincrease guarantee
+as the centered GNM. Both networks must have exactly the rigid null space.
+
+```python
+cartesian = enm.compare_partner_mobility(complex_anm, receptor, partner)
+np.testing.assert_allclose(
+    cartesian.delta,
+    cartesian.internal_delta + cartesian.rotation_contribution
+    + cartesian.translation_variance_delta + cartesian.translation_cross_delta,
+    atol=1e-12,
+)
+```
+
+The rotation term includes cross terms. The translation cross term
+sums to zero over the receptor. The change in each site's share of
+the raw receptor trace, `trace_share_delta`, also sums to zero. A larger
+share alone cannot establish a local increase in absolute fluctuations.
+
+### Match controls before comparing profiles
+
+Use the isolated receptor to avoid selecting controls on the observed
+effect. For example, require a distance to the nearest site node within
+2 Å of the reporter distance and at most one contact more or less.
+
+```python
+matched = enm.match_reporter_controls(
+    receptor_model, site_nodes=[0, 1], reporter_nodes=[5, 8],
+    distance_tolerance="2 angstrom", degree_tolerance=1,
+)
+for row in matched["reporters"]:
+    print(row["atom_index"], [c["atom_index"] for c in row["controls"]])
+```
+
+The inputs use model positions or MolSysMT expressions. Results use
+original atom indices and distances in nm. Degree counts positive
+springs regardless of weight. An empty pool records a missing control.
+The same atom can qualify for more than one reporter. For comparisons
+across structures, intersect eligible controls by mapped identity.
+
+### Compare anchored scans
 
 For three or four distinct model positions, the first is the anchor.
 The [normalized Gram determinant](https://doi.org/10.1002/prot.70188)
 measures how close the relative displacements are to orthogonality.
 Preserve the anchor under atom mapping. Changing to its complement reverses
-the sign of a difference. Both result types support `save` and `load_result`.
+the sign of a difference. These measurements support `save` and `load_result`.
+
+The [villin example](../cookbook/anchored_scans.ipynb) scans the last
+member of a quartet with a fixed first group. Supply two fixed nodes
+for triples, three for quartets. Each scan reuses one complete spectrum.
+
+```python
+first = enm.scan_anchored_fluctuations(reference_gnm, fixed_reference)
+second = enm.scan_anchored_fluctuations(variant_gnm, fixed_variant)
+change = enm.compare_anchored_scans(first, second, atom_map=atom_map)
+leaders = [row for row in change["rows"] if row["absolute_rank"] == 1]
+```
+
+The map pairs original reference atoms with variant atoms. Omitting
+it asserts identical indexing and atom sets. Keep the same anchor,
+other fixed sites, model type, cutoff and spring law. Within each row,
+`delta` is the variant value minus the reference. Only observed pairs
+receive ranks, with the largest signed or absolute change ranked first.
+Unmatched sites retain their observed values. The term *mediator*
+denotes a candidate fourth or third site. Interpreting the site as a
+functional mediator requires independent evidence.
 
 ## Remove one partner at fixed geometry
 
@@ -1393,6 +1459,12 @@ count appears in both rows for an edit. It counts nonzero responses
 that agree across the two backgrounds within the absolute tolerance.
 The function also accepts an undecomposed cycle, a partner fluctuation
 comparison or a contact change. Operator changes require a decomposition.
+
+To check a specific response, pass `reporter_atoms=[i, j]` with the
+original reference atoms of a measured pair. Each row retains the signed
+`reporter_change` from its start to its end. An unmapped pair returns
+`None` and an unavailable direction. A measured change within the
+absolute tolerance retains its value and an unresolved direction.
 
 ### Compare two predictions of the double
 

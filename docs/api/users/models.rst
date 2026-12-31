@@ -35,6 +35,13 @@ Models
 .. autoclass:: elastnetmt.AnchoredFluctuations
    :members: structure_index, normalized_determinant, complement, save, load
 
+.. autofunction:: elastnetmt.scan_anchored_fluctuations
+
+.. autoclass:: elastnetmt.AnchoredFluctuationScan
+   :members: structure_index, normalized_determinant, complement, save, load
+
+.. autofunction:: elastnetmt.compare_anchored_scans
+
 .. autofunction:: elastnetmt.spanning_tree_statistics
 
 .. autofunction:: elastnetmt.find_spanning_tree_paths
@@ -68,7 +75,12 @@ Models
 .. autofunction:: elastnetmt.compare_partner_mobility
 
 .. autoclass:: elastnetmt.PartnerMobility
-   :members: structure_index, background_atoms, delta, centered_delta, origin_contribution, rows, save, load
+   :members: structure_index, background_atoms, delta, centered_delta, origin_contribution, translation_variance_delta, translation_cross_delta, trace_share_delta, internal_delta, rows, save, load
+
+.. autoclass:: elastnetmt.CartesianPartnerMobility
+   :members: internal_delta, rotation_contribution
+
+.. autofunction:: elastnetmt.match_reporter_controls
 
 .. autofunction:: elastnetmt.compare_partner_response
 
