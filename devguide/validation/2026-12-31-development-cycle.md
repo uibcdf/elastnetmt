@@ -84,8 +84,10 @@ recovers the full Laplacian minor calculation to within 1.1 × 10⁻¹³.
 With anchor 320 and sites 330, 372 and 332 the 5HED minus 5HEB difference
 is −0.03832. The [Figure 4 discrepancy](../erman_mutation_binding_review.md)
 in [Senguler Ciftci and Erman](https://doi.org/10.1002/prot.70188)
-persists. Preserve the anchor, atom set, index convention and plotting
-transformation. The [RESPEC and uANM specifications](../binding_partner_effects_plan.md#residue-specific-and-unified-networks)
+persists. [Scanning both reported triads](../erman_mutation_binding_review.md#two-readings-of-figure-4)
+changes the sign, but neither reading produces the dominant 332 peak.
+Preserve the anchor, atom set, index convention and plotting transformation.
+The [RESPEC and uANM specifications](../binding_partner_effects_plan.md#residue-specific-and-unified-networks)
 and [1ATP work magnitude](README.md#configurational-work-after-site-restraints-on-30-december-2026)
 still require independent reference inputs.
 

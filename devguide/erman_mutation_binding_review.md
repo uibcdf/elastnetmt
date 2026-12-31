@@ -1,6 +1,6 @@
 # Mutation and binding in Erman's elastic networks
 
-**Literature review and local PDZ3 check · 26 December 2026**
+**Literature review and local PDZ3 check · updated 31 December 2026**
 
 The [integrated research plan](integrated_research_plan.md#1-mutations-and-binding-partners)
 uses this check to prioritize the next mutation and peptide comparisons.
@@ -146,7 +146,50 @@ recovers the reported peak near 0.40. The [other fourth-order notebook](https://
 uses a Cα selection and a complementary index. Preserve the exact node set,
 anchor and convention. Check the original figure data and plotting
 transformation before naming a reproduction. The 25-model 5HED supplement
-concerns a second-order profile. This local check covers one quartet.
+concerns a second-order profile.
+
+### Two readings of Figure 4
+
+The [article text and Figure 4 caption](https://doi.org/10.1002/prot.70188)
+specify different fixed triads. The text sweeps j with i = 330, k = 372
+and l = 322. The caption sweeps l with i = 320, j = 330 and k = 372.
+The index distinguishes i. The order of the three other sites leaves
+the normalized determinant invariant. We therefore compared the two
+readings and two intermediate choices at unchanged network settings.
+
+The [seven-complex scan](validation/2026-12-31-pdz3-quartets.json) includes
+all five plotted transitions. In each column the first position is the
+anchor. Each cell gives χ at mediator 332 in the second complex minus
+χ at 332 in the first. The caption column preserves the original test.
+
+| First → second | 320, 330, 372 (caption) | 330, 320, 372 | 322, 330, 372 | 330, 322, 372 (text) |
+| --- | ---: | ---: | ---: | ---: |
+| 5HEB → 5HED | −0.03832 | +0.02213 | +0.00608 | +0.06533 |
+| 5HEB → 5HEY | −0.00509 | −0.03123 | +0.06283 | +0.02611 |
+| 5HEB → 5HF1 | −0.04521 | +0.03707 | −0.02003 | +0.06779 |
+| 5HFC → 5HFF | −0.03383 | +0.07303 | −0.02809 | +0.16360 |
+| 5HEB → 5HFB | +0.00417 | +0.00115 | +0.01241 | −0.00565 |
+
+Changing the anchor alone reverses the 5HEB → 5HED sign. With the
+anchor held at 330, replacing 320 with 322 further changes the magnitude.
+For the caption and text conventions, the absolute contrast at 332 ranks
+55th and 113th respectively among 113 shared positions (300–415 excluding
+the three fixed sites). Across all twenty contrasts the largest absolute
+change occurs elsewhere. Taking the complement or reversing the subtraction
+leaves those absolute ranks unchanged.
+
+The 28 values at mediator 332 agree with independent principal minors of
+the unreduced Laplacian to within 6.5 × 10⁻¹³. Other mediator values use
+the Gram determinant on the relaxed receptor. This checks the stated
+mathematical choices. The original figure data, molecular preparation
+and plotting operations are still required to reconcile the profiles.
+Retain both readings without fitting any new scale to the peaks.
+
+Run [the scan](../devtools/pdz3_quartets.py) with
+`python -m devtools.pdz3_quartets /data/structures`. Its
+[offline checks](../devtools/tests/test_pdz3_quartets.py) replay every
+contrast by residue identity, verify the input hashes against the first
+study and exercise reordered and missing mediator positions.
 
 ## Mutation contrast and AlloMT
 

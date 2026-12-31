@@ -88,6 +88,7 @@ future tutorials. Every row links to evidence for the stated question.
 | Question | Record | Implementation and checks |
 | --- | --- | --- |
 | Can additive springs give a non-additive response? | [PDZ3 T-2F comparison](validation/2026-12-26-p1.md#pdz3-design) and [mutation background](erman_mutation_binding_review.md) | [Partner control](../devtools/pdz3_partner_check.py) and [P1 tests](../devtools/tests/test_p1_calibration.py) |
+| Does changing the anchor reverse a four-site contrast? | [Two readings of Figure 4](erman_mutation_binding_review.md#two-readings-of-figure-4) | [Scan mapped mediator sites](../devtools/pdz3_quartets.py) and [replay every contrast](../devtools/tests/test_pdz3_quartets.py) |
 | Do ligand-induced mobility changes depend on the origin? | [Glucokinase and 1TCD](validation/2026-12-31-development-cycle.md#4-ligand-and-higher-order-measurements) | [Glucose](../devtools/glucose_mobility.py) and [two protein chains](../devtools/gnm_partner_reference.py) |
 | Can the share of fluctuations rise while absolute mobility falls? | [Nine ligand complexes](validation/2026-12-31-ligand-panel.md) | [Full spectra](../devtools/ligand_mobility_panel.py) and [offline checks](../devtools/tests/test_ligand_mobility_panel.py) |
 | Does one partner model give the lowest error for every observable? | [Matched stiffness across studies](validation/2026-12-31-representation-controls.json) | [Replay the four studies](../devtools/representation_controls.py) |
