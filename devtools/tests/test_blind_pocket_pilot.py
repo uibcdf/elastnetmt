@@ -53,3 +53,35 @@ def test_sealed_pocket_score_checks_prediction_bytes(tmp_path):
     prediction.write_text(prediction.read_text() + "\n")
     with pytest.raises(ValueError, match="sealed receipt"):
         _sealed_score(prediction, digest, truth)
+
+
+def test_blind_detector_can_localize_near_an_occupied_point():
+    from pathlib import Path
+
+    pytest.importorskip("topomt")
+    from devtools import pocket_calibration as calibration
+
+    saved = json.loads(
+        (
+            Path(__file__).parents[2]
+            / "devguide/validation/2026-12-31-pocket-calibration.json"
+        ).read_text()
+    )
+    replay = calibration.run()
+    assert saved["criteria"] == replay["criteria"]
+    for name, case in replay["cases"].items():
+        original = saved["cases"][name]
+        assert case["coordinates_sha256"] == original["coordinates_sha256"]
+        assert case["score"]["status"] == original["score"]["status"]
+        assert case["center_margin_angstrom"] == pytest.approx(
+            original["center_margin_angstrom"]
+        )
+        assert case["agreement"] == (name != "occupied")
+    assert replay["cases"]["absent"]["score"]["status"] == "miss"
+    positive = replay["cases"]["open"]
+    assert positive["center_margin_angstrom"] > 0
+    assert positive["score"]["hits"][1]["lining_jaccard"] == pytest.approx(2 / 3)
+    occupied = replay["cases"]["occupied"]
+    assert occupied["center_margin_angstrom"] == pytest.approx(-3.28)
+    assert occupied["score"]["status"] == "hit"
+    assert occupied["score"]["hits"][2]["lining_jaccard"] == pytest.approx(0.32)

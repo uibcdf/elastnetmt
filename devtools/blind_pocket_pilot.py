@@ -207,7 +207,16 @@ def score(prediction, truth):
         raise ValueError("Reference has a different apo input identity")
     if list(prediction["arms"]) != list(ARMS):
         raise ValueError("An explicit result is required for every arm")
-    criteria = prediction["criteria"]
+    return {
+        arm: _score_candidates(
+            prediction["arms"][arm]["candidates"], truth, prediction["criteria"]
+        )
+        for arm in ARMS
+    }
+
+
+def _score_candidates(candidates, truth, criteria):
+    """Apply the fixed joint localization test to one ranked candidate list."""
     top = criteria["top"]
     distance_limit = criteria["centroid_angstrom"]
     lining_minimum = criteria["min_lining_jaccard"]
@@ -218,39 +227,32 @@ def score(prediction, truth):
         or not 0 <= lining_minimum <= 1
     ):
         raise ValueError("Invalid frozen localization criteria")
-    result = {}
-    for arm in ARMS:
-        candidates = prediction["arms"][arm]["candidates"]
-        if truth.get("status") != "measured":
-            result[arm] = dict(
-                status="unavailable_reference",
-                hits=[],
-                available_candidates=len(candidates),
-            )
-            continue
-        common = {_key(v) for v in truth["common_lining_axis"]}
-        hits = []
-        for rank, site in enumerate(candidates[:top], start=1):
-            mapped = {
-                **site,
-                "lining": [v for v in site["lining"] if _key(v) in common],
-            }
-            distance, overlap = _distance(site, truth), _overlap(mapped, truth)
-            hits.append(
-                dict(rank=rank, distance_angstrom=distance, lining_jaccard=overlap)
-            )
-        result[arm] = dict(
-            status="hit"
-            if any(
-                row["distance_angstrom"] <= distance_limit
-                and row["lining_jaccard"] >= lining_minimum
-                for row in hits
-            )
-            else "miss",
-            hits=hits,
+    if truth.get("status") != "measured":
+        return dict(
+            status="unavailable_reference",
+            hits=[],
             available_candidates=len(candidates),
         )
-    return result
+    common = {_key(v) for v in truth["common_lining_axis"]}
+    hits = []
+    for rank, site in enumerate(candidates[:top], start=1):
+        mapped = {
+            **site,
+            "lining": [v for v in site["lining"] if _key(v) in common],
+        }
+        distance, overlap = _distance(site, truth), _overlap(mapped, truth)
+        hits.append(dict(rank=rank, distance_angstrom=distance, lining_jaccard=overlap))
+    return dict(
+        status="hit"
+        if any(
+            row["distance_angstrom"] <= distance_limit
+            and row["lining_jaccard"] >= lining_minimum
+            for row in hits
+        )
+        else "miss",
+        hits=hits,
+        available_candidates=len(candidates),
+    )
 
 
 def _sealed_score(prediction, expected, truth):
