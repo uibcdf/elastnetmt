@@ -1,0 +1,936 @@
+{
+  "baseline_sha256": "ac5d2a34a96f055c1c2ad51177b82acfc2ffed45246aa3947e440828b860954f",
+  "codes": {
+    "reference": "5HED",
+    "single_a": "5HF1",
+    "single_b": "5HFC",
+    "double": "5HFF"
+  },
+  "pair": [
+    330,
+    372
+  ],
+  "reference_pair": [
+    499,
+    1094
+  ],
+  "reference_configuration": "shared_heavy_count",
+  "pair_count": 6786,
+  "absolute_tolerance": 1e-08,
+  "max_abs_error": 2.220446049250313e-16,
+  "prediction_order": [
+    "spring_status",
+    "operator_status"
+  ],
+  "cases": {
+    "shared_heavy_count": {
+      "panel": "shared",
+      "weighting": "count",
+      "cutoff_angstrom": 4.5,
+      "law": "heavy_count",
+      "operator_minimum_eigenvalue": {
+        "B": -1.3441033453301363e-14,
+        "C": 2.5540831280258115e-14
+      },
+      "B": 0.019259209995263548,
+      "C": 0.00789280743932284,
+      "effect_cycle": -0.011366402555940708,
+      "predictions": {
+        "B": [
+          "negative_spring",
+          "available"
+        ],
+        "C": [
+          "negative_spring",
+          "available"
+        ]
+      }
+    },
+    "shared_wide_count": {
+      "panel": "shared",
+      "weighting": "count",
+      "cutoff_angstrom": 5.0,
+      "law": "wide_count",
+      "operator_minimum_eigenvalue": {
+        "B": -2.5227919423399643e-14,
+        "C": -2.4167663238066594e-14
+      },
+      "B": 0.009888219871050244,
+      "C": 0.005733250892664719,
+      "effect_cycle": -0.004154968978385526,
+      "predictions": {
+        "B": [
+          "negative_spring",
+          "available"
+        ],
+        "C": [
+          "negative_spring",
+          "available"
+        ]
+      }
+    },
+    "shared_heavy_binary": {
+      "panel": "shared",
+      "weighting": "binary",
+      "cutoff_angstrom": 4.5,
+      "law": "heavy_binary",
+      "operator_minimum_eigenvalue": {
+        "B": -0.2567456963554159,
+        "C": -4.812705945725431e-16
+      },
+      "B": 0.09337746390850923,
+      "C": -0.011889823069757888,
+      "effect_cycle": -0.10526728697826712,
+      "predictions": {
+        "B": [
+          "negative_spring",
+          "invalid_spectrum"
+        ],
+        "C": [
+          "negative_spring",
+          "available"
+        ]
+      }
+    },
+    "shared_wide_binary": {
+      "panel": "shared",
+      "weighting": "binary",
+      "cutoff_angstrom": 5.0,
+      "law": "wide_binary",
+      "operator_minimum_eigenvalue": {
+        "B": -0.9178518019485524,
+        "C": -3.003949394825085e-15
+      },
+      "B": 0.003718282155001418,
+      "C": -0.01882035013711031,
+      "effect_cycle": -0.022538632292111727,
+      "predictions": {
+        "B": [
+          "negative_spring",
+          "invalid_spectrum"
+        ],
+        "C": [
+          "negative_spring",
+          "available"
+        ]
+      }
+    },
+    "observed_heavy_count": {
+      "panel": "observed",
+      "weighting": "count",
+      "cutoff_angstrom": 4.5,
+      "law": "heavy_count",
+      "operator_minimum_eigenvalue": {
+        "B": 1.5148215467709698e-15,
+        "C": -1.0102961140266354e-14
+      },
+      "B": 0.01925920999382028,
+      "C": 0.005725934285493967,
+      "effect_cycle": -0.013533275708326312,
+      "predictions": {
+        "B": [
+          "incomplete_map",
+          "available"
+        ],
+        "C": [
+          "incomplete_map",
+          "available"
+        ]
+      }
+    },
+    "observed_wide_count": {
+      "panel": "observed",
+      "weighting": "count",
+      "cutoff_angstrom": 5.0,
+      "law": "wide_count",
+      "operator_minimum_eigenvalue": {
+        "B": -6.265247472660727e-14,
+        "C": -2.8744034208000134e-14
+      },
+      "B": 0.00988821987073762,
+      "C": 0.004776859505006406,
+      "effect_cycle": -0.005111360365731213,
+      "predictions": {
+        "B": [
+          "incomplete_map",
+          "available"
+        ],
+        "C": [
+          "incomplete_map",
+          "available"
+        ]
+      }
+    },
+    "observed_heavy_binary": {
+      "panel": "observed",
+      "weighting": "binary",
+      "cutoff_angstrom": 4.5,
+      "law": "heavy_binary",
+      "operator_minimum_eigenvalue": {
+        "B": -0.25674570521759527,
+        "C": -0.8789719839714014
+      },
+      "B": 0.09337746387450938,
+      "C": -0.02176720881447973,
+      "effect_cycle": -0.11514467268898912,
+      "predictions": {
+        "B": [
+          "incomplete_map",
+          "invalid_spectrum"
+        ],
+        "C": [
+          "incomplete_map",
+          "invalid_spectrum"
+        ]
+      }
+    },
+    "observed_wide_binary": {
+      "panel": "observed",
+      "weighting": "binary",
+      "cutoff_angstrom": 5.0,
+      "law": "wide_binary",
+      "operator_minimum_eigenvalue": {
+        "B": -0.9178518021824881,
+        "C": -1.605972307412412
+      },
+      "B": 0.0037182821169833846,
+      "C": -0.02677718047490657,
+      "effect_cycle": -0.03049546259188997,
+      "predictions": {
+        "B": [
+          "incomplete_map",
+          "invalid_spectrum"
+        ],
+        "C": [
+          "incomplete_map",
+          "invalid_spectrum"
+        ]
+      }
+    },
+    "prepared_heavy_count": {
+      "panel": "prepared",
+      "weighting": "count",
+      "cutoff_angstrom": 4.5,
+      "law": "heavy_count",
+      "operator_minimum_eigenvalue": {
+        "B": -8.912419927980637e-15,
+        "C": 2.1873607713523275e-14
+      },
+      "changed_edges": {
+        "reference_to_single_a": 6,
+        "reference_to_single_b": 5,
+        "single_a_to_double": 5,
+        "single_b_to_double": 6
+      },
+      "B": -0.00341444184268783,
+      "C": -0.0013752982781759654,
+      "effect_cycle": 0.0020391435645118645,
+      "predictions": {
+        "B": [
+          "available",
+          "available"
+        ],
+        "C": [
+          "available",
+          "available"
+        ]
+      }
+    },
+    "prepared_wide_count": {
+      "panel": "prepared",
+      "weighting": "count",
+      "cutoff_angstrom": 5.0,
+      "law": "wide_count",
+      "operator_minimum_eigenvalue": {
+        "B": 1.33198222638447e-14,
+        "C": -9.497686041342708e-15
+      },
+      "changed_edges": {
+        "reference_to_single_a": 8,
+        "reference_to_single_b": 5,
+        "single_a_to_double": 5,
+        "single_b_to_double": 7
+      },
+      "B": -0.0012641622181587629,
+      "C": -0.0006698923526286139,
+      "effect_cycle": 0.000594269865530149,
+      "predictions": {
+        "B": [
+          "available",
+          "available"
+        ],
+        "C": [
+          "available",
+          "available"
+        ]
+      }
+    },
+    "prepared_heavy_binary": {
+      "panel": "prepared",
+      "weighting": "binary",
+      "cutoff_angstrom": 4.5,
+      "law": "heavy_binary",
+      "operator_minimum_eigenvalue": {
+        "B": 7.526084870038041e-16,
+        "C": -1.7972528776146156e-15
+      },
+      "changed_edges": {
+        "reference_to_single_a": 2,
+        "reference_to_single_b": 1,
+        "single_a_to_double": 1,
+        "single_b_to_double": 2
+      },
+      "B": -0.0013731871080406577,
+      "C": -5.639105439450565e-06,
+      "effect_cycle": 0.0013675480026011932,
+      "predictions": {
+        "B": [
+          "available",
+          "available"
+        ],
+        "C": [
+          "available",
+          "available"
+        ]
+      }
+    },
+    "prepared_wide_binary": {
+      "panel": "prepared",
+      "weighting": "binary",
+      "cutoff_angstrom": 5.0,
+      "law": "wide_binary",
+      "operator_minimum_eigenvalue": {
+        "B": -1.2669408970158045e-15,
+        "C": -1.2558896652518676e-16
+      },
+      "changed_edges": {
+        "reference_to_single_a": 2,
+        "reference_to_single_b": 0,
+        "single_a_to_double": 0,
+        "single_b_to_double": 2
+      },
+      "B": 0.0,
+      "C": 0.0,
+      "effect_cycle": 0.0,
+      "predictions": {
+        "B": [
+          "available",
+          "available"
+        ],
+        "C": [
+          "available",
+          "available"
+        ]
+      }
+    }
+  },
+  "by_weighting": {
+    "count": {
+      "reporter": {
+        "available": {
+          "observed": 6,
+          "minimum": -0.013533275708326312,
+          "maximum": 0.0020391435645118645,
+          "positive": 2,
+          "negative": 4,
+          "zero": 0
+        },
+        "stiffness": {
+          "observed": 6,
+          "minimum": -0.013533275708326312,
+          "maximum": 0.0020391435645118645,
+          "positive": 2,
+          "negative": 4,
+          "zero": 0
+        },
+        "complete": {
+          "observed": 2,
+          "minimum": 0.000594269865530149,
+          "maximum": 0.0020391435645118645,
+          "positive": 2,
+          "negative": 0,
+          "zero": 0
+        }
+      },
+      "all_pairs": {
+        "shared_cutoffs": {
+          "labels": [
+            "shared_heavy_count",
+            "shared_wide_count"
+          ],
+          "supported": 6786,
+          "reversals": 1190,
+          "zero_and_nonzero": 4,
+          "all_zero": 10,
+          "all_positive": 915,
+          "all_negative": 4667
+        },
+        "observed_cutoffs": {
+          "labels": [
+            "observed_heavy_count",
+            "observed_wide_count"
+          ],
+          "supported": 6786,
+          "reversals": 1211,
+          "zero_and_nonzero": 4,
+          "all_zero": 10,
+          "all_positive": 570,
+          "all_negative": 4991
+        },
+        "prepared_cutoffs": {
+          "labels": [
+            "prepared_heavy_count",
+            "prepared_wide_count"
+          ],
+          "supported": 6786,
+          "reversals": 497,
+          "zero_and_nonzero": 242,
+          "all_zero": 151,
+          "all_positive": 2099,
+          "all_negative": 3797
+        },
+        "shared_to_observed_heavy": {
+          "labels": [
+            "shared_heavy_count",
+            "observed_heavy_count"
+          ],
+          "supported": 6786,
+          "reversals": 373,
+          "zero_and_nonzero": 0,
+          "all_zero": 10,
+          "all_positive": 1634,
+          "all_negative": 4769
+        },
+        "shared_to_prepared_heavy": {
+          "labels": [
+            "shared_heavy_count",
+            "prepared_heavy_count"
+          ],
+          "supported": 6786,
+          "reversals": 2418,
+          "zero_and_nonzero": 181,
+          "all_zero": 10,
+          "all_positive": 858,
+          "all_negative": 3319
+        },
+        "shared_to_observed_wide": {
+          "labels": [
+            "shared_wide_count",
+            "observed_wide_count"
+          ],
+          "supported": 6786,
+          "reversals": 385,
+          "zero_and_nonzero": 4,
+          "all_zero": 12,
+          "all_positive": 674,
+          "all_negative": 5711
+        },
+        "shared_to_prepared_wide": {
+          "labels": [
+            "shared_wide_count",
+            "prepared_wide_count"
+          ],
+          "supported": 6786,
+          "reversals": 2519,
+          "zero_and_nonzero": 343,
+          "all_zero": 12,
+          "all_positive": 537,
+          "all_negative": 3375
+        }
+      }
+    },
+    "binary": {
+      "reporter": {
+        "available": {
+          "observed": 6,
+          "minimum": -0.11514467268898912,
+          "maximum": 0.0013675480026011932,
+          "positive": 1,
+          "negative": 4,
+          "zero": 1
+        },
+        "stiffness": {
+          "observed": 2,
+          "minimum": 0.0,
+          "maximum": 0.0013675480026011932,
+          "positive": 1,
+          "negative": 0,
+          "zero": 1
+        },
+        "complete": {
+          "observed": 2,
+          "minimum": 0.0,
+          "maximum": 0.0013675480026011932,
+          "positive": 1,
+          "negative": 0,
+          "zero": 1
+        }
+      },
+      "all_pairs": {
+        "shared_cutoffs": {
+          "labels": [
+            "shared_heavy_binary",
+            "shared_wide_binary"
+          ],
+          "supported": 6786,
+          "reversals": 1237,
+          "zero_and_nonzero": 4,
+          "all_zero": 2,
+          "all_positive": 1664,
+          "all_negative": 3879
+        },
+        "observed_cutoffs": {
+          "labels": [
+            "observed_heavy_binary",
+            "observed_wide_binary"
+          ],
+          "supported": 6786,
+          "reversals": 1323,
+          "zero_and_nonzero": 2,
+          "all_zero": 2,
+          "all_positive": 1411,
+          "all_negative": 4048
+        },
+        "prepared_cutoffs": {
+          "labels": [
+            "prepared_heavy_binary",
+            "prepared_wide_binary"
+          ],
+          "supported": 6786,
+          "reversals": 0,
+          "zero_and_nonzero": 6707,
+          "all_zero": 79,
+          "all_positive": 0,
+          "all_negative": 0
+        },
+        "shared_to_observed_heavy": {
+          "labels": [
+            "shared_heavy_binary",
+            "observed_heavy_binary"
+          ],
+          "supported": 6786,
+          "reversals": 258,
+          "zero_and_nonzero": 0,
+          "all_zero": 3,
+          "all_positive": 2079,
+          "all_negative": 4446
+        },
+        "shared_to_prepared_heavy": {
+          "labels": [
+            "shared_heavy_binary",
+            "prepared_heavy_binary"
+          ],
+          "supported": 6786,
+          "reversals": 2461,
+          "zero_and_nonzero": 76,
+          "all_zero": 3,
+          "all_positive": 788,
+          "all_negative": 3458
+        },
+        "shared_to_observed_wide": {
+          "labels": [
+            "shared_wide_binary",
+            "observed_wide_binary"
+          ],
+          "supported": 6786,
+          "reversals": 186,
+          "zero_and_nonzero": 2,
+          "all_zero": 3,
+          "all_positive": 2056,
+          "all_negative": 4539
+        },
+        "shared_to_prepared_wide": {
+          "labels": [
+            "shared_wide_binary",
+            "prepared_wide_binary"
+          ],
+          "supported": 6786,
+          "reversals": 0,
+          "zero_and_nonzero": 6781,
+          "all_zero": 5,
+          "all_positive": 0,
+          "all_negative": 0
+        }
+      }
+    }
+  },
+  "count_vs_binary": {
+    "shared_heavy": {
+      "labels": [
+        "shared_heavy_count",
+        "shared_heavy_binary"
+      ],
+      "supported": 6786,
+      "reversals": 1435,
+      "zero_and_nonzero": 9,
+      "all_zero": 2,
+      "all_positive": 1439,
+      "all_negative": 3901
+    },
+    "shared_wide": {
+      "labels": [
+        "shared_wide_count",
+        "shared_wide_binary"
+      ],
+      "supported": 6786,
+      "reversals": 1806,
+      "zero_and_nonzero": 11,
+      "all_zero": 4,
+      "all_positive": 733,
+      "all_negative": 4232
+    },
+    "observed_heavy": {
+      "labels": [
+        "observed_heavy_count",
+        "observed_heavy_binary"
+      ],
+      "supported": 6786,
+      "reversals": 1314,
+      "zero_and_nonzero": 9,
+      "all_zero": 2,
+      "all_positive": 1210,
+      "all_negative": 4251
+    },
+    "observed_wide": {
+      "labels": [
+        "observed_wide_count",
+        "observed_wide_binary"
+      ],
+      "supported": 6786,
+      "reversals": 1772,
+      "zero_and_nonzero": 11,
+      "all_zero": 3,
+      "all_positive": 494,
+      "all_negative": 4506
+    },
+    "prepared_heavy": {
+      "labels": [
+        "prepared_heavy_count",
+        "prepared_heavy_binary"
+      ],
+      "supported": 6786,
+      "reversals": 1129,
+      "zero_and_nonzero": 166,
+      "all_zero": 52,
+      "all_positive": 1378,
+      "all_negative": 4061
+    },
+    "prepared_wide": {
+      "labels": [
+        "prepared_wide_count",
+        "prepared_wide_binary"
+      ],
+      "supported": 6786,
+      "reversals": 0,
+      "zero_and_nonzero": 6433,
+      "all_zero": 353,
+      "all_positive": 0,
+      "all_negative": 0
+    }
+  },
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.23.0+1045.gbe9aadc06",
+    "numpy": "2.5.5",
+    "ackredit": "0.12.2+6.g7b4814d"
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "PDZ3 cycle robustness",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1016/S1359-0278(97)00024-2",
+        "type": "article",
+        "title": "Direct evaluation of thermal fluctuations in proteins using a single-parameter harmonic potential",
+        "year": 1997,
+        "doi": "10.1016/S1359-0278(97)00024-2",
+        "authors": [
+          "Bahar, Ivet",
+          "Atilgan, Ali Rana",
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "doi:10.1088/1478-3975/ac50ba",
+        "type": "article",
+        "title": "Gaussian network model revisited: effects of mutation and ligand binding on protein behavior",
+        "year": 2022,
+        "doi": "10.1088/1478-3975/ac50ba",
+        "authors": [
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.23.0+1045.gbe9aadc06",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.3013558",
+        "type": "article",
+        "title": "Vibrational subsystem analysis: A method for probing free energies and correlations in the harmonic limit",
+        "year": 2008,
+        "doi": "10.1063/1.3013558",
+        "authors": [
+          "Woodcock, H. Lee",
+          "Zheng, Wenjun",
+          "Ghysels, An",
+          "Shao, Yihan",
+          "Kong, Jing",
+          "Brooks, Bernard R."
+        ]
+      },
+      {
+        "id": "dataset:molsysmt-amino-acid-catalogue:54c2859112acb48591de715228eb9187b329522a706eb250dc63e6f60da5a2f3",
+        "type": "dataset",
+        "title": "Historical MolSysMT amino-acid atom/bond catalogue",
+        "url": "https://github.com/uibcdf/molsysmt/blob/main/molsysmt/data/databases/amino_acids/G.pkl.gz"
+      },
+      {
+        "id": "dataset:molsysmt-amino-acid-catalogue:fec36f6dee898839c5b3532018e437321d60613fb8acef101c883f9110ed4b11",
+        "type": "dataset",
+        "title": "Historical MolSysMT amino-acid atom/bond catalogue",
+        "url": "https://github.com/uibcdf/molsysmt/blob/main/molsysmt/data/databases/amino_acids/A.pkl.gz"
+      },
+      {
+        "id": "doi:10.1364/JOSAA.4.000629",
+        "type": "article",
+        "doi": "10.1364/JOSAA.4.000629",
+        "title": "Closed-form solution of absolute orientation using unit quaternions",
+        "authors": [
+          "Horn, B. K. P."
+        ],
+        "year": 1987,
+        "journal": "Journal of the Optical Society of America A",
+        "volume": "4",
+        "pages": "629-642",
+        "url": "https://doi.org/10.1364/JOSAA.4.000629"
+      },
+      {
+        "id": "doi:10.1002/prot.70188",
+        "type": "article",
+        "title": "The Geometry of Allostery: Quantifying Pathway Organization in Protein Networks",
+        "doi": "10.1002/prot.70188",
+        "authors": [
+          "Senguler Ciftci, Fatma",
+          "Erman, Burak"
+        ],
+        "year": 2026
+      },
+      {
+        "id": "doi:10.1016/j.cell.2016.05.047",
+        "type": "article",
+        "title": "Origins of Allostery and Evolvability in Proteins: A Case Study",
+        "doi": "10.1016/j.cell.2016.05.047",
+        "authors": [
+          "Raman, A. S.",
+          "White, K. I.",
+          "Ranganathan, R."
+        ],
+        "year": 2016
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1088/1478-3975/ac50ba",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "atomic contact projection",
+          "implementation": "adaptation"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "compare_partner_mutation_cycle",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "used_by": "compare_partner_mutation_cycle",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.23.0+1045.gbe9aadc06"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "decompose_mutation_cycle",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "decompose_mutation_cycle",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "dataset:molsysmt-amino-acid-catalogue:54c2859112acb48591de715228eb9187b329522a706eb250dc63e6f60da5a2f3",
+        "used_by": "molsysmt.element.group.amino_acid.get_expected_heavy_atoms",
+        "roles": [
+          "chemical_reference_data"
+        ],
+        "context": {
+          "relationship": [
+            "chemical_reference_data"
+          ],
+          "version": null
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "used_by": "molsysmt.build.add_missing_heavy_atoms",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "relationship": [
+            "executed_software"
+          ],
+          "version": "0.23.0+1045.gbe9aadc06",
+          "method": "native_heavy_atom_completion",
+          "report_schema": "molsysmt.heavy_atom_completion@1"
+        }
+      },
+      {
+        "item_id": "dataset:molsysmt-amino-acid-catalogue:fec36f6dee898839c5b3532018e437321d60613fb8acef101c883f9110ed4b11",
+        "used_by": "molsysmt.element.group.amino_acid.get_expected_heavy_atoms",
+        "roles": [
+          "chemical_reference_data"
+        ],
+        "context": {
+          "relationship": [
+            "chemical_reference_data"
+          ],
+          "version": null
+        }
+      },
+      {
+        "item_id": "doi:10.1364/JOSAA.4.000629",
+        "used_by": "molsysmt.build.add_missing_heavy_atoms",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "relationship": [
+            "scientific_criterion"
+          ],
+          "version": null,
+          "method": "native_heavy_atom_completion",
+          "report_schema": "molsysmt.heavy_atom_completion@1"
+        }
+      },
+      {
+        "item_id": "doi:10.1002/prot.70188",
+        "used_by": "PDZ3 T-2F calibration",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "panel": "PSD-95 PDZ3",
+          "pdb": [
+            "5HED",
+            "5HF1",
+            "5HFC",
+            "5HFF"
+          ],
+          "implementation": "adaptation",
+          "observable": "R(330,372)"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/j.cell.2016.05.047",
+        "used_by": "PDZ3 T-2F calibration",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "panel": "PSD-95 PDZ3",
+          "pdb": [
+            "5HED",
+            "5HF1",
+            "5HFC",
+            "5HFF"
+          ]
+        }
+      }
+    ],
+    "usage_tree": {
+      "get_force_constant_matrix": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1088/1478-3975/ac50ba"
+        ],
+        "children": []
+      },
+      "compare_partner_mutation_cycle": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "software:molsysmt:0.23.0+1045.gbe9aadc06"
+        ],
+        "children": []
+      },
+      "decompose_mutation_cycle": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.3013558"
+        ],
+        "children": []
+      },
+      "molsysmt.element.group.amino_acid.get_expected_heavy_atoms": {
+        "items": [
+          "dataset:molsysmt-amino-acid-catalogue:54c2859112acb48591de715228eb9187b329522a706eb250dc63e6f60da5a2f3",
+          "dataset:molsysmt-amino-acid-catalogue:fec36f6dee898839c5b3532018e437321d60613fb8acef101c883f9110ed4b11"
+        ],
+        "children": []
+      },
+      "molsysmt.build.add_missing_heavy_atoms": {
+        "items": [
+          "doi:10.1364/JOSAA.4.000629",
+          "software:molsysmt:0.23.0+1045.gbe9aadc06"
+        ],
+        "children": []
+      },
+      "summarize_mutation_cycle_robustness": {
+        "items": [],
+        "children": []
+      },
+      "PDZ3 T-2F calibration": {
+        "items": [
+          "doi:10.1002/prot.70188",
+          "doi:10.1016/j.cell.2016.05.047"
+        ],
+        "children": []
+      }
+    }
+  }
+}

@@ -78,6 +78,20 @@ def load_reference(source, areas_from_provider):
     return module.ENCoM
 
 
+def landmark_distances(system, nodes, pairs):
+    """Å distances along the declared pairs of Cα positions in the ENCoM model."""
+    left, right = np.asarray(pairs).T
+    distances = msm.structure.get_distances(
+        system,
+        selection=nodes[left],
+        selection_2=nodes[right],
+        pairs=True,
+        structure_indices=0,
+        pbc=False,
+    )
+    return enm.pyunitwizard.get_value(distances, to_unit="angstrom")[0]
+
+
 def compare(pdb, chains, source):
     commit = subprocess.run(
         ["git", "-C", str(source), "rev-parse", "HEAD"],
@@ -184,9 +198,12 @@ def compare(pdb, chains, source):
     if figure_case:
         if not set(_LANDMARKS) <= positions.keys():
             raise ValueError("The 2VVO model does not contain all three landmarks")
-        for a, b in ((0, 1), (1, 2), (0, 2)):
-            i, j = (positions[_LANDMARKS[x]] for x in (a, b))
-            distance = np.linalg.norm(xyz[nodes[i]] - xyz[nodes[j]])
+        links = ((0, 1), (1, 2), (0, 2))
+        endpoints = [
+            (positions[_LANDMARKS[a]], positions[_LANDMARKS[b]]) for a, b in links
+        ]
+        distances = landmark_distances(aligned, nodes, endpoints)
+        for (a, b), (i, j), distance in zip(links, endpoints, distances, strict=True):
             landmarks.append(
                 {
                     "pair": [_LANDMARKS[a], _LANDMARKS[b]],

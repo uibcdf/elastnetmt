@@ -1,0 +1,115 @@
+{
+  "lipari": {
+    "doi": "10.1021/ja00381a009",
+    "title": "Model-free approach to the interpretation of nuclear magnetic resonance relaxation in macromolecules. 1. Theory and range of validity",
+    "authors": [
+      "Lipari, Giovanni",
+      "Szabo, Attila"
+    ],
+    "year": 1982
+  },
+  "zhang": {
+    "doi": "10.1021/ja027847a",
+    "title": "Contact Model for the Prediction of NMR N−H Order Parameters in Globular Proteins",
+    "authors": [
+      "Zhang, Fengli",
+      "Brüschweiler, Rafael"
+    ],
+    "year": 2002
+  },
+  "ming": {
+    "doi": "10.1529/biophysj.105.071902",
+    "title": "Reorientational Contact-Weighted Elastic Network Model for the Prediction of Protein Dynamics: Comparison with NMR Relaxation",
+    "authors": [
+      "Ming, Dengming",
+      "Brüschweiler, Rafael"
+    ],
+    "year": 2006
+  },
+  "ubiquitin": {
+    "doi": "10.1021/ja00155a020",
+    "title": "Rotational diffusion anisotropy of human ubiquitin from 15N NMR relaxation",
+    "authors": [
+      "Tjandra, Nico",
+      "Feller, Scott E.",
+      "Pastor, Richard W.",
+      "Bax, Ad"
+    ],
+    "year": 1995
+  },
+  "fkbp": {
+    "doi": "10.1016/j.jmb.2010.10.037",
+    "title": "Multi-Timescale Dynamics Study of FKBP12 Along the Rapamycin–mTOR Binding Coordinate",
+    "authors": [
+      "Sapienza, Paul J.",
+      "Mauldin, Randall V.",
+      "Lee, Andrew L."
+    ],
+    "year": 2011
+  },
+  "hewl": {
+    "doi": "10.1002/pro.2092",
+    "title": "The dynamical response of hen egg white lysozyme to the binding of a carbohydrate ligand",
+    "authors": [
+      "Moorman, Veronica R.",
+      "Valentine, Kathleen G.",
+      "Wand, A. Joshua"
+    ],
+    "year": 2012
+  },
+  "hbp": {
+    "doi": "10.1073/pnas.1621154114",
+    "title": "Entropy in molecular recognition by proteins",
+    "authors": [
+      "Caro, José A.",
+      "Harpole, Kyle W.",
+      "Kasinath, Vignesh",
+      "Lim, Jackwee",
+      "Granja, Jeffrey",
+      "Valentine, Kathleen G.",
+      "Sharp, Kim A.",
+      "Wand, A. Joshua"
+    ],
+    "year": 2017
+  },
+  "1UBQ": {
+    "doi": "10.1016/0022-2836(87)90679-6",
+    "title": "Structure of ubiquitin refined at 1.8 Å resolution",
+    "authors": [
+      "Vijay-kumar, Senadhi",
+      "Bugg, Charles E.",
+      "Cook, William J."
+    ],
+    "year": 1987
+  },
+  "1D6O": {
+    "doi": "10.1006/jmbi.1999.3411",
+    "title": "X-ray structures of small ligand-FKBP complexes provide an estimate for hydrophobic interaction energies",
+    "authors": [
+      "Burkhard, Peter",
+      "Taylor, Paul",
+      "Walkinshaw, Malcolm D"
+    ],
+    "year": 2000
+  },
+  "2DG3": {
+    "doi": "10.1021/bi020564a",
+    "title": "Energetic and Structural Analysis of the Role of Tryptophan 59 in FKBP12",
+    "authors": [
+      "Fulton, Kate F.",
+      "Jackson, Sophie E.",
+      "Buckle, Ashley M."
+    ],
+    "year": 2003
+  },
+  "1HEW": {
+    "doi": "10.1016/0022-2836(92)90548-x",
+    "title": "Refinement of an enzyme complex with inhibitor bound at partial occupancy",
+    "authors": [
+      "Cheetham, J.C.",
+      "Artymiuk, P.J.",
+      "Phillips, D.C."
+    ],
+    "year": 1992
+  }
+}

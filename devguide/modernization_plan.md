@@ -34,11 +34,11 @@ Use 181L and 1TCD as bounded software examples when they exercise an affected
 contract. The 1TCD demonstration follows the reusable implementations.
 [Public analysis guide](../docs/contents/user/models/analysis_workflows.md).
 
-The scientific project on how protein flexibility affects binding-site
-analysis is deferred. The 181L cavity and screening results remain available
-as prior evidence. Use the sampling plan for the infrastructure contracts and
-reference comparisons. Resume the biological hypotheses in their own study.
-[Sampling and atomistic reconstruction plan](anm_sampling_plan.md).
+The 181L cavity and screening study remains deferred. Its results are
+available as prior evidence in the [sampling and atomistic reconstruction
+plan](anm_sampling_plan.md). The [integrated research plan](integrated_research_plan.md)
+sets out separate controls for mutations, binding partners, interfaces and
+pocket tracking. Those controls can proceed independently of that screen.
 
 The source controls cover periodic image shifts, analytic force response and
 covariance, Schur relaxation with and without environment inertia, mapped
@@ -1319,14 +1319,15 @@ The [synthetic ionic example](../examples/ensemble_ionic_interface.py) uses
 MolSysMT's peptide template to declare neutral termini and charged lysine in
 AKAAAA. MolSysMT imports the acetate graph via RDKit, assembles the complex
 and places sampled receptor coordinates on the 39-atom source axis. A
-35-node heavy-atom ANM produces two conformers with 0.65 Å node amplitude.
-Acetate stays fixed. The three minimum nitrogen–oxygen distances are
-3.90, 3.71 and 4.14 Å. The 4 Å criterion yields one observed ionic contact,
+35-node heavy-atom ANM produces two structures along opposite signs of
+the second positive mode with 0.65 Å node amplitude. Acetate stays fixed.
+The three minimum nitrogen–oxygen distances are 3.90, 3.74 and 4.13 Å.
+The 4 Å criterion yields one observed ionic contact,
 one retained contact and one evaluated structure with zero contacts.
 
 BindingMT scopes the native ionic evidence to the receptor and ligand.
 PharmacophoreMT produces one observed negative-charge site in each structure
-with a contact and an evaluated zero-site hypothesis in structure 2. The saved
+with a contact and an evaluated zero-site hypothesis in the other proposal. The saved
 interfaces link each hypothesis to its original observation, and a local receiver
 replays the evidence from H5MSM 1.0 on the same atoms and structures. The native
 artifacts retain method provenance, and the report records sampling

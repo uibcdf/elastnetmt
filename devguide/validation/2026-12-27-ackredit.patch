@@ -1,0 +1,82 @@
+--- a/elastnetmt/_ackredit.py
++++ b/elastnetmt/_ackredit.py
+@@ -186,0 +187,7 @@
++    "atomic_contacts": (
++        "doi:10.1088/1478-3975/ac50ba",
++        "Gaussian network model revisited: effects of mutation and ligand binding on protein behavior",
++        "10.1088/1478-3975/ac50ba",
++        ["Erman, Burak"],
++        2022,
++    ),
+@@ -487 +494,7 @@
+-    "clustenm": ("pmcid:PMC5088496", "ClustENM", None, [], 2016),
++    "clustenm": (
++        "pmcid:PMC5088496",
++        "ClustENM: ENM-Based Sampling of Essential Conformational Space at Full Atomic Resolution",
++        "10.1021/acs.jctc.6b00319",
++        ["Kurkcuoglu, Zeynep", "Bahar, Ivet", "Doruker, Pemra"],
++        2016,
++    ),
+@@ -588,0 +602,2 @@
++    if key == "clustenmd_selection":
++        key = "clustenmd"
+@@ -590,0 +606,10 @@
++    if key == "footprint":
++        # Identify the local partner comparison by the content of its source file.
++        version = "899ab943a377e3dc36deac47300df6efd78dc6a83ad27312f6927c72bef65c50"
++        return {
++            "id": f"ref:allomt:partner_mechanics:{version}",
++            "type": "software",
++            "title": "AlloMT partner mechanics comparison (examples/_partner_mechanics.py)",
++            "version": f"sha256:{version}",
++            "url": "https://git.uibcdf.org/MolI/allomt/issues/41",
++        }
+@@ -647,0 +673,28 @@
++    if key == "footprint":
++        return "reference_implementation", {
++            "software": "AlloMT",
++            "method": "uniform reinforcement of internal footprint contacts",
++            "implementation": "adaptation",
++        }
++    if key == "atomic_contacts":
++        return "scientific_background", {
++            "method": "atomic contact projection",
++            "implementation": "adaptation",
++        }
++    if key == "clustenm":
++        return "scientific_background", {
++            "method": "ClustENM",
++            "stage": "generational_sampling",
++            "implementation": "adaptation",
++        }
++    if key == "clustenmd_selection":
++        return "scientific_background", {
++            "method": "ClustENMD",
++            "stage": "representative_selection",
++        }
++    if key == "clustenmd":
++        return "scientific_criterion", {
++            "method": "ClustENMD",
++            "stage": "representative_dynamics",
++            "implementation": "adaptation",
++        }
+@@ -684 +737,9 @@
+-    if _ENABLED.get():
++    enabled = _ENABLED.get()
++    if operation == "sample_conformations" or enabled:
++        uses = []
++        for method, item in zip(methods, entries, strict=True):
++            role, context = _usage(method, item)
++            uses.append({"item_id": item["id"], "roles": [role], "context": context})
++        if operation == "sample_conformations":
++            data["uses"] = uses
++    if enabled:
+@@ -693 +754 @@
+-                        for method, item in zip(methods, entries, strict=True):
++                        for item, use in zip(entries, uses, strict=True):
+@@ -695,4 +756 @@
+-                            role, context = _usage(method, item)
+-                            provider.track_item(
+-                                item["id"], roles=[role], context=context
+-                            )
++                            provider.track_item(**use)

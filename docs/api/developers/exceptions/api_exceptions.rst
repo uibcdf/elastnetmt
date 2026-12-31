@@ -19,4 +19,6 @@ degenerate networks and constant theoretical B-factor profiles.
 
 .. autoexception:: elastnetmt.CutoffOptimizationError
 
+.. autoexception:: elastnetmt.MinimizationConvergenceError
+
 .. autoexception:: elastnetmt.LibraryNotFoundError

@@ -7,10 +7,6 @@ from tempfile import TemporaryDirectory
 
 import molsysmt as msm
 import numpy as np
-import prody
-from membranemt import prepare_membrane_lattice, rebuild_membrane_lattice
-from prody.dynamics.exanm import buildReducedHessian
-from prody.dynamics.exgnm import buildReducedKirchhoff
 from scipy.spatial.transform import Rotation
 
 from elastnetmt import (
@@ -32,6 +28,11 @@ def _coordinates(system, selection="all"):
     return puw.get_value(quantity, to_unit="angstrom")[0]
 
 
+def _center(system, atoms):
+    center = msm.structure.get_center(system, selection=atoms, structure_indices=0)
+    return puw.get_value(center, to_unit="angstrom")[0, 0]
+
+
 def _projector(operator):
     values, vectors = np.linalg.eigh(operator)
     indices = np.flatnonzero(values > 1e-10)
@@ -43,13 +44,18 @@ def _projector(operator):
 
 def compare():
     """Return componentwise maxima for the matched and rigidly rotated controls."""
+    import prody
+    from membranemt import prepare_membrane_lattice, rebuild_membrane_lattice
+    from prody.dynamics.exanm import buildReducedHessian
+    from prody.dynamics.exgnm import buildReducedKirchhoff
+
     source = msm.convert(
         msm.systems["Potassium channel KcsA"]["1k4c.pdb"],
         to_form="molsysmt.MolSys",
     )
     atoms = msm.select(source, selection='atom_name == "CA"')[:28]
     selection = f"atom_index in {atoms}"
-    center = _coordinates(source, atoms).mean(axis=0)
+    center = _center(source, atoms)
     coordinates = _coordinates(source, atoms) - center
     rotation = Rotation.from_rotvec([0.38, -0.52, 0.79]).as_matrix()
     translation = np.array([13.0, -25.0, 17.0])
@@ -153,6 +159,8 @@ def compare():
 
 
 if __name__ == "__main__":
+    import prody
+
     commit = subprocess.run(
         ["git", "-C", str(Path(prody.__file__).resolve().parent), "rev-parse", "HEAD"],
         check=True,

@@ -12,7 +12,9 @@ from ._private.arguments import invalid
 def load_result(path):
     """Read a saved ElastNetMT NPZ and validate its schema, axes and units."""
     from . import (
+        ConfigurationalWork,
         ConformationalPath,
+        ContactChangeComparison,
         ContactForceFit,
         DensityRanking,
         DirectionalForceFit,
@@ -28,6 +30,13 @@ def load_result(path):
         ModeComparison,
         ModeSamples,
         ModeShiftScan,
+        MutationCycleDecomposition,
+        MutationCycleRobustness,
+        PartnerEffectComparison,
+        PartnerFluctuationComparison,
+        PartnerMutationCycle,
+        PartnerRepresentationComparison,
+        PartnerResponse,
         PassageTimes,
         PerturbationResponse,
         PocketRanking,
@@ -36,6 +45,8 @@ def load_result(path):
         RefinedModePath,
         SampledConformations,
         ScalarModeSamples,
+        SpanningTreePathComparison,
+        SpanningTreeStatistics,
         SpringLawComparison,
         SubfamilyDynamics,
         TorsionalModes,
@@ -45,6 +56,7 @@ def load_result(path):
     )
 
     readers = {
+        ContactChangeComparison._schema: ContactChangeComparison,
         PreparedMembrane._schema: PreparedMembrane,
         DensityRanking._schema: DensityRanking,
         HiCAnalysis._schema: HiCAnalysis,
@@ -52,6 +64,16 @@ def load_result(path):
         SubfamilyDynamics._schema: SubfamilyDynamics,
         EntropyTransfer._schema: EntropyTransfer,
         PassageTimes._schema: PassageTimes,
+        SpanningTreeStatistics._schema: SpanningTreeStatistics,
+        ConfigurationalWork._schema: ConfigurationalWork,
+        SpanningTreePathComparison._schema: SpanningTreePathComparison,
+        PartnerEffectComparison._schema: PartnerEffectComparison,
+        PartnerFluctuationComparison._schema: PartnerFluctuationComparison,
+        PartnerMutationCycle._schema: PartnerMutationCycle,
+        MutationCycleDecomposition._schema: MutationCycleDecomposition,
+        MutationCycleRobustness._schema: MutationCycleRobustness,
+        PartnerRepresentationComparison._schema: PartnerRepresentationComparison,
+        PartnerResponse._schema: PartnerResponse,
         PocketRanking._schema: PocketRanking,
         ContactForceFit._schema: ContactForceFit,
         HeterogeneousSpringFit._schema: HeterogeneousSpringFit,

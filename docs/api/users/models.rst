@@ -14,6 +14,43 @@ Models
 
 .. autoclass:: elastnetmt.SecondaryStructureSpring
 
+.. autoclass:: elastnetmt.AtomicContactSpring
+
+.. autoclass:: elastnetmt.AtomicDistanceSpring
+
+.. autoclass:: elastnetmt.HinsenSpring
+   :members: parameters, weights
+
+.. autofunction:: elastnetmt.compare_configurational_work
+
+.. autofunction:: elastnetmt.site_restraint_work
+
+.. autoclass:: elastnetmt.ConfigurationalWork
+   :members: structure_index, supported, work_rt, work, spectral_work, save, load
+
+.. autoclass:: elastnetmt.FootprintSpring
+
+.. autofunction:: elastnetmt.spanning_tree_statistics
+
+.. autofunction:: elastnetmt.find_spanning_tree_paths
+
+.. autoclass:: elastnetmt.SpanningTreeStatistics
+   :members: structure_index, cycle_rank, edge_atoms, tree_entropy, path_nodes, path_atoms, path_search, path_probabilities, covered_probability, log_covered_probability, conditional_path_probabilities, conditional_path_entropy, save, load
+
+.. autofunction:: elastnetmt.compare_spanning_tree_paths
+
+.. autoclass:: elastnetmt.SpanningTreePathComparison
+   :members: rows, summary, attribution, save, load
+
+.. py:class:: elastnetmt.PerturbationResponse
+   :canonical: elastnetmt._private.network_analysis.PerturbationResponse
+
+   Response to a perturbation at each of the ``source_atoms`` (rows) measured
+   at the ``receiver_atoms`` (columns). ``raw`` holds the unscaled response.
+   When ``normalized`` is true, ``matrix`` divides each row by the response
+   of the source to its own perturbation. The ``effectiveness`` and
+   ``sensitivity`` profiles omit self-responses.
+
 .. py:class:: elastnetmt.SubsystemResponse
 
    Result of ``model.compare_subsystem_response(...)``. The fields ``full``,
@@ -22,6 +59,57 @@ Models
    ``responses`` exposes the three results by name and ``attribution`` records
    the scientific references for the comparison. ``fluctuations`` maps each
    context to the mean-square fluctuations on the complete retained atom axis.
+
+.. autofunction:: elastnetmt.compare_partner_response
+
+.. autoclass:: elastnetmt.PartnerResponse
+   :members: structure_index, background_atoms, source_atoms, receiver_atoms, delta, delta_sensitivity, paired_counts, save, load
+
+.. autofunction:: elastnetmt.compare_partner_effects
+
+.. autoclass:: elastnetmt.PartnerEffectComparison
+   :members: source_atoms, receiver_atoms, variant_source_atoms, variant_receiver_atoms, delta, delta_sensitivity, paired_counts, rows, save, load
+
+.. autofunction:: elastnetmt.compare_partner_representations
+
+.. autoclass:: elastnetmt.PartnerRepresentationComparison
+   :members: control, responses, structure_index, source_atoms, receiver_atoms, footprint_atoms, match_interface_weight, match_effective_stiffness, contacts, rows, paired_counts, delta_sensitivity, save, load
+
+.. autofunction:: elastnetmt.compare_partner_fluctuations
+
+.. autoclass:: elastnetmt.PartnerFluctuationComparison
+   :members: atom_map, reference_atoms, variant_atoms, reference_effect, variant_effect, delta, paired_counts, rows, save, load
+
+.. autofunction:: elastnetmt.compare_partner_mutation_cycle
+
+.. autoclass:: elastnetmt.PartnerMutationCycle
+   :members: reference_atoms, atom_maps, alignment_atoms, without_partner, with_partner, effects, without_partner_cycle, with_partner_cycle, effect_cycle, paired_counts, rows, spring_rows, save, load
+
+.. autofunction:: elastnetmt.decompose_mutation_cycle
+
+.. autoclass:: elastnetmt.CycleStiffness
+   :members: additive_operator, operator_cycle, observed_cycle, raw_contribution, relaxation_contribution, inversion_contribution, stiffness_contribution
+
+.. autoclass:: elastnetmt.MutationCycleDecomposition
+   :members: effect_cycle, raw_contribution, relaxation_contribution, inversion_contribution, stiffness_contribution, rows, save, load
+
+.. autofunction:: elastnetmt.summarize_mutation_cycle_robustness
+
+.. autoclass:: elastnetmt.MutationCycleRobustness
+   :members: effect_cycle, unavailable_configurations, statistics, rows, save, load
+
+.. autoclass:: elastnetmt.CycleMeasurements
+   :members: observed_cycle, raw_contribution, relaxation_contribution, inversion_contribution, stiffness_contribution
+
+.. autoclass:: elastnetmt.CycleStatistics
+   :members: observed, changes_sign, has_zero_and_nonzero, rows
+
+.. autofunction:: elastnetmt.compare_contact_changes
+
+.. autofunction:: elastnetmt.perturb_contacts
+
+.. autoclass:: elastnetmt.ContactChangeComparison
+   :members: variant_atoms, rows, summary, changes, delta, save, load
 
 .. autofunction:: elastnetmt.summarize_prs_robustness
 
@@ -52,6 +140,11 @@ Models
 .. autofunction:: elastnetmt.adaptive_anm
 
 .. autofunction:: elastnetmt.sample_conformations
+
+.. autofunction:: elastnetmt.summarize_sampled_access
+
+.. autoclass:: elastnetmt.SampledConformations
+   :members: minimization_summary, minimization_by_generation, save, load
 
 .. autofunction:: elastnetmt.family_signatures
 

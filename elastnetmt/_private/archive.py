@@ -21,18 +21,22 @@ class NumericResultArchive:
     def _numeric_fields(cls):
         return [f for f in fields(cls) if f.name not in ("parameters", "attribution")]
 
-    def save(self, path):
-        """Write the numerical result, its axes, units and scientific provenance."""
-        write_result_archive(
-            path,
+    def _archive_data(self):
+        """Return the same numeric fields and provenance for nested archives."""
+        return (
+            {f.name: getattr(self, f.name) for f in self._numeric_fields()},
             {
                 "schema": self._schema,
                 "units": self._units,
                 "parameters": self.parameters,
                 "attribution": self.attribution,
             },
-            **{f.name: getattr(self, f.name) for f in self._numeric_fields()},
         )
+
+    def save(self, path):
+        """Write the numerical result, its axes, units and scientific provenance."""
+        arrays, meta = self._archive_data()
+        write_result_archive(path, meta, **arrays)
 
     @classmethod
     def load(cls, path):
@@ -41,8 +45,16 @@ class NumericResultArchive:
         arrays, meta = read_numeric_archive(
             path, cls._schema, [f.name for f in numeric]
         )
+        return cls._from_archive(arrays, meta)
+
+    @classmethod
+    def _from_archive(cls, arrays, meta):
+        """Validate a standalone or embedded result without solving it again."""
+        numeric = cls._numeric_fields()
         if (
-            meta.get("units") != cls._units
+            not isinstance(meta, dict)
+            or meta.get("schema") != cls._schema
+            or meta.get("units") != cls._units
             or not isinstance(meta.get("parameters"), dict)
             or not isinstance(meta.get("attribution"), dict)
             or any(
@@ -63,6 +75,16 @@ class NumericResultArchive:
         )
         result._check_archive()
         return result
+
+
+def numeric_digest(meta, arrays):
+    """Bind numeric blocks to their names, shapes, types and metadata."""
+    digest = hashlib.sha256(json.dumps(meta, allow_nan=False).encode())
+    for name, value in sorted(arrays.items()):
+        block = np.ascontiguousarray(value)
+        digest.update(str((name, block.shape, block.dtype.str)).encode())
+        digest.update(memoryview(block).cast("B"))
+    return digest.hexdigest()
 
 
 def read_numeric_archive(path, schema, array_names):

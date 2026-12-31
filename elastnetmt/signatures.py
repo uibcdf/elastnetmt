@@ -333,19 +333,32 @@ def _selected_atoms(source, selection, label):
 
 
 def _homologous_map(query, reference, label):
-    aligned, ref = msm.topology.get_sequence_alignment(
+    report = msm.topology.get_sequence_alignment(
         query,
         reference_molecular_system=reference,
+        return_report=True,
     )
-    result = np.full(msm.get(reference, n_atoms=True), -1, dtype=np.int64)
-    query_pos = reference_pos = 0
-    for query_char, ref_char in zip(aligned, ref, strict=True):
-        if ref_char != "-" and query_char != "-":
-            result[reference_pos] = query_pos
-        query_pos += query_char != "-"
-        reference_pos += ref_char != "-"
-    if reference_pos != len(result) or query_pos != msm.get(query, n_atoms=True):
-        invalid("members", f"a one-to-one atom-to-sequence axis for {label!r}")
+
+    def positions(system, columns):
+        groups = msm.get(system, element="atom", group_index=True)
+        atoms = {group: i for i, group in enumerate(groups)}
+        mapped = [group for group in columns if group is not None]
+        if (
+            len(atoms) != len(groups)
+            or len(mapped) != len(groups)
+            or set(mapped) != atoms.keys()
+        ):
+            invalid("members", f"a one-to-one atom-to-sequence axis for {label!r}")
+        return atoms
+
+    query_columns = report["query_indices"]
+    reference_columns = report["reference_indices"]
+    query_atoms = positions(query, query_columns)
+    reference_atoms = positions(reference, reference_columns)
+    result = np.full(len(reference_atoms), -1, dtype=np.int64)
+    for q, r in zip(query_columns, reference_columns, strict=True):
+        if r is not None and q is not None:
+            result[reference_atoms[r]] = query_atoms[q]
     return result
 
 

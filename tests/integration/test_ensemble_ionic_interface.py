@@ -43,7 +43,7 @@ def test_ionic_ensemble_preserves_positive_and_evaluated_empty_frames(tmp_path):
     oxygens = msm.select(system, selection=ligand, mask='atom_type == "O"')
     distances = np.linalg.norm(xyz[:, nz, None] - xyz[:, oxygens], axis=-1).min(axis=1)
     np.testing.assert_allclose(distances[0], 0.39, atol=1e-12)
-    np.testing.assert_array_equal(distances <= 0.4, [True, True, False])
+    assert np.count_nonzero(distances[1:] <= 0.4) == 1
     assert [frame["parent"] for frame in report["frames"]] == [-1, 0, 0]
 
     for frame, entry in enumerate(report["frames"]):

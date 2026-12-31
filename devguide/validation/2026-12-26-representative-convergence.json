@@ -1,0 +1,434 @@
+{
+  "date": "2026-12-26",
+  "elastnetmt_base": "ef376ef07f1d6bdc6edf22191d323d86a8744622",
+  "working_tree_sha256": {
+    "elastnetmt/__init__.py": "6ad77639d55a52acbb3d3ea9ee8f25409f6804b07713c36aef5e32c116ef8859",
+    "elastnetmt/_private/arguments.py": "4a77fc1a8353b2dec3b674343de6d5413117486e6102ed0c56c003a283972d3f",
+    "elastnetmt/_private/mechanics.py": "cf821de8f735903bc659496e8eebc2581b4bbbec598eb01f2581f22db9ff51bc",
+    "elastnetmt/_private/smonitor/__init__.py": "ccb3e906feee0d56bf79407cec6d2068789702c03440bc612105298c78e8c01d",
+    "elastnetmt/_private/smonitor/catalog.py": "2b03b8e281b05fc7dca6c768f6c45640b24ccad44ceb63a6fac4d1e296080f0c",
+    "elastnetmt/dynamics.py": "a97dec009ff1105e8000be19f2623cfee06d5cd6e5420879bc67ab8add3b8cb6",
+    "molsysviewer_elastnetmt/panels/results.py": "65afc32ea98a78cc9abd356ae90979ee26839a89555551745bf82625abdb9944",
+    "tests/physical/test_representative_convergence.py": "acbdbe550e7ae7d90a7187948c2b874d64282740cb2b045f8018ce13add8dc76",
+    "tests/physical/test_refined_mode_path.py": "975dbecdd2080329ea0b8e9abb67a921d3a8140b9b2245b54f59a9bd7f269e11",
+    "tests/physical/test_mode_sampling.py": "895740e81c0c5a765963a3f55315c856cb88aaf1df0d742e02b6b7e9fc86e7a5",
+    "tests/integration/test_addon_studio.py": "5a251a2fe8f33aa2acb36c4da967c2b42f6cc35c94e4dd76b66f0e271aaa0dcf",
+    "tests/conftest.py": "195b3ba0e247894c243b5673862c253266b9ef0ba6c5c2111c13024f52dcdcb6"
+  },
+  "previous_control": {
+    "file": "2026-12-26-clustenmd.json",
+    "sha256": "e7032b89547fa6565c779cc6f6013d99ea3b526b3236d5ba1c9d21a9cf5d6556",
+    "same_editable_provider_revisions_and_native_extensions": true
+  },
+  "platform": "Linux x86_64",
+  "python": "3.14.10",
+  "openmm": "8.6.1",
+  "numpy": "2.5.5",
+  "threads": 1,
+  "focused_source_check": {
+    "command": "python -B -m pytest --receptor=llm -p no:cacheprovider -q",
+    "arguments": [
+      "tests/physical/test_representative_convergence.py",
+      "tests/physical/test_mode_sampling.py::test_require_convergence_needs_a_boolean_and_dynamics",
+      "tests/integration/test_addon_studio.py::test_generation_table_pages_by_generation_and_handles_legacy_stops",
+      "devtools/tests/test_clustenm_cutoff.py",
+      "tests/physical/test_refined_mode_path.py",
+      "tests/physical/test_mode_sampling.py::test_generational_sampling_accepts_explicit_signed_mode_mixtures",
+      "tests/integration/test_addon_studio.py::test_reopened_representatives_keep_diagnostics_and_molecular_view",
+      "tests/integration/test_addon_studio.py::test_181l_studio_response_roundtrip_and_signed_mode_path",
+      "tests/integration/test_addon_studio.py::test_results_open_native_scientific_archives_and_page_numeric_axes",
+      "tests/smoke/test_optional_engines.py",
+      "tests/integration/test_provider_contract.py",
+      "tests/integration/test_molsysviewer_addon.py::test_molsysviewer_elastnetmt_demo_bundle_builds_complete_mvp_state",
+      "tests/integration/test_molsysviewer_addon.py::test_figure_preset_disables_excluded_region_without_masking_atoms",
+      "--tb=short"
+    ],
+    "pytest_receptor": "1.2.2",
+    "passed": 89,
+    "skipped": 0,
+    "duration_s": 102.18,
+    "warnings": {
+      "RegionOverlapWarning": 5,
+      "BioassemblyIdentifierCollisionWarning": 1
+    },
+    "peak_child_rss_kib": 728648
+  },
+  "hp35": {
+    "seed": 11,
+    "require_convergence": true,
+    "runs": {
+      "cutoff0": {
+        "outcome": {
+          "generation": 1,
+          "structure_index": 1,
+          "parent_structure_index": 0,
+          "outcome": "unconverged",
+          "iterations": 83,
+          "max_iterations": 2200,
+          "stop_reason": "engine_returned"
+        },
+        "report": {
+          "schema": "molsysmt.energy_minimization@1",
+          "method": "L-BFGS",
+          "engine": "OpenMM",
+          "engine_version": "8.6.1.dev-b399af4",
+          "platform": "CPU",
+          "force_tolerance": {
+            "value": 10.0,
+            "unit": "kJ/mol/nm"
+          },
+          "max_iterations": 2200,
+          "iterations": 83,
+          "last_reported_constraint_error": 2.9003943955710567e-05,
+          "final_constraint_error": 1.6501238342403468e-07,
+          "stop_reason": "engine_returned",
+          "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+          "force_rms": {
+            "value": 254.07060885697166,
+            "unit": "kJ/mol/nm"
+          },
+          "converged": false
+        },
+        "integration_calls": 0,
+        "control": "cutoff",
+        "proposal_index": 1,
+        "matches_archived_report": true
+      },
+      "cutoff1": {
+        "outcome": {
+          "generation": 1,
+          "structure_index": 1,
+          "parent_structure_index": 0,
+          "outcome": "unconverged",
+          "iterations": 160,
+          "max_iterations": 2200,
+          "stop_reason": "engine_returned"
+        },
+        "report": {
+          "schema": "molsysmt.energy_minimization@1",
+          "method": "L-BFGS",
+          "engine": "OpenMM",
+          "engine_version": "8.6.1.dev-b399af4",
+          "platform": "CPU",
+          "force_tolerance": {
+            "value": 10.0,
+            "unit": "kJ/mol/nm"
+          },
+          "max_iterations": 2200,
+          "iterations": 160,
+          "last_reported_constraint_error": 3.591712777016985e-05,
+          "final_constraint_error": 1.8858967565371643e-07,
+          "stop_reason": "engine_returned",
+          "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+          "force_rms": {
+            "value": 267.6562277137245,
+            "unit": "kJ/mol/nm"
+          },
+          "converged": false
+        },
+        "integration_calls": 0,
+        "control": "cutoff",
+        "proposal_index": 5,
+        "matches_archived_report": true
+      },
+      "short0": {
+        "outcome": {
+          "generation": 1,
+          "structure_index": 1,
+          "parent_structure_index": 0,
+          "outcome": "unconverged",
+          "iterations": 4,
+          "max_iterations": 4,
+          "stop_reason": "iteration_budget"
+        },
+        "report": {
+          "schema": "molsysmt.energy_minimization@1",
+          "method": "L-BFGS",
+          "engine": "OpenMM",
+          "engine_version": "8.6.1.dev-b399af4",
+          "platform": "CPU",
+          "force_tolerance": {
+            "value": 10.0,
+            "unit": "kJ/mol/nm"
+          },
+          "max_iterations": 4,
+          "iterations": 4,
+          "last_reported_constraint_error": 0.009354509468544799,
+          "final_constraint_error": 5.415763113525429e-07,
+          "stop_reason": "iteration_budget",
+          "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+          "force_rms": {
+            "value": 179.91117245572818,
+            "unit": "kJ/mol/nm"
+          },
+          "converged": false
+        },
+        "integration_calls": 0,
+        "control": "short",
+        "proposal_index": 1,
+        "matches_archived_report": true
+      },
+      "accepted": {
+        "reference": "heating",
+        "integration_calls": 4,
+        "parents": [
+          -1,
+          0,
+          0,
+          2,
+          2
+        ],
+        "by_generation": [
+          {
+            "representatives": 2,
+            "converged": 2,
+            "unconverged": 0,
+            "unmeasured": 0,
+            "budget_exhausted": 0,
+            "generation": 1,
+            "early_returns": 0
+          },
+          {
+            "representatives": 2,
+            "converged": 2,
+            "unconverged": 0,
+            "unmeasured": 0,
+            "budget_exhausted": 0,
+            "generation": 2,
+            "early_returns": 0
+          }
+        ],
+        "xyz_nm_sha256": "41ce1f4d5acfbb582ec7d9836516f3b9242354991c0af48fd9f9711fefb516ad",
+        "identical_after_reopening": [
+          "coordinates",
+          "parents",
+          "generations",
+          "dynamics records",
+          "mechanical fingerprint"
+        ],
+        "archive_sha256": "4ec906395b3ded749f5e1e8999e0ca61d98064c24d645f22b1ff59f23938b242"
+      }
+    },
+    "repeats": 2,
+    "identical_reports_and_endpoints_across_repeats": true
+  },
+  "studio": {
+    "181l": {
+      "require_convergence": false,
+      "parents": [
+        -1,
+        0,
+        0,
+        2,
+        1
+      ],
+      "generations": [
+        {
+          "generation": 1,
+          "representatives": 2,
+          "converged": 0,
+          "unconverged": 2,
+          "unmeasured": 0,
+          "early_returns": 0,
+          "budget_exhausted": 2
+        },
+        {
+          "generation": 2,
+          "representatives": 2,
+          "converged": 0,
+          "unconverged": 2,
+          "unmeasured": 0,
+          "early_returns": 0,
+          "budget_exhausted": 2
+        }
+      ],
+      "structures_in_view": 5
+    },
+    "cutoff": {
+      "require_convergence": false,
+      "parents": [
+        -1,
+        0,
+        0,
+        2,
+        1
+      ],
+      "generations": [
+        {
+          "generation": 1,
+          "representatives": 2,
+          "converged": 0,
+          "unconverged": 2,
+          "unmeasured": 0,
+          "early_returns": 2,
+          "budget_exhausted": 0
+        },
+        {
+          "generation": 2,
+          "representatives": 2,
+          "converged": 0,
+          "unconverged": 2,
+          "unmeasured": 0,
+          "early_returns": 2,
+          "budget_exhausted": 0
+        }
+      ],
+      "structures_in_view": 5
+    },
+    "heating": {
+      "require_convergence": false,
+      "parents": [
+        -1,
+        0,
+        0,
+        2,
+        2
+      ],
+      "generations": [
+        {
+          "generation": 1,
+          "representatives": 2,
+          "converged": 2,
+          "unconverged": 0,
+          "unmeasured": 0,
+          "early_returns": 0,
+          "budget_exhausted": 0
+        },
+        {
+          "generation": 2,
+          "representatives": 2,
+          "converged": 2,
+          "unconverged": 0,
+          "unmeasured": 0,
+          "early_returns": 0,
+          "budget_exhausted": 0
+        }
+      ],
+      "structures_in_view": 5
+    },
+    "nocut29": {
+      "require_convergence": false,
+      "parents": [
+        -1,
+        0,
+        0,
+        2,
+        1
+      ],
+      "generations": [
+        {
+          "generation": 1,
+          "representatives": 2,
+          "converged": 2,
+          "unconverged": 0,
+          "unmeasured": 0,
+          "early_returns": 0,
+          "budget_exhausted": 0
+        },
+        {
+          "generation": 2,
+          "representatives": 2,
+          "converged": 2,
+          "unconverged": 0,
+          "unmeasured": 0,
+          "early_returns": 0,
+          "budget_exhausted": 0
+        }
+      ],
+      "structures_in_view": 5
+    },
+    "nocut47": {
+      "require_convergence": false,
+      "parents": [
+        -1,
+        0,
+        0,
+        2,
+        1
+      ],
+      "generations": [
+        {
+          "generation": 1,
+          "representatives": 2,
+          "converged": 2,
+          "unconverged": 0,
+          "unmeasured": 0,
+          "early_returns": 0,
+          "budget_exhausted": 0
+        },
+        {
+          "generation": 2,
+          "representatives": 2,
+          "converged": 2,
+          "unconverged": 0,
+          "unmeasured": 0,
+          "early_returns": 0,
+          "budget_exhausted": 0
+        }
+      ],
+      "structures_in_view": 5
+    },
+    "short": {
+      "require_convergence": false,
+      "parents": [
+        -1,
+        0,
+        0,
+        2,
+        1
+      ],
+      "generations": [
+        {
+          "generation": 1,
+          "representatives": 2,
+          "converged": 0,
+          "unconverged": 2,
+          "unmeasured": 0,
+          "early_returns": 0,
+          "budget_exhausted": 2
+        },
+        {
+          "generation": 2,
+          "representatives": 2,
+          "converged": 0,
+          "unconverged": 2,
+          "unmeasured": 0,
+          "early_returns": 0,
+          "budget_exhausted": 2
+        }
+      ],
+      "structures_in_view": 5
+    },
+    "confirmed": {
+      "require_convergence": true,
+      "parents": [
+        -1,
+        0,
+        0,
+        2,
+        2
+      ],
+      "generations": [
+        {
+          "generation": 1,
+          "representatives": 2,
+          "converged": 2,
+          "unconverged": 0,
+          "unmeasured": 0,
+          "early_returns": 0,
+          "budget_exhausted": 0
+        },
+        {
+          "generation": 2,
+          "representatives": 2,
+          "converged": 2,
+          "unconverged": 0,
+          "unmeasured": 0,
+          "early_returns": 0,
+          "budget_exhausted": 0
+        }
+      ],
+      "structures_in_view": 5
+    }
+  }
+}

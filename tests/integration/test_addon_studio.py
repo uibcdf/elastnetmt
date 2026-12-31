@@ -10,6 +10,131 @@ import numpy as np
 import pytest
 
 
+def test_reopened_representatives_keep_diagnostics_and_molecular_view(
+    representative_archive, tmp_path
+):
+    import elastnetmt as enm
+
+    msv = pytest.importorskip("molsysviewer")
+    msv.addons.discover(modules=["molsysviewer_elastnetmt"])
+    view = msv.View()
+    try:
+        view.addons.enable("elastnetmt")
+        panel = view.addons.resolve_panel_widget("elastnetmt", "results")
+        messages = []
+        panel.send = messages.append
+
+        def act(action, **payload):
+            panel.handle_action(view, action, payload)
+            state = messages[-1]["state"]
+            assert state["status"] != "error", state
+            return state
+
+        saved = enm.SampledConformations.load(representative_archive)
+        row = saved.parameters["dynamics"]["records"][0]
+        row["minimization_report"].update(
+            iterations=0,
+            stop_reason="engine_returned",
+            converged=None,
+            force_rms=None,
+            last_reported_constraint_error=None,
+        )
+        row.update(minimization_converged=False, minimization_force_rms=None)
+        path = tmp_path / "mixed.npz"
+        saved.save(path)
+        state = act("load", name=path.name, data=b64encode(path.read_bytes()).decode())
+        assert state["has_representatives"] and state["can_show"]
+        assert state["summary"]["Structures"] == 3
+        assert state["summary"]["Representatives"] == 2
+        assert state["summary"]["Unmeasured"] == 1
+        assert state["summary"]["Unconverged"] == 1
+        assert state["summary"]["Budget exhausted"] == 1
+        assert state["summary"]["Convergence policy"] == "Continue"
+        assert state["has_generation_summary"]
+        state = act("generations")
+        assert state["columns"] == [
+            "Generation",
+            "Representatives",
+            "Converged",
+            "Unconverged",
+            "Unmeasured",
+            "Early returns",
+            "Budget exhausted",
+        ]
+        assert [entry["cells"] for entry in state["rows"]] == [
+            [1, 1, 0, 0, 1, 0, 0],
+            [2, 1, 0, 1, 0, 0, 1],
+        ]
+        assert act("next_rows")["rows"] == state["rows"]
+        assert not act("refresh")["inspecting_scientific"]
+        state = act("representatives")
+        assert state["inspecting_scientific"] and not state["next_rows"]
+        assert "Gradient RMS (kJ/mol/nm)" in state["columns"]
+        first, second = [entry["cells"] for entry in state["rows"]]
+        assert first[:5] == [1, 1, 0, "Unmeasured", None]
+        assert first[6:9] == [0, "Engine returned", None]
+        assert second[:4] == [2, 2, 1, "Unconverged"]
+        assert second[6:8] == [4, "Budget exhausted"]
+        assert act("previous_rows")["rows"] == state["rows"]
+        assert not act("refresh")["inspecting_scientific"]
+        presentation = act("show")["presentation"]
+        assert (
+            view.addons.manager.presentations.get(presentation).player.n_structures == 3
+        )
+        view.addons.manager.presentations.close(presentation)
+    finally:
+        view.close()
+
+
+def test_generation_table_pages_by_generation_and_handles_legacy_stops(
+    representative_archive,
+):
+    from dataclasses import replace
+
+    import elastnetmt as enm
+
+    pytest.importorskip("molsysviewer")
+    from molsysviewer_elastnetmt.panels.results import _numeric_table
+
+    source = enm.load_result(representative_archive)
+    # Two representatives per generation. Structure zero is never a result row.
+    records = [
+        dict(
+            structure_index=i,
+            minimization_converged=i % 2 == 0,
+            minimization_force_rms={
+                "value": 5.0 if i % 2 == 0 else 12.0,
+                "unit": "kJ/mol/nm",
+            },
+            potential_energy={"value": -1.0, "unit": "kJ/mol"},
+            minimization_stop={"iterations": 3, "stop_reason": "engine_returned"},
+        )
+        for i in range(1, 131)
+    ]
+    generations = np.r_[0, np.repeat(np.arange(1, 66), 2)]
+    settings = dict(records=records, constraint_count=0, require_convergence=False)
+    data = replace(
+        source,
+        parameters={"dynamics": settings},
+        generations=generations,
+        parents=np.r_[-1, np.repeat(np.maximum(0, 2 * np.arange(65) - 1), 2)],
+    )
+    first = _numeric_table("generational", data, 0, by_generation=True)
+    assert len(first["rows"]) == 64 and first["next_rows"]
+    last = _numeric_table("generational", data, 1, by_generation=True)
+    assert last["previous_rows"] and not last["next_rows"]
+    assert last["rows"] == [{"cells": [65, 2, 1, 1, 0, 1, 0]}]
+    details = _numeric_table("generational", data, 2)
+    assert details["rows"][0]["cells"][-2:] == [3, "Engine returned"]
+    assert "Force RMS (kJ/mol/nm)" in details["columns"]
+    del settings["require_convergence"]
+    for row in records:
+        del row["minimization_stop"]
+    last = _numeric_table("generational", data, 1, by_generation=True)
+    assert last["rows"][0]["cells"] == [65, 2, 1, 1, 0, "Not recorded", "Not recorded"]
+    assert "Stop" not in _numeric_table("generational", data, 0)["columns"]
+
+
 def test_automatic_dense_studio_recipe_reopens_the_requested_window():
     import molsysmt as msm
 
@@ -160,6 +285,21 @@ def test_detached_communication_covariance_and_genomic_results(tmp_path):
         msm.systems["Trp-Cage"]["1l2y.pdb"], cutoff="10 angstrom", pbc=False
     )
     passage = enm.passage_times(model, [3], [0, 5])
+    trees = enm.spanning_tree_statistics(model, paths=[[0, 2], [0, 1, 2]])
+    anm = enm.AnisotropicNetworkModel(
+        msm.systems["Trp-Cage"]["1l2y.pdb"],
+        cutoff="25 angstrom",
+        pbc=False,
+        spring=enm.HinsenSpring(),
+    )
+    work = enm.site_restraint_work(anm, [[0, 1, 2]], n_modes=3)
+    auto = enm.find_spanning_tree_paths(model, 0, 2, max_path_nodes=4)
+    matched = enm.compare_spanning_tree_paths(auto, auto)
+    empty = enm.find_spanning_tree_paths(
+        model,
+        *np.argwhere(np.triu(~model.contacts.astype(bool), 1))[0],
+        max_path_nodes=2,
+    )
     entropy = enm.entropy_transfer(model, [[3, 5]], [0.1, 1.0])
     covariance = enm.prs_from_covariance(
         enm.pyunitwizard.quantity(np.eye(6), "nm**2"),
@@ -176,13 +316,19 @@ def test_detached_communication_covariance_and_genomic_results(tmp_path):
         panel = view.addons.resolve_panel_widget("elastnetmt", "results")
         messages = []
         panel.send = messages.append
-        for result, kind, column in (
-            (passage, "passage_times", "Commute (steps)"),
-            (entropy, "entropy_transfer", "Net (nat)"),
-            (covariance, "covariance_response", "Raw (nm⁴)"),
-            (genomic, "hic_gnm", "Source interval"),
+        for order, (result, kind, column) in enumerate(
+            (
+                (passage, "passage_times", "Commute (steps)"),
+                (trees, "spanning_trees", "Tree probability"),
+                (work, "configurational_work", "Local work (kJ/mol)"),
+                (matched, "tree_path_comparison", "Δ probability"),
+                (empty, "spanning_trees", "Tree probability"),
+                (entropy, "entropy_transfer", "Net (nat)"),
+                (covariance, "covariance_response", "Raw (nm⁴)"),
+                (genomic, "hic_gnm", "Source interval"),
+            )
         ):
-            path = tmp_path / f"{kind}.npz"
+            path = tmp_path / f"{order}-{kind}.npz"
             result.save(path)
             panel.handle_action(
                 view,
@@ -196,6 +342,31 @@ def test_detached_communication_covariance_and_genomic_results(tmp_path):
             state = messages[-1]["state"]
             assert state["status"] != "error", state
             assert column in state["columns"] and state["rows"]
+            if result is matched:
+                assert state["summary"]["Shared"] == len(auto.path_nodes)
+                cells = state["rows"][0]["cells"]
+                assert cells[0] == "Shared"
+                assert cells[1] == cells[2] == " → ".join(map(str, auto.path_atoms[0]))
+                assert float(cells[5]) == 0
+            if result is empty:
+                assert state["summary"]["Paths found"] == 0
+                assert state["rows"][0]["cells"][0] == "Contact"
+            if result is work:
+                assert state["summary"]["Positive modes"] == 3
+                assert state["summary"]["Supported nodes"] == int(work.supported.sum())
+                atom, count, value = state["rows"][0]["cells"]
+                assert atom == work.node_atoms[0] and count == work.neighbor_counts[0]
+                assert float(value) == pytest.approx(work.work[0], rel=1e-5)
+            if result is trees:
+                first = state["rows"][0]["cells"]
+                assert first[:2] == ["Path", " → ".join(map(str, trees.path_atoms[0]))]
+                assert float(first[3]) == pytest.approx(
+                    trees.path_probabilities[0], rel=1e-5
+                )
+                assert float(first[4]) == pytest.approx(
+                    trees.conditional_path_probabilities[0], rel=1e-5
+                )
+                assert state["rows"][2]["cells"][0] == "Contact"
     finally:
         view.close()
 
@@ -588,6 +759,12 @@ def test_181l_studio_response_roundtrip_and_signed_mode_path(tmp_path):
         child = view.addons.manager.presentations.get(state["presentation"])
         assert 2 <= child.player.n_structures <= 7
         view.addons.manager.presentations.close(state["presentation"])
+        act("results", "pick", key=next(reversed(runtime.results)))
+        state = act("results", "representatives")
+        assert state["columns"] == ["Structure", "Generation", "Parent"]
+        assert len(state["rows"]) == len(generations.parents) - 1
+        assert not state["has_generation_summary"]
+        assert "Converged" not in state["summary"]
 
         act("model", "solve", kind="gnm", solver="dense")
         first_gnm = runtime.current_model

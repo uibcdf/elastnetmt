@@ -1,17 +1,18 @@
 # Performance optimization
 
 Use [the reproducible ENM construction study](benchmarks/rust_enm_2026_10_10.md)
-and its raw samples before choosing a backend. Current public CPU routes are
-NumPy and optional Numba; auto chooses Numba when discoverable. The Rust
-construction crate is a development prototype tracked in #26.
+and its raw samples before choosing a backend. Dense GNM and ANM now use
+Rust assembly and NumPy LAPACK by default. Explicit `engine="rust"` also
+selects the Faer eigensolver. See the [engine table and conventions](units_and_conventions.md#optional-engines)
+for the NumPy, Numba and CuPy routes.
 
 ## Measure operations separately
 
 Separate process/scientific imports, molecular conversion and public MolSysMT
 contacts, engine import, first/warm matrix construction, dense eigh and model
-observables. The matrix operations belong to `_private/matrix_kernels.py`
-and `_private/numba_kernels.py`; models consume those owned tools. Contacts
-and interpolation remain provider operations.
+observables. The backend functions in [engines.py](../elastnetmt/_private/engines.py)
+connect the models to the native extension and optional backends.
+Contacts and interpolation remain provider operations.
 
 Dense matrix construction/storage scale quadratically with node count; full
 dense eigendecomposition has cubic arithmetic cost. Neither Numba nor Rust
@@ -34,10 +35,9 @@ lower, but includes imports and compiler/backend overhead; it is not an
 isolated allocation count. GNM NumPy is already competitive and outperforms
 the prototype in several warmed construction cases.
 
-The evidence supports targeted ANM construction and predictable first-use
-latency. Preserve NumPy as a candidate, compare dense solvers separately and
-qualify public model semantics/native installation before changing production
-dispatch. A faer solver has not been benchmarked here.
+The October study measured construction and NumPy diagonalization.
+Benchmark Faer and LAPACK separately on the same matrices before using
+these timings to choose a dense solver.
 
 ## GPU and historical claims
 

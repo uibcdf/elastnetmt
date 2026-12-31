@@ -1,5 +1,6 @@
 """Physical controls for prescribed and realized restrained mode paths."""
 
+import json
 from functools import wraps
 from inspect import signature
 
@@ -54,6 +55,122 @@ def _alanine_dipeptide():
     return msm.convert(msm.systems["alanine dipeptide"]["alanine_dipeptide.h5msm"])
 
 
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("iterations", -1),
+        ("iterations", 5),
+        ("iterations", True),
+        ("iterations", 4.0),
+        ("iterations", 3),
+        ("iterations", None),
+        ("max_iterations", 5),
+        ("max_iterations", 4.0),
+        ("stop_reason", None),
+        ("stop_reason", "unknown"),
+        ("stop_reason", "engine_returned"),
+        ("last_reported_constraint_error", -1),
+        ("last_reported_constraint_error", None),
+        ("final_constraint_error", True),
+        ("force_tolerance", {"unit": "kJ/mol/nm", "value": True}),
+    ],
+)
+def test_representative_archive_rejects_inconsistent_optimizer_stop(
+    representative_archive, tmp_path, field, value
+):
+    with np.load(representative_archive, allow_pickle=False) as archive:
+        arrays = dict(archive)
+    metadata = json.loads(arrays["metadata"].item())
+    report = metadata["parameters"]["dynamics"]["records"][1]["minimization_report"]
+    assert report["stop_reason"] == "iteration_budget"
+    assert report["iterations"] == report["max_iterations"] == 4
+    if value is None:
+        del report[field]
+    else:
+        report[field] = value
+    path = tmp_path / "inconsistent.npz"
+    np.savez_compressed(path, **{**arrays, "metadata": json.dumps(metadata)})
+    with pytest.raises(enm.ArgumentError, match="minimization|constraint"):
+        enm.load_result(path)
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [("structure_index", True), ("integrator_seed", 12.0), ("velocity_seed", 13.0)],
+)
+def test_representative_archive_requires_integer_identifiers(
+    representative_archive, tmp_path, field, value
+):
+    result = enm.load_result(representative_archive)
+    result.parameters["dynamics"]["records"][0][field] = value
+    with pytest.raises(enm.ArgumentError, match="structure and seed order"):
+        result.save(tmp_path / "invalid-identifier.npz")
+
+
+def test_representative_archive_preserves_unmeasured_convergence(
+    representative_archive, tmp_path
+):
+    result = enm.load_result(representative_archive)
+    record = result.parameters["dynamics"]["records"][0]
+    report = record["minimization_report"]
+    report.update(
+        iterations=0,
+        stop_reason="engine_returned",
+        force_rms=None,
+        last_reported_constraint_error=None,
+        converged=None,
+    )
+    record.update(minimization_force_rms=None, minimization_converged=False)
+    path = tmp_path / "unmeasured.npz"
+    result.save(path)
+    reopened = enm.load_result(path)
+    assert reopened.parameters == result.parameters
+    first, second = reopened.minimization_by_generation
+    assert first["unmeasured"] == 1 and first["early_returns"] == 0
+    assert second["unconverged"] == second["budget_exhausted"] == 1
+    assert reopened.minimization_summary == {
+        "representatives": 2,
+        "converged": 0,
+        "unconverged": 1,
+        "unmeasured": 1,
+        "budget_exhausted": 1,
+    }
+    report["iterations"] = 1
+    with pytest.raises(enm.ArgumentError, match="minimization|constraint"):
+        result.save(tmp_path / "missing-measurement.npz")
+
+
+def test_representative_summary_separates_budget_and_convergence(
+    representative_archive, tmp_path
+):
+    result = enm.load_result(representative_archive)
+    first, second = result.parameters["dynamics"]["records"]
+    # The last observation can satisfy the force threshold at the budget.
+    force = {"value": 0.5, "unit": "kJ/mol/nm"}
+    first["minimization_report"].update(
+        force_rms=force,
+        converged=True,
+        last_reported_constraint_error=1e-6,
+        final_constraint_error=1e-7,
+    )
+    first.update(minimization_force_rms=force, minimization_converged=True)
+    second["minimization_report"].update(iterations=2, stop_reason="engine_returned")
+    path = tmp_path / "separate-outcomes.npz"
+    result.save(path)
+    reopened = enm.load_result(path)
+    first, second = reopened.minimization_by_generation
+    assert first["converged"] == first["budget_exhausted"] == 1
+    assert first["early_returns"] == second["budget_exhausted"] == 0
+    assert second["unconverged"] == second["early_returns"] == 1
+    assert reopened.minimization_summary == {
+        "representatives": 2,
+        "converged": 1,
+        "unconverged": 1,
+        "unmeasured": 0,
+        "budget_exhausted": 1,
+    }
+
+
 def test_optimizer_history_round_trip_preserves_unconstrained_results(tmp_path):
     pytest.importorskip("openmm")
     minimize = msm.molecular_mechanics.potential_energy_minimization
@@ -99,6 +216,10 @@ def test_optimizer_history_round_trip_preserves_unconstrained_results(tmp_path):
         assert [row["callback"] for row in history["rows"]] == [1, 4, 7, 8]
         assert history["omitted_callbacks"] == 4
     history = reports[0]["optimizer_history"]
+    reports[0]["stop_reason"] = "engine_returned"
+    with pytest.raises(enm.ArgumentError, match="iteration budget"):
+        reopened.save(tmp_path / "wrong-unconstrained-stop.npz")
+    reports[0]["stop_reason"] = "iteration_budget"
     for target, key, bad_value in (
         (history["rows"][-1], "callback", 7),
         (history["rows"][0], "phase_start", False),
@@ -380,6 +501,9 @@ def test_constrained_convergence_uses_the_objective_gradient(
         row["force_rms"]["value"] <= 0.5
         for row in result.parameters["minimization_reports"]
     )
+    result.parameters["minimization_reports"][0]["stop_reason"] = "iteration_budget"
+    with pytest.raises(enm.ArgumentError, match="minimization"):
+        result.save(tmp_path / "wrong-stop.npz")
 
 
 def test_independent_refinement_starts_from_each_full_181l_proposal(
@@ -784,11 +908,32 @@ def test_short_dynamics_produce_next_generation_parents_on_181l(
     assert [row["velocity_seed"] for row in records] == [13, 15]
     if mechanics == "default":
         assert settings["constraint_count"] == 0
-        for field in ("constraint_count", "constraints", "openmm_system_sha256"):
+        assert reopened.minimization_summary["budget_exhausted"] == 2
+        for row in records:
+            assert row.pop("minimization_stop") == {
+                "iterations": 5,
+                "stop_reason": "iteration_budget",
+            }
+        for field in (
+            "constraint_count",
+            "constraints",
+            "openmm_system_sha256",
+            "require_convergence",
+        ):
             settings.pop(field)
         legacy = tmp_path / "legacy-thermal-ensemble.npz"
         reopened.save(legacy)
-        assert enm.SampledConformations.load(legacy).parameters["dynamics"] == settings
+        old = enm.SampledConformations.load(legacy)
+        assert old.parameters["dynamics"] == settings
+        assert old.minimization_summary["budget_exhausted"] is None
+        assert all(
+            row["early_returns"] is row["budget_exhausted"] is None
+            for row in old.minimization_by_generation
+        )
+        assert old.minimization_summary["unmeasured"] == 0
+        assert old.minimization_summary["converged"] == sum(
+            row["minimization_converged"] for row in records
+        )
     else:
         assert settings["constraint_count"] > 0
         for row in records:

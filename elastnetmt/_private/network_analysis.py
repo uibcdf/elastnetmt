@@ -14,7 +14,13 @@ from smonitor import signal
 
 from .._ackredit import _without_tracking, record
 from .._pyunitwizard import puw
-from ..springs import InversePowerSpring, MultiscaleSpring, SequenceSpring, scalar
+from ..springs import (
+    HinsenSpring,
+    InversePowerSpring,
+    MultiscaleSpring,
+    SequenceSpring,
+    scalar,
+)
 from .arguments import invalid, normalized_force_array
 from .contacts import minimum_image_vectors
 from .engines import diagonalize_rust, select_engine
@@ -299,6 +305,8 @@ class NetworkAnalysis:
         spring = self._network.spring
         if isinstance(spring, InversePowerSpring):
             methods.append("power")
+        if isinstance(spring, HinsenSpring):
+            methods.append("hinsen_spring")
         if isinstance(spring, MultiscaleSpring):
             methods.append("multiscale_springs")
         if isinstance(spring, SequenceSpring):
@@ -522,7 +530,7 @@ class NetworkAnalysis:
         if self._network.spring_context is not None:
             return deepcopy(self._network.spring_context.parameters)
         spring = self._network.spring
-        if isinstance(spring, MultiscaleSpring):
+        if isinstance(spring, (HinsenSpring, MultiscaleSpring)):
             return spring.parameters()
         if isinstance(spring, InversePowerSpring):
             return {

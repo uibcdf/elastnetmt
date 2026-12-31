@@ -114,6 +114,170 @@ fifteen with ElastNetMT's one-to-one matching. For a reference run supply an
 isolated unit-spring Cα GNM with a 10 Å cutoff. The reference program and
 ElastNetMT both support explicitly changing that cutoff.
 
+## Measure access along branches of a sampled ensemble
+
+After matching one site with a fixed probe and view, use the
+`parents` array of `SampledConformations`. Supply each structure index
+once, even when a site has two mouths. Here the measurement of structure
+2 failed. Its child 3 still has an independent site assignment.
+
+```python
+from elastnetmt import summarize_sampled_access
+
+parents = [-1, 0, 0, 2, 1]
+observations = {0: "closed", 1: "open", 3: "open", 4: "closed"}
+result = summarize_sampled_access(parents, observations)
+assert result["counts"] == {"open": 2, "closed": 1, "unknown": 1}
+assert result["open_fraction_bounds"] == [0.5, 0.75]
+print(result["transitions"])
+```
+
+The reference contributes to transitions only. Both edges touching
+structure 2 are unknown. Pass `unresolved_edges=[(1, 4)]` if the
+correspondence on that edge is uncertain despite two measured endpoints.
+These fractions describe the submitted sample. Estimating a population
+requires a separately justified sampling distribution.
+
+## Compare routes in a weighted spanning tree ensemble
+
+Which contacts occur most often when the network has to connect all
+nodes without cycles? How much of the connection between two sites
+follows a specific route? Start with the
+[Trp-Cage example](../cookbook/spanning_trees.ipynb).
+
+```python
+import elastnetmt as enm
+import molsysmt as msm
+
+gnm = enm.GaussianNetworkModel(
+    msm.systems["Trp-Cage"]["1l2y.pdb"],
+    selection='atom_name == "CA"',
+    structure_index=0,
+    cutoff="7.8 angstrom",
+    pbc=False,
+    spring=enm.MultiscaleSpring(("1 angstrom",), (1.0,), exponent=1),
+)
+with enm.attribution():
+    trees = enm.spanning_tree_statistics(gnm, paths=[[0, 2], [0, 1, 2]])
+
+print(trees.path_atoms, trees.path_probabilities)
+print(trees.covered_probability, trees.conditional_path_probabilities)
+```
+
+Each spanning tree receives the product of its GNM spring weights.
+This example uses the exponential weight in [Senguler Ciftci and Erman
+(2026)](https://doi.org/10.1088/1478-3975/ae9e79). The decay scale is
+a length. Use `spring=1.0` for the uniform comparison. Custom laws act
+on the prepared graph with their original weights.
+
+* `edge_nodes` maps each row to model positions. `edge_atoms` gives
+  original atom indices. An edge has inclusion probability equal to
+  its weight times the full GNM mean-square relative displacement.
+  These probabilities sum to the node count minus one.
+* `log_partition` is the natural logarithm of total tree weight,
+  calculated from all positive eigenvalues using the
+  [matrix-tree theorem](https://doi.org/10.1002/andp.18471481202).
+  `tree_entropy` is Shannon entropy in nats. Multiplying all weights
+  by a constant changes total weight and preserves probabilities.
+* Each path is a list of distinct, zero-based model node positions.
+  Supply paths only once, use the same ordered endpoints and follow
+  active springs. The [transfer-current theorem](https://doi.org/10.1214/aop/1176989121)
+  gives a joint probability for the springs on a route. A tree can
+  contain only one simple route between the endpoints.
+* `path_probabilities` are absolute. Their sum `covered_probability`
+  can be less than one. `conditional_path_probabilities` and
+  `conditional_path_entropy` refer only to the routes supplied,
+  following the [pathway analysis](https://doi.org/10.1103/wsf9-5b8b).
+  A single supplied route has conditional probability one regardless
+  of its absolute probability. Use `path_log_probabilities` and
+  `log_covered_probability` when absolute probabilities underflow.
+* Omit `paths` to evaluate all contacts without querying any paths.
+  Coverage and conditional entropy are then `None`. Empty lists,
+  repeated nodes, absent edges and mixed endpoint pairs are rejected.
+  Disconnected graphs have no spanning tree. The calculation requires
+  a connected molecular GNM and the complete spectrum, even after
+  a sparse low-mode query.
+
+Save with `trees.save(path)` and reopen with `enm.load_result(path)`
+or Studio **Results**. The archive preserves the node map, source
+structure index, edge weights, paths, probabilities and attribution.
+A path probability describes a graph ensemble. To test an allosteric interpretation,
+specify an independent functional measurement and compare against a
+matched control.
+
+## Find and compare routes between two sites
+
+Use [automatic route searches](../cookbook/tree_path_changes.ipynb) when
+the list of short paths is itself a result. Choose the sites, eligible
+nodes and length bound before calculating scores. For example, compare
+the first two structures of Trp-Cage under the same spring law.
+
+```python
+import elastnetmt as enm
+import molsysmt as msm
+
+def search(structure_index):
+    model = enm.GaussianNetworkModel(
+        msm.systems["Trp-Cage"]["1l2y.pdb"],
+        structure_index=structure_index, cutoff="7.8 angstrom", pbc=False,
+    )
+    return enm.find_spanning_tree_paths(model, 0, 2, max_path_nodes=5)
+
+with enm.attribution():
+    first, second = search(0), search(1)
+change = enm.compare_spanning_tree_paths(first, second)
+print(change.summary())
+for row in change.rows():
+    if row["status"] == "lost":
+        print(row["reference_path"], row["delta"])
+```
+
+**Length and cost.** Endpoints are zero-based model positions.
+`max_path_nodes` counts both endpoints, following the length convention
+of [Senguler Ciftci and Erman](https://doi.org/10.1088/1478-3975/ae9e79).
+A direct spring has two nodes. The search returns every simple path
+within this bound, ordered by length and then by node positions. No
+threshold on probability is applied. The number of paths can grow
+exponentially. Exceeding `max_paths` (10,000 by default) raises an error
+before scoring. Reduce the bound, narrow the eligible sites or choose a
+larger budget. Report the probability covered at successive bounds.
+
+**Search domain.** Pass `nodes` as model positions or a MolSysMT selection
+to restrict the search. For example, `nodes='chain_id=="E" and group_type=="amino acid"'`
+in the [1ATP network](../cookbook/partner_response.ipynb) limits paths
+to the receptor. ATP, ions and any peptide remain in the full GNM used
+for probabilities. Inspect `path_search` for the resolved positions,
+`path_nodes` for routes and `path_atoms` for their original atom indices.
+An empty search has zero coverage, log coverage of negative infinity
+and undefined conditional entropy. A finite log coverage with zero
+displayed probability indicates numerical underflow.
+
+**Mapping and support.** Omitting `atom_map` asserts identical atom
+indexing and requires equal atom sets. After a mutation or partner
+deletion, supply a one-to-one dictionary of original reference atom
+indices to variant atom indices. Map both endpoints in order. Both
+searches must use the same length bound and agree on eligibility for
+each mapped atom. Native contacts, weights and node order can change.
+Manual path lists do not establish which routes are absent.
+
+| Status in `change.rows()` | Meaning of the reported probabilities |
+| --- | --- |
+| `shared` | Both graphs contain the route. Compare absolute probabilities, variant minus reference, and the natural log ratio. |
+| `lost` or `gained` | All atoms map. A required spring is absent in one graph, giving probability zero on that side. |
+| `unmapped_reference` or `unmapped_variant` | A route includes an atom without a counterpart. Only the measured side is available. Paired differences are `None`. |
+
+`summary()` counts these cases and gives each graph's coverage,
+unmapped probability, shared coverage and entropy conditioned on the
+shared routes. Compare that entropy with each search's
+`conditional_path_entropy`, which includes all its own routes. With
+no shared route, both shared entropies are undefined. Report coverage
+alongside entropy to avoid confusing a subset with the full ensemble.
+
+Save either search or the comparison with `save(path)`. Reopen it
+with `enm.load_result(path)` or Studio **Results**. You can also pass
+two saved searches directly to `compare_spanning_tree_paths`. Matching
+and reopening preserve each calculation's original method credit.
+
 ## Measure communication and mechanical connectivity
 
 `passage_times` follows a random walk on the full weighted GNM. Rows are
@@ -375,6 +539,205 @@ records the fitted variance and singular values of the data sensitivity.
 You can pass the fitted result as `spring` when rebuilding the original
 network. Compare its `get_distance_fluctuations` predictions with independent
 observed structures to evaluate the calibration. [Lyman, Pfaendtner and Voth](https://doi.org/10.1529/biophysj.108.139733)
+
+## Compare residue contacts and atomic contact counts
+
+Use the complete structure for contact detection. Select one node per
+modeled group and let MolSysMT find atomic neighbours. For example, the
+following models use identical Cα nodes and the same atomic contacts.
+Only the edge weights change.
+
+```python
+import elastnetmt as enm
+import molsysmt as msm
+import numpy as np
+
+source = msm.systems["TcTIM"]["1tcd.pdb"]
+models = {}
+for weighting in ("binary", "count"):
+    law = enm.AtomicContactSpring(cutoff="4.5 angstrom", weighting=weighting)
+    models[weighting] = enm.GaussianNetworkModel(
+        source, selection='group_type == "amino acid" and atom_name == "CA"',
+        cutoff="all", spring=law, pbc=False,
+    )
+binary, counts = models["binary"], models["count"]
+np.testing.assert_array_equal(binary.contacts, counts.contacts)
+print(counts.spring_parameters["cutoff"])
+print(counts.get_relative_fluctuations()[0, 10])
+```
+
+The model considers all node pairs because the Cα distance can exceed
+the atomic cutoff. This requires quadratic candidate storage. On the
+spring, use `selection` to change the contributing atoms and `scale` to
+apply a positive multiplier. To match total stiffness, set the count
+scale to the ratio of binary to count Kirchhoff traces. Keep both raw
+and matched results. Check missing atoms and alternate locations first.
+Rebuild on each complete structure. Node-only reassembly and adding new
+nodes to an existing spring map are unsupported.
+
+## Use atomic distances in a mixed-resolution network
+
+Use one Cα node per amino acid and one node per specified ligand atom.
+The same law can be used with GNM and ANM. It applies an exponential
+kernel to distances between contributing atoms. The idea of assigning
+virtual sites to coarse residues comes from [Kaynak, Findik and Doruker](https://doi.org/10.1021/acs.jpcb.7b10325).
+
+```python
+import elastnetmt as enm
+
+receptor = 'chain_id=="E" and group_type=="amino acid" and atom_name=="CA"'
+atp = 'group_name=="ATP" and atom_type!="H" and atom_type!="D"'
+model = enm.GaussianNetworkModel(
+    system,
+    selection=f'({receptor}) or ({atp}) or group_name=="MN"',
+    cutoff="all",
+    pbc=False,
+    spring=enm.AtomicDistanceSpring(
+        cutoff="10 angstrom", decay_length="4 angstrom", atomistic_selection=atp,
+    ),
+)
+with enm.attribution():
+    response = enm.compare_partner_response(model, receptor, atp, normalize=False)
+```
+
+- The model's selection defines its node axis. The spring's `selection`
+  defines contributing atoms. It defaults to excluding hydrogen and deuterium.
+  Every coarse group must have one model node and at least one contributing
+  atom. Each atomistic node must itself be a contributing atom. A group
+  uses either the coarse or the atomistic representation.
+- For a pair at distance r within the atomic cutoff, the contribution is
+  `scale * exp(-(r / decay_length)**exponent)`. The exponent defaults
+  to two and the scale to one. The cutoff and decay length accept explicit
+  length units. In ANM the direction is along the two representative
+  nodes. The atomic contribution supplies the weight.
+- The model uses `cutoff="all"` to admit all representative pairs.
+  The atomic cutoff then determines which edges have nonzero weight.
+  Use resolved alternate locations and build each network from the
+  full source structure. This candidate set scales quadratically with
+  the number of model nodes.
+- Inspect `model.spring_parameters` for the resolved original atom
+  indices, length units and kernel. The paired response keeps the
+  manganese ions mobile when it deletes ATP. The archive carries the
+  method credit and the original spring settings.
+
+The [1ATP cookbook](../cookbook/atomic_distance.ipynb) runs this calculation
+and compares two fluctuation profiles on the same Cα sites. The
+parameters here define an exploratory exponential model.
+
+## Measure configurational work after restraining a site
+
+The structure-based statistical mechanical model of allostery compares
+the local mode intensities before and after constraining a binding site
+at fixed receptor coordinates. Use a Cα ANM with the Hinsen curvature
+and a 25 Å model cutoff. The [ATP recipe](../cookbook/configurational_work.ipynb)
+shows how to choose a site from ligand contacts and test the mode
+window. [Guarnera and Berezovsky (2016)](https://doi.org/10.1371/journal.pcbi.1004678)
+
+```python
+import elastnetmt as enm
+
+# system supplies the receptor Cα atoms and binding_site is a MolSysMT
+# selection or a list of local model node positions.
+model = enm.AnisotropicNetworkModel(
+    system, cutoff="25 angstrom", spring=enm.HinsenSpring(), pbc=False,
+)
+with enm.attribution():
+    result = enm.site_restraint_work(model, [binding_site], n_modes=10)
+print(result.node_atoms[result.supported], result.work[result.supported])
+```
+
+- Each pair in a site gains a spring with curvature equal to half the
+  Hinsen curvature times the stiffening factor. The half follows the
+  energy conventions of equations 7 and 8. Include all site pairs,
+  including pairs beyond the base cutoff. Multiple sites contribute
+  independently, including where they share pairs.
+- For each node and mode, sum squared vector differences to neighbors
+  strictly closer than 11 Å by default. This is the intensity in
+  equation 11 with a fixed local curvature of 1 kcal/mol/Å².
+  The local work uses the log intensity ratios in equation 16. The
+  global spectral work uses the log eigenvalue ratios in equation 13.
+  Both use kJ/mol at the requested temperature, which defaults to 300 K.
+- A zero intensity in either state leaves the node's work undefined.
+  Use `supported` before averaging a site. Distinct modes are required
+  because these diagonal intensities depend on the eigenbasis when
+  eigenvalues repeat. Use the same positive mode count in both states.
+  Report the count and site definition alongside the result.
+- Use `compare_configurational_work(reference, variant)` for two
+  prepared nonperiodic central-spring ANMs with identical ordered nodes
+  and coordinates. To apply the original binding-site construction to
+  one ANM, use `site_restraint_work`.
+
+Save the result with `result.save(path)` and reopen it with
+`enm.load_result(path)` or Studio **Results**. The archive retains
+the atom axis, mode intensities, neighborhood, model settings and
+references. The local profile measures work within this harmonic model
+at frozen coordinates. Estimating binding affinity requires additional
+thermodynamic information.
+
+## Compare spring weights across contact laws
+
+Retrieve `model.contact_weights` on a GNM or ANM to inspect the active
+scalar springs in `model.atom_indices` order. This gives a fresh read-only
+matrix. Use it before solving to diagnose low-degree sites as well.
+
+```python
+import elastnetmt as enm
+import molsysmt as msm
+import numpy as np
+
+model = enm.AnisotropicNetworkModel(
+    msm.systems["TcTIM"]["1tcd.pdb"],
+    selection='atom_name == "CA"',
+    cutoff="12 angstrom",
+    spring=enm.InversePowerSpring(),
+    pbc=False,
+)
+weights = model.contact_weights
+np.testing.assert_array_equal(weights > 0, model.contacts)
+total_weight = np.triu(weights, k=1).sum()
+print(total_weight, model.atom_indices[(weights > 0).sum(axis=1) < 3])
+```
+
+For ordinary central springs the total equals half the trace of the
+unscaled force constant matrix. To compare two structures, map the
+node axes to common positions first. Keep the edge sets and the total
+weights of each structure alongside the results after scaling. A node
+with fewer than three neighbours in a 3D ANM warrants checking the
+null modes. Higher degree alone cannot guarantee stability.
+
+## Compare reinforcement at different sites
+
+Use the original atom indices of selected nodes. The example compares
+two illustrative regions with the same added weight. Choose controls
+matched for exposure, contact degree and distance to the measurement
+site before drawing conclusions about specificity.
+
+```python
+import elastnetmt as enm
+import molsysmt as msm
+import numpy as np
+
+source = msm.systems["TcTIM"]["1tcd.pdb"]
+options = dict(selection='atom_name == "CA"', cutoff="12 angstrom", pbc=False)
+reference = enm.GaussianNetworkModel(source, **options)
+matrix = reference.get_force_constant_matrix()
+for site in (reference.atom_indices[:12], reference.atom_indices[40:52]):
+    law = enm.FootprintSpring(atom_indices=site, added_weight=16)
+    model = enm.GaussianNetworkModel(source, spring=law, **options)
+    np.testing.assert_array_equal(model.contacts, reference.contacts)
+    change = model.get_force_constant_matrix() - matrix
+    np.testing.assert_allclose(np.trace(change) / 2, 16)
+    print(model.get_relative_fluctuations()[20, 80])
+```
+
+All contacts start at `base_scale` (default 1). The dimensionless
+`added_weight` is divided by the number of contacts with both endpoints in
+the site. The model repeats the division whenever it rebuilds the graph.
+Select at least two distinct nodes. A positive increment requires at least
+one internal contact. Zero reproduces a uniform baseline. The half-trace
+check applies to ordinary GNM and ANM matrices before mass weighting.
+For a mobile partner, eliminating its degrees of freedom can change how
+much stiffness reaches the receptor. Report which trace you matched.
 
 ## Build ENCoM with prepared atomic contacts
 
@@ -674,6 +1037,676 @@ cutoffs and three mode windows, saving certified within-chain and cross-chain
 PRS archives, mapped fluctuations, pocket summaries and Ackredit references. The
 {download}`companion notebook <../../../../examples/subsystem_prs_1tcd.ipynb>`
 reads those archives and compares a pocket on a shared color scale.
+
+## Remove one partner at fixed geometry
+
+Use `compare_partner_response` when an assembly includes one component
+you want to remove and others that should remain mobile. For example,
+start with a nonperiodic GNM or central-spring ANM containing both
+proteins and any cofactors you want to keep. On a model of chains A and
+B, the following comparison removes the protein nodes of B.
+
+```python
+import elastnetmt as enm
+
+with enm.attribution():
+    pair = enm.compare_partner_response(
+        model,
+        receptor='chain_id=="A" and group_type=="amino acid"',
+        partner='chain_id=="B" and group_type=="amino acid"',
+        n_modes="all",
+    )
+
+print(pair.background_atoms)
+print(pair.receiver_atoms, pair.delta_sensitivity, pair.paired_counts)
+pair.save("partner.npz")
+restored = enm.load_result("partner.npz")
+```
+
+Both selections act on **model nodes**. A Cα-only model omits a small
+ligand. To compare an explicit ligand, include its chosen atoms in the
+model selection, then select them as the partner. A peptide, several
+chains or a set of ligand nodes can be removed in one call. All
+unselected nodes stay mobile. Removing the partner drops its incident
+springs while preserving every surviving weight and coordinate.
+Overlapping components, empty selections and disconnected controls
+raise an error. The [1ATP recipe](../cookbook/partner_response.ipynb)
+shows the entire calculation with a bundled input.
+
+Integer `receptor` and `partner` values index the model. Integer
+`sources` and `receivers` index the ordered receptor. For example, with
+`receptor=[7, 2, 5]`, `sources=[1]` selects model node 2. A selection
+expression for either response axis intersects the receptor in receptor
+order. Output arrays use the original atom indices. `structure_index`
+identifies the input structure.
+
+| Result | Interpretation |
+| --- | --- |
+| `with_partner`, `without_partner` | Two standard PRS results on identical source and receiver axes. |
+| `delta` | Matrix with the partner minus the matrix without it. Rows perturb sources and columns report receivers. |
+| `delta_sensitivity`, `paired_counts` | Mean change and number of contributing sources per receiver. Only finite pairs in both conditions count. Self responses are excluded. Zero support gives a NaN mean. |
+
+The default normalizes each source row by its own response in each
+condition. Use `normalize=False` for raw squared responses in shared
+model units. With an integer `n_modes`, each network uses its own
+lowest positive modes and must preserve the last eigenvalue cluster.
+Use the two PRS results directly in the [paired summary](#find-robust-receiver-changes-across-configurations)
+to check sensitivity to model settings.
+
+The control keeps the bound geometry. A change in the rigid-motion
+reference can change PRS even if internal relative fluctuations stay
+constant. Interpret this as a mechanical comparison. Binding affinity,
+functional allostery and the response of an independently prepared free
+receptor require separate evidence.
+
+## Compare partner effects across receptor variants
+
+Use `compare_partner_effects` to ask how a partner's mechanical effect
+changes between two receptors. Start with one [partner response](#remove-one-partner-at-fixed-geometry)
+per complex. For each matched source and receiver, compute the change
+with the partner minus without it in both systems. Subtract the reference
+change from the variant change. A positive result means the partner
+effect is more positive in the variant.
+
+```python
+import elastnetmt as enm
+
+# Keys and values are original receptor atom indices in the two systems.
+correspondence = {2: 7, 6: 10, 9: 15}
+with enm.attribution():
+    comparison = enm.compare_partner_effects(
+        reference="reference.npz",
+        variant="variant.npz",
+        atom_map=correspondence,
+    )
+
+for site in comparison.rows():
+    print(site["reference_atom"], site["paired_count"], site["delta_sensitivity"])
+
+comparison.save("comparison.npz")
+restored = enm.load_result("comparison.npz")
+```
+
+Inputs can also be in-memory `PartnerResponse` objects. Supply a one-to-one
+map from reference to variant receptor atoms. Omit unmatched sites from
+the map. Omit the entire argument only for shared atom indexing with
+identical receptor atom sets. Equal integer labels in independent files
+do not establish molecular correspondence. For differently numbered
+proteins, use a reviewed alignment such as the group pairs from MolSysMT's
+`topology.get_sequence_alignment(..., return_report=True)` and translate
+them to the selected receptor atoms.
+
+| Output | Meaning |
+| --- | --- |
+| `source_atoms`, `receiver_atoms` | Original reference atom indices in row and column order. |
+| `variant_source_atoms`, `variant_receiver_atoms` | Corresponding variant atoms in the same order. A value of −1 indicates no match on that axis. Mask these entries before indexing. |
+| `delta` | Variant effect minus reference effect by pair. Self responses, missing matches and pairs with an undefined response in any condition are NaN. |
+| `delta_sensitivity`, `paired_counts` | Mean change and contributing source count per reference receiver. A count of zero gives NaN. |
+| `rows()` | Receiver records with both effects averaged over exactly the same sources. Unavailable values are `None`. |
+| `reference`, `variant`, `atom_map` | Both original results with settings and credits, plus the correspondence. The archive contains all four matrices. |
+
+Subtracting separately averaged profiles can mix different sources.
+The [1TCD recipe](../cookbook/partner_effects.ipynb) shows how to retain
+an unmatched site and check that reversing the comparison reverses the sign.
+
+Use the same network family, cutoff, spring law and parameters, PRS
+normalization, units and requested mode window. With `n_modes="all"`,
+the actual positive mode counts may differ. Check the biological identity
+of the partner, retained components, node representation, local spring
+assignments and any custom spring function yourself. The saved settings
+cannot establish that those preparations are equivalent. Differences in
+geometry or contact coverage can contribute to this contrast even when
+the sequence is unchanged. The result is a mechanical response and has
+no binding free-energy interpretation on its own.
+
+## Compare partner effects on pair fluctuations
+
+Use `compare_partner_fluctuations` to ask how a variant changes the
+effect of a ligand, peptide or other binding partner on the relative
+motion of two receptor sites. Start with two prepared nonperiodic GNMs
+or two nonperiodic central-spring ANMs. Match the cutoff, spring law,
+parameters and preparation protocol. For custom functions, verify the
+parameters yourself because the recorded function name can be shared.
+The [1ATP recipe](../cookbook/partner_fluctuations.ipynb) follows a
+peptide while ATP and two ions remain mobile.
+
+```python
+with enm.attribution():
+    result = enm.compare_partner_fluctuations(
+        original, modified,
+        receptor='chain_id=="E" and group_type=="amino acid"',
+        partner='chain_id=="I"',
+        atom_map=atom_map,
+    )
+print(next(result.rows()))
+print(result.without_partner.summary(), result.with_partner.summary())
+result.save("pair_effects.npz")
+restored = enm.load_result("pair_effects.npz")
+```
+
+Each prepared complex supplies a graph C. Delete only the selected
+partner nodes and their incident springs to form the corresponding
+control B. Both graphs retain the same receptor coordinates and the
+same background components. A disconnected graph or additional free
+motions invalidate the comparison.
+
+For each pair, measure the mean-square relative displacement $R$ in
+inverse model spring units. In GNM this is the sum of the two variances
+minus twice their covariance. ANM uses the corresponding Cartesian
+block traces. The partner effect is $D = R_C - R_B$. Thus a negative
+effect means less relative motion with the partner. Use
+[`compare_partner_effects`](#compare-partner-effects-across-receptor-variants)
+for directed perturbation responses.
+
+| Output | Interpretation |
+| --- | --- |
+| `without_partner`, `with_partner` | Two [contact comparisons](#compare-contact-changes-and-local-perturbations). Each holds both graphs, the reference and variant matrices and an edge table. |
+| `reference_effect`, `variant_effect` | Signed $D$ for the two preparations on the reference reporter axis. |
+| `delta` | Variant $D$ minus reference $D$. This also equals `with_partner.delta - without_partner.delta`. A positive value can mean a smaller reduction. |
+| `rows()`, `paired_counts` | One record per unordered, distinct reporter pair with all four measurements, and the number of other sites comparable to each site. |
+
+### Match nodes and choose a rigid-motion reference
+
+Specify disjoint receptor and partner selections on each **full
+model**. Strings use MolSysMT selection syntax and integers are model
+positions. The same selectors run on each model unless you set
+`variant_receptor` or `variant_partner`. The one-to-one `atom_map`
+uses **original atom indices** across the entire complex. Map within
+each role separately. Omit the argument only if both atom sets and
+their indexing are identical.
+
+Unmatched nodes remain in their own networks. Unmatched contacts
+stay unassigned. A missing reporter gives −1 in `variant_atoms`,
+NaN in unavailable matrix entries and `None` in the corresponding
+pair record. The reference measurements remain available. To limit
+quadratic output size, select at least two mapped reporters with
+`nodes`. Use reference model positions within the receptor or a
+selection expression, which is intersected with the receptor.
+
+ANM removes infinitesimal translation and rotation by least squares
+on **all mapped receptor nodes** in each structure. The fit needs
+at least three noncollinear sites and stays fixed when you change
+reporters. This prevents a change in the rigid-motion reference
+when adding a mobile partner. GNM relative displacements already
+cancel common translations. The default uses all positive modes.
+An integer `n_modes` requests the same count separately on each graph.
+Check sensitivity to this truncation before interpreting small effects.
+The contrast measures a mechanical change at the supplied geometries.
+Binding energies and functional outcomes require independent evidence.
+
+## Measure a double substitution cycle
+
+Use `compare_partner_mutation_cycle` when you have the reference,
+two single substitutions and the double substitution with the same
+partner. The [1ATP recipe](../cookbook/partner_mutation_cycle.ipynb)
+tests whether adding the effects of F18G and F26G predicts their
+combined effect on the relative motion of a pair of sites.
+
+```python
+import elastnetmt as enm
+
+maps = {"single_a": ref_to_a, "single_b": ref_to_b, "double": ref_to_ab}
+with enm.attribution():
+    cycle = enm.compare_partner_mutation_cycle(
+        original, variant_a, variant_b, variant_ab,
+        receptor='chain_id=="E" and group_type=="amino acid"',
+        partner='chain_id=="I"', atom_maps=maps,
+    )
+pair = next(cycle.rows())
+print(pair["pairs"], pair["effects"], pair["effect_cycle"])
+print(cycle.double.with_partner.summary())
+cycle.save("mutation_cycle.npz")
+restored = enm.load_result("mutation_cycle.npz")
+```
+
+Use four prepared complexes of the same model family and spring law.
+Verify the chemical identities, pose, contact convention and coordinate
+preparation. The operation uses the supplied networks. Prepare variants
+separately, for example with MolSysMT's `build.mutate`, and review each
+preparation report before computing a cycle.
+
+Each preparation supplies an intact graph C and a graph B obtained by
+removing only the partner, as in the [pair comparison](#compare-partner-effects-on-pair-fluctuations).
+Write the partner effect as $D = R_C - R_B$. For any measurement $X$ the
+signed departure from additivity is
+
+$$
+\Delta^2 X = X_{\mathrm{double}} - X_{\mathrm{single\ a}}
+             - X_{\mathrm{single\ b}} + X_{\mathrm{reference}} .
+$$
+
+| Result | What to inspect |
+| --- | --- |
+| `without_partner`, `with_partner`, `effects` | Dictionaries of pair matrices for `reference`, `single_a`, `single_b` and `double`, in inverse model spring units. |
+| `without_partner_cycle`, `with_partner_cycle` | The signed cycles in the four B graphs and the four C graphs. Large terms can cancel. |
+| `effect_cycle` | The cycle in D. It equals `with_partner_cycle - without_partner_cycle` up to numerical precision. A positive value puts the double above the additive prediction on this scale. |
+| `rows()`, `paired_counts` | Original atom pairs in each structure, measured terms and cycles for each unordered pair, and the number of other sites comparable to each reporter. |
+| `single_a`, `single_b`, `double` | Each preparation compared directly with the same reference. Inspect both contact tables and the native graph settings. |
+
+Map **original atom indices** directly from the reference complex to
+each variant, including partners and background when available. Each
+map can be partial. A value of `None` asserts identical indexing for
+that variant. Omitting `atom_maps` makes that assertion for all three.
+If model positions or chain labels differ, supply `receptor` or
+`partner` as a dictionary of four selectors keyed by preparation.
+`nodes` selects reporters on the reference model.
+
+At least two reporters must be shared. A gap in one variant leaves
+that measurement and the corresponding cycle unavailable (NaN in
+matrices and `None` in rows). The other measurements remain visible.
+Unmapped sites still participate in their native networks. In ANM
+the rigid-motion fit uses every receptor site shared across all four
+complexes, including sites outside `nodes`. Check `alignment_atoms`
+before comparing these results with a standalone two-model fit.
+
+### Check additivity of the spring weights
+
+Use `spring_rows()` to inspect the union of contacts with identifiable
+reference endpoints. Each record contains `pairs`, the four `weights`,
+their `weight_cycle` and a `retained` flag for pairs outside the deleted
+partner. The `additive_weight` is the sum of the two single weights minus
+the reference weight, even if the double is missing. An absent spring
+between mapped sites has weight zero. A missing endpoint gives `None`
+for quantities that depend on it. Check each contact table's
+`unmapped_variant` count for contacts with no reference pair.
+
+Spring weights can add exactly while pair responses depart from
+additivity because the response depends on the inverse operator.
+In ANM, directions can change even at fixed weights. Relaxing a mobile
+partner can also change the effective receptor stiffness. To assess
+that mechanism compare the [reduced operators](#match-effective-stiffness-after-relaxation)
+on shared nodes. A fluctuation cycle alone cannot establish an
+interaction energy or a functional effect.
+
+## Separate the sources of a mutation cycle
+
+The [five-node example](../cookbook/mutation_cycle_decomposition.ipynb)
+isolates three ways that additivity can fail. Apply the same test to a
+`PartnerMutationCycle` from **GNMs with all positive modes**. You can
+pass its archive path directly. The operation uses the recorded graphs
+and atom maps. Each of the eight reduced networks must reproduce the
+original pair fluctuations.
+
+```python
+with enm.attribution():
+    parts = enm.decompose_mutation_cycle(restored)
+
+for context in (parts.without_partner, parts.with_partner):
+    print(context.spring_status, context.operator_status)
+    print(context.retained_atoms["reference"], context.eliminated_atoms["reference"])
+    print(abs(context.operator_cycle).max())
+
+print(next(parts.rows()))
+parts.save("cycle_parts.npz")
+reopened = enm.load_result("cycle_parts.npz")
+```
+
+### Compare two predictions of the double
+
+For each context B and C, retain **every receptor site matched in all
+four preparations** in reference order. The reporter selection controls
+which pairs you measure. It leaves the retained receptor unchanged.
+Relax the remaining sites, including the mobile partner in C and any
+unmatched or background sites in each network. The resulting
+`operators` describe the effective stiffness on this common receptor.
+The `measurements` and all pair contributions follow the original
+reporter order.
+
+Write $A(X)=X_1+X_2-X_{ref}$ for an additive prediction using the two
+singles. Let $L$ be the raw Kirchhoff matrix, $K=S(L)$ the stiffness
+after static relaxation and $R=F(K)$ the relative fluctuation from the
+positive modes. Compare the measured double $R_{12}$ with
+$P=F(S(A(L)))$ (`spring_prediction`) and
+$Q=F(A(K))$ (`operator_prediction`).
+
+| Term | Signed difference | What changes |
+| --- | --- | --- |
+| `raw_contribution` | $R_{12}-P$ | Replace the predicted springs with the double's actual springs. |
+| `relaxation_contribution` | $P-Q$ | Add changes before or after relaxing the environment. |
+| `inversion_contribution` | $Q-A(R)$ | Add changes before or after converting stiffness to fluctuations. |
+
+The sum gives `observed_cycle` in each context. On `parts`, each term
+is the difference C minus B. The three terms sum to `effect_cycle`.
+Use `stiffness_contribution` **in place of the first two terms** for a
+coarser split into $R_{12}-Q$ and $Q-A(R)$. All four quantities use
+inverse model spring units. In contrast, `operator_cycle` is the
+matrix $K_{12}-A(K)$ in stiffness units.
+
+For the terminal pair of chain E in the [1ATP example](../cookbook/partner_mutation_cycle.ipynb),
+the maximum absolute entry of each operator cycle is zero. Inversion
+accounts for the observed partner cycle of about $+4.05$ × $10^{-6}$
+within numerical precision. This split describes a particular sequence
+of model operations. It does not establish a unique biological mechanism.
+
+### Check which terms are supported
+
+Inspect `spring_status` and `operator_status` in both contexts before
+interpreting a missing term.
+
+| Status | Interpretation |
+| --- | --- |
+| `available` | The prediction passed its checks. |
+| `incomplete_map` | Adding raw springs needs a bijection of all nodes in this context, including any background. The effective prediction can still work. |
+| `negative_spring` | The predicted raw network has a negative weight. Inspect `parts.cycle.spring_rows()`. The operation leaves these weights unclipped and withholds P. |
+| `extra_zero_modes` | The predicted network has additional null modes. Check for disconnected components. |
+| `invalid_spectrum` | The prediction failed a stability or numerical check. |
+
+The effective prediction allows signed couplings provided the operator
+is positive on the subspace orthogonal to the constant mode. When a
+prediction fails, only terms requiring it become `None`. A missing
+individual reporter pair appears as NaN in a matrix and `None` in a
+row. Reopening a decomposition restores the original cycle and credits
+without recalculating any modes.
+
+The dense workspace estimate defaults to 256 MiB. Allow additional
+memory for the input archive and cycle. Truncated spectra and Cartesian
+ANMs are outside this decomposition. Use the original cycle to examine
+those measurements.
+
+## Check mutation cycles across model settings
+
+Does changing the contact rule reverse the sign of a partner effect,
+reduce it to zero or make one prediction unavailable? Use
+`summarize_mutation_cycle_robustness` to compare the same pairs across
+preparations, cutoffs or spring laws. The [worked example](../cookbook/mutation_cycle_robustness.ipynb)
+shows how excluding a configuration can hide a reversal.
+
+Supply a labeled mapping of [measured cycles](#measure-a-double-substitution-cycle)
+or [decompositions](#separate-the-sources-of-a-mutation-cycle). Either
+can be a result or its NPZ path. A measured cycle contributes the
+eight measurements even without predictions. Use `None` for an
+unavailable calculation so its label stays in the denominator.
+
+```python
+import elastnetmt as enm
+
+study = enm.summarize_mutation_cycle_robustness(
+    {"narrow": narrow_result, "wide": "wide.npz", "unavailable": None},
+    pairs=[(0, 1)], atom_maps={"wide": {0: 3, 1: 0}}, zero_tolerance=1e-12,
+)
+print(next(study.rows()))
+print(study.inputs["wide"]["with_partner"]["spring_status"])
+study.save("cycle_grid.npz")
+reopened = enm.load_result("cycle_grid.npz")
+```
+
+### Match the reporter pairs
+
+The first available result defines the reference reporter axis. Here
+reporters 0 and 1 in the narrow reference correspond to 3 and 0 in the
+wide reference. Use **original atom indices**, including in `pairs`.
+The maps between settings connect the **reference** preparations.
+The maps within each source cycle then locate the three variants.
+
+Omitting a map asserts identical atom indexing and requires the same
+reporter set, even if ordered differently. An explicit partial map
+leaves unpaired positions at −1 in `mapped_atoms`. Missing observations
+are NaN in arrays and `None` in exported rows. Other pairs and any
+available individual measurements survive. By default all distinct
+pairs on the first axis are retained. Selecting pairs reduces storage
+for large grids. The default dense budget is 256 MiB, excluding sources.
+
+Check that each label refers to the same two substitutions and partner.
+Use one model family. For ANM, review `alignment_atoms` in each input.
+Keep spring scales comparable when interpreting numerical ranges.
+If the scale changes, inspect signs separately and compare magnitudes
+within each convention. A change across settings measures sensitivity
+to those settings. The settings are not independent replicates.
+
+### Compare terms on the same observations
+
+```python
+observed = study.statistics()
+counts = study.statistics(configurations=["narrow", "wide"])
+print(counts.observed, counts.minimum, counts.median, counts.maximum)
+print(counts.changes_sign, counts.has_zero_and_nonzero)
+
+common = study.statistics(support="stiffness")
+stiffness = study.statistics("stiffness_contribution", support="stiffness")
+inversion = study.statistics("inversion_contribution", support="stiffness")
+
+import numpy as np
+np.testing.assert_allclose(
+    common.values, stiffness.values + inversion.values,
+    atol=1e-12, equal_nan=True,
+)
+```
+
+Each column of `values` represents a pair. Each row represents a
+configuration. The default term is `observed_cycle` and the default
+context is `effect` (C minus B). Use `context="without_partner"`
+or `context="with_partner"` to inspect B or C. For example,
+`study.with_partner.measurements["single_b"]` retains the intact
+complex response for the second single in each configuration.
+
+| Support | Values used for each pair |
+| --- | --- |
+| `available` | All finite observations of the requested term. Check coverage separately for each term. |
+| `stiffness` | Require valid `operator_prediction` in both B and C. Compare the combined stiffness and inversion terms. |
+| `complete` | Also require valid `spring_prediction` in both contexts. Compare raw, relaxation and inversion terms separately. |
+
+These restrictions apply in B, C and the partner effect alike. Compare
+sums **within each configuration**. Medians of contributions need not
+sum to the median cycle. Inspect the [prediction statuses](#check-which-terms-are-supported)
+when coverage drops. A status of `not_supplied` means the input was a
+cycle without a decomposition.
+
+`changes_sign` requires observations on both sides of the absolute
+zero tolerance. `has_zero_and_nonzero` flags a measured value within
+the tolerance alongside one outside it. The two flags can coexist.
+Inspect `observed` before drawing conclusions. In `statistics().rows()`
+both flags are `None` with fewer than two observations. The tolerance
+does not change numerical extrema or medians. All values and the
+tolerance use inverse model spring units.
+
+The summary stores source settings, graph identities, mapped indices,
+numbers and original method credits. Keep the source archives for the
+full graphs and operators. Reading or comparing these results requires
+no new eigensolve.
+
+## Compare contact changes and local perturbations
+
+Which springs changed between two preparations? How much of the measured
+motion can you reproduce by changing those springs on the original
+structure? Start with two prepared nonperiodic GNMs or two central-spring
+ANMs. The [villin recipe](../cookbook/contact_changes.ipynb) prepares a
+substitution with MolSysMT and compares three spring laws in separate runs.
+
+```python
+import elastnetmt as enm
+
+with enm.attribution():
+    result = enm.compare_contact_changes(reference, variant, atom_map=atom_map)
+    fixed = enm.perturb_contacts(reference, result.changes)
+
+print(result.summary())
+for row in result.rows():
+    if row["status"] != "unchanged":
+        print(row["reference_pair"], row["variant_pair"], row["status"], row["delta_weight"])
+print(result.reference_atoms, result.variant_atoms)
+print(result.delta, fixed.delta)
+result.save("contact_changes.npz")
+restored = enm.load_result("contact_changes.npz")
+```
+
+The two graphs keep their original nodes, geometry and weights. Use
+`atom_map` for a one-to-one correspondence between **original atom
+indices** in the reference and variant. It may be partial. Omitting
+it asserts common indexing and requires identical atom sets. Check the
+correspondence even when both systems have the same number of atoms.
+
+| Status in `rows()` | Interpretation |
+| --- | --- |
+| `gained`, `lost` | Both endpoints map. The spring is present in only one graph. Its weight in the other graph is zero. |
+| `strengthened`, `weakened`, `unchanged` | The spring exists in both graphs. Compare the prepared dimensionless weights directly. |
+| `unmapped_reference`, `unmapped_variant` | At least one endpoint lacks a match. The other pair and its weight are unknown. The change is `None`. |
+
+Each edge appears once. `summary()` reports increases and decreases
+as positive amounts on mapped pairs, including gains and losses.
+`net_weight_change` subtracts the decreases from the increases. Keep
+the two amounts, since their difference can be near zero. Check weight
+scales before interpreting a comparison between different spring laws.
+
+### Read a mechanical change
+
+For any two reporters, $R(i,j)$ is the mean-square relative displacement
+in inverse model spring units. It is $C_{ii}+C_{jj}-2C_{ij}$ in GNM
+and the corresponding sum of Cartesian block traces in ANM. Inspect
+`reference_relative_fluctuations`, `variant_relative_fluctuations` and
+`delta` (variant minus reference). A positive change indicates more
+relative motion. Reporter pairs need no direct spring.
+
+Use `nodes` to restrict both matrices to a MolSysMT selection or an
+ordered list of **reference model positions**. This choice leaves the
+full edge comparison intact. At least two reporters must map. An
+unmatched reporter has `-1` in `variant_atoms` and NaN in the variant
+and difference matrices. By default the solver uses all positive modes.
+With `n_modes` set to an integer, both networks use that many positive
+modes. Output storage grows with the square of the reporter count.
+
+For ANM, `compare_contact_changes` and `perturb_contacts` also accept
+`alignment_nodes`. Use a MolSysMT selection or reference model positions
+for at least three mapped, noncollinear nodes. The calculation removes
+the best fitting infinitesimal rigid motion on that set in each
+structure before measuring the reporter pairs. The default keeps each
+whole network's rigid-motion reference.
+
+### Replay individual changes
+
+Pass a dictionary of original reference atom pairs to
+`perturb_contacts`. The values are **absolute weights**. A zero removes
+an existing edge. A positive value sets or adds a spring, even beyond
+the original cutoff. An empty dictionary gives an unchanged control.
+The original model remains available. An edit that disconnects the
+network or leaves extra unconstrained motions fails.
+
+```python
+lost = {pair: w for pair, w in result.changes.items() if w == 0}
+loss_only = enm.perturb_contacts(reference, lost)
+```
+
+`result.changes` contains only mapped pairs with different weights.
+When replaying it, unmatched reference nodes and their contacts stay
+in place. Variant-only nodes are absent. ANM also keeps the original
+spring directions. Report these distinctions when interpreting the
+difference between the full variant and the replay. This mechanical
+control alone cannot establish a change in binding affinity or stability.
+
+## Compare partner representations
+
+Use `compare_partner_representations` to test how much detail a ligand,
+peptide or binder needs for a particular receptor response. Prepare a
+nonperiodic GNM or central-spring ANM containing the most detailed
+partner and all other components you want to keep. For a receptor A
+and peptide B, include the peptide heavy atoms in the model selection.
+
+```python
+import elastnetmt as enm
+
+with enm.attribution():
+    comparison = enm.compare_partner_representations(
+        model,
+        receptor='chain_id=="A" and group_type=="amino acid"',
+        partner='chain_id=="B" and group_type=="amino acid"',
+        reduced_partner='atom_name=="CA"',
+        footprint="interface",
+        match_interface_weight=True,
+    )
+
+for row in comparison.rows():
+    print(row["representation"], row["interface_edges"],
+          row["interface_weight"], row["reinforced_edges"])
+print(comparison.receiver_atoms, comparison.paired_counts)
+print(comparison.delta_sensitivity["reduced"])
+comparison.save("representations.npz")
+restored = enm.load_result("representations.npz")
+```
+
+| Graph | Change to the original prepared network |
+| --- | --- |
+| `control` | Remove the full partner and every incident spring. Retain the other components and all surviving weights. |
+| `explicit` | Keep the complete complex. |
+| `reduced` | Keep the specified partner subset mobile. Remove all other partner nodes and their incident springs. |
+| `footprint` | Start from the control and distribute the added weight uniformly across existing edges within a receptor site. By default the amount is the full receptor–partner weight. |
+
+Omit either optional selection to skip its graph. A `reduced_partner`
+expression intersects the full partner and must give a nonempty proper
+subset. A `footprint` expression intersects the receptor. The special
+value `"interface"` selects receptor nodes with a direct spring to the
+explicit partner. The site needs an internal edge. For either selection,
+integer positions index the starting model. As in the [single partner
+comparison](#remove-one-partner-at-fixed-geometry), integer `sources` and
+`receivers` index the ordered receptor. Degenerate networks raise an
+error identifying the affected calculation.
+
+The default preserves surviving spring weights. With
+`match_interface_weight=True`, each direct receptor–partner spring in
+the reduced graph is multiplied by the ratio of detailed to retained
+interface weight. This requires a surviving direct contact. Springs
+within either component and those to other mobile components retain their
+weights. Equal total weight can leave different coverage and effective
+stiffness. Use the [1ATP example](../cookbook/partner_representations.ipynb)
+to see the effect on individual sites.
+
+### Match effective stiffness after relaxation
+
+Run a separate comparison with `match_effective_stiffness=True`. For
+each graph, retain the entire receptor and let all other nodes relax,
+including any background components. This gives a receptor operator
+$H_{\mathrm{eff}}$ by the static reduction of
+[Woodcock et al.](https://doi.org/10.1063/1.3013558). Use the same
+reduction on the deletion control to obtain $H_B$. The dimensionless
+stiffness added by the detailed partner is
+$T = \operatorname{tr}(H_{\mathrm{eff}} - H_B)/2$.
+
+```python
+relaxed = enm.compare_partner_representations(
+    model,
+    receptor='chain_id=="A" and group_type=="amino acid"',
+    partner='chain_id=="B" and group_type=="amino acid"',
+    reduced_partner='atom_name=="CA"',
+    footprint="interface",
+    match_effective_stiffness=True,
+)
+print(relaxed.effective_stiffness)
+for row in relaxed.rows():
+    print(row["representation"], row["interface_scale"], row["added_weight"])
+```
+
+The reduced partner keeps its internal springs. One positive factor
+rescales its direct receptor contacts. A footprint adds $T$ in total,
+since a receptor edge of weight $w$ contributes $2w$ to the trace in
+both GNM and central-spring ANM. The implementation checks each final
+graph by full reduction to absolute tolerance $10^{-8}$. The fit is
+independent of PRS sources, receivers, normalization and mode count.
+The PRS calculation still uses the mobile nodes of each graph. Equal
+traces can give different responses at individual sites.
+
+Choose at least one approximation and leave `match_interface_weight`
+off. A numerically unresolved or zero target raises an error. A reduced
+partner needs a direct receptor contact and a reachable target with a
+factor of at most 64. Static matching requires dense workspace even for
+a partial spectrum. The estimate is six square float64 arrays of side
+$N$ for GNM or $3N$ for ANM, with $N$ nodes in the complete model.
+`effective_stiffness` is `None` when this option is off.
+
+### Inspect the comparison
+
+Use `contacts("reduced")` to obtain the original atom pairs and their
+dimensionless weights. Each edge occurs once. In `rows()`, background
+edges have at least one endpoint outside the two selections. Coverage is
+the fraction of receptor nodes in direct contact with the mobile partner.
+For the local model inspect `reinforced_atoms` and `added_weight`.
+
+`responses` maps each requested representation to a PRS result.
+`delta_sensitivity` subtracts the common control and averages changes
+over finite non-self pairs shared by **all** selected graphs. A receiver
+with no shared source has a zero count and a NaN mean. The `explicit` and
+`reduced` entries on the comparison object are each a `PartnerResponse`
+usable with [mapped variants](#compare-partner-effects-across-receptor-variants).
+The `footprint` entry is a `PerturbationResponse` on the control's nodes.
+The archive stores the control once and retains the original graph and
+the weight changes needed to inspect each representation.
 
 ## Find robust receiver changes across configurations
 
@@ -1837,20 +2870,73 @@ representative with its two seeds, minimization force RMS, convergence flag
 and potential energy after the interval. A constrained record includes
 `minimization_report` with the objective gradient, the raw and projected
 constraint errors and the optimizer stop reason. If the engine reports no
-gradient, the force field in the record carries a null measurement and the
-convergence flag is false. A finite minimization that reaches the iteration
-cap still supplies the starting structure for dynamics.
+gradient, the report records `converged=None` and the representative's
+boolean flag is false. Unconstrained records store the final physical
+force RMS and a compact `minimization_stop` with the iteration count and
+stop reason.
 
-To find those structures after reopening the ensemble, inspect the
-minimization flags before comparing endpoint energies.
+By default, sampling continues from a finite minimization even when
+convergence is unconfirmed. Set `require_convergence=True` with positive
+`dynamics_steps` to require confirmation from MolSysMT for each selected
+representative. The first failed or unmeasured attempt stops sampling
+before assigning velocities to that structure. Earlier representatives
+may already have completed their intervals. The exception retains their
+records and the rejected minimization report. The call returns no partial
+ensemble.
+
+```python
+try:
+    strict = enm.sample_conformations(
+        model, dynamics_steps=20, constraints="hbonds",
+        minimization_iterations=2200, require_convergence=True, seed=31,
+    )
+except enm.MinimizationConvergenceError as error:
+    print(error.extra["generation"], error.extra["parent_structure_index"])
+    print(error.minimization_report["stop_reason"], error.minimization_report["converged"])
+    print(len(error.completed_records))
+```
+
+A confirmed result at the iteration limit can proceed under either policy.
+The policy leaves the force model, iteration limit and thermal seeds unchanged.
+
+An `engine_returned` stop means the optimizer returned before the iteration
+limit. Check the convergence flag and the last objective gradient even when
+the projected constraint error is small. For example, on two HP35 proposals
+with an explicit 1 nm cutoff model, the projected relative errors were below
+`2e-7` while the last gradient RMS values exceeded 250 kJ/mol/nm. Increasing
+the iteration limit alone cannot resolve an early return. Check how the
+supplied system treats nonbonded interactions and implicit solvent.
+
+Check `minimization_summary` before comparing endpoint energies. It excludes
+the initial structure and counts confirmed convergence, failed convergence
+and missing measurements separately. `budget_exhausted` counts stops at
+the iteration cap across these groups. Each row of
+`minimization_by_generation` also counts `early_returns`, the measured
+failures before the cap. A return without a gradient on a constrained
+system counts as unmeasured. Both stop counts are `None` for older
+unconstrained archives without stop data. Geometric ensembles return
+`None` for both summaries.
 
 ```python
 saved = enm.SampledConformations.load("generational-ensemble.npz")
+print(saved.minimization_summary)
+for row in saved.minimization_by_generation:
+    print(row["generation"], row["early_returns"], row["budget_exhausted"])
 for step in saved.parameters["dynamics"]["records"]:
     if not step["minimization_converged"]:
         index = step["structure_index"]
         print(index, saved.parents[index], step["minimization_force_rms"])
 ```
+
+In Studio, open the NPZ in **Results** and choose **Convergence by generation**
+to locate a generation with failed or missing measurements. Choose
+**Back to results** and **Inspect representatives** to inspect individual stops.
+The table shows each structure's generation and parent. Dynamics results add
+the minimization status, RMS and potential energy after integration. With
+constraints, the RMS describes the objective gradient at the last optimizer
+observation. The table also shows the stopping reason, iterations and
+relative constraint errors before and after projection. Choose **Back to
+results** and **Show result** to open the structures.
 
 Set `interpolation_scope="chain"` or `"component"` to use anchors from the
 same MolSysMT group as each destination atom. A group without anchors stays
@@ -1958,6 +3044,65 @@ record the selected rule. Average linkage uses pairwise distances, so its
 memory grows quadratically with the number of proposals in a generation.
 Use `ensemble.generations` and `ensemble.parents` to trace a structure's
 lineage. `ensemble.node_atom_indices` gives the modeled atoms in source order.
+
+#### What happened to each proposal?
+
+`ensemble.proposal_history` returns a detached list in evaluation order.
+Each proposal has a global `proposal_index` and a `draw_index` starting at
+zero for each parent. Cluster selection can reorder the retained structures.
+Use `structure_index` to join a retained proposal to its coordinates and
+any representative dynamics report.
+
+```python
+from collections import Counter
+
+history = ensemble.proposal_history
+if history is not None:
+    print(Counter(row["status"] for row in history))
+    for row in history:
+        if row["status"] == "retained":
+            child = row["structure_index"]
+            assert ensemble.parents[child] == row["parent_structure_index"]
+```
+
+`undefined_density` and `below_threshold` identify failed density checks.
+Only evaluated replacements appear. `proposals_per_generation` counts those
+admitted to clustering, including `clustered_out` proposals. Use the retained
+tree for site observations. Discarded proposals have no saved coordinates
+and cannot be counted as closed sites.
+
+The zero-based `cluster_index` restarts in each generation. Members of a
+retained cluster share that index with their representative. Average linkage
+also records the indices of clusters beyond the `max_parents` limit. Leader
+clustering stops as soon as it reaches the limit, so proposals it never
+visits have `cluster_index=None`. Density rejections omit this field.
+
+`scaled_modal_coefficients` contains the weights applied to each parent's
+local basis, in the requested mode order. `node_rms_nm` measures the actual
+Cartesian RMS displacement from the parent after reconstruction. With
+`refine`, `refined_node_rms_nm` measures it again after refinement. Both
+precede any representative dynamics. These distances do not determine
+optimizer convergence. Earlier archives can have only the density records
+or return `None` for the history.
+
+#### Which sampling methods should I cite?
+
+Use `ensemble.attribution["references"]` for the bibliography and
+`ensemble.attribution["uses"]` for the role of each reference in a new
+calculation. Earlier archives retain their original attribution.
+[ClustENM](https://doi.org/10.1021/acs.jctc.6b00319) motivates the generational
+sampler. Its published protocol minimizes selected representatives.
+Here `refine="molsysmt"` minimizes individual proposals before clustering.
+
+When average linkage reaches ProDy's representative rule without MD,
+[ClustENMD](https://doi.org/10.1093/bioinformatics/btab496) appears as
+background for selection. The `representative_dynamics` entry records an
+adaptation when representatives actually undergo integration. ProDy is
+the reference implementation. The software entries identify the programs
+that performed each calculation. With attribution enabled, Ackredit
+captures these same roles in the application's session.
+
+#### Reopen the ensemble
 
 Save the ensemble to a new NPZ file and reopen it for analysis in another session.
 
@@ -2243,12 +3388,13 @@ and RDKit available.
 python examples/ensemble_ionic_interface.py ionic-ensemble
 ```
 
-With the default seed and 0.65 Å amplitude, the nearest acetate oxygen is
-3.90, 3.71 and 4.14 Å from the charged lysine nitrogen in structures 0, 1 and 2.
-The 4 Å criterion yields one ionic contact in structures 0 and 1 and zero in
-structure 2. The empty hypothesis records that this structure
-was evaluated. These counts describe formal-charge proximity in a fixed-pose
-synthetic control.
+The control uses both signs of the second positive ANM mode at 0.65 Å.
+The nearest acetate oxygen is 3.90 Å from the charged lysine nitrogen
+in the reference, with sampled distances of about 3.74 and 4.13 Å.
+The 4 Å criterion yields one ionic contact in the reference and one
+of the sampled structures. The other structure yields an empty
+hypothesis that records the completed evaluation. The sign of the
+numerical mode can change which proposal is evaluated first.
 
 | Saved artifact | Contents |
 | --- | --- |

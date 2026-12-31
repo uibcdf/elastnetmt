@@ -82,6 +82,22 @@ class CutoffOptimizationError(InternalAlgorithmError):
         super().__init__(message, code=code, **kwargs)
 
 
+class MinimizationConvergenceError(ElastNetMTError):
+    """A selected representative lacked confirmed convergence before integration.
+
+    The rejected attempt is available as ``minimization_report``. The preceding
+    representatives' dynamics records are in ``completed_records``, in structure
+    order. The exception's ``extra`` identifies the generation and parent.
+    """
+
+    def __init__(
+        self, message=None, *, minimization_report=None, completed_records=(), **kwargs
+    ):
+        super().__init__(message, code="ENM-E032", **kwargs)
+        self.minimization_report = minimization_report
+        self.completed_records = tuple(completed_records)
+
+
 class LibraryNotFoundError(ElastNetMTError):
     """Error when a required library is missing."""
 

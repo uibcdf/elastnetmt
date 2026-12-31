@@ -17,8 +17,12 @@ publication workflow disables whole-repository sphinx-apidoc generation.
 
 MyST-NB executes changed notebooks, fails on execution errors and runs kernels
 in temporary working directories. The source notebooks contain no saved
-outputs. Examples use MolSysMT's installed 1TCD PDB and vectorized CPU engines,
-with assertions for array shapes, calibration and physical amplitude.
+outputs. Examples use the 1TCD and 1ATP structures bundled with MolSysMT
+and CPU engines, with assertions for array shapes, calibration, physical
+amplitude, the components retained in a partner comparison and the
+source counts and sign reversal in a comparison across mapped receptors.
+The peptide representation recipe also renders a Matplotlib comparison
+and verifies the shared control and the total interface weight.
 The cache lives under the ignored `docs/_build/.jupyter_cache` directory.
 For an independent qualification, override `nb_execution_mode=force` and
 `nb_execution_cache_path` to a task-owned temporary location; retain useful

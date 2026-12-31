@@ -22,6 +22,12 @@ environment. The study of how flexibility changes binding-site analysis
 and the distribution milestone retain their separate plans.
 [Current scope](modernization_plan.md#scope-and-completion-environment)
 
+The [integrated research plan](integrated_research_plan.md) applies
+these numerical methods to mutations, ligands, peptides and protein
+interfaces. The [binding partner study](binding_partner_effects_plan.md)
+defines the receptor controls and [pocket tracking](cryptic_pocket_tracking_plan.md)
+defines the corresponding geometric observations.
+
 ## Local implementation checkpoint
 
 On 2026-12-02 all five deliveries had usable implementations in the local

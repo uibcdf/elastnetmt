@@ -149,6 +149,39 @@ def test_periodic_hessian_invariant_to_lattice_translation(monkeypatch):
 
 
 @pytest.mark.parametrize(
+    "partner, endpoint_msf, relative_msf",
+    [
+        ((-1, 0, 0), 7 / 8, 2),  # A leaf attached only to node 0.
+        ((0, 1, 0), 5 / 16, 1),  # A second two-spring path from 0 to 2.
+    ],
+)
+def test_mobile_partner_separates_gnm_centering_from_internal_response(
+    partner, endpoint_msf, relative_msf
+):
+    """A pendant node shifts the zero-mean reference even at the far endpoint."""
+    xyz = np.array([(0, 0, 0), (1, 0, 0), (1, 1, 0), partner], dtype=float)
+    source = msm.convert(puw.quantity(xyz[None], "nm"), to_form="molsysmt.MolSys")
+    receptor = [0, 1, 2]
+    full = GaussianNetworkModel(source, selection="all", cutoff="1.1 nm", pbc=False)
+    isolated = GaussianNetworkModel(
+        source, selection="atom_index < 3", cutoff="1.1 nm", pbc=False
+    )
+    relaxed = full.reduce(receptor)
+
+    assert isolated.get_fluctuations()[2] == pytest.approx(5 / 9)
+    assert full.get_fluctuations()[2] == pytest.approx(endpoint_msf)
+    assert isolated.get_relative_fluctuations()[0, 2] == pytest.approx(2)
+    assert full.get_relative_fluctuations()[0, 2] == pytest.approx(relative_msf)
+
+    # Compare on a shared translation-free receptor subspace.
+    center = np.eye(3) - np.ones((3, 3)) / 3
+    common = center @ full.get_covariance(receptor) @ center
+    np.testing.assert_allclose(common, relaxed.get_covariance(), atol=1e-13)
+    if relative_msf == 2:
+        np.testing.assert_allclose(common, isolated.get_covariance(), atol=1e-13)
+
+
+@pytest.mark.parametrize(
     "factory, components, nullity",
     [(GaussianNetworkModel, 1, 1), (AnisotropicNetworkModel, 3, 6)],
 )

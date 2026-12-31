@@ -1,0 +1,54 @@
+{
+  "apo_manifest_sha256": "9e18792247c83b99475ca2a6c2e505f53c3f23e3174251413f1e26f68912a3c4",
+  "design": "Order by SHA-256 of apo ID. Use deposited chain size 50\u2013160. Exclude at least 30% local BLOSUM62 identity with 80% short-chain coverage versus the shared AlloMT PDB deck and earlier selected targets.",
+  "comparison_chains": 123,
+  "decisions": [
+    [
+      "1ammA",
+      174,
+      "size_or_chain"
+    ],
+    [
+      "2zkuB",
+      561,
+      "size_or_chain"
+    ],
+    [
+      "1tvqA",
+      125,
+      "selected"
+    ],
+    [
+      "3ugkA",
+      372,
+      "size_or_chain"
+    ],
+    [
+      "5g1mA",
+      333,
+      "size_or_chain"
+    ],
+    [
+      "2fjyA",
+      136,
+      "selected"
+    ]
+  ],
+  "selected": [
+    "1tvqA",
+    "2fjyA"
+  ],
+  "frozen_before_holo_opened": true,
+  "source_git_tree": "187062df3c94127e991669768009141a08fd5d8b",
+  "data_source": "doi:10.1038/s41467-023-36699-3",
+  "sealed_predictions": {
+    "1tvqA": {
+      "sha256": "91053fdc8f1752b5112dcabf2f395d1fc1423ff123e9534bb423a40611d7e7cd",
+      "apo_sha256": "c6be179258db848ff213892784de3d00c7a2810b141c63d5c1442be94598614b"
+    },
+    "2fjyA": {
+      "sha256": "6502549faf23ee3e5caa3dd8b5104418cafa071aff96228cc9587cdd1d1a9517",
+      "apo_sha256": "7e91bfd03a8990fcbc64c42a94ffd0f7cbbea34ee807475162458beacb915645"
+    }
+  }
+}

@@ -83,9 +83,9 @@ def _sample(source, receptor, amplitude, seed):
     sample = enm.sample_conformations(
         model,
         output_selection=receptor,
-        n_modes=3,
+        mode_indices=[1],
+        relative_coefficients=[[1.0], [-1.0]],
         generations=1,
-        samples_per_parent=2,
         max_parents=2,
         amplitude=amplitude,
         cluster_radius="0.001 angstrom",

@@ -1,0 +1,627 @@
+{
+  "baseline_sha256": "ac5d2a34a96f055c1c2ad51177b82acfc2ffed45246aa3947e440828b860954f",
+  "codes": {
+    "reference": "5HED",
+    "single_a": "5HF1",
+    "single_b": "5HFC",
+    "double": "5HFF"
+  },
+  "pair": [
+    330,
+    372
+  ],
+  "peptide_cutoff_angstrom": 7.8,
+  "atomic_cutoffs_angstrom": {
+    "heavy_count": 4.5,
+    "wide_count": 5.0
+  },
+  "prepared_template": "5HF1",
+  "absolute_tolerance": 1e-08,
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.23.0+1045.gbe9aadc06",
+    "numpy": "2.5.5",
+    "ackredit": "0.12.2+6.g7b4814d"
+  },
+  "shared": {
+    "heavy_count": {
+      "max_abs_error": 5.898059818321144e-17,
+      "effect_cycle": -0.011366402555940708,
+      "raw_contribution": null,
+      "relaxation_contribution": null,
+      "inversion_contribution": -0.006718942485488277,
+      "stiffness_contribution": -0.004647460070452442,
+      "B": {
+        "incomplete_predictions": 0,
+        "negative_predictions": 13,
+        "minimum_predicted_weight": -9.0,
+        "retained": 117,
+        "eliminated": {
+          "reference": 0,
+          "single_a": 0,
+          "single_b": 0,
+          "double": 0
+        },
+        "operator_cycle_max": 40.0,
+        "observed_cycle": 0.019259209995263548,
+        "operator_status": "available",
+        "spring_status": "negative_spring",
+        "balanced_load_max_error": 5.204170427930421e-17,
+        "raw_contribution": null,
+        "relaxation_contribution": null,
+        "inversion_contribution": 0.008881958061226245,
+        "stiffness_contribution": 0.01037725193403731
+      },
+      "C": {
+        "incomplete_predictions": 0,
+        "negative_predictions": 35,
+        "minimum_predicted_weight": -9.0,
+        "retained": 117,
+        "eliminated": {
+          "reference": 58,
+          "single_a": 58,
+          "single_b": 58,
+          "double": 58
+        },
+        "operator_cycle_max": 30.268734219017915,
+        "observed_cycle": 0.00789280743932284,
+        "operator_status": "available",
+        "spring_status": "negative_spring",
+        "balanced_load_max_error": 7.632783294297951e-17,
+        "raw_contribution": null,
+        "relaxation_contribution": null,
+        "inversion_contribution": 0.0021630155757379685,
+        "stiffness_contribution": 0.005729791863584868
+      }
+    },
+    "wide_count": {
+      "max_abs_error": 3.2959746043559335e-17,
+      "effect_cycle": -0.004154968978385526,
+      "raw_contribution": null,
+      "relaxation_contribution": null,
+      "inversion_contribution": -0.0020416078899710994,
+      "stiffness_contribution": -0.002113361088414421,
+      "B": {
+        "incomplete_predictions": 0,
+        "negative_predictions": 9,
+        "minimum_predicted_weight": -17.0,
+        "retained": 117,
+        "eliminated": {
+          "reference": 0,
+          "single_a": 0,
+          "single_b": 0,
+          "double": 0
+        },
+        "operator_cycle_max": 48.0,
+        "observed_cycle": 0.009888219871050244,
+        "operator_status": "available",
+        "spring_status": "negative_spring",
+        "balanced_load_max_error": 2.6020852139652106e-17,
+        "raw_contribution": null,
+        "relaxation_contribution": null,
+        "inversion_contribution": 0.003455269186519179,
+        "stiffness_contribution": 0.0064329506845310636
+      },
+      "C": {
+        "incomplete_predictions": 0,
+        "negative_predictions": 31,
+        "minimum_predicted_weight": -17.0,
+        "retained": 117,
+        "eliminated": {
+          "reference": 58,
+          "single_a": 58,
+          "single_b": 58,
+          "double": 58
+        },
+        "operator_cycle_max": 38.26873421901789,
+        "observed_cycle": 0.005733250892664719,
+        "operator_status": "available",
+        "spring_status": "negative_spring",
+        "balanced_load_max_error": 1.734723475976807e-17,
+        "raw_contribution": null,
+        "relaxation_contribution": null,
+        "inversion_contribution": 0.0014136612965480796,
+        "stiffness_contribution": 0.004319589596116643
+      }
+    }
+  },
+  "observed": {
+    "heavy_count": {
+      "max_abs_error": 5.551115123125783e-17,
+      "effect_cycle": -0.013533275708326312,
+      "raw_contribution": null,
+      "relaxation_contribution": null,
+      "inversion_contribution": -0.007972690151549198,
+      "stiffness_contribution": -0.005560585556777117,
+      "B": {
+        "incomplete_predictions": 2,
+        "negative_predictions": 13,
+        "minimum_predicted_weight": -9.0,
+        "retained": 117,
+        "eliminated": {
+          "reference": 1,
+          "single_a": 0,
+          "single_b": 0,
+          "double": 0
+        },
+        "operator_cycle_max": 40.0,
+        "observed_cycle": 0.01925920999382028,
+        "operator_status": "available",
+        "spring_status": "incomplete_map",
+        "balanced_load_max_error": 5.551115123125783e-17,
+        "raw_contribution": null,
+        "relaxation_contribution": null,
+        "inversion_contribution": 0.008881958059783038,
+        "stiffness_contribution": 0.010377251934037247
+      },
+      "C": {
+        "incomplete_predictions": 194,
+        "negative_predictions": 39,
+        "minimum_predicted_weight": -9.0,
+        "retained": 117,
+        "eliminated": {
+          "reference": 69,
+          "single_a": 60,
+          "single_b": 63,
+          "double": 63
+        },
+        "operator_cycle_max": 22.745583477936222,
+        "observed_cycle": 0.005725934285493967,
+        "operator_status": "available",
+        "spring_status": "incomplete_map",
+        "balanced_load_max_error": 7.28583859910259e-17,
+        "raw_contribution": null,
+        "relaxation_contribution": null,
+        "inversion_contribution": 0.0009092679082338406,
+        "stiffness_contribution": 0.00481666637726013
+      }
+    },
+    "wide_count": {
+      "max_abs_error": 2.7755575615628914e-17,
+      "effect_cycle": -0.005111360365731213,
+      "raw_contribution": null,
+      "relaxation_contribution": null,
+      "inversion_contribution": -0.0024986744892995967,
+      "stiffness_contribution": -0.002612685876431615,
+      "B": {
+        "incomplete_predictions": 2,
+        "negative_predictions": 9,
+        "minimum_predicted_weight": -17.0,
+        "retained": 117,
+        "eliminated": {
+          "reference": 1,
+          "single_a": 0,
+          "single_b": 0,
+          "double": 0
+        },
+        "operator_cycle_max": 48.0,
+        "observed_cycle": 0.00988821987073762,
+        "operator_status": "available",
+        "spring_status": "incomplete_map",
+        "balanced_load_max_error": 5.551115123125783e-17,
+        "raw_contribution": null,
+        "relaxation_contribution": null,
+        "inversion_contribution": 0.0034552691862109967,
+        "stiffness_contribution": 0.006432950684526621
+      },
+      "C": {
+        "incomplete_predictions": 194,
+        "negative_predictions": 35,
+        "minimum_predicted_weight": -17.0,
+        "retained": 117,
+        "eliminated": {
+          "reference": 69,
+          "single_a": 60,
+          "single_b": 63,
+          "double": 63
+        },
+        "operator_cycle_max": 35.32703833286757,
+        "observed_cycle": 0.004776859505006406,
+        "operator_status": "available",
+        "spring_status": "incomplete_map",
+        "balanced_load_max_error": 3.122502256758253e-17,
+        "raw_contribution": null,
+        "relaxation_contribution": null,
+        "inversion_contribution": 0.0009565946969114,
+        "stiffness_contribution": 0.003820264808095006
+      }
+    }
+  },
+  "prepared": {
+    "heavy_count": {
+      "max_abs_error": 4.163336342344337e-17,
+      "effect_cycle": 0.0020391435645118645,
+      "raw_contribution": -1.1102230246251565e-16,
+      "relaxation_contribution": -6.938893903907228e-18,
+      "inversion_contribution": 0.002039143564511986,
+      "stiffness_contribution": -1.1796119636642288e-16,
+      "B": {
+        "incomplete_predictions": 0,
+        "negative_predictions": 0,
+        "minimum_predicted_weight": 0.0,
+        "retained": 117,
+        "eliminated": {
+          "reference": 0,
+          "single_a": 0,
+          "single_b": 0,
+          "double": 0
+        },
+        "operator_cycle_max": 0.0,
+        "observed_cycle": -0.00341444184268783,
+        "operator_status": "available",
+        "spring_status": "available",
+        "balanced_load_max_error": 7.632783294297951e-17,
+        "raw_contribution": 1.1796119636642288e-16,
+        "relaxation_contribution": 0.0,
+        "inversion_contribution": -0.0034144418426879514,
+        "stiffness_contribution": 1.1796119636642288e-16
+      },
+      "C": {
+        "incomplete_predictions": 0,
+        "negative_predictions": 0,
+        "minimum_predicted_weight": 0.0,
+        "retained": 117,
+        "eliminated": {
+          "reference": 58,
+          "single_a": 58,
+          "single_b": 58,
+          "double": 58
+        },
+        "operator_cycle_max": 1.4210854715202004e-14,
+        "observed_cycle": -0.0013752982781759654,
+        "operator_status": "available",
+        "spring_status": "available",
+        "balanced_load_max_error": 1.734723475976807e-17,
+        "raw_contribution": 6.938893903907228e-18,
+        "relaxation_contribution": -6.938893903907228e-18,
+        "inversion_contribution": -0.0013752982781759654,
+        "stiffness_contribution": 0.0
+      }
+    },
+    "wide_count": {
+      "max_abs_error": 3.2959746043559335e-17,
+      "effect_cycle": 0.000594269865530149,
+      "raw_contribution": -0.0001990769908950321,
+      "relaxation_contribution": -3.469446951953614e-18,
+      "inversion_contribution": 0.000793346856425188,
+      "stiffness_contribution": -0.00019907699089503558,
+      "B": {
+        "incomplete_predictions": 0,
+        "negative_predictions": 0,
+        "minimum_predicted_weight": 1.0,
+        "retained": 117,
+        "eliminated": {
+          "reference": 0,
+          "single_a": 0,
+          "single_b": 0,
+          "double": 0
+        },
+        "operator_cycle_max": 1.0,
+        "observed_cycle": -0.0012641622181587629,
+        "operator_status": "available",
+        "spring_status": "available",
+        "balanced_load_max_error": 2.6020852139652106e-17,
+        "raw_contribution": 0.0005142423441622905,
+        "relaxation_contribution": 0.0,
+        "inversion_contribution": -0.001778404562321055,
+        "stiffness_contribution": 0.0005142423441622905
+      },
+      "C": {
+        "incomplete_predictions": 0,
+        "negative_predictions": 0,
+        "minimum_predicted_weight": 1.0,
+        "retained": 117,
+        "eliminated": {
+          "reference": 58,
+          "single_a": 58,
+          "single_b": 58,
+          "double": 58
+        },
+        "operator_cycle_max": 1.0,
+        "observed_cycle": -0.0006698923526286139,
+        "operator_status": "available",
+        "spring_status": "available",
+        "balanced_load_max_error": 1.3877787807814457e-17,
+        "raw_contribution": 0.0003151653532672584,
+        "relaxation_contribution": -3.469446951953614e-18,
+        "inversion_contribution": -0.000985057705895867,
+        "stiffness_contribution": 0.0003151653532672549
+      }
+    }
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "PDZ3 cycle stiffness",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1016/S1359-0278(97)00024-2",
+        "type": "article",
+        "title": "Direct evaluation of thermal fluctuations in proteins using a single-parameter harmonic potential",
+        "year": 1997,
+        "doi": "10.1016/S1359-0278(97)00024-2",
+        "authors": [
+          "Bahar, Ivet",
+          "Atilgan, Ali Rana",
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "doi:10.1088/1478-3975/ac50ba",
+        "type": "article",
+        "title": "Gaussian network model revisited: effects of mutation and ligand binding on protein behavior",
+        "year": 2022,
+        "doi": "10.1088/1478-3975/ac50ba",
+        "authors": [
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.23.0+1045.gbe9aadc06",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.3013558",
+        "type": "article",
+        "title": "Vibrational subsystem analysis: A method for probing free energies and correlations in the harmonic limit",
+        "year": 2008,
+        "doi": "10.1063/1.3013558",
+        "authors": [
+          "Woodcock, H. Lee",
+          "Zheng, Wenjun",
+          "Ghysels, An",
+          "Shao, Yihan",
+          "Kong, Jing",
+          "Brooks, Bernard R."
+        ]
+      },
+      {
+        "id": "dataset:molsysmt-amino-acid-catalogue:54c2859112acb48591de715228eb9187b329522a706eb250dc63e6f60da5a2f3",
+        "type": "dataset",
+        "title": "Historical MolSysMT amino-acid atom/bond catalogue",
+        "url": "https://github.com/uibcdf/molsysmt/blob/main/molsysmt/data/databases/amino_acids/G.pkl.gz"
+      },
+      {
+        "id": "dataset:molsysmt-amino-acid-catalogue:fec36f6dee898839c5b3532018e437321d60613fb8acef101c883f9110ed4b11",
+        "type": "dataset",
+        "title": "Historical MolSysMT amino-acid atom/bond catalogue",
+        "url": "https://github.com/uibcdf/molsysmt/blob/main/molsysmt/data/databases/amino_acids/A.pkl.gz"
+      },
+      {
+        "id": "doi:10.1364/JOSAA.4.000629",
+        "type": "article",
+        "doi": "10.1364/JOSAA.4.000629",
+        "title": "Closed-form solution of absolute orientation using unit quaternions",
+        "authors": [
+          "Horn, B. K. P."
+        ],
+        "year": 1987,
+        "journal": "Journal of the Optical Society of America A",
+        "volume": "4",
+        "pages": "629-642",
+        "url": "https://doi.org/10.1364/JOSAA.4.000629"
+      },
+      {
+        "id": "doi:10.1002/prot.70188",
+        "type": "article",
+        "title": "The Geometry of Allostery: Quantifying Pathway Organization in Protein Networks",
+        "doi": "10.1002/prot.70188",
+        "authors": [
+          "Senguler Ciftci, Fatma",
+          "Erman, Burak"
+        ],
+        "year": 2026
+      },
+      {
+        "id": "doi:10.1016/j.cell.2016.05.047",
+        "type": "article",
+        "title": "Origins of Allostery and Evolvability in Proteins: A Case Study",
+        "doi": "10.1016/j.cell.2016.05.047",
+        "authors": [
+          "Raman, A. S.",
+          "White, K. I.",
+          "Ranganathan, R."
+        ],
+        "year": 2016
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1088/1478-3975/ac50ba",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "atomic contact projection",
+          "implementation": "adaptation"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "compare_partner_mutation_cycle",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "used_by": "compare_partner_mutation_cycle",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.23.0+1045.gbe9aadc06"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "decompose_mutation_cycle",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "decompose_mutation_cycle",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "dataset:molsysmt-amino-acid-catalogue:54c2859112acb48591de715228eb9187b329522a706eb250dc63e6f60da5a2f3",
+        "used_by": "molsysmt.element.group.amino_acid.get_expected_heavy_atoms",
+        "roles": [
+          "chemical_reference_data"
+        ],
+        "context": {
+          "relationship": [
+            "chemical_reference_data"
+          ],
+          "version": null
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "used_by": "molsysmt.build.add_missing_heavy_atoms",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "relationship": [
+            "executed_software"
+          ],
+          "version": "0.23.0+1045.gbe9aadc06",
+          "method": "native_heavy_atom_completion",
+          "report_schema": "molsysmt.heavy_atom_completion@1"
+        }
+      },
+      {
+        "item_id": "dataset:molsysmt-amino-acid-catalogue:fec36f6dee898839c5b3532018e437321d60613fb8acef101c883f9110ed4b11",
+        "used_by": "molsysmt.element.group.amino_acid.get_expected_heavy_atoms",
+        "roles": [
+          "chemical_reference_data"
+        ],
+        "context": {
+          "relationship": [
+            "chemical_reference_data"
+          ],
+          "version": null
+        }
+      },
+      {
+        "item_id": "doi:10.1364/JOSAA.4.000629",
+        "used_by": "molsysmt.build.add_missing_heavy_atoms",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "relationship": [
+            "scientific_criterion"
+          ],
+          "version": null,
+          "method": "native_heavy_atom_completion",
+          "report_schema": "molsysmt.heavy_atom_completion@1"
+        }
+      },
+      {
+        "item_id": "doi:10.1002/prot.70188",
+        "used_by": "PDZ3 T-2F calibration",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "panel": "PSD-95 PDZ3",
+          "pdb": [
+            "5HED",
+            "5HF1",
+            "5HFC",
+            "5HFF"
+          ],
+          "implementation": "adaptation",
+          "observable": "R(330,372)"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/j.cell.2016.05.047",
+        "used_by": "PDZ3 T-2F calibration",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "panel": "PSD-95 PDZ3",
+          "pdb": [
+            "5HED",
+            "5HF1",
+            "5HFC",
+            "5HFF"
+          ]
+        }
+      }
+    ],
+    "usage_tree": {
+      "get_force_constant_matrix": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1088/1478-3975/ac50ba"
+        ],
+        "children": []
+      },
+      "compare_partner_mutation_cycle": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "software:molsysmt:0.23.0+1045.gbe9aadc06"
+        ],
+        "children": []
+      },
+      "decompose_mutation_cycle": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.3013558"
+        ],
+        "children": []
+      },
+      "molsysmt.element.group.amino_acid.get_expected_heavy_atoms": {
+        "items": [
+          "dataset:molsysmt-amino-acid-catalogue:54c2859112acb48591de715228eb9187b329522a706eb250dc63e6f60da5a2f3",
+          "dataset:molsysmt-amino-acid-catalogue:fec36f6dee898839c5b3532018e437321d60613fb8acef101c883f9110ed4b11"
+        ],
+        "children": []
+      },
+      "molsysmt.build.add_missing_heavy_atoms": {
+        "items": [
+          "doi:10.1364/JOSAA.4.000629",
+          "software:molsysmt:0.23.0+1045.gbe9aadc06"
+        ],
+        "children": []
+      },
+      "PDZ3 T-2F calibration": {
+        "items": [
+          "doi:10.1002/prot.70188",
+          "doi:10.1016/j.cell.2016.05.047"
+        ],
+        "children": []
+      }
+    }
+  }
+}

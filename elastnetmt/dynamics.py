@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from dataclasses import dataclass, field
+from itertools import groupby
 
 import molsysmt as msm
 import numpy as np
@@ -9,7 +10,7 @@ from argdigest import arg_digest
 from depdigest import dep_digest
 from pyunitwizard.record import QuantityRecord
 from scipy.cluster.hierarchy import fcluster, linkage
-from scipy.spatial.distance import pdist, squareform
+from scipy.spatial.distance import squareform
 from smonitor import signal
 
 from ._ackredit import _without_tracking, record
@@ -32,6 +33,8 @@ from ._private.low_modes import (
     validate_sparse_window,
 )
 from ._private.mechanics import (
+    check_minimization_report,
+    check_minimization_stop,
     integration_endpoint,
     integration_route,
     mechanical_fingerprint,
@@ -44,7 +47,7 @@ from ._private.network_analysis import (
     write_result_archive,
 )
 from ._private.rigid_sampling import output_blocks, rigid_coordinates
-from ._private.smonitor import DegenerateNetworkError
+from ._private.smonitor import DegenerateNetworkError, MinimizationConvergenceError
 from ._private.spectral import positive_mode_window
 from ._pyunitwizard import puw
 from .model import AnisotropicNetworkModel, GaussianNetworkModel
@@ -475,6 +478,55 @@ class SampledConformations:
         """Modeled atoms on the source axis, in model order."""
         return self.atom_indices[self.parameters["node_indices_on_output"]]
 
+    @property
+    def proposal_history(self):
+        """Return a detached record of each evaluated proposal in draw order.
+
+        Cluster indices restart at zero per generation. A leader search
+        can stop at its cap before visiting all proposals. Those remaining
+        have cluster index None. Only retained proposals have a structure
+        index. Node RMS distances from the parent are in nm, before and after
+        optional refinement and before representative dynamics. Dynamics
+        have separate convergence records keyed by structure index.
+        Older archives return their original density records or None.
+        """
+        table = self.parameters.get("density_selection", self.parameters)
+        return deepcopy(table.get("proposals"))
+
+    @property
+    def minimization_summary(self):
+        """Count representative outcomes, excluding the initial structure.
+
+        Geometric ensembles have no summary. The budget count is unavailable
+        in older archives with physical force measurements alone.
+        """
+        dynamics = self.parameters.get("dynamics")
+        if dynamics is None:
+            return None
+        return _minimization_counts(dynamics["records"])
+
+    @property
+    def minimization_by_generation(self):
+        """Summarize the representatives retained in each generation, in order.
+
+        Each row adds a generation number and ``early_returns`` to the summary
+        counts. Only measured failures before the iteration limit count as
+        early returns. A budget stop can coincide with confirmed convergence.
+        Both stop counts are None for older force-only records. Geometric
+        ensembles return None.
+        """
+        dynamics = self.parameters.get("dynamics")
+        if dynamics is None:
+            return None
+
+        def generation(row):
+            return int(self.generations[row["structure_index"]])
+
+        return [
+            _minimization_counts(rows, generation=number)
+            for number, rows in groupby(dynamics["records"], generation)
+        ]
+
     def save(self, path):
         """Write a new NPZ archive with structures, lineage and attribution."""
         _check_ensemble_archive(self)
@@ -505,6 +557,31 @@ class SampledConformations:
         )
         _check_ensemble_archive(result)
         return result
+
+
+def _minimization_counts(records, *, generation=None):
+    """Keep the measured outcome independent of the optimizer stop reason."""
+    counts = dict(representatives=0, converged=0, unconverged=0, unmeasured=0)
+    has_stops = True
+    exhausted = early = 0
+    for row in records:
+        counts["representatives"] += 1
+        report = row.get("minimization_report")
+        status = report["converged"] if report else row["minimization_converged"]
+        if status is None:
+            counts["unmeasured"] += 1
+        else:
+            counts["converged" if status else "unconverged"] += 1
+        stop = report or row.get("minimization_stop")
+        if stop is None:
+            has_stops = False
+        else:
+            exhausted += stop["stop_reason"] == "iteration_budget"
+            early += status is False and stop["stop_reason"] == "engine_returned"
+    counts["budget_exhausted"] = exhausted if has_stops else None
+    if generation is not None:
+        counts.update(generation=generation, early_returns=early if has_stops else None)
+    return counts
 
 
 def _check_ensemble_archive(result):
@@ -651,6 +728,123 @@ def _check_ensemble_archive(result):
         invalid("path", "the recorded chemical state for every sampled structure")
     if "dynamics" in params:
         _check_representative_dynamics(params["dynamics"], count, result.seed)
+    if "proposal_history_version" in params or "proposals" in params:
+        _check_proposals(params, parents, generations, xyz, nodes)
+
+
+def _check_proposals(params, parents, generations, xyz, nodes):
+    """Check the draw, density filter and retained structure axes together."""
+
+    def require(condition):
+        if not condition:
+            invalid("path", "a complete proposal history matching the sampled lineage")
+
+    def number(value):
+        return type(value) in (int, float) and -float("inf") < value < float("inf")
+
+    version = params.get("proposal_history_version")
+    density = params.get("density_selection")
+    require(type(version) is int and version == 1)
+    require(density is None or isinstance(density, dict) and "proposals" not in params)
+    rows = (params if density is None else density).get("proposals")
+    target = params.get("samples_per_parent")
+    extra = 0 if density is None else density.get("replacement_budget_per_parent")
+    require(isinstance(rows, list) and type(target) is int and target > 0)
+    require(type(extra) is int and extra >= 0)
+    if density is not None:
+        threshold = density.get("minimum_score")
+        require(number(threshold) and -1 <= threshold <= 1)
+    ranks = params.get("mode_indices")
+    width = params.get("n_modes")
+    require(ranks is None or isinstance(ranks, list) and len(ranks) > 0)
+    require(width == "all" or type(width) is int and width > 0)
+    counts = params.get("proposals_per_generation")
+    limit = params.get("max_parents")
+    require(type(limit) is int and limit > 0)
+    require(params.get("clustering") in ("average", "leader"))
+    depth = min(params["generations"], int(generations[-1]) + 1)
+    require(isinstance(counts, list) and len(counts) == depth)
+    require(all(type(n) is int and n >= 0 for n in counts))
+    admitted = [0] * depth
+    retained = set()
+    first_child = np.searchsorted(generations, np.arange(1, depth + 2))
+    index = 0
+    for parent in np.flatnonzero(generations < depth):
+        generation = int(generations[parent]) + 1
+        passed = 0
+        parent_width = None if ranks is None else len(ranks)
+        for draw in range(target + extra):
+            require(index < len(rows) and isinstance(rows[index], dict))
+            row = rows[index]
+            for key, value in (
+                ("proposal_index", index),
+                ("draw_index", draw),
+                ("generation", generation),
+                ("parent_structure_index", parent),
+            ):
+                require(type(row.get(key)) is int and row[key] == value)
+            index += 1
+            coefficients = row.get("scaled_modal_coefficients")
+            require(isinstance(coefficients, list) and len(coefficients) > 0)
+            require(all(map(number, coefficients)) and any(coefficients))
+            if parent_width is None:
+                parent_width = len(coefficients)
+                require(width == "all" or parent_width <= width)
+            require(len(coefficients) == parent_width)
+            require(number(row.get("node_rms_nm")) and row["node_rms_nm"] >= 0)
+            if params.get("refinement") is not None:
+                rms = row.get("refined_node_rms_nm")
+                require(number(rms) and rms >= 0)
+            else:
+                require("refined_node_rms_nm" not in row)
+            status = row.get("status")
+            if status != "retained":
+                require("structure_index" not in row)
+            if density is None or status != "retained" or "dynamics" not in params:
+                require("post_dynamics_score" not in row)
+            else:
+                require("post_dynamics_score" in row)
+                post = row["post_dynamics_score"]
+                require(post is None or number(post))
+            if density is not None:
+                require("score" in row)
+                score = row["score"]
+                if score is None:
+                    require(
+                        status == "undefined_density" and "cluster_index" not in row
+                    )
+                    continue
+                require(number(score))
+                if score < threshold:
+                    require(status == "below_threshold" and "cluster_index" not in row)
+                    continue
+            require(status in ("retained", "clustered_out"))
+            require("cluster_index" in row)
+            cluster = row["cluster_index"]
+            start, end = first_child[generation - 1 : generation + 1]
+            require(0 < end - start <= limit)
+            if cluster is None:
+                require(params["clustering"] == "leader" and end - start == limit)
+            else:
+                require(type(cluster) is int and 0 <= cluster < counts[generation - 1])
+                if cluster >= end - start:
+                    require(params["clustering"] == "average" and end - start == limit)
+            if status == "retained":
+                child = row.get("structure_index")
+                require(type(child) is int and 0 < child < len(parents))
+                require(cluster == child - start)
+                require(child not in retained and parents[child] == parent)
+                if "dynamics" not in params:
+                    saved_rms = _rms(xyz[child, nodes] - xyz[parent, nodes])
+                    measured = row.get("refined_node_rms_nm", row["node_rms_nm"])
+                    require(np.isclose(saved_rms, measured, rtol=1e-10, atol=1e-12))
+                retained.add(child)
+            admitted[generation - 1] += 1
+            passed += 1
+            if passed == target:
+                break
+    require(index == len(rows) and admitted == counts)
+    require(len(retained) == len(parents) - 1)
 
 
 def _dynamics_measure(record, name, unit):
@@ -669,6 +863,9 @@ def _check_representative_dynamics(settings, count, seed):
     records = settings.get("records") if isinstance(settings, dict) else None
     if not isinstance(records, list) or len(records) != count - 1:
         invalid("path", "one short dynamics record per sampled representative")
+    require_convergence = settings.get("require_convergence", False)
+    if type(require_convergence) is not bool:
+        invalid("path", "a boolean require_convergence setting")
     if any(
         type(settings.get(key)) is not int or settings[key] < 1
         for key in ("steps", "minimization_iterations")
@@ -699,17 +896,27 @@ def _check_representative_dynamics(settings, count, seed):
         )
     ):
         invalid("path", "a fingerprint for the supplied short dynamics model")
+    # Legacy unconstrained archives contain the physical force alone.
+    compact_stop = not constraint_count and "require_convergence" in settings
     for index, row in enumerate(records, start=1):
-        if (
-            not isinstance(row, dict)
-            or row.get("structure_index") != index
-            or row.get("integrator_seed") != seed + 2 * index - 1
-            or row.get("velocity_seed") != seed + 2 * index
+        if not isinstance(row, dict) or any(
+            type(row.get(name)) is not int or row[name] != expected
+            for name, expected in (
+                ("structure_index", index),
+                ("integrator_seed", seed + 2 * index - 1),
+                ("velocity_seed", seed + 2 * index),
+            )
         ):
             invalid("path", "short dynamics records in structure and seed order")
         _dynamics_measure(row, "potential_energy", "kJ/mol")
+        if compact_stop:
+            check_minimization_stop(
+                row.get("minimization_stop"), settings["minimization_iterations"]
+            )
+        elif "minimization_stop" in row:
+            invalid("path", "a single, consistent minimization stop record")
         if constraint_count:
-            _check_constrained_representative(row, settings, tolerance)
+            _check_constrained_representative(row, settings)
         else:
             force = _dynamics_measure(row, "minimization_force_rms", "kJ/mol/nm")
             if (
@@ -721,39 +928,28 @@ def _check_representative_dynamics(settings, count, seed):
                     "path",
                     "a minimization status consistent with the recorded force RMS",
                 )
+        if require_convergence and not row["minimization_converged"]:
+            invalid("path", "confirmed minimization convergence before integration")
 
 
-def _check_constrained_representative(record, settings, tolerance):
+def _check_constrained_representative(record, settings):
     report = record.get("minimization_report")
+    check_minimization_report(
+        report,
+        budget=settings["minimization_iterations"],
+        tolerance=settings["force_tolerance"],
+        constrained=True,
+    )
     if (
-        not isinstance(report, dict)
-        or report.get("schema") != "molsysmt.energy_minimization@1"
-        or report.get("force_measure")
-        != "last_objective_gradient_rms_including_constraint_penalties"
-        or report.get("force_tolerance") != settings["force_tolerance"]
-        or report.get("max_iterations") != settings["minimization_iterations"]
-        or "converged" not in report
-        or (report["converged"] is not None and type(report["converged"]) is not bool)
-        or "minimization_force_rms" not in record
-        or "force_rms" not in report
+        "minimization_force_rms" not in record
         or record["minimization_force_rms"] != report["force_rms"]
         or record.get("minimization_converged") is not (report["converged"] is True)
     ):
         invalid(
             "path", "a constrained minimization report for the sampled representative"
         )
-    final_error = report.get("final_constraint_error")
-    if type(final_error) not in (int, float) or not 0 <= final_error < float("inf"):
-        invalid("path", "a finite relative error after constraint projection")
     if report["force_rms"] is not None:
-        force = _dynamics_measure(record, "minimization_force_rms", "kJ/mol/nm")
-        if force < 0 or (report["converged"] is True and force > tolerance):
-            invalid(
-                "path",
-                "a convergence flag consistent with the constrained objective gradient",
-            )
-    elif report["converged"] is not None:
-        invalid("path", "a convergence flag supported by a measured objective gradient")
+        _dynamics_measure(record, "minimization_force_rms", "kJ/mol/nm")
 
 
 def _modeled_structure(model, source_atoms=None):
@@ -1354,6 +1550,7 @@ def _prepare_representative_dynamics(
     implicit_solvent,
     platform,
     *,
+    require_convergence,
     constraints,
     openmm_system,
 ):
@@ -1417,6 +1614,7 @@ def _prepare_representative_dynamics(
         "time_step": {"value": time_step, "unit": "ps"},
         "force_tolerance": {"value": force_tolerance, "unit": "kJ/mol/nm"},
         "minimization_iterations": minimization_iterations,
+        "require_convergence": require_convergence,
         "forcefield": forcefield,
         "implicit_solvent": implicit_solvent,
         "constraints": constraints,
@@ -1430,7 +1628,9 @@ def _prepare_representative_dynamics(
     }
 
 
-def _evolve_representative(context, candidate, settings, structure_index, seed):
+def _evolve_representative(
+    context, candidate, settings, structure_index, seed, *, generation, parent
+):
     integrator = context.getIntegrator()
     velocity_seed = seed + 2 * structure_index
     integrator.setRandomNumberSeed(velocity_seed - 1)
@@ -1444,22 +1644,37 @@ def _evolve_representative(context, candidate, settings, structure_index, seed):
         force_tolerance=puw.quantity(tolerance, "kJ/mol/nm"),
         max_iterations=settings["minimization_iterations"],
     )["report"]
+    report = minimization_report_record(minimized)
+    converged = report["converged"] is True
+    if settings["require_convergence"] and not converged:
+        raise MinimizationConvergenceError(
+            minimization_report=report,
+            completed_records=settings["records"],
+            extra={
+                "generation": generation,
+                "structure_index": structure_index,
+                "parent_structure_index": int(parent),
+                "outcome": "unmeasured"
+                if report["converged"] is None
+                else "unconverged",
+                "iterations": report["iterations"],
+                "max_iterations": report["max_iterations"],
+                "stop_reason": report["stop_reason"],
+            },
+        )
+    force = report["force_rms"]
+    if force is not None and not np.isfinite(force["value"]):
+        invalid("dynamics_steps", "a finite force measurement before short dynamics")
     xyz, _, energy, _ = integration_endpoint(
         context,
         settings["steps"],
         temperature=settings["temperature"]["value"],
         velocity_seed=velocity_seed,
     )
-    report = minimization_report_record(minimized)
-    force = report["force_rms"]
-    if (
-        not np.isfinite(xyz).all()
-        or not np.isfinite(energy)
-        or (force is not None and not np.isfinite(force["value"]))
-    ):
+    if not np.isfinite(xyz).all() or not np.isfinite(energy):
         invalid(
             "dynamics_steps",
-            "finite coordinates, forces and energies after short dynamics",
+            "finite coordinates and energies after short dynamics",
         )
     settings["records"].append(
         {
@@ -1467,8 +1682,17 @@ def _evolve_representative(context, candidate, settings, structure_index, seed):
             "integrator_seed": velocity_seed - 1,
             "velocity_seed": velocity_seed,
             "minimization_force_rms": force,
-            "minimization_converged": report["converged"] is True,
-            **({"minimization_report": report} if settings["constraint_count"] else {}),
+            "minimization_converged": converged,
+            **(
+                {"minimization_report": report}
+                if settings["constraint_count"]
+                else {
+                    "minimization_stop": {
+                        "iterations": report["iterations"],
+                        "stop_reason": report["stop_reason"],
+                    }
+                }
+            ),
             "potential_energy": {"value": energy, "unit": "kJ/mol"},
         }
     )
@@ -1488,35 +1712,67 @@ def _cluster_representative(indices, distances, rule):
     return indices[np.argmax(similarity.sum(axis=1))]
 
 
+def _proposal_nodes(batch, node_positions):
+    """Keep the common Cartesian axes and the model's ordered node selection."""
+    from molsysmt.native import Structures
+
+    xyz = np.stack([candidate[node_positions] for _, candidate in batch])
+    return Structures(coordinates=puw.quantity(xyz, "nm"))
+
+
 def _average_linkage_representatives(
-    batch, node_positions, radius, maximum, rule="medoid"
+    batch, node_positions, radius, maximum, rule="medoid", *, records=None
 ):
     """Choose one proposal per cluster in descending population order."""
     if len(batch) < 2:
+        if batch and records is not None:
+            records[0]["cluster_index"] = 0
         return range(len(batch))
-    nodes = np.stack([candidate[node_positions].ravel() for _, candidate in batch])
-    distances = pdist(nodes) / np.sqrt(len(node_positions))
-    hierarchy = linkage(distances, method="average")
+    rmsd = msm.structure.get_pairwise_rmsd(
+        _proposal_nodes(batch, node_positions), selection="all", method="positional"
+    )["rmsd"]
+    matrix = puw.get_value(rmsd, to_unit="nm")
+    hierarchy = linkage(squareform(matrix), method="average")
     labels = fcluster(hierarchy, radius, criterion="distance")
     members = [np.flatnonzero(labels == label) for label in np.unique(labels)]
     members.sort(key=lambda indices: (-len(indices), indices[0]))
-    matrix = squareform(distances)
+    if records is not None:
+        for cluster, indices in enumerate(members):
+            for i in indices:
+                records[i]["cluster_index"] = cluster
     return [
         _cluster_representative(indices, matrix, rule) for indices in members[:maximum]
     ]
 
 
-def _leader_representatives(batch, order, node_positions, radius, maximum):
+def _leader_representatives(batch, order, node_positions, radius, maximum, records):
     representatives = []
-    selected_nodes = []
+    nodes = None
+    # Calculate distances once per leader. Only publish assignments as the
+    # seeded traversal reaches them, including its early stop at the cap.
+    labels = np.full(len(batch), -1, dtype=int)
     for index in order:
-        candidate = batch[index][1][node_positions]
-        if any(_rms(candidate - previous) <= radius for previous in selected_nodes):
+        if labels[index] >= 0:
+            records[index]["cluster_index"] = int(labels[index])
             continue
+        cluster = len(representatives)
+        labels[index] = cluster
+        records[index]["cluster_index"] = cluster
         representatives.append(index)
-        selected_nodes.append(candidate)
         if len(representatives) == maximum:
             break
+        remaining = np.flatnonzero(labels < 0)
+        if len(remaining):
+            if nodes is None:
+                nodes = _proposal_nodes(batch, node_positions)
+            rmsd = msm.structure.get_rmsd(
+                nodes,
+                selection="all",
+                structure_indices=remaining,
+                reference_structure_index=int(index),
+                use_gpu=False,
+            )
+            labels[remaining[puw.get_value(rmsd, to_unit="nm") <= radius]] = cluster
     return representatives
 
 
@@ -1543,6 +1799,7 @@ def sample_conformations(
     time_step="1 femtosecond",
     force_tolerance="10 kJ/mol/nm",
     minimization_iterations=1000,
+    require_convergence=False,
     forcefield=None,
     implicit_solvent=None,
     constraints=None,
@@ -1568,9 +1825,10 @@ def sample_conformations(
     minimizes summed RMSD. ``representative='prody'`` maximizes summed
     exponential RMSD similarity with the cluster's pairwise RMSD standard
     deviation as the scale. Equal scores and zero-variance clusters use the
-    first proposal. The pairwise
-    distances for average linkage require quadratic memory in the number
-    of proposals per generation. Random modal coefficients have variance
+    first proposal. MolSysMT measures positional RMSD without fitting.
+    Average linkage requires a quadratic matrix and follows the work and
+    memory limits of ``get_pairwise_rmsd``. Leader selection uses one
+    reference at a time. Random modal coefficients have variance
     inverse to eigenvalue before each draw is normalized to the requested
     RMS displacement. ``mode_indices`` selects up to three zero-based ranks
     on each parent's positive spectrum and supersedes ``n_modes``. The
@@ -1595,6 +1853,12 @@ def sample_conformations(
     reference remains structure 0. Each representative receives its own
     velocity and integrator seeds. See ``parameters['dynamics']`` for the
     settings, final potential energies and minimization diagnostics.
+    By default a finite minimization can proceed to dynamics without
+    confirmed convergence. With ``require_convergence=True``, raise
+    ``MinimizationConvergenceError`` before initializing velocities for the
+    first representative with failed or unmeasured convergence. The exception
+    carries its minimization report and the preceding dynamics records.
+    Confirmed convergence at the iteration limit still permits integration.
     ``constraints`` selects the MolSysMT constraint recipe for this stage.
     An explicit nonperiodic ``openmm_system`` supplies its own mechanics
     and must use the prepared source atom order. ElastNetMT copies it and
@@ -1622,6 +1886,9 @@ def sample_conformations(
     With a prepared density_map, score each output proposal before clustering.
     Random draws may use density_replacements additional attempts per parent.
     The result records the reference score and the fate of each scored proposal.
+    With or without density selection, ``proposal_history`` records the scaled
+    coefficients, parent, node displacement and outcome of each evaluated
+    proposal. Only the final representatives carry saved coordinates.
     """
     from .density import DensityMap, _score_threshold
 
@@ -1665,6 +1932,8 @@ def sample_conformations(
     )
     if refine is not None and refine != "molsysmt" and not callable(refine):
         invalid("refine", "None, molsysmt or a callable")
+    if require_convergence and not dynamics_steps:
+        invalid("dynamics_steps", "a positive step count with require_convergence=True")
     if not dynamics_steps and (constraints is not None or openmm_system is not None):
         invalid(
             "dynamics_steps",
@@ -1707,6 +1976,7 @@ def sample_conformations(
             forcefield,
             implicit_solvent,
             refinement_platform,
+            require_convergence=require_convergence,
             constraints=constraints,
             openmm_system=openmm_system,
         )
@@ -1784,7 +2054,8 @@ def sample_conformations(
     lineage = [-1]
     generation_ids = [0]
     proposals_per_generation = []
-    density_records = []
+    proposal_records = []
+    minimized_proposals = False
     density_reference = (
         density_map._score(structures[0][output_positions])
         if density_map is not None
@@ -1810,7 +2081,6 @@ def sample_conformations(
                     modes = modes / np.sqrt(rms_squared)
             displacements = []
             scaled_coefficients = []
-            density_coefficients = []
             if fixed_draws is None:
                 draws = (
                     rng.normal(size=len(values)) / np.sqrt(values)
@@ -1823,16 +2093,13 @@ def sample_conformations(
             for coefficients in draws:
                 shift = (modes @ coefficients).reshape(coordinates.shape)
                 size = _rms(shift)
-                if size == 0:
-                    continue
+                if not 0 < size < np.inf:
+                    invalid("model", "a finite, nonzero modal displacement")
                 scale = amplitude_nm / size
-                if density_map is not None:
-                    density_coefficients.append((coefficients * scale).tolist())
-                if rigid:
-                    scaled_coefficients.append(coefficients * scale)
-                else:
+                scaled_coefficients.append(coefficients * scale)
+                if not rigid:
                     displacements.append(shift * scale)
-            if scaled_coefficients:
+            if rigid:
                 candidates = rigid_coordinates(
                     parent_structure,
                     coordinates,
@@ -1861,38 +2128,55 @@ def sample_conformations(
             for index, candidate in enumerate(candidates):
                 if density_replacements and admitted == samples_per_parent:
                     break
+                ledger = {
+                    "proposal_index": len(proposal_records),
+                    "generation": generation,
+                    "parent_structure_index": parent,
+                    "draw_index": index,
+                    "scaled_modal_coefficients": scaled_coefficients[index].tolist(),
+                    "node_rms_nm": _rms(candidate[node_positions] - coordinates),
+                    "status": "clustered_out",
+                }
+                proposal_records.append(ledger)
                 if refine is not None:
                     candidate = _refine_frame(
                         target, candidate, refine, refinement_platform
                     )
+                    ledger["refined_node_rms_nm"] = _rms(
+                        candidate[node_positions] - coordinates
+                    )
+                    minimized_proposals = refine == "molsysmt"
                 if density_map is not None:
                     score = density_map._score(candidate[output_positions])
-                    ledger = {
-                        "proposal_index": len(density_records),
-                        "generation": generation,
-                        "parent_structure_index": parent,
-                        "scaled_modal_coefficients": density_coefficients[index],
-                        "score": float(score) if np.isfinite(score) else None,
-                        "status": "undefined_density"
-                        if not np.isfinite(score)
-                        else "below_threshold"
-                        if score < minimum_density_score
-                        else "clustered_out",
-                    }
-                    density_records.append(ledger)
-                    if ledger["status"] != "clustered_out":
+                    ledger["score"] = float(score) if np.isfinite(score) else None
+                    if ledger["score"] is None:
+                        ledger["status"] = "undefined_density"
                         continue
-                    passing_records.append(ledger)
+                    if score < minimum_density_score:
+                        ledger["status"] = "below_threshold"
+                        continue
                     admitted += 1
+                ledger["cluster_index"] = None
+                passing_records.append(ledger)
                 batch.append((parent, candidate))
         proposals_per_generation.append(len(batch))
         representatives = (
             _average_linkage_representatives(
-                batch, node_positions, radius, max_parents, representative
+                batch,
+                node_positions,
+                radius,
+                max_parents,
+                representative,
+                records=passing_records,
             )
             if clustering == "average"
             else _leader_representatives(
-                batch, rng.permutation(len(batch)), node_positions, radius, max_parents
+                batch,
+                rng.permutation(len(batch)),
+                node_positions,
+                radius,
+                max_parents,
+                passing_records,
             )
         )
         parent_ids = []
@@ -1900,7 +2184,13 @@ def sample_conformations(
             parent, candidate = batch[index]
             if dynamics is not None:
                 candidate = _evolve_representative(
-                    context, candidate, dynamics, len(structures), seed
+                    context,
+                    candidate,
+                    dynamics,
+                    len(structures),
+                    seed,
+                    generation=generation,
+                    parent=parent,
                 )
                 if density_map is not None:
                     score = density_map._score(candidate[output_positions])
@@ -1908,10 +2198,9 @@ def sample_conformations(
                     ledger["post_dynamics_score"] = (
                         float(score) if np.isfinite(score) else None
                     )
-            if density_map is not None:
-                passing_records[index].update(
-                    status="retained", structure_index=len(structures)
-                )
+            passing_records[index].update(
+                status="retained", structure_index=len(structures)
+            )
             parent_ids.append(len(structures))
             structures.append(candidate)
             lineage.append(parent)
@@ -1924,20 +2213,40 @@ def sample_conformations(
             "value": modal_masses,
             "unit": relaxation["source_masses"]["unit"],
         }
-    dynamics_methods = []
-    if dynamics is not None and dynamics["records"]:
-        version = dynamics["openmm_version"]
-        dynamics_methods.extend(
+    sampling_methods = ["clustenm"]
+    used_linkage = clustering == "average" and any(
+        n > 1 for n in proposals_per_generation
+    )
+    integrated = dynamics is not None and bool(dynamics["records"])
+    if rigid or used_linkage or integrated:
+        sampling_methods.append("clustrtb_reference")
+    if used_linkage or (
+        clustering == "leader"
+        and max_parents > 1
+        and any(n > 1 for n in proposals_per_generation)
+    ):
+        sampling_methods.append(f"molsysmt:{msm.__version__}")
+    if used_linkage:
+        from scipy import __version__ as scipy_version
+
+        sampling_methods.append(f"scipy:{scipy_version}")
+        if representative == "prody" and not integrated:
+            sampling_methods.append("clustenmd_selection")
+    if integrated:
+        sampling_methods.append("clustenmd")
+    if integrated or minimized_proposals:
+        import openmm
+
+        version = openmm.__version__
+        sampling_methods.extend(
             (
-                "clustenmd",
                 "lbfgs",
-                "clustrtb_reference",
                 f"molsysmt:{msm.__version__}",
                 f"openmm:{version}",
             )
         )
         if version.split(".", 1)[0] == "8":
-            dynamics_methods.append("openmm8")
+            sampling_methods.append("openmm8")
     return SampledConformations(
         _trajectory(output, [structure[output_positions] for structure in structures]),
         np.asarray(generation_ids),
@@ -1956,6 +2265,7 @@ def sample_conformations(
             "samples_per_parent": samples_per_parent,
             "max_parents": max_parents,
             "proposals_per_generation": proposals_per_generation,
+            "proposal_history_version": 1,
             **(
                 {
                     "density_selection": {
@@ -1966,11 +2276,11 @@ def sample_conformations(
                         if np.isfinite(density_reference)
                         else None,
                         "replacement_budget_per_parent": density_replacements,
-                        "proposals": density_records,
+                        "proposals": proposal_records,
                     }
                 }
                 if density_map is not None
-                else {}
+                else {"proposals": proposal_records}
             ),
             "clustering": clustering,
             **(
@@ -2009,12 +2319,9 @@ def sample_conformations(
         },
         model._credit(
             "sample_conformations",
-            "clustenm",
-            *(["clustrtb_reference"] if rigid or clustering == "average" else []),
-            *(["clustenmd"] if representative == "prody" else []),
+            *sampling_methods,
             *sorted(spectrum.methods),
             *interpolation_references(resolved_engine),
-            *dynamics_methods,
             *(density_map._citations() if density_map is not None else []),
         ),
     )

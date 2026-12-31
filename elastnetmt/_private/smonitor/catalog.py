@@ -56,6 +56,11 @@ CODES = {
         "user_message": "MolSysMT completed {completed} of {requested} requested integration steps.",
         "user_hint": "Check the engine report and restart from a known structure. The live context may have advanced.",
     },
+    "ENM-E032": {
+        "title": "Unconfirmed minimization",
+        "user_message": "Sampling stopped before integration of structure {structure_index} in generation {generation} (parent {parent_structure_index}). The minimization was {outcome} after {iterations} of {max_iterations} iterations ({stop_reason}).",
+        "user_hint": "Inspect the minimization report and the force model before restarting.",
+    },
 }
 
 SIGNALS = {

@@ -1,0 +1,1921 @@
+{
+  "sealed_manifest_sha256": "a3f2e2b316ca7e2f3a0667390fd54f28f351c23a0a5906259b848279ad029ccb",
+  "source_supplement_sha256": "04c2558313d8a9f03dd5209d1ae1a16b512b5ec4d519f20a5f179840ba448f7b",
+  "measured_targets": {
+    "1tvqA": {
+      "truth_file": "2026-12-31-pocket-reference-1tvqA.json",
+      "truth_sha256": "646fed944cc781ab4bea93b50d5e48d6a3db16bb9c11f79ac974ac338df1a941",
+      "reference_source": [
+        "1TW4",
+        "A",
+        "CHD",
+        2,
+        "2.40.128"
+      ],
+      "scores": {
+        "static": {
+          "status": "hit",
+          "hits": [
+            {
+              "rank": 1,
+              "distance_angstrom": 4.209044013194221,
+              "lining_jaccard": 0.1623931623931624
+            },
+            {
+              "rank": 2,
+              "distance_angstrom": 4.483009040107687,
+              "lining_jaccard": 0.5555555555555556
+            },
+            {
+              "rank": 3,
+              "distance_angstrom": 12.054055496195433,
+              "lining_jaccard": 0.125
+            }
+          ],
+          "available_candidates": 12
+        },
+        "single": {
+          "status": "hit",
+          "hits": [
+            {
+              "rank": 1,
+              "distance_angstrom": 4.0929364685539475,
+              "lining_jaccard": 0.1623931623931624
+            },
+            {
+              "rank": 2,
+              "distance_angstrom": 4.425642024878036,
+              "lining_jaccard": 0.5405405405405406
+            },
+            {
+              "rank": 3,
+              "distance_angstrom": 12.314994356271923,
+              "lining_jaccard": 0.125
+            }
+          ],
+          "available_candidates": 14
+        },
+        "mixed": {
+          "status": "hit",
+          "hits": [
+            {
+              "rank": 1,
+              "distance_angstrom": 4.461863641641136,
+              "lining_jaccard": 0.1623931623931624
+            },
+            {
+              "rank": 2,
+              "distance_angstrom": 4.4446320099490935,
+              "lining_jaccard": 0.5555555555555556
+            },
+            {
+              "rank": 3,
+              "distance_angstrom": 12.195565922727848,
+              "lining_jaccard": 0.125
+            }
+          ],
+          "available_candidates": 14
+        }
+      },
+      "exploratory": {
+        "static": {
+          "first_match_at_any_rank": 2,
+          "dfnd_and_ranking_wall_s": 2.808969282981707
+        },
+        "single": {
+          "first_match_at_any_rank": 2,
+          "dfnd_and_ranking_wall_s": 9.77118399500614
+        },
+        "mixed": {
+          "first_match_at_any_rank": 2,
+          "dfnd_and_ranking_wall_s": 9.414932504994795
+        }
+      },
+      "post_unblind_holo_geometry_only": {
+        "all_ranked_candidates": 6,
+        "result_rows": [
+          {
+            "rank": 1,
+            "distance_angstrom": 3.4136346078298243,
+            "lining_jaccard": 0.24193548387096775
+          },
+          {
+            "rank": 2,
+            "distance_angstrom": 9.822039711084066,
+            "lining_jaccard": 0.1
+          },
+          {
+            "rank": 3,
+            "distance_angstrom": 11.739212071678578,
+            "lining_jaccard": 0.0967741935483871
+          }
+        ],
+        "attribution": {
+          "schema": "ackredit.attribution@1",
+          "name": "Ligand-deleted holo geometry diagnostic",
+          "context": {},
+          "items": [
+            {
+              "id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "type": "software",
+              "title": "TopoMT",
+              "version": "0.5.0+590.g8567b85.dirty",
+              "url": "https://github.com/uibcdf/topomt",
+              "authors": [
+                "Diego Prada-Gracia",
+                "Liliana M. Moreno-Vargas"
+              ]
+            },
+            {
+              "id": "doi:10.1145/235815.235821",
+              "type": "article",
+              "title": "The quickhull algorithm for convex hulls",
+              "authors": [
+                "C. Bradford Barber",
+                "David P. Dobkin",
+                "Hannu Huhdanpaa"
+              ],
+              "year": 1996,
+              "doi": "10.1145/235815.235821",
+              "journal": "ACM Transactions on Mathematical Software",
+              "volume": "22",
+              "issue": "4",
+              "pages": "469-483",
+              "url": "https://doi.org/10.1145/235815.235821"
+            },
+            {
+              "id": "doi:10.1038/s41592-019-0686-2",
+              "type": "article",
+              "title": "SciPy 1.0: fundamental algorithms for scientific computing in Python",
+              "authors": [
+                "Pauli Virtanen",
+                "Ralf Gommers",
+                "Travis E. Oliphant",
+                "Matt Haberland",
+                "Tyler Reddy",
+                "David Cournapeau",
+                "Evgeni Burovski",
+                "Pearu Peterson",
+                "Warren Weckesser",
+                "Jonathan Bright",
+                "St\u00e9fan J. van der Walt",
+                "Matthew Brett",
+                "Joshua Wilson",
+                "K. Jarrod Millman",
+                "Nikolay Mayorov",
+                "Andrew R. J. Nelson",
+                "Eric Jones",
+                "Robert Kern",
+                "Eric Larson",
+                "C J Carey",
+                "\u0130lhan Polat",
+                "Yu Feng",
+                "Eric W. Moore",
+                "Jake VanderPlas",
+                "Denis Laxalde",
+                "Josef Perktold",
+                "Robert Cimrman",
+                "Ian Henriksen",
+                "E. A. Quintero",
+                "Charles R. Harris",
+                "Anne M. Archibald",
+                "Ant\u00f4nio H. Ribeiro",
+                "Fabian Pedregosa",
+                "Paul van Mulbregt",
+                "SciPy 1.0 Contributors",
+                "Aditya Vijaykumar",
+                "Alessandro Pietro Bardelli",
+                "Alex Rothberg",
+                "Andreas Hilboll",
+                "Andreas Kloeckner",
+                "Anthony Scopatz",
+                "Antony Lee",
+                "Ariel Rokem",
+                "C. Nathan Woods",
+                "Chad Fulton",
+                "Charles Masson",
+                "Christian H\u00e4ggstr\u00f6m",
+                "Clark Fitzgerald",
+                "David A. Nicholson",
+                "David R. Hagen",
+                "Dmitrii V. Pasechnik",
+                "Emanuele Olivetti",
+                "Eric Martin",
+                "Eric Wieser",
+                "Fabrice Silva",
+                "Felix Lenders",
+                "Florian Wilhelm",
+                "G. Young",
+                "Gavin A. Price",
+                "Gert-Ludwig Ingold",
+                "Gregory E. Allen",
+                "Gregory R. Lee",
+                "Herv\u00e9 Audren",
+                "Irvin Probst",
+                "J\u00f6rg P. Dietrich",
+                "Jacob Silterra",
+                "James T Webber",
+                "Janko Slavi\u010d",
+                "Joel Nothman",
+                "Johannes Buchner",
+                "Johannes Kulick",
+                "Johannes L. Sch\u00f6nberger",
+                "Jos\u00e9 Vin\u00edcius de Miranda Cardoso",
+                "Joscha Reimer",
+                "Joseph Harrington",
+                "Juan Luis Cano Rodr\u00edguez",
+                "Juan Nunez-Iglesias",
+                "Justin Kuczynski",
+                "Kevin Tritz",
+                "Martin Thoma",
+                "Matthew Newville",
+                "Matthias K\u00fcmmerer",
+                "Maximilian Bolingbroke",
+                "Michael Tartre",
+                "Mikhail Pak",
+                "Nathaniel J. Smith",
+                "Nikolai Nowaczyk",
+                "Nikolay Shebanov",
+                "Oleksandr Pavlyk",
+                "Per A. Brodtkorb",
+                "Perry Lee",
+                "Robert T. McGibbon",
+                "Roman Feldbauer",
+                "Sam Lewis",
+                "Sam Tygier",
+                "Scott Sievert",
+                "Sebastiano Vigna",
+                "Stefan Peterson",
+                "Surhud More",
+                "Tadeusz Pudlik",
+                "Takuya Oshima",
+                "Thomas J. Pingel",
+                "Thomas P. Robitaille",
+                "Thomas Spura",
+                "Thouis R. Jones",
+                "Tim Cera",
+                "Tim Leslie",
+                "Tiziano Zito",
+                "Tom Krauss",
+                "Utkarsh Upadhyay",
+                "Yaroslav O. Halchenko",
+                "Yoshiki V\u00e1zquez-Baeza"
+              ],
+              "year": 2020,
+              "doi": "10.1038/s41592-019-0686-2",
+              "journal": "Nature Methods",
+              "volume": "17",
+              "issue": "3",
+              "pages": "261-272",
+              "url": "https://doi.org/10.1038/s41592-019-0686-2"
+            },
+            {
+              "id": "topomt:reference:scipy:1.18.1",
+              "type": "software",
+              "title": "scipy",
+              "url": "https://scipy.org/",
+              "version": "1.18.1"
+            },
+            {
+              "id": "topomt:reference:qhull:unreported-44136fa355b3678a",
+              "type": "software",
+              "title": "qhull",
+              "url": "https://www.qhull.org/"
+            },
+            {
+              "id": "doi:10.1038/s41586-020-2649-2",
+              "type": "article",
+              "title": "Array programming with NumPy",
+              "authors": [
+                "Charles R. Harris",
+                "K. Jarrod Millman",
+                "St\u00e9fan J. van der Walt",
+                "Ralf Gommers",
+                "Pauli Virtanen",
+                "David Cournapeau",
+                "Eric Wieser",
+                "Julian Taylor",
+                "Sebastian Berg",
+                "Nathaniel J. Smith",
+                "Robert Kern",
+                "Matti Picus",
+                "Stephan Hoyer",
+                "Marten H. van Kerkwijk",
+                "Matthew Brett",
+                "Allan Haldane",
+                "Jaime Fern\u00e1ndez del R\u00edo",
+                "Mark Wiebe",
+                "Pearu Peterson",
+                "Pierre G\u00e9rard-Marchant",
+                "Kevin Sheppard",
+                "Tyler Reddy",
+                "Warren Weckesser",
+                "Hameer Abbasi",
+                "Christoph Gohlke",
+                "Travis E. Oliphant"
+              ],
+              "year": 2020,
+              "doi": "10.1038/s41586-020-2649-2",
+              "journal": "Nature",
+              "volume": "585",
+              "issue": "7825",
+              "pages": "357-362",
+              "url": "https://doi.org/10.1038/s41586-020-2649-2"
+            },
+            {
+              "id": "topomt:reference:numpy:2.5.5",
+              "type": "software",
+              "title": "numpy",
+              "url": "https://numpy.org/",
+              "version": "2.5.5"
+            }
+          ],
+          "uses": [
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.qhull",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "qhull",
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "doi:10.1145/235815.235821",
+              "used_by": "topomt.qhull",
+              "roles": [
+                "software_description"
+              ],
+              "context": {
+                "method": "qhull",
+                "route": "original",
+                "software": "qhull",
+                "version": null,
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.qhull",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "scipy",
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "doi:10.1038/s41592-019-0686-2",
+              "used_by": "topomt.qhull",
+              "roles": [
+                "software_description"
+              ],
+              "context": {
+                "method": "scipy",
+                "route": "original",
+                "software": "scipy",
+                "version": "1.18.1",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:reference:scipy:1.18.1",
+              "used_by": "topomt.qhull",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "scipy",
+                "route": "original",
+                "software": "scipy",
+                "version": "1.18.1",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:reference:qhull:unreported-44136fa355b3678a",
+              "used_by": "topomt.qhull",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "qhull",
+                "route": "original",
+                "software": "qhull",
+                "version": null,
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.delaunay_mesh.DelaunayMesh.__init__",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "geometry",
+                "route": "native",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.delaunay_mesh.DelaunayMesh.__init__",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "doi:10.1038/s41586-020-2649-2",
+              "used_by": "topomt.delaunay_mesh.DelaunayMesh.__init__",
+              "roles": [
+                "software_description"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:reference:numpy:2.5.5",
+              "used_by": "topomt.delaunay_mesh.DelaunayMesh.__init__",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "geometry",
+                "route": "native",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "doi:10.1038/s41586-020-2649-2",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry",
+              "roles": [
+                "software_description"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:reference:numpy:2.5.5",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.scipy",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "scipy",
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "doi:10.1038/s41592-019-0686-2",
+              "used_by": "topomt.scipy",
+              "roles": [
+                "software_description"
+              ],
+              "context": {
+                "method": "scipy",
+                "route": "original",
+                "software": "scipy",
+                "version": "1.18.1",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:reference:scipy:1.18.1",
+              "used_by": "topomt.scipy",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "scipy",
+                "route": "original",
+                "software": "scipy",
+                "version": "1.18.1",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "dfnd",
+                "route": "native",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "doi:10.1038/s41586-020-2649-2",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "software_description"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:reference:numpy:2.5.5",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "qhull",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "doi:10.1145/235815.235821",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "qhull",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "qhull",
+                "version": null,
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "scipy",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "doi:10.1038/s41592-019-0686-2",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "scipy",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "scipy",
+                "version": "1.18.1",
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "topomt:reference:scipy:1.18.1",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "scipy",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "scipy",
+                "version": "1.18.1",
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "topomt:reference:qhull:unreported-44136fa355b3678a",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "qhull",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "qhull",
+                "version": null,
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "geometry",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "native",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "numpy",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "doi:10.1038/s41586-020-2649-2",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "numpy",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "topomt:reference:numpy:2.5.5",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "numpy",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "relationship": "reused_geometry"
+              }
+            }
+          ],
+          "usage_tree": {
+            "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry": {
+              "items": [
+                "doi:10.1038/s41586-020-2649-2",
+                "topomt:reference:numpy:2.5.5",
+                "topomt:software:0.5.0+590.g8567b85.dirty"
+              ],
+              "children": [
+                "topomt.delaunay_mesh.DelaunayMesh.__init__"
+              ]
+            },
+            "topomt.delaunay_mesh.DelaunayMesh.__init__": {
+              "items": [
+                "doi:10.1038/s41586-020-2649-2",
+                "topomt:reference:numpy:2.5.5",
+                "topomt:software:0.5.0+590.g8567b85.dirty"
+              ],
+              "children": [
+                "topomt.qhull"
+              ]
+            },
+            "topomt.qhull": {
+              "items": [
+                "doi:10.1038/s41592-019-0686-2",
+                "doi:10.1145/235815.235821",
+                "topomt:reference:qhull:unreported-44136fa355b3678a",
+                "topomt:reference:scipy:1.18.1",
+                "topomt:software:0.5.0+590.g8567b85.dirty"
+              ],
+              "children": []
+            },
+            "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography": {
+              "items": [
+                "doi:10.1038/s41586-020-2649-2",
+                "doi:10.1038/s41592-019-0686-2",
+                "doi:10.1145/235815.235821",
+                "topomt:reference:numpy:2.5.5",
+                "topomt:reference:qhull:unreported-44136fa355b3678a",
+                "topomt:reference:scipy:1.18.1",
+                "topomt:software:0.5.0+590.g8567b85.dirty"
+              ],
+              "children": [
+                "topomt.scipy"
+              ]
+            },
+            "topomt.scipy": {
+              "items": [
+                "doi:10.1038/s41592-019-0686-2",
+                "topomt:reference:scipy:1.18.1",
+                "topomt:software:0.5.0+590.g8567b85.dirty"
+              ],
+              "children": []
+            }
+          }
+        }
+      }
+    },
+    "2fjyA": {
+      "truth_file": "2026-12-31-pocket-reference-2fjyA.json",
+      "truth_sha256": "bccbb0e759793e55cfcb0daef582cec4b5bf81ba44a4e085d836df1f98829762",
+      "reference_source": [
+        "2P70",
+        "A",
+        "PRZ",
+        2,
+        "1.10.238"
+      ],
+      "scores": {
+        "static": {
+          "status": "miss",
+          "hits": [
+            {
+              "rank": 1,
+              "distance_angstrom": 2.67903961632719,
+              "lining_jaccard": 0.1
+            },
+            {
+              "rank": 2,
+              "distance_angstrom": 9.071340086544309,
+              "lining_jaccard": 0.10526315789473684
+            },
+            {
+              "rank": 3,
+              "distance_angstrom": 6.9093866159390505,
+              "lining_jaccard": 0.17647058823529413
+            }
+          ],
+          "available_candidates": 11
+        },
+        "single": {
+          "status": "miss",
+          "hits": [
+            {
+              "rank": 1,
+              "distance_angstrom": 2.640273880258814,
+              "lining_jaccard": 0.1
+            },
+            {
+              "rank": 2,
+              "distance_angstrom": 3.368694624067928,
+              "lining_jaccard": 0.17647058823529413
+            },
+            {
+              "rank": 3,
+              "distance_angstrom": 6.710299229775316,
+              "lining_jaccard": 0.23529411764705882
+            }
+          ],
+          "available_candidates": 12
+        },
+        "mixed": {
+          "status": "miss",
+          "hits": [
+            {
+              "rank": 1,
+              "distance_angstrom": 2.7100725259907215,
+              "lining_jaccard": 0.1
+            },
+            {
+              "rank": 2,
+              "distance_angstrom": 6.746404335283785,
+              "lining_jaccard": 0.23529411764705882
+            },
+            {
+              "rank": 3,
+              "distance_angstrom": 3.354778450321419,
+              "lining_jaccard": 0.17647058823529413
+            }
+          ],
+          "available_candidates": 14
+        }
+      },
+      "exploratory": {
+        "static": {
+          "first_match_at_any_rank": null,
+          "dfnd_and_ranking_wall_s": 3.1719228549918626
+        },
+        "single": {
+          "first_match_at_any_rank": null,
+          "dfnd_and_ranking_wall_s": 9.730651937017683
+        },
+        "mixed": {
+          "first_match_at_any_rank": null,
+          "dfnd_and_ranking_wall_s": 9.77188482999918
+        }
+      },
+      "post_unblind_holo_geometry_only": {
+        "all_ranked_candidates": 8,
+        "result_rows": [
+          {
+            "rank": 1,
+            "distance_angstrom": 3.465811577971178,
+            "lining_jaccard": 0.14166666666666666
+          },
+          {
+            "rank": 2,
+            "distance_angstrom": 7.996734463435052,
+            "lining_jaccard": 0.21739130434782608
+          },
+          {
+            "rank": 3,
+            "distance_angstrom": 15.642044357802986,
+            "lining_jaccard": 0.0
+          }
+        ],
+        "attribution": {
+          "schema": "ackredit.attribution@1",
+          "name": "Ligand-deleted holo geometry diagnostic",
+          "context": {},
+          "items": [
+            {
+              "id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "type": "software",
+              "title": "TopoMT",
+              "version": "0.5.0+590.g8567b85.dirty",
+              "url": "https://github.com/uibcdf/topomt",
+              "authors": [
+                "Diego Prada-Gracia",
+                "Liliana M. Moreno-Vargas"
+              ]
+            },
+            {
+              "id": "doi:10.1145/235815.235821",
+              "type": "article",
+              "title": "The quickhull algorithm for convex hulls",
+              "authors": [
+                "C. Bradford Barber",
+                "David P. Dobkin",
+                "Hannu Huhdanpaa"
+              ],
+              "year": 1996,
+              "doi": "10.1145/235815.235821",
+              "journal": "ACM Transactions on Mathematical Software",
+              "volume": "22",
+              "issue": "4",
+              "pages": "469-483",
+              "url": "https://doi.org/10.1145/235815.235821"
+            },
+            {
+              "id": "doi:10.1038/s41592-019-0686-2",
+              "type": "article",
+              "title": "SciPy 1.0: fundamental algorithms for scientific computing in Python",
+              "authors": [
+                "Pauli Virtanen",
+                "Ralf Gommers",
+                "Travis E. Oliphant",
+                "Matt Haberland",
+                "Tyler Reddy",
+                "David Cournapeau",
+                "Evgeni Burovski",
+                "Pearu Peterson",
+                "Warren Weckesser",
+                "Jonathan Bright",
+                "St\u00e9fan J. van der Walt",
+                "Matthew Brett",
+                "Joshua Wilson",
+                "K. Jarrod Millman",
+                "Nikolay Mayorov",
+                "Andrew R. J. Nelson",
+                "Eric Jones",
+                "Robert Kern",
+                "Eric Larson",
+                "C J Carey",
+                "\u0130lhan Polat",
+                "Yu Feng",
+                "Eric W. Moore",
+                "Jake VanderPlas",
+                "Denis Laxalde",
+                "Josef Perktold",
+                "Robert Cimrman",
+                "Ian Henriksen",
+                "E. A. Quintero",
+                "Charles R. Harris",
+                "Anne M. Archibald",
+                "Ant\u00f4nio H. Ribeiro",
+                "Fabian Pedregosa",
+                "Paul van Mulbregt",
+                "SciPy 1.0 Contributors",
+                "Aditya Vijaykumar",
+                "Alessandro Pietro Bardelli",
+                "Alex Rothberg",
+                "Andreas Hilboll",
+                "Andreas Kloeckner",
+                "Anthony Scopatz",
+                "Antony Lee",
+                "Ariel Rokem",
+                "C. Nathan Woods",
+                "Chad Fulton",
+                "Charles Masson",
+                "Christian H\u00e4ggstr\u00f6m",
+                "Clark Fitzgerald",
+                "David A. Nicholson",
+                "David R. Hagen",
+                "Dmitrii V. Pasechnik",
+                "Emanuele Olivetti",
+                "Eric Martin",
+                "Eric Wieser",
+                "Fabrice Silva",
+                "Felix Lenders",
+                "Florian Wilhelm",
+                "G. Young",
+                "Gavin A. Price",
+                "Gert-Ludwig Ingold",
+                "Gregory E. Allen",
+                "Gregory R. Lee",
+                "Herv\u00e9 Audren",
+                "Irvin Probst",
+                "J\u00f6rg P. Dietrich",
+                "Jacob Silterra",
+                "James T Webber",
+                "Janko Slavi\u010d",
+                "Joel Nothman",
+                "Johannes Buchner",
+                "Johannes Kulick",
+                "Johannes L. Sch\u00f6nberger",
+                "Jos\u00e9 Vin\u00edcius de Miranda Cardoso",
+                "Joscha Reimer",
+                "Joseph Harrington",
+                "Juan Luis Cano Rodr\u00edguez",
+                "Juan Nunez-Iglesias",
+                "Justin Kuczynski",
+                "Kevin Tritz",
+                "Martin Thoma",
+                "Matthew Newville",
+                "Matthias K\u00fcmmerer",
+                "Maximilian Bolingbroke",
+                "Michael Tartre",
+                "Mikhail Pak",
+                "Nathaniel J. Smith",
+                "Nikolai Nowaczyk",
+                "Nikolay Shebanov",
+                "Oleksandr Pavlyk",
+                "Per A. Brodtkorb",
+                "Perry Lee",
+                "Robert T. McGibbon",
+                "Roman Feldbauer",
+                "Sam Lewis",
+                "Sam Tygier",
+                "Scott Sievert",
+                "Sebastiano Vigna",
+                "Stefan Peterson",
+                "Surhud More",
+                "Tadeusz Pudlik",
+                "Takuya Oshima",
+                "Thomas J. Pingel",
+                "Thomas P. Robitaille",
+                "Thomas Spura",
+                "Thouis R. Jones",
+                "Tim Cera",
+                "Tim Leslie",
+                "Tiziano Zito",
+                "Tom Krauss",
+                "Utkarsh Upadhyay",
+                "Yaroslav O. Halchenko",
+                "Yoshiki V\u00e1zquez-Baeza"
+              ],
+              "year": 2020,
+              "doi": "10.1038/s41592-019-0686-2",
+              "journal": "Nature Methods",
+              "volume": "17",
+              "issue": "3",
+              "pages": "261-272",
+              "url": "https://doi.org/10.1038/s41592-019-0686-2"
+            },
+            {
+              "id": "topomt:reference:scipy:1.18.1",
+              "type": "software",
+              "title": "scipy",
+              "url": "https://scipy.org/",
+              "version": "1.18.1"
+            },
+            {
+              "id": "topomt:reference:qhull:unreported-44136fa355b3678a",
+              "type": "software",
+              "title": "qhull",
+              "url": "https://www.qhull.org/"
+            },
+            {
+              "id": "doi:10.1038/s41586-020-2649-2",
+              "type": "article",
+              "title": "Array programming with NumPy",
+              "authors": [
+                "Charles R. Harris",
+                "K. Jarrod Millman",
+                "St\u00e9fan J. van der Walt",
+                "Ralf Gommers",
+                "Pauli Virtanen",
+                "David Cournapeau",
+                "Eric Wieser",
+                "Julian Taylor",
+                "Sebastian Berg",
+                "Nathaniel J. Smith",
+                "Robert Kern",
+                "Matti Picus",
+                "Stephan Hoyer",
+                "Marten H. van Kerkwijk",
+                "Matthew Brett",
+                "Allan Haldane",
+                "Jaime Fern\u00e1ndez del R\u00edo",
+                "Mark Wiebe",
+                "Pearu Peterson",
+                "Pierre G\u00e9rard-Marchant",
+                "Kevin Sheppard",
+                "Tyler Reddy",
+                "Warren Weckesser",
+                "Hameer Abbasi",
+                "Christoph Gohlke",
+                "Travis E. Oliphant"
+              ],
+              "year": 2020,
+              "doi": "10.1038/s41586-020-2649-2",
+              "journal": "Nature",
+              "volume": "585",
+              "issue": "7825",
+              "pages": "357-362",
+              "url": "https://doi.org/10.1038/s41586-020-2649-2"
+            },
+            {
+              "id": "topomt:reference:numpy:2.5.5",
+              "type": "software",
+              "title": "numpy",
+              "url": "https://numpy.org/",
+              "version": "2.5.5"
+            }
+          ],
+          "uses": [
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.qhull",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "qhull",
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "doi:10.1145/235815.235821",
+              "used_by": "topomt.qhull",
+              "roles": [
+                "software_description"
+              ],
+              "context": {
+                "method": "qhull",
+                "route": "original",
+                "software": "qhull",
+                "version": null,
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.qhull",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "scipy",
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "doi:10.1038/s41592-019-0686-2",
+              "used_by": "topomt.qhull",
+              "roles": [
+                "software_description"
+              ],
+              "context": {
+                "method": "scipy",
+                "route": "original",
+                "software": "scipy",
+                "version": "1.18.1",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:reference:scipy:1.18.1",
+              "used_by": "topomt.qhull",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "scipy",
+                "route": "original",
+                "software": "scipy",
+                "version": "1.18.1",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:reference:qhull:unreported-44136fa355b3678a",
+              "used_by": "topomt.qhull",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "qhull",
+                "route": "original",
+                "software": "qhull",
+                "version": null,
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.delaunay_mesh.DelaunayMesh.__init__",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "geometry",
+                "route": "native",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.delaunay_mesh.DelaunayMesh.__init__",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "doi:10.1038/s41586-020-2649-2",
+              "used_by": "topomt.delaunay_mesh.DelaunayMesh.__init__",
+              "roles": [
+                "software_description"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:reference:numpy:2.5.5",
+              "used_by": "topomt.delaunay_mesh.DelaunayMesh.__init__",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "geometry",
+                "route": "native",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "doi:10.1038/s41586-020-2649-2",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry",
+              "roles": [
+                "software_description"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:reference:numpy:2.5.5",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.scipy",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "scipy",
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "doi:10.1038/s41592-019-0686-2",
+              "used_by": "topomt.scipy",
+              "roles": [
+                "software_description"
+              ],
+              "context": {
+                "method": "scipy",
+                "route": "original",
+                "software": "scipy",
+                "version": "1.18.1",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:reference:scipy:1.18.1",
+              "used_by": "topomt.scipy",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "scipy",
+                "route": "original",
+                "software": "scipy",
+                "version": "1.18.1",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "dfnd",
+                "route": "native",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "doi:10.1038/s41586-020-2649-2",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "software_description"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:reference:numpy:2.5.5",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "executed_software"
+              ],
+              "context": {
+                "method": "numpy",
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "identity": {}
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "qhull",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "doi:10.1145/235815.235821",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "qhull",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "qhull",
+                "version": null,
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "scipy",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "doi:10.1038/s41592-019-0686-2",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "scipy",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "scipy",
+                "version": "1.18.1",
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "topomt:reference:scipy:1.18.1",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "scipy",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "scipy",
+                "version": "1.18.1",
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "topomt:reference:qhull:unreported-44136fa355b3678a",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "qhull",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "qhull",
+                "version": null,
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "geometry",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "native",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "numpy",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "TopoMT",
+                "version": "0.5.0+590.g8567b85.dirty",
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "doi:10.1038/s41586-020-2649-2",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "numpy",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "relationship": "reused_geometry"
+              }
+            },
+            {
+              "item_id": "topomt:reference:numpy:2.5.5",
+              "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+              "roles": [
+                "reused_result"
+              ],
+              "context": {
+                "identity": {},
+                "method": "numpy",
+                "producer": {
+                  "name": "TopoMT",
+                  "version": "0.5.0+590.g8567b85.dirty"
+                },
+                "route": "original",
+                "software": "numpy",
+                "version": "2.5.5",
+                "relationship": "reused_geometry"
+              }
+            }
+          ],
+          "usage_tree": {
+            "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry": {
+              "items": [
+                "doi:10.1038/s41586-020-2649-2",
+                "topomt:reference:numpy:2.5.5",
+                "topomt:software:0.5.0+590.g8567b85.dirty"
+              ],
+              "children": [
+                "topomt.delaunay_mesh.DelaunayMesh.__init__"
+              ]
+            },
+            "topomt.delaunay_mesh.DelaunayMesh.__init__": {
+              "items": [
+                "doi:10.1038/s41586-020-2649-2",
+                "topomt:reference:numpy:2.5.5",
+                "topomt:software:0.5.0+590.g8567b85.dirty"
+              ],
+              "children": [
+                "topomt.qhull"
+              ]
+            },
+            "topomt.qhull": {
+              "items": [
+                "doi:10.1038/s41592-019-0686-2",
+                "doi:10.1145/235815.235821",
+                "topomt:reference:qhull:unreported-44136fa355b3678a",
+                "topomt:reference:scipy:1.18.1",
+                "topomt:software:0.5.0+590.g8567b85.dirty"
+              ],
+              "children": []
+            },
+            "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography": {
+              "items": [
+                "doi:10.1038/s41586-020-2649-2",
+                "doi:10.1038/s41592-019-0686-2",
+                "doi:10.1145/235815.235821",
+                "topomt:reference:numpy:2.5.5",
+                "topomt:reference:qhull:unreported-44136fa355b3678a",
+                "topomt:reference:scipy:1.18.1",
+                "topomt:software:0.5.0+590.g8567b85.dirty"
+              ],
+              "children": [
+                "topomt.scipy"
+              ]
+            },
+            "topomt.scipy": {
+              "items": [
+                "doi:10.1038/s41592-019-0686-2",
+                "topomt:reference:scipy:1.18.1",
+                "topomt:software:0.5.0+590.g8567b85.dirty"
+              ],
+              "children": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "coverage": {
+    "static": 1,
+    "single": 1,
+    "mixed": 1
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "1FKB": {
+    "doi": "10.1021/ja00019a057",
+    "title": "Atomic structure of the rapamycin human immunophilin FKBP-12 complex",
+    "authors": [
+      "Van Duyne, Gregory D.",
+      "Standaert, Robert F.",
+      "Schreiber, Stuart L.",
+      "Clardy, Jon"
+    ],
+    "year": 1991
+  },
+  "1LZB": {
+    "doi": "10.1006/jmbi.1994.0139",
+    "title": "Dissection of Protein–Carbohydrate Interactions in Mutant Hen Egg-white Lysozyme Complexes and their Hydrolytic Activity",
+    "authors": [
+      "Maenaka, Katsumi",
+      "Matsushima, Masaaki",
+      "Song, Haiwei",
+      "Sunada, Futoshi",
+      "Watanabe, Kimitsuna",
+      "Kumagai, Izumi"
+    ],
+    "year": 1995
+  },
+  "193L": {
+    "doi": "10.1107/s090744499501674x",
+    "title": "High-Resolution Structure (1.33 Å) of a HEW Lysozyme Tetragonal Crystal Grown in the APCF Apparatus. Data and Structural Comparison with a Crystal Grown under Microgravity from SpaceHab-01 Mission",
+    "authors": [
+      "Vaney, M. C.",
+      "Maignan, S.",
+      "Riès-Kautt, M.",
+      "Ducruix, A."
+    ],
+    "year": 1996
+  },
+  "2PPN": {
+    "doi": "10.1002/prot.22176",
+    "title": "Structural coupling between FKBP12 and buried water",
+    "authors": [
+      "Szep, Szilvia",
+      "Park, Sheldon",
+      "Boder, Eric T.",
+      "Van Duyne, Gregory D.",
+      "Saven, Jeffery G."
+    ],
+    "year": 2008
+  },
+  "temiz": {
+    "doi": "10.1002/prot.20226",
+    "title": "Escherichia coli adenylate kinase dynamics: Comparison of elastic network model modes with mode‐coupling 15N‐NMR relaxation data",
+    "authors": [
+      "Temiz, N. Alpay",
+      "Meirovitch, Eva",
+      "Bahar, Ivet"
+    ],
+    "year": 2004
+  }
+}

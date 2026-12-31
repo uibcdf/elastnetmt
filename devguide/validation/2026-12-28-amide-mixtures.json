@@ -1,0 +1,473 @@
+{
+  "means": {
+    "single": {
+      "strain_batch": {
+        "recall": 0.9986772486772486,
+        "false_positive_rate": 0.04242237564193263,
+        "yield_fraction": 0.15791073155498248,
+        "cost_per_1000": 50.40160642570281,
+        "inspection_fraction": 0.05
+      },
+      "strain_proposal": {
+        "recall": 0.9357688843837035,
+        "false_positive_rate": 0.0429008192431523,
+        "yield_fraction": 0.1484458737961881,
+        "cost_per_1000": 59.86646418449718,
+        "inspection_fraction": 0.05
+      },
+      "node_batch": {
+        "recall": 0.8743642538624421,
+        "false_positive_rate": 0.04358436628756314,
+        "yield_fraction": 0.13494328484506588,
+        "cost_per_1000": 73.3690531356194,
+        "inspection_fraction": 0.05
+      },
+      "node_proposal": {
+        "recall": 0.8381503909091435,
+        "false_positive_rate": 0.04383525055284373,
+        "yield_fraction": 0.12997511786275537,
+        "cost_per_1000": 78.33722011792992,
+        "inspection_fraction": 0.05
+      },
+      "bend_batch": {
+        "recall": 0.939995975602112,
+        "false_positive_rate": 0.04292495574991626,
+        "yield_fraction": 0.1479716357067064,
+        "cost_per_1000": 60.340702273978856,
+        "inspection_fraction": 0.05
+      },
+      "bend_proposal": {
+        "recall": 0.7991836468895737,
+        "false_positive_rate": 0.04394509943956626,
+        "yield_fraction": 0.12777533209762126,
+        "cost_per_1000": 80.53700588306403,
+        "inspection_fraction": 0.05
+      },
+      "vector_batch": {
+        "recall": 1.0,
+        "false_positive_rate": 0.042401985787923986,
+        "yield_fraction": 0.15831233798068528,
+        "cost_per_1000": 50.0,
+        "inspection_fraction": 0.05
+      },
+      "vector_proposal": {
+        "recall": 0.9500122158272026,
+        "false_positive_rate": 0.04276090934393537,
+        "yield_fraction": 0.1512108383366241,
+        "cost_per_1000": 57.10149964406119,
+        "inspection_fraction": 0.05
+      },
+      "rms_batch": {
+        "recall": 0.1756178754922753,
+        "false_positive_rate": 0.04909673319414877,
+        "yield_fraction": 0.02581355942163302,
+        "cost_per_1000": 182.49877855905225,
+        "inspection_fraction": 0.05
+      },
+      "rms_proposal": {
+        "recall": 0.049999999999999996,
+        "false_positive_rate": 0.05,
+        "yield_fraction": 0.007915616899034281,
+        "cost_per_1000": 200.39672108165104,
+        "inspection_fraction": 0.05
+      },
+      "peak_batch": {
+        "recall": 0.198864589422676,
+        "false_positive_rate": 0.049063652068045374,
+        "yield_fraction": 0.026485857728573155,
+        "cost_per_1000": 181.82648025211213,
+        "inspection_fraction": 0.05
+      },
+      "peak_proposal": {
+        "recall": 0.049999999999999996,
+        "false_positive_rate": 0.05,
+        "yield_fraction": 0.007915616899034281,
+        "cost_per_1000": 200.39672108165104,
+        "inspection_fraction": 0.05
+      },
+      "end_batch": {
+        "recall": 0.4541974709582309,
+        "false_positive_rate": 0.04765283006045454,
+        "yield_fraction": 0.054568452380952384,
+        "cost_per_1000": 153.7438855997329,
+        "inspection_fraction": 0.05
+      },
+      "end_proposal": {
+        "recall": 0.4541974709582309,
+        "false_positive_rate": 0.04765283006045454,
+        "yield_fraction": 0.05456845238095239,
+        "cost_per_1000": 153.7438855997329,
+        "inspection_fraction": 0.05
+      },
+      "all_all": {
+        "recall": 1.0,
+        "false_positive_rate": 1.0,
+        "yield_fraction": 0.007915616899034264,
+        "cost_per_1000": 1000.0,
+        "inspection_fraction": 1.0
+      },
+      "none_none": {
+        "recall": 0.0,
+        "false_positive_rate": 0.0,
+        "yield_fraction": null,
+        "cost_per_1000": 158.31233798068527,
+        "inspection_fraction": 0.0
+      }
+    },
+    "mixture": {
+      "strain_batch": {
+        "recall": 0.9977077150790385,
+        "false_positive_rate": 0.04166202956094098,
+        "yield_fraction": 0.17357151096022888,
+        "cost_per_1000": 50.74463069669984,
+        "inspection_fraction": 0.05
+      },
+      "strain_proposal": {
+        "recall": 0.940384902487504,
+        "false_positive_rate": 0.04223775896309754,
+        "yield_fraction": 0.16221293115606236,
+        "cost_per_1000": 62.10321050086634,
+        "inspection_fraction": 0.05
+      },
+      "node_batch": {
+        "recall": 0.8902842610648221,
+        "false_positive_rate": 0.042964813064392524,
+        "yield_fraction": 0.14789089384293025,
+        "cost_per_1000": 76.42524781399847,
+        "inspection_fraction": 0.05
+      },
+      "node_proposal": {
+        "recall": 0.828479774139205,
+        "false_positive_rate": 0.04333784826177972,
+        "yield_fraction": 0.1404878359592215,
+        "cost_per_1000": 83.82830569770722,
+        "inspection_fraction": 0.05
+      },
+      "bend_batch": {
+        "recall": 0.9402004651095689,
+        "false_positive_rate": 0.04214280279853041,
+        "yield_fraction": 0.16406481444171334,
+        "cost_per_1000": 60.251327215215376,
+        "inspection_fraction": 0.05
+      },
+      "bend_proposal": {
+        "recall": 0.7996962549320532,
+        "false_positive_rate": 0.04325713010819719,
+        "yield_fraction": 0.14202473858645284,
+        "cost_per_1000": 82.29140307047588,
+        "inspection_fraction": 0.05
+      },
+      "vector_batch": {
+        "recall": 1.0,
+        "false_positive_rate": 0.04162416693332929,
+        "yield_fraction": 0.1743161416569287,
+        "cost_per_1000": 50.0,
+        "inspection_fraction": 0.05
+      },
+      "vector_proposal": {
+        "recall": 0.9503875296312965,
+        "false_positive_rate": 0.042121341801449434,
+        "yield_fraction": 0.1645087377100375,
+        "cost_per_1000": 59.80740394689124,
+        "inspection_fraction": 0.05
+      },
+      "rms_batch": {
+        "recall": 0.17930356093066868,
+        "false_positive_rate": 0.04896669708259385,
+        "yield_fraction": 0.029167050937865174,
+        "cost_per_1000": 195.14909071906354,
+        "inspection_fraction": 0.05
+      },
+      "rms_proposal": {
+        "recall": 0.05,
+        "false_positive_rate": 0.049999999999999996,
+        "yield_fraction": 0.008715807082846446,
+        "cost_per_1000": 215.60033457408227,
+        "inspection_fraction": 0.05
+      },
+      "peak_batch": {
+        "recall": 0.18143264101837225,
+        "false_positive_rate": 0.04897370064029191,
+        "yield_fraction": 0.029032370703549984,
+        "cost_per_1000": 195.28377095337873,
+        "inspection_fraction": 0.05
+      },
+      "peak_proposal": {
+        "recall": 0.05,
+        "false_positive_rate": 0.049999999999999996,
+        "yield_fraction": 0.008715807082846446,
+        "cost_per_1000": 215.60033457408227,
+        "inspection_fraction": 0.05
+      },
+      "end_batch": {
+        "recall": 0.47049787008128113,
+        "false_positive_rate": 0.04731464968804157,
+        "yield_fraction": 0.06204910714285715,
+        "cost_per_1000": 162.26703451407158,
+        "inspection_fraction": 0.05
+      },
+      "end_proposal": {
+        "recall": 0.4704978700812812,
+        "false_positive_rate": 0.04731464968804157,
+        "yield_fraction": 0.06204910714285715,
+        "cost_per_1000": 162.26703451407158,
+        "inspection_fraction": 0.05
+      },
+      "all_all": {
+        "recall": 1.0,
+        "false_positive_rate": 1.0,
+        "yield_fraction": 0.008715807082846437,
+        "cost_per_1000": 1000.0,
+        "inspection_fraction": 1.0
+      },
+      "none_none": {
+        "recall": 0.0,
+        "false_positive_rate": 0.0,
+        "yield_fraction": null,
+        "cost_per_1000": 174.31614165692872,
+        "inspection_fraction": 0.0
+      }
+    },
+    "pair": {
+      "strain_batch": {
+        "recall": 0.9976415094339622,
+        "false_positive_rate": 0.041168798666905745,
+        "yield_fraction": 0.17432459717922227,
+        "cost_per_1000": 50.27618353850183,
+        "inspection_fraction": 0.04947297068709621
+      },
+      "strain_proposal": {
+        "recall": 0.9393060014661492,
+        "false_positive_rate": 0.04229611544530926,
+        "yield_fraction": 0.16101986751353237,
+        "cost_per_1000": 62.567601089978645,
+        "inspection_fraction": 0.05
+      },
+      "node_batch": {
+        "recall": 0.8870126377263914,
+        "false_positive_rate": 0.04297824668289084,
+        "yield_fraction": 0.14652404402238772,
+        "cost_per_1000": 76.92382867590764,
+        "inspection_fraction": 0.04995053835744315
+      },
+      "node_proposal": {
+        "recall": 0.8302313976300766,
+        "false_positive_rate": 0.04335157130416978,
+        "yield_fraction": 0.14017486753032196,
+        "cost_per_1000": 83.41260107318908,
+        "inspection_fraction": 0.05
+      },
+      "bend_batch": {
+        "recall": 0.9418736995791365,
+        "false_positive_rate": 0.04173307187760726,
+        "yield_fraction": 0.164261736070885,
+        "cost_per_1000": 59.839537078078195,
+        "inspection_fraction": 0.049556305489516596
+      },
+      "bend_proposal": {
+        "recall": 0.8060799338543976,
+        "false_positive_rate": 0.043244921950872386,
+        "yield_fraction": 0.14222749694429893,
+        "cost_per_1000": 81.35997165921209,
+        "inspection_fraction": 0.05
+      },
+      "vector_batch": {
+        "recall": 1.0,
+        "false_positive_rate": 0.04137465432003595,
+        "yield_fraction": 0.17413315954448094,
+        "cost_per_1000": 49.71714617667996,
+        "inspection_fraction": 0.049717146176679966
+      },
+      "vector_proposal": {
+        "recall": 0.948844328585402,
+        "false_positive_rate": 0.04218025789520455,
+        "yield_fraction": 0.16330413837624747,
+        "cost_per_1000": 60.28333022726357,
+        "inspection_fraction": 0.05
+      },
+      "rms_batch": {
+        "recall": 0.17908074095425486,
+        "false_positive_rate": 0.04897446597611599,
+        "yield_fraction": 0.02897666334233254,
+        "cost_per_1000": 194.61080526117848,
+        "inspection_fraction": 0.05
+      },
+      "rms_proposal": {
+        "recall": 0.05,
+        "false_positive_rate": 0.05,
+        "yield_fraction": 0.008679373430175564,
+        "cost_per_1000": 214.90809517333545,
+        "inspection_fraction": 0.049999999999999996
+      },
+      "peak_batch": {
+        "recall": 0.19533517384005544,
+        "false_positive_rate": 0.05451255493323029,
+        "yield_fraction": 0.027877510183136306,
+        "cost_per_1000": 197.02409344736807,
+        "inspection_fraction": 0.055625
+      },
+      "peak_proposal": {
+        "recall": 0.05,
+        "false_positive_rate": 0.05,
+        "yield_fraction": 0.008679373430175564,
+        "cost_per_1000": 214.90809517333545,
+        "inspection_fraction": 0.049999999999999996
+      },
+      "end_batch": {
+        "recall": 0.46683230013708416,
+        "false_positive_rate": 0.04737621115173998,
+        "yield_fraction": 0.060796130952380956,
+        "cost_per_1000": 162.79133765113008,
+        "inspection_fraction": 0.05
+      },
+      "end_proposal": {
+        "recall": 0.4668323001370842,
+        "false_positive_rate": 0.04737621115173998,
+        "yield_fraction": 0.06079613095238096,
+        "cost_per_1000": 162.79133765113008,
+        "inspection_fraction": 0.05
+      },
+      "all_all": {
+        "recall": 1.0,
+        "false_positive_rate": 1.0,
+        "yield_fraction": 0.008679373430175552,
+        "cost_per_1000": 1000.0,
+        "inspection_fraction": 1.0
+      },
+      "none_none": {
+        "recall": 0.0,
+        "false_positive_rate": 0.0,
+        "yield_fraction": null,
+        "cost_per_1000": 173.58746860351104,
+        "inspection_fraction": 0.0
+      }
+    },
+    "triple": {
+      "strain_batch": {
+        "recall": 0.9978205849268842,
+        "false_positive_rate": 0.04240196299821201,
+        "yield_fraction": 0.17245643542235445,
+        "cost_per_1000": 51.447301433996856,
+        "inspection_fraction": 0.050790543969355686
+      },
+      "strain_proposal": {
+        "recall": 0.9420638784827617,
+        "false_positive_rate": 0.04215021004223946,
+        "yield_fraction": 0.16400252661985734,
+        "cost_per_1000": 61.40662461719789,
+        "inspection_fraction": 0.05
+      },
+      "node_batch": {
+        "recall": 0.8950818032793019,
+        "false_positive_rate": 0.042944664352133156,
+        "yield_fraction": 0.14994788359156952,
+        "cost_per_1000": 75.6773765211347,
+        "inspection_fraction": 0.05007419246383527
+      },
+      "node_proposal": {
+        "recall": 0.8257998376155724,
+        "false_positive_rate": 0.0433172403209856,
+        "yield_fraction": 0.1409572886025708,
+        "cost_per_1000": 84.45186263448443,
+        "inspection_fraction": 0.05
+      },
+      "bend_batch": {
+        "recall": 0.9379128043792198,
+        "false_positive_rate": 0.04275749241144887,
+        "yield_fraction": 0.16378801471997678,
+        "cost_per_1000": 60.869012420921145,
+        "inspection_fraction": 0.05066554176572511
+      },
+      "bend_proposal": {
+        "recall": 0.790464899144051,
+        "false_positive_rate": 0.043275432664636765,
+        "yield_fraction": 0.14172060104968368,
+        "cost_per_1000": 83.68855018737156,
+        "inspection_fraction": 0.05
+      },
+      "vector_batch": {
+        "recall": 1.0,
+        "false_positive_rate": 0.04199846956335962,
+        "yield_fraction": 0.17462807376109055,
+        "cost_per_1000": 50.42428073498005,
+        "inspection_fraction": 0.05042428073498005
+      },
+      "vector_proposal": {
+        "recall": 0.9527153083007431,
+        "false_positive_rate": 0.04203295274824216,
+        "yield_fraction": 0.1663156367107225,
+        "cost_per_1000": 59.093514526332754,
+        "inspection_fraction": 0.05
+      },
+      "rms_batch": {
+        "recall": 0.17961117006992752,
+        "false_positive_rate": 0.04895504131301018,
+        "yield_fraction": 0.02945263233116412,
+        "cost_per_1000": 195.9565189058911,
+        "inspection_fraction": 0.05
+      },
+      "rms_proposal": {
+        "recall": 0.05,
+        "false_positive_rate": 0.05,
+        "yield_fraction": 0.008770457561852772,
+        "cost_per_1000": 216.6386936752025,
+        "inspection_fraction": 0.05
+      },
+      "peak_batch": {
+        "recall": 0.16091197658288833,
+        "false_positive_rate": 0.04066590480223775,
+        "yield_fraction": 0.031682509674569447,
+        "cost_per_1000": 192.67328721239474,
+        "inspection_fraction": 0.0415625
+      },
+      "peak_proposal": {
+        "recall": 0.05,
+        "false_positive_rate": 0.05,
+        "yield_fraction": 0.008770457561852772,
+        "cost_per_1000": 216.6386936752025,
+        "inspection_fraction": 0.05
+      },
+      "end_batch": {
+        "recall": 0.4758263672480675,
+        "false_positive_rate": 0.047222295563111194,
+        "yield_fraction": 0.06392857142857143,
+        "cost_per_1000": 161.4805798084838,
+        "inspection_fraction": 0.05
+      },
+      "end_proposal": {
+        "recall": 0.47582636724806754,
+        "false_positive_rate": 0.047222295563111194,
+        "yield_fraction": 0.06392857142857145,
+        "cost_per_1000": 161.4805798084838,
+        "inspection_fraction": 0.05
+      },
+      "all_all": {
+        "recall": 1.0,
+        "false_positive_rate": 1.0,
+        "yield_fraction": 0.008770457561852763,
+        "cost_per_1000": 1000.0,
+        "inspection_fraction": 1.0
+      },
+      "none_none": {
+        "recall": 0.0,
+        "false_positive_rate": 0.0,
+        "yield_fraction": null,
+        "cost_per_1000": 175.40915123705523,
+        "inspection_fraction": 0.0
+      }
+    }
+  },
+  "batch_minus_proposal": 0.04961247036870356,
+  "paired": {
+    "2JUO": 0.08444602272727264,
+    "2LZJ": 0.10704375667022403,
+    "2RQS": 0.001303993480032517,
+    "9QUX": 0.005656108597285048
+  },
+  "omit": {
+    "2JUO": 0.03800128624918053,
+    "2LZJ": 0.030468708268196736,
+    "2RQS": 0.06571529599826058,
+    "9QUX": 0.0642645909591764
+  }
+}

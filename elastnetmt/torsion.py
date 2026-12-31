@@ -357,13 +357,20 @@ def torsional_modes(
         }
     rigid, roots, offset = _rigid_basis(xyz, weights)
     jacobian = np.zeros((3 * model.n_nodes, len(quartets)))
-    for index, quartet in enumerate(quartets):
-        start, end = quartet[1:3]
+    axes = msm.structure.get_vectors(
+        system,
+        selection=quartets[:, 1:3],
+        pairs=True,
+        structure_indices=0,
+        pbc=False,
+        output_type="dictionary",
+    )["directions"][0]
+    if not np.isfinite(axes).all():
+        invalid("dihedral_quartets", "well-defined reference angles")
+    for index, (quartet, axis) in enumerate(zip(quartets, axes, strict=True)):
         local = np.isin(model.atom_indices, _moving_block(system, quartet, state))
-        axis = coords[end] - coords[start]
-        axis /= np.linalg.norm(axis)
         field = np.zeros_like(xyz)
-        field[local] = np.cross(axis, xyz[local] - coords[end])
+        field[local] = np.cross(axis, xyz[local] - coords[quartet[2]])
         derivative = roots * field.ravel()
         jacobian[:, index] = derivative - rigid @ (rigid.T @ derivative)
     basis, values, right = np.linalg.svd(jacobian, full_matrices=False)

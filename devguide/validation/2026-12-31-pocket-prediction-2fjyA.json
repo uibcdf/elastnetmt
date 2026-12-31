@@ -1,0 +1,3623 @@
+{
+  "apo_sha256": "7e91bfd03a8990fcbc64c42a94ffd0f7cbbea34ee807475162458beacb915645",
+  "apo": "2fjyA.pdb",
+  "chain": "A",
+  "arms": {
+    "static": {
+      "candidates": [
+        {
+          "structure_index": 0,
+          "component_key": "component-bca16ae0c0abcb8bfddd83bc69152d17f4543db0b27c91e1f0eaea83358aa462",
+          "centroid_angstrom": [
+            14.201949287163293,
+            2.0080368778692295,
+            22.00669614120775
+          ],
+          "lining": [
+            [
+              "10",
+              "LEU"
+            ],
+            [
+              "100",
+              "SER"
+            ],
+            [
+              "101",
+              "THR"
+            ],
+            [
+              "102",
+              "PRO"
+            ],
+            [
+              "103",
+              "ALA"
+            ],
+            [
+              "104",
+              "ASN"
+            ],
+            [
+              "105",
+              "ASP"
+            ],
+            [
+              "106",
+              "ASP"
+            ],
+            [
+              "107",
+              "LYS"
+            ],
+            [
+              "108",
+              "CYS"
+            ],
+            [
+              "109",
+              "ILE"
+            ],
+            [
+              "11",
+              "ASN"
+            ],
+            [
+              "110",
+              "TRP"
+            ],
+            [
+              "111",
+              "THR"
+            ],
+            [
+              "112",
+              "LEU"
+            ],
+            [
+              "113",
+              "GLY"
+            ],
+            [
+              "116",
+              "THR"
+            ],
+            [
+              "117",
+              "CYS"
+            ],
+            [
+              "119",
+              "LYS"
+            ],
+            [
+              "12",
+              "PHE"
+            ],
+            [
+              "120",
+              "ALA"
+            ],
+            [
+              "121",
+              "GLU"
+            ],
+            [
+              "122",
+              "ILE"
+            ],
+            [
+              "123",
+              "HIS"
+            ],
+            [
+              "124",
+              "LYS"
+            ],
+            [
+              "125",
+              "LEU"
+            ],
+            [
+              "126",
+              "ASN"
+            ],
+            [
+              "127",
+              "TRP"
+            ],
+            [
+              "128",
+              "ALA"
+            ],
+            [
+              "129",
+              "PRO"
+            ],
+            [
+              "13",
+              "GLY"
+            ],
+            [
+              "130",
+              "SER"
+            ],
+            [
+              "131",
+              "MET"
+            ],
+            [
+              "132",
+              "ASP"
+            ],
+            [
+              "133",
+              "VAL"
+            ],
+            [
+              "134",
+              "ALA"
+            ],
+            [
+              "135",
+              "VAL"
+            ],
+            [
+              "137",
+              "GLU"
+            ],
+            [
+              "14",
+              "LYS"
+            ],
+            [
+              "140",
+              "ALA"
+            ],
+            [
+              "141",
+              "GLU"
+            ],
+            [
+              "142",
+              "VAL"
+            ],
+            [
+              "15",
+              "ALA"
+            ],
+            [
+              "16",
+              "LEU"
+            ],
+            [
+              "17",
+              "ASP"
+            ],
+            [
+              "18",
+              "GLU"
+            ],
+            [
+              "20",
+              "LYS"
+            ],
+            [
+              "21",
+              "LYS"
+            ],
+            [
+              "22",
+              "GLU"
+            ],
+            [
+              "23",
+              "MET"
+            ],
+            [
+              "24",
+              "THR"
+            ],
+            [
+              "25",
+              "LEU"
+            ],
+            [
+              "26",
+              "THR"
+            ],
+            [
+              "27",
+              "ASP"
+            ],
+            [
+              "28",
+              "ALA"
+            ],
+            [
+              "29",
+              "ILE"
+            ],
+            [
+              "30",
+              "ASN"
+            ],
+            [
+              "31",
+              "GLU"
+            ],
+            [
+              "32",
+              "ASP"
+            ],
+            [
+              "33",
+              "PHE"
+            ],
+            [
+              "34",
+              "TYR"
+            ],
+            [
+              "35",
+              "ASN"
+            ],
+            [
+              "36",
+              "PHE"
+            ],
+            [
+              "37",
+              "TRP"
+            ],
+            [
+              "38",
+              "LYS"
+            ],
+            [
+              "39",
+              "GLU"
+            ],
+            [
+              "40",
+              "GLY"
+            ],
+            [
+              "41",
+              "TYR"
+            ],
+            [
+              "42",
+              "GLU"
+            ],
+            [
+              "43",
+              "ILE"
+            ],
+            [
+              "44",
+              "LYS"
+            ],
+            [
+              "45",
+              "ASN"
+            ],
+            [
+              "46",
+              "ARG"
+            ],
+            [
+              "47",
+              "GLU"
+            ],
+            [
+              "48",
+              "THR"
+            ],
+            [
+              "50",
+              "CYS"
+            ],
+            [
+              "53",
+              "MET"
+            ],
+            [
+              "54",
+              "CYS"
+            ],
+            [
+              "56",
+              "SER"
+            ],
+            [
+              "57",
+              "THR"
+            ],
+            [
+              "58",
+              "LYS"
+            ],
+            [
+              "59",
+              "LEU"
+            ],
+            [
+              "60",
+              "ASN"
+            ],
+            [
+              "61",
+              "MET"
+            ],
+            [
+              "62",
+              "LEU"
+            ],
+            [
+              "63",
+              "ASP"
+            ],
+            [
+              "64",
+              "PRO"
+            ],
+            [
+              "65",
+              "GLU"
+            ],
+            [
+              "66",
+              "GLY"
+            ],
+            [
+              "67",
+              "ASN"
+            ],
+            [
+              "68",
+              "LEU"
+            ],
+            [
+              "69",
+              "HIS"
+            ],
+            [
+              "7",
+              "ASN"
+            ],
+            [
+              "70",
+              "HIS"
+            ],
+            [
+              "71",
+              "GLY"
+            ],
+            [
+              "72",
+              "ASN"
+            ],
+            [
+              "73",
+              "ALA"
+            ],
+            [
+              "74",
+              "MET"
+            ],
+            [
+              "75",
+              "GLU"
+            ],
+            [
+              "76",
+              "PHE"
+            ],
+            [
+              "77",
+              "ALA"
+            ],
+            [
+              "78",
+              "LYS"
+            ],
+            [
+              "79",
+              "LYS"
+            ],
+            [
+              "8",
+              "LEU"
+            ],
+            [
+              "80",
+              "HIS"
+            ],
+            [
+              "81",
+              "GLY"
+            ],
+            [
+              "82",
+              "ALA"
+            ],
+            [
+              "83",
+              "ASP"
+            ],
+            [
+              "84",
+              "GLU"
+            ],
+            [
+              "85",
+              "THR"
+            ],
+            [
+              "86",
+              "MET"
+            ],
+            [
+              "88",
+              "GLN"
+            ],
+            [
+              "89",
+              "GLN"
+            ],
+            [
+              "9",
+              "SER"
+            ],
+            [
+              "91",
+              "ILE"
+            ],
+            [
+              "92",
+              "ASP"
+            ],
+            [
+              "93",
+              "ILE"
+            ],
+            [
+              "95",
+              "HIS"
+            ],
+            [
+              "96",
+              "GLY"
+            ],
+            [
+              "97",
+              "CYS"
+            ],
+            [
+              "98",
+              "GLU"
+            ],
+            [
+              "99",
+              "LYS"
+            ]
+          ],
+          "topological_resident_volume_nm3": 9.897665215660501,
+          "openings_in_local_capacity": 1
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-b464ef11e2b1e1fafd6737a9941a51e96ecebe59ff51e69ef79e1e97504c6b82",
+          "centroid_angstrom": [
+            18.731367084216622,
+            -3.570131131302816,
+            18.80512111422679
+          ],
+          "lining": [
+            [
+              "110",
+              "TRP"
+            ],
+            [
+              "111",
+              "THR"
+            ],
+            [
+              "114",
+              "VAL"
+            ],
+            [
+              "142",
+              "VAL"
+            ],
+            [
+              "98",
+              "GLU"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.04726446848933335,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-8d2e6a917cdc9303e34720b0747d3ca34a32af0c98a2b5b8d4067431eea5f940",
+          "centroid_angstrom": [
+            16.36920869916675,
+            -1.6942797857118768,
+            19.117963118735272
+          ],
+          "lining": [
+            [
+              "111",
+              "THR"
+            ],
+            [
+              "114",
+              "VAL"
+            ],
+            [
+              "138",
+              "ILE"
+            ],
+            [
+              "142",
+              "VAL"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.04354698134666668,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-b47ad2a81ee8008b49079a9493076e60290c5b34a563a0634d73f03b55ac4195",
+          "centroid_angstrom": [
+            14.14186380741339,
+            8.12478801862255,
+            10.809645229833901
+          ],
+          "lining": [
+            [
+              "16",
+              "LEU"
+            ],
+            [
+              "19",
+              "CYS"
+            ],
+            [
+              "20",
+              "LYS"
+            ],
+            [
+              "25",
+              "LEU"
+            ],
+            [
+              "29",
+              "ILE"
+            ],
+            [
+              "51",
+              "ALA"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.04018891537733334,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-4b1aab162794cb467daa8b554155e582b76d4bb54210ebb8cd1cc1eb78fc0261",
+          "centroid_angstrom": [
+            13.829876726002093,
+            4.596739340154203,
+            20.025179197925592
+          ],
+          "lining": [
+            [
+              "135",
+              "VAL"
+            ],
+            [
+              "139",
+              "LEU"
+            ],
+            [
+              "33",
+              "PHE"
+            ],
+            [
+              "37",
+              "TRP"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.022790255392666683,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-a911b4d21c3c0c261d6bd64f38c47fdd06aae52c5a94cb92bec63802a89aec68",
+          "centroid_angstrom": [
+            10.048072394497254,
+            5.294165556719293,
+            12.827786290234966
+          ],
+          "lining": [
+            [
+              "29",
+              "ILE"
+            ],
+            [
+              "33",
+              "PHE"
+            ],
+            [
+              "48",
+              "THR"
+            ],
+            [
+              "51",
+              "ALA"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.02112871999166667,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-f87d0b7a711c8bb708073fc4cf095cacd8f9d649d5e8a973c892dd0a2a1b921c",
+          "centroid_angstrom": [
+            18.2110311577486,
+            1.5914287993244327,
+            21.176146084234052
+          ],
+          "lining": [
+            [
+              "138",
+              "ILE"
+            ],
+            [
+              "139",
+              "LEU"
+            ],
+            [
+              "142",
+              "VAL"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.015238581238499999,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-fec0960983165d44b6414179e43a945904d1ddcd71286878b0d9a050507c6fc1",
+          "centroid_angstrom": [
+            10.203771633832515,
+            0.19131622830783998,
+            16.345326551796745
+          ],
+          "lining": [
+            [
+              "112",
+              "LEU"
+            ],
+            [
+              "36",
+              "PHE"
+            ],
+            [
+              "48",
+              "THR"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.0138172053495,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-e914fc6a78b34a33da5f4846672846c738741bfde0992ae837a2ba30e8eaf9cc",
+          "centroid_angstrom": [
+            19.47625,
+            9.952000000000002,
+            17.3235
+          ],
+          "lining": [
+            [
+              "55",
+              "LEU"
+            ],
+            [
+              "58",
+              "LYS"
+            ],
+            [
+              "62",
+              "LEU"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.013490448380500003,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-66817d4f85a4287c794db3211f34ece748f181b01c68e4bf9950aa705ca04877",
+          "centroid_angstrom": [
+            19.227249999999998,
+            -0.2427499999999999,
+            27.698
+          ],
+          "lining": [
+            [
+              "137",
+              "GLU"
+            ],
+            [
+              "91",
+              "ILE"
+            ],
+            [
+              "94",
+              "VAL"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.009872615668000007,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-9f223fe43474347734b268cabe669e80d9afae3af62536fbb34ab502752b64c6",
+          "centroid_angstrom": [
+            9.588500000000002,
+            3.439,
+            17.295749999999998
+          ],
+          "lining": [
+            [
+              "33",
+              "PHE"
+            ],
+            [
+              "36",
+              "PHE"
+            ],
+            [
+              "48",
+              "THR"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.00986347495466668,
+          "openings_in_local_capacity": 0
+        }
+      ],
+      "frames": 1,
+      "elapsed_s": 3.1719228549918626
+    },
+    "single": {
+      "candidates": [
+        {
+          "structure_index": 0,
+          "component_key": "component-f762d4c1af56cf7ea058f6f050680c626b5b9e6efce06566da1741589d6b7487",
+          "centroid_angstrom": [
+            14.690157163497194,
+            1.9074974908588491,
+            21.794445503017876
+          ],
+          "lining": [
+            [
+              "10",
+              "LEU"
+            ],
+            [
+              "100",
+              "SER"
+            ],
+            [
+              "101",
+              "THR"
+            ],
+            [
+              "102",
+              "PRO"
+            ],
+            [
+              "103",
+              "ALA"
+            ],
+            [
+              "104",
+              "ASN"
+            ],
+            [
+              "105",
+              "ASP"
+            ],
+            [
+              "106",
+              "ASP"
+            ],
+            [
+              "107",
+              "LYS"
+            ],
+            [
+              "108",
+              "CYS"
+            ],
+            [
+              "109",
+              "ILE"
+            ],
+            [
+              "11",
+              "ASN"
+            ],
+            [
+              "110",
+              "TRP"
+            ],
+            [
+              "111",
+              "THR"
+            ],
+            [
+              "112",
+              "LEU"
+            ],
+            [
+              "113",
+              "GLY"
+            ],
+            [
+              "116",
+              "THR"
+            ],
+            [
+              "117",
+              "CYS"
+            ],
+            [
+              "119",
+              "LYS"
+            ],
+            [
+              "12",
+              "PHE"
+            ],
+            [
+              "120",
+              "ALA"
+            ],
+            [
+              "121",
+              "GLU"
+            ],
+            [
+              "122",
+              "ILE"
+            ],
+            [
+              "123",
+              "HIS"
+            ],
+            [
+              "124",
+              "LYS"
+            ],
+            [
+              "125",
+              "LEU"
+            ],
+            [
+              "126",
+              "ASN"
+            ],
+            [
+              "127",
+              "TRP"
+            ],
+            [
+              "128",
+              "ALA"
+            ],
+            [
+              "129",
+              "PRO"
+            ],
+            [
+              "13",
+              "GLY"
+            ],
+            [
+              "130",
+              "SER"
+            ],
+            [
+              "131",
+              "MET"
+            ],
+            [
+              "132",
+              "ASP"
+            ],
+            [
+              "133",
+              "VAL"
+            ],
+            [
+              "134",
+              "ALA"
+            ],
+            [
+              "135",
+              "VAL"
+            ],
+            [
+              "137",
+              "GLU"
+            ],
+            [
+              "14",
+              "LYS"
+            ],
+            [
+              "140",
+              "ALA"
+            ],
+            [
+              "141",
+              "GLU"
+            ],
+            [
+              "142",
+              "VAL"
+            ],
+            [
+              "15",
+              "ALA"
+            ],
+            [
+              "16",
+              "LEU"
+            ],
+            [
+              "17",
+              "ASP"
+            ],
+            [
+              "18",
+              "GLU"
+            ],
+            [
+              "20",
+              "LYS"
+            ],
+            [
+              "21",
+              "LYS"
+            ],
+            [
+              "22",
+              "GLU"
+            ],
+            [
+              "23",
+              "MET"
+            ],
+            [
+              "24",
+              "THR"
+            ],
+            [
+              "25",
+              "LEU"
+            ],
+            [
+              "26",
+              "THR"
+            ],
+            [
+              "27",
+              "ASP"
+            ],
+            [
+              "28",
+              "ALA"
+            ],
+            [
+              "29",
+              "ILE"
+            ],
+            [
+              "30",
+              "ASN"
+            ],
+            [
+              "31",
+              "GLU"
+            ],
+            [
+              "32",
+              "ASP"
+            ],
+            [
+              "33",
+              "PHE"
+            ],
+            [
+              "34",
+              "TYR"
+            ],
+            [
+              "35",
+              "ASN"
+            ],
+            [
+              "36",
+              "PHE"
+            ],
+            [
+              "37",
+              "TRP"
+            ],
+            [
+              "38",
+              "LYS"
+            ],
+            [
+              "39",
+              "GLU"
+            ],
+            [
+              "40",
+              "GLY"
+            ],
+            [
+              "41",
+              "TYR"
+            ],
+            [
+              "42",
+              "GLU"
+            ],
+            [
+              "43",
+              "ILE"
+            ],
+            [
+              "44",
+              "LYS"
+            ],
+            [
+              "45",
+              "ASN"
+            ],
+            [
+              "46",
+              "ARG"
+            ],
+            [
+              "47",
+              "GLU"
+            ],
+            [
+              "48",
+              "THR"
+            ],
+            [
+              "50",
+              "CYS"
+            ],
+            [
+              "53",
+              "MET"
+            ],
+            [
+              "54",
+              "CYS"
+            ],
+            [
+              "56",
+              "SER"
+            ],
+            [
+              "57",
+              "THR"
+            ],
+            [
+              "58",
+              "LYS"
+            ],
+            [
+              "59",
+              "LEU"
+            ],
+            [
+              "60",
+              "ASN"
+            ],
+            [
+              "61",
+              "MET"
+            ],
+            [
+              "62",
+              "LEU"
+            ],
+            [
+              "63",
+              "ASP"
+            ],
+            [
+              "64",
+              "PRO"
+            ],
+            [
+              "65",
+              "GLU"
+            ],
+            [
+              "66",
+              "GLY"
+            ],
+            [
+              "67",
+              "ASN"
+            ],
+            [
+              "68",
+              "LEU"
+            ],
+            [
+              "69",
+              "HIS"
+            ],
+            [
+              "7",
+              "ASN"
+            ],
+            [
+              "70",
+              "HIS"
+            ],
+            [
+              "71",
+              "GLY"
+            ],
+            [
+              "72",
+              "ASN"
+            ],
+            [
+              "73",
+              "ALA"
+            ],
+            [
+              "74",
+              "MET"
+            ],
+            [
+              "75",
+              "GLU"
+            ],
+            [
+              "76",
+              "PHE"
+            ],
+            [
+              "77",
+              "ALA"
+            ],
+            [
+              "78",
+              "LYS"
+            ],
+            [
+              "79",
+              "LYS"
+            ],
+            [
+              "8",
+              "LEU"
+            ],
+            [
+              "80",
+              "HIS"
+            ],
+            [
+              "81",
+              "GLY"
+            ],
+            [
+              "82",
+              "ALA"
+            ],
+            [
+              "83",
+              "ASP"
+            ],
+            [
+              "84",
+              "GLU"
+            ],
+            [
+              "85",
+              "THR"
+            ],
+            [
+              "86",
+              "MET"
+            ],
+            [
+              "88",
+              "GLN"
+            ],
+            [
+              "89",
+              "GLN"
+            ],
+            [
+              "9",
+              "SER"
+            ],
+            [
+              "91",
+              "ILE"
+            ],
+            [
+              "92",
+              "ASP"
+            ],
+            [
+              "93",
+              "ILE"
+            ],
+            [
+              "95",
+              "HIS"
+            ],
+            [
+              "96",
+              "GLY"
+            ],
+            [
+              "97",
+              "CYS"
+            ],
+            [
+              "98",
+              "GLU"
+            ],
+            [
+              "99",
+              "LYS"
+            ]
+          ],
+          "topological_resident_volume_nm3": 10.300938701540982,
+          "openings_in_local_capacity": 1
+        },
+        {
+          "structure_index": 3,
+          "component_key": "component-0b79c99e583d86bbe945d101f09ea82af226ec398f2d9f88f8932b1a4740dcd0",
+          "centroid_angstrom": [
+            14.391981549400985,
+            3.7724205459057085,
+            20.545666661183446
+          ],
+          "lining": [
+            [
+              "135",
+              "VAL"
+            ],
+            [
+              "138",
+              "ILE"
+            ],
+            [
+              "139",
+              "LEU"
+            ],
+            [
+              "33",
+              "PHE"
+            ],
+            [
+              "37",
+              "TRP"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.05279546143823356,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 2,
+          "component_key": "component-33cff44a4855859c90924dc5a7cd24f1a8f67c35fe0012d1ee3f9020b0e597d9",
+          "centroid_angstrom": [
+            16.001248065647545,
+            -1.5106073536385458,
+            19.173589486466476
+          ],
+          "lining": [
+            [
+              "111",
+              "THR"
+            ],
+            [
+              "114",
+              "VAL"
+            ],
+            [
+              "115",
+              "ALA"
+            ],
+            [
+              "138",
+              "ILE"
+            ],
+            [
+              "142",
+              "VAL"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.05249104190412245,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 3,
+          "component_key": "component-45de37e6e4444795fca6b9e3d4575d7e5808deee3a7563155cdede5bb35d6356",
+          "centroid_angstrom": [
+            19.030911342667917,
+            -4.249077779211535,
+            19.21607427019558
+          ],
+          "lining": [
+            [
+              "110",
+              "TRP"
+            ],
+            [
+              "111",
+              "THR"
+            ],
+            [
+              "114",
+              "VAL"
+            ],
+            [
+              "142",
+              "VAL"
+            ],
+            [
+              "98",
+              "GLU"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.05001397082870965,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 2,
+          "component_key": "component-05add984e5c9eb3ff604c4cb4ccf4b1441327abfc4ad188227fb61d5a3b107b6",
+          "centroid_angstrom": [
+            14.41069834433236,
+            8.102300457240943,
+            10.65489647074201
+          ],
+          "lining": [
+            [
+              "16",
+              "LEU"
+            ],
+            [
+              "19",
+              "CYS"
+            ],
+            [
+              "20",
+              "LYS"
+            ],
+            [
+              "25",
+              "LEU"
+            ],
+            [
+              "29",
+              "ILE"
+            ],
+            [
+              "51",
+              "ALA"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.0422625324456521,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 3,
+          "component_key": "component-0af23ae04eed3bd0ad4a81ade426a708581f48241410e7de91e824a7c807358e",
+          "centroid_angstrom": [
+            10.651964315575995,
+            -0.2920202984996949,
+            16.979396305705126
+          ],
+          "lining": [
+            [
+              "112",
+              "LEU"
+            ],
+            [
+              "115",
+              "ALA"
+            ],
+            [
+              "36",
+              "PHE"
+            ],
+            [
+              "48",
+              "THR"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.0270794300873028,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 1,
+          "component_key": "component-8dc2726b9d8ed7549ba70ca9e99e29b4a81fa7f2af16f67f9cdb52cdee7b783f",
+          "centroid_angstrom": [
+            10.172989434618673,
+            5.296739706696291,
+            12.837161003318895
+          ],
+          "lining": [
+            [
+              "29",
+              "ILE"
+            ],
+            [
+              "33",
+              "PHE"
+            ],
+            [
+              "48",
+              "THR"
+            ],
+            [
+              "51",
+              "ALA"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.02120158127900642,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-4e774008783900b126335210216f078449f7ecf7f8729a937aacffafad8622a1",
+          "centroid_angstrom": [
+            18.118047108045396,
+            1.5654968988799185,
+            21.152644397111988
+          ],
+          "lining": [
+            [
+              "138",
+              "ILE"
+            ],
+            [
+              "139",
+              "LEU"
+            ],
+            [
+              "142",
+              "VAL"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.015139064392411389,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 1,
+          "component_key": "component-6fb7059e5321176b79bcabb32b640da3ba7ff4758bb7fae888f2eb0fd9294481",
+          "centroid_angstrom": [
+            19.534099615129502,
+            9.977609663819894,
+            17.37911303564226
+          ],
+          "lining": [
+            [
+              "55",
+              "LEU"
+            ],
+            [
+              "58",
+              "LYS"
+            ],
+            [
+              "62",
+              "LEU"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.013532631256040819,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 2,
+          "component_key": "component-506ffab0b85624150d4e323d845b8d27fb2054aa265806eba757e2c725f2f5ad",
+          "centroid_angstrom": [
+            19.298741386968207,
+            -0.1947167954847398,
+            27.61591861740228
+          ],
+          "lining": [
+            [
+              "137",
+              "GLU"
+            ],
+            [
+              "91",
+              "ILE"
+            ],
+            [
+              "94",
+              "VAL"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.010121457377313186,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 3,
+          "component_key": "component-4a4b9bc774151caba89476ffa8695c0ef56bff30b4855d65a35b538ac12f3556",
+          "centroid_angstrom": [
+            9.52296509374613,
+            3.3531900979962193,
+            17.467892233720455
+          ],
+          "lining": [
+            [
+              "33",
+              "PHE"
+            ],
+            [
+              "36",
+              "PHE"
+            ],
+            [
+              "48",
+              "THR"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.0100331876230262,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 1,
+          "component_key": "component-56e370e4688dbd0bb3986dfbee1ca202c0a0d309677ec909ee84f665f13d39cd",
+          "centroid_angstrom": [
+            20.1150091593928,
+            5.100261717938696,
+            27.220313083527373
+          ],
+          "lining": [
+            [
+              "136",
+              "GLY"
+            ],
+            [
+              "137",
+              "GLU"
+            ],
+            [
+              "68",
+              "LEU"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.0052778950334728654,
+          "openings_in_local_capacity": 0
+        }
+      ],
+      "frames": 4,
+      "elapsed_s": 9.730651937017683,
+      "coefficient_nm": [
+        [
+          -0.05,
+          0.0
+        ],
+        [
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          -0.05
+        ],
+        [
+          0.0,
+          0.05
+        ]
+      ],
+      "nodal_rms_nm": [
+        0.05,
+        0.05,
+        0.05000000000000001,
+        0.050000000000000024
+      ]
+    },
+    "mixed": {
+      "candidates": [
+        {
+          "structure_index": 0,
+          "component_key": "component-df5eb55f15b3c6aabdbea32d8ab99553ce1e46bb6b74bc123b195a1f4cd07051",
+          "centroid_angstrom": [
+            14.551833607577034,
+            1.8846317008055729,
+            21.79596781587747
+          ],
+          "lining": [
+            [
+              "10",
+              "LEU"
+            ],
+            [
+              "100",
+              "SER"
+            ],
+            [
+              "101",
+              "THR"
+            ],
+            [
+              "102",
+              "PRO"
+            ],
+            [
+              "103",
+              "ALA"
+            ],
+            [
+              "104",
+              "ASN"
+            ],
+            [
+              "105",
+              "ASP"
+            ],
+            [
+              "106",
+              "ASP"
+            ],
+            [
+              "107",
+              "LYS"
+            ],
+            [
+              "108",
+              "CYS"
+            ],
+            [
+              "109",
+              "ILE"
+            ],
+            [
+              "11",
+              "ASN"
+            ],
+            [
+              "110",
+              "TRP"
+            ],
+            [
+              "111",
+              "THR"
+            ],
+            [
+              "112",
+              "LEU"
+            ],
+            [
+              "113",
+              "GLY"
+            ],
+            [
+              "116",
+              "THR"
+            ],
+            [
+              "117",
+              "CYS"
+            ],
+            [
+              "118",
+              "PHE"
+            ],
+            [
+              "119",
+              "LYS"
+            ],
+            [
+              "12",
+              "PHE"
+            ],
+            [
+              "120",
+              "ALA"
+            ],
+            [
+              "121",
+              "GLU"
+            ],
+            [
+              "122",
+              "ILE"
+            ],
+            [
+              "123",
+              "HIS"
+            ],
+            [
+              "124",
+              "LYS"
+            ],
+            [
+              "125",
+              "LEU"
+            ],
+            [
+              "126",
+              "ASN"
+            ],
+            [
+              "127",
+              "TRP"
+            ],
+            [
+              "128",
+              "ALA"
+            ],
+            [
+              "129",
+              "PRO"
+            ],
+            [
+              "13",
+              "GLY"
+            ],
+            [
+              "130",
+              "SER"
+            ],
+            [
+              "131",
+              "MET"
+            ],
+            [
+              "132",
+              "ASP"
+            ],
+            [
+              "133",
+              "VAL"
+            ],
+            [
+              "134",
+              "ALA"
+            ],
+            [
+              "135",
+              "VAL"
+            ],
+            [
+              "137",
+              "GLU"
+            ],
+            [
+              "14",
+              "LYS"
+            ],
+            [
+              "140",
+              "ALA"
+            ],
+            [
+              "141",
+              "GLU"
+            ],
+            [
+              "142",
+              "VAL"
+            ],
+            [
+              "15",
+              "ALA"
+            ],
+            [
+              "16",
+              "LEU"
+            ],
+            [
+              "17",
+              "ASP"
+            ],
+            [
+              "18",
+              "GLU"
+            ],
+            [
+              "20",
+              "LYS"
+            ],
+            [
+              "21",
+              "LYS"
+            ],
+            [
+              "22",
+              "GLU"
+            ],
+            [
+              "23",
+              "MET"
+            ],
+            [
+              "24",
+              "THR"
+            ],
+            [
+              "25",
+              "LEU"
+            ],
+            [
+              "26",
+              "THR"
+            ],
+            [
+              "27",
+              "ASP"
+            ],
+            [
+              "28",
+              "ALA"
+            ],
+            [
+              "29",
+              "ILE"
+            ],
+            [
+              "30",
+              "ASN"
+            ],
+            [
+              "31",
+              "GLU"
+            ],
+            [
+              "32",
+              "ASP"
+            ],
+            [
+              "33",
+              "PHE"
+            ],
+            [
+              "34",
+              "TYR"
+            ],
+            [
+              "35",
+              "ASN"
+            ],
+            [
+              "36",
+              "PHE"
+            ],
+            [
+              "37",
+              "TRP"
+            ],
+            [
+              "38",
+              "LYS"
+            ],
+            [
+              "39",
+              "GLU"
+            ],
+            [
+              "40",
+              "GLY"
+            ],
+            [
+              "41",
+              "TYR"
+            ],
+            [
+              "42",
+              "GLU"
+            ],
+            [
+              "43",
+              "ILE"
+            ],
+            [
+              "44",
+              "LYS"
+            ],
+            [
+              "45",
+              "ASN"
+            ],
+            [
+              "46",
+              "ARG"
+            ],
+            [
+              "47",
+              "GLU"
+            ],
+            [
+              "48",
+              "THR"
+            ],
+            [
+              "50",
+              "CYS"
+            ],
+            [
+              "53",
+              "MET"
+            ],
+            [
+              "54",
+              "CYS"
+            ],
+            [
+              "56",
+              "SER"
+            ],
+            [
+              "57",
+              "THR"
+            ],
+            [
+              "58",
+              "LYS"
+            ],
+            [
+              "59",
+              "LEU"
+            ],
+            [
+              "60",
+              "ASN"
+            ],
+            [
+              "61",
+              "MET"
+            ],
+            [
+              "63",
+              "ASP"
+            ],
+            [
+              "64",
+              "PRO"
+            ],
+            [
+              "65",
+              "GLU"
+            ],
+            [
+              "66",
+              "GLY"
+            ],
+            [
+              "67",
+              "ASN"
+            ],
+            [
+              "68",
+              "LEU"
+            ],
+            [
+              "69",
+              "HIS"
+            ],
+            [
+              "7",
+              "ASN"
+            ],
+            [
+              "70",
+              "HIS"
+            ],
+            [
+              "71",
+              "GLY"
+            ],
+            [
+              "72",
+              "ASN"
+            ],
+            [
+              "73",
+              "ALA"
+            ],
+            [
+              "74",
+              "MET"
+            ],
+            [
+              "75",
+              "GLU"
+            ],
+            [
+              "76",
+              "PHE"
+            ],
+            [
+              "77",
+              "ALA"
+            ],
+            [
+              "78",
+              "LYS"
+            ],
+            [
+              "79",
+              "LYS"
+            ],
+            [
+              "8",
+              "LEU"
+            ],
+            [
+              "80",
+              "HIS"
+            ],
+            [
+              "81",
+              "GLY"
+            ],
+            [
+              "82",
+              "ALA"
+            ],
+            [
+              "83",
+              "ASP"
+            ],
+            [
+              "84",
+              "GLU"
+            ],
+            [
+              "85",
+              "THR"
+            ],
+            [
+              "86",
+              "MET"
+            ],
+            [
+              "88",
+              "GLN"
+            ],
+            [
+              "89",
+              "GLN"
+            ],
+            [
+              "9",
+              "SER"
+            ],
+            [
+              "91",
+              "ILE"
+            ],
+            [
+              "92",
+              "ASP"
+            ],
+            [
+              "93",
+              "ILE"
+            ],
+            [
+              "95",
+              "HIS"
+            ],
+            [
+              "96",
+              "GLY"
+            ],
+            [
+              "97",
+              "CYS"
+            ],
+            [
+              "98",
+              "GLU"
+            ],
+            [
+              "99",
+              "LYS"
+            ]
+          ],
+          "topological_resident_volume_nm3": 10.187511509411866,
+          "openings_in_local_capacity": 1
+        },
+        {
+          "structure_index": 2,
+          "component_key": "component-953f8848ac5fc54e6c500bdc860e92b3d1d574c68e8b5d3867212a2356c0dfb9",
+          "centroid_angstrom": [
+            16.112846744319413,
+            -1.5376877537746536,
+            19.157929517282838
+          ],
+          "lining": [
+            [
+              "111",
+              "THR"
+            ],
+            [
+              "114",
+              "VAL"
+            ],
+            [
+              "115",
+              "ALA"
+            ],
+            [
+              "138",
+              "ILE"
+            ],
+            [
+              "142",
+              "VAL"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.05345046696774088,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 3,
+          "component_key": "component-2b1302cc42dea3bc0f11427169a51753052a5cdc1404c462c0b71a6c891bd742",
+          "centroid_angstrom": [
+            14.450364109413222,
+            3.795476359755096,
+            20.53825682158265
+          ],
+          "lining": [
+            [
+              "135",
+              "VAL"
+            ],
+            [
+              "138",
+              "ILE"
+            ],
+            [
+              "139",
+              "LEU"
+            ],
+            [
+              "33",
+              "PHE"
+            ],
+            [
+              "37",
+              "TRP"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.05310094074659965,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 3,
+          "component_key": "component-6674f2f5725ed371bc8f0b7cebb907d2cbfe7b3f839960903c5f01c474ee1a25",
+          "centroid_angstrom": [
+            18.920276526099077,
+            -3.590331934867636,
+            18.779448036993458
+          ],
+          "lining": [
+            [
+              "110",
+              "TRP"
+            ],
+            [
+              "111",
+              "THR"
+            ],
+            [
+              "114",
+              "VAL"
+            ],
+            [
+              "142",
+              "VAL"
+            ],
+            [
+              "98",
+              "GLU"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.04803365835655508,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 2,
+          "component_key": "component-eed4e578a156d62e5736cfe1bbbf56a763c3b0147f6ee468e02c185d35f452d4",
+          "centroid_angstrom": [
+            14.442398390686419,
+            8.09616118685808,
+            10.707796693323957
+          ],
+          "lining": [
+            [
+              "16",
+              "LEU"
+            ],
+            [
+              "19",
+              "CYS"
+            ],
+            [
+              "20",
+              "LYS"
+            ],
+            [
+              "25",
+              "LEU"
+            ],
+            [
+              "29",
+              "ILE"
+            ],
+            [
+              "51",
+              "ALA"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.041876056273569454,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 1,
+          "component_key": "component-1d863befb3570ff20cda67f81f01b4843bfcd8210731737f77dc012497eb60f3",
+          "centroid_angstrom": [
+            10.582969081393522,
+            -0.2549462511855781,
+            16.94594726025904
+          ],
+          "lining": [
+            [
+              "112",
+              "LEU"
+            ],
+            [
+              "115",
+              "ALA"
+            ],
+            [
+              "36",
+              "PHE"
+            ],
+            [
+              "48",
+              "THR"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.0266878603993288,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 2,
+          "component_key": "component-946bb26ab4dfa244b0a1acf09447fd562682f05b65c3c64bb9d9d915c5f9e4f3",
+          "centroid_angstrom": [
+            10.092932998803033,
+            5.515874208536148,
+            12.80923354561521
+          ],
+          "lining": [
+            [
+              "29",
+              "ILE"
+            ],
+            [
+              "33",
+              "PHE"
+            ],
+            [
+              "48",
+              "THR"
+            ],
+            [
+              "51",
+              "ALA"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.017112191954502504,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-b47417562d14300c22947e53579077e38370e03b7b62b9e8d6e33f56594132fa",
+          "centroid_angstrom": [
+            18.133822054698506,
+            1.631526583684445,
+            21.158344381574178
+          ],
+          "lining": [
+            [
+              "138",
+              "ILE"
+            ],
+            [
+              "139",
+              "LEU"
+            ],
+            [
+              "142",
+              "VAL"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.015407784649768753,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 3,
+          "component_key": "component-a8db1afff2dde4358a97745a515c1e4629fc7cd62e2c0f3f8e6c83cfa2815f63",
+          "centroid_angstrom": [
+            19.637133046526714,
+            9.872585402057103,
+            17.308723007023982
+          ],
+          "lining": [
+            [
+              "55",
+              "LEU"
+            ],
+            [
+              "58",
+              "LYS"
+            ],
+            [
+              "62",
+              "LEU"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.013376293814891181,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-7221591487c740f0d415dd0588d05e583a7bcc962a96d164e398f31716677729",
+          "centroid_angstrom": [
+            19.22588486500711,
+            -0.25477761405815696,
+            27.611379610894133
+          ],
+          "lining": [
+            [
+              "137",
+              "GLU"
+            ],
+            [
+              "91",
+              "ILE"
+            ],
+            [
+              "94",
+              "VAL"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.010156451854547098,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 3,
+          "component_key": "component-1aa1dd5ada76ebb85945ddf01cdd67c8fa9fe0acf3a71575d104dda3df20d5a9",
+          "centroid_angstrom": [
+            9.620224389178825,
+            3.374934073432647,
+            17.424216298679433
+          ],
+          "lining": [
+            [
+              "33",
+              "PHE"
+            ],
+            [
+              "36",
+              "PHE"
+            ],
+            [
+              "48",
+              "THR"
+            ],
+            [
+              "52",
+              "ILE"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.010022911759988996,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 2,
+          "component_key": "component-66a4613af5b54eada707535890da61a85de41a10bd42a8c1d6489519a347bb62",
+          "centroid_angstrom": [
+            20.629975582821718,
+            5.318632893437789,
+            27.54069019878791
+          ],
+          "lining": [
+            [
+              "136",
+              "GLY"
+            ],
+            [
+              "137",
+              "GLU"
+            ],
+            [
+              "68",
+              "LEU"
+            ],
+            [
+              "73",
+              "ALA"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.00954631479165196,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-26a7b23da9112e2369bb278f098db575312a3481ebe25e17508a0336dd858494",
+          "centroid_angstrom": [
+            15.435311219051936,
+            13.646748866300417,
+            27.24209976000558
+          ],
+          "lining": [
+            [
+              "10",
+              "LEU"
+            ],
+            [
+              "80",
+              "HIS"
+            ],
+            [
+              "9",
+              "SER"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.003191355909240566,
+          "openings_in_local_capacity": 0
+        },
+        {
+          "structure_index": 0,
+          "component_key": "component-02112582f3b7a9827a57072262c497c8ef8b3ae8ef54b64429abb4c841716f5a",
+          "centroid_angstrom": [
+            15.906843843089058,
+            -14.45889296561158,
+            16.487984239992507
+          ],
+          "lining": [
+            [
+              "100",
+              "SER"
+            ],
+            [
+              "102",
+              "PRO"
+            ],
+            [
+              "103",
+              "ALA"
+            ],
+            [
+              "99",
+              "LYS"
+            ]
+          ],
+          "topological_resident_volume_nm3": 0.0028796595705539536,
+          "openings_in_local_capacity": 1
+        }
+      ],
+      "frames": 4,
+      "elapsed_s": 9.77188482999918,
+      "coefficient_nm": [
+        [
+          -0.035355339059327376,
+          -0.035355339059327376
+        ],
+        [
+          -0.035355339059327376,
+          0.035355339059327376
+        ],
+        [
+          0.035355339059327376,
+          -0.035355339059327376
+        ],
+        [
+          0.035355339059327376,
+          0.035355339059327376
+        ]
+      ],
+      "nodal_rms_nm": [
+        0.05000000000000003,
+        0.04999999999999998,
+        0.049999999999999975,
+        0.05000000000000003
+      ]
+    }
+  },
+  "criteria": {
+    "top": 3,
+    "centroid_angstrom": 5.0,
+    "min_lining_jaccard": 0.3,
+    "probe_angstrom": 1.4,
+    "connectivity_policy": "local_capacity",
+    "anm_cutoff_angstrom": 12,
+    "nodal_amplitude_angstrom": 0.5,
+    "dedup_angstrom": 3.0,
+    "dedup_lining_jaccard": 0.5
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "Apo-only pocket pilot",
+    "context": {},
+    "items": [
+      {
+        "id": "topomt:software:0.5.0+590.g8567b85.dirty",
+        "type": "software",
+        "title": "TopoMT",
+        "version": "0.5.0+590.g8567b85.dirty",
+        "url": "https://github.com/uibcdf/topomt",
+        "authors": [
+          "Diego Prada-Gracia",
+          "Liliana M. Moreno-Vargas"
+        ]
+      },
+      {
+        "id": "doi:10.1145/235815.235821",
+        "type": "article",
+        "title": "The quickhull algorithm for convex hulls",
+        "authors": [
+          "C. Bradford Barber",
+          "David P. Dobkin",
+          "Hannu Huhdanpaa"
+        ],
+        "year": 1996,
+        "doi": "10.1145/235815.235821",
+        "journal": "ACM Transactions on Mathematical Software",
+        "volume": "22",
+        "issue": "4",
+        "pages": "469-483",
+        "url": "https://doi.org/10.1145/235815.235821"
+      },
+      {
+        "id": "doi:10.1038/s41592-019-0686-2",
+        "type": "article",
+        "title": "SciPy 1.0: fundamental algorithms for scientific computing in Python",
+        "authors": [
+          "Pauli Virtanen",
+          "Ralf Gommers",
+          "Travis E. Oliphant",
+          "Matt Haberland",
+          "Tyler Reddy",
+          "David Cournapeau",
+          "Evgeni Burovski",
+          "Pearu Peterson",
+          "Warren Weckesser",
+          "Jonathan Bright",
+          "St\u00e9fan J. van der Walt",
+          "Matthew Brett",
+          "Joshua Wilson",
+          "K. Jarrod Millman",
+          "Nikolay Mayorov",
+          "Andrew R. J. Nelson",
+          "Eric Jones",
+          "Robert Kern",
+          "Eric Larson",
+          "C J Carey",
+          "\u0130lhan Polat",
+          "Yu Feng",
+          "Eric W. Moore",
+          "Jake VanderPlas",
+          "Denis Laxalde",
+          "Josef Perktold",
+          "Robert Cimrman",
+          "Ian Henriksen",
+          "E. A. Quintero",
+          "Charles R. Harris",
+          "Anne M. Archibald",
+          "Ant\u00f4nio H. Ribeiro",
+          "Fabian Pedregosa",
+          "Paul van Mulbregt",
+          "SciPy 1.0 Contributors",
+          "Aditya Vijaykumar",
+          "Alessandro Pietro Bardelli",
+          "Alex Rothberg",
+          "Andreas Hilboll",
+          "Andreas Kloeckner",
+          "Anthony Scopatz",
+          "Antony Lee",
+          "Ariel Rokem",
+          "C. Nathan Woods",
+          "Chad Fulton",
+          "Charles Masson",
+          "Christian H\u00e4ggstr\u00f6m",
+          "Clark Fitzgerald",
+          "David A. Nicholson",
+          "David R. Hagen",
+          "Dmitrii V. Pasechnik",
+          "Emanuele Olivetti",
+          "Eric Martin",
+          "Eric Wieser",
+          "Fabrice Silva",
+          "Felix Lenders",
+          "Florian Wilhelm",
+          "G. Young",
+          "Gavin A. Price",
+          "Gert-Ludwig Ingold",
+          "Gregory E. Allen",
+          "Gregory R. Lee",
+          "Herv\u00e9 Audren",
+          "Irvin Probst",
+          "J\u00f6rg P. Dietrich",
+          "Jacob Silterra",
+          "James T Webber",
+          "Janko Slavi\u010d",
+          "Joel Nothman",
+          "Johannes Buchner",
+          "Johannes Kulick",
+          "Johannes L. Sch\u00f6nberger",
+          "Jos\u00e9 Vin\u00edcius de Miranda Cardoso",
+          "Joscha Reimer",
+          "Joseph Harrington",
+          "Juan Luis Cano Rodr\u00edguez",
+          "Juan Nunez-Iglesias",
+          "Justin Kuczynski",
+          "Kevin Tritz",
+          "Martin Thoma",
+          "Matthew Newville",
+          "Matthias K\u00fcmmerer",
+          "Maximilian Bolingbroke",
+          "Michael Tartre",
+          "Mikhail Pak",
+          "Nathaniel J. Smith",
+          "Nikolai Nowaczyk",
+          "Nikolay Shebanov",
+          "Oleksandr Pavlyk",
+          "Per A. Brodtkorb",
+          "Perry Lee",
+          "Robert T. McGibbon",
+          "Roman Feldbauer",
+          "Sam Lewis",
+          "Sam Tygier",
+          "Scott Sievert",
+          "Sebastiano Vigna",
+          "Stefan Peterson",
+          "Surhud More",
+          "Tadeusz Pudlik",
+          "Takuya Oshima",
+          "Thomas J. Pingel",
+          "Thomas P. Robitaille",
+          "Thomas Spura",
+          "Thouis R. Jones",
+          "Tim Cera",
+          "Tim Leslie",
+          "Tiziano Zito",
+          "Tom Krauss",
+          "Utkarsh Upadhyay",
+          "Yaroslav O. Halchenko",
+          "Yoshiki V\u00e1zquez-Baeza"
+        ],
+        "year": 2020,
+        "doi": "10.1038/s41592-019-0686-2",
+        "journal": "Nature Methods",
+        "volume": "17",
+        "issue": "3",
+        "pages": "261-272",
+        "url": "https://doi.org/10.1038/s41592-019-0686-2"
+      },
+      {
+        "id": "topomt:reference:scipy:1.18.1",
+        "type": "software",
+        "title": "scipy",
+        "url": "https://scipy.org/",
+        "version": "1.18.1"
+      },
+      {
+        "id": "topomt:reference:qhull:unreported-44136fa355b3678a",
+        "type": "software",
+        "title": "qhull",
+        "url": "https://www.qhull.org/"
+      },
+      {
+        "id": "doi:10.1038/s41586-020-2649-2",
+        "type": "article",
+        "title": "Array programming with NumPy",
+        "authors": [
+          "Charles R. Harris",
+          "K. Jarrod Millman",
+          "St\u00e9fan J. van der Walt",
+          "Ralf Gommers",
+          "Pauli Virtanen",
+          "David Cournapeau",
+          "Eric Wieser",
+          "Julian Taylor",
+          "Sebastian Berg",
+          "Nathaniel J. Smith",
+          "Robert Kern",
+          "Matti Picus",
+          "Stephan Hoyer",
+          "Marten H. van Kerkwijk",
+          "Matthew Brett",
+          "Allan Haldane",
+          "Jaime Fern\u00e1ndez del R\u00edo",
+          "Mark Wiebe",
+          "Pearu Peterson",
+          "Pierre G\u00e9rard-Marchant",
+          "Kevin Sheppard",
+          "Tyler Reddy",
+          "Warren Weckesser",
+          "Hameer Abbasi",
+          "Christoph Gohlke",
+          "Travis E. Oliphant"
+        ],
+        "year": 2020,
+        "doi": "10.1038/s41586-020-2649-2",
+        "journal": "Nature",
+        "volume": "585",
+        "issue": "7825",
+        "pages": "357-362",
+        "url": "https://doi.org/10.1038/s41586-020-2649-2"
+      },
+      {
+        "id": "topomt:reference:numpy:2.5.5",
+        "type": "software",
+        "title": "numpy",
+        "url": "https://numpy.org/",
+        "version": "2.5.5"
+      },
+      {
+        "id": "doi:10.1016/S0006-3495(01)76033-X",
+        "type": "article",
+        "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+        "year": 2001,
+        "doi": "10.1016/S0006-3495(01)76033-X",
+        "authors": [
+          "Atilgan, Ali Rana",
+          "Durell, Stewart R.",
+          "Jernigan, Robert L.",
+          "Demirel, Melik C.",
+          "Keskin, Ozlem",
+          "Bahar, Ivet"
+        ]
+      },
+      {
+        "id": "doi:10.1007/BF02219773",
+        "type": "article",
+        "title": "Simultaneous iteration method for symmetric matrices",
+        "year": 1970,
+        "doi": "10.1007/BF02219773",
+        "authors": [
+          "Rutishauser, Heinz"
+        ]
+      },
+      {
+        "id": "doi:10.1137/S0895479888151111",
+        "type": "article",
+        "title": "A Shifted Block Lanczos Algorithm for Solving Sparse Symmetric Generalized Eigenproblems",
+        "year": 1994,
+        "doi": "10.1137/S0895479888151111",
+        "authors": [
+          "Grimes, Roger G.",
+          "Lewis, John G.",
+          "Simon, Horst D."
+        ]
+      },
+      {
+        "id": "doi:10.1137/S0895479894278952",
+        "type": "article",
+        "title": "An Approximate Minimum Degree Ordering Algorithm",
+        "year": 1996,
+        "doi": "10.1137/S0895479894278952",
+        "authors": [
+          "Amestoy, Patrick R.",
+          "Davis, Timothy A.",
+          "Duff, Iain S."
+        ]
+      },
+      {
+        "id": "ref:prody:editing:cfbbacc6",
+        "type": "software",
+        "title": "ProDy per-residue mode extension reference",
+        "authors": [
+          "ProDy developers"
+        ],
+        "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+        "url": "https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/editing.py"
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+        "used_by": "topomt.qhull",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "qhull",
+          "route": "original",
+          "software": "TopoMT",
+          "version": "0.5.0+590.g8567b85.dirty",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "doi:10.1145/235815.235821",
+        "used_by": "topomt.qhull",
+        "roles": [
+          "software_description"
+        ],
+        "context": {
+          "method": "qhull",
+          "route": "original",
+          "software": "qhull",
+          "version": null,
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+        "used_by": "topomt.qhull",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "scipy",
+          "route": "original",
+          "software": "TopoMT",
+          "version": "0.5.0+590.g8567b85.dirty",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "doi:10.1038/s41592-019-0686-2",
+        "used_by": "topomt.qhull",
+        "roles": [
+          "software_description"
+        ],
+        "context": {
+          "method": "scipy",
+          "route": "original",
+          "software": "scipy",
+          "version": "1.18.1",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:reference:scipy:1.18.1",
+        "used_by": "topomt.qhull",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "scipy",
+          "route": "original",
+          "software": "scipy",
+          "version": "1.18.1",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:reference:qhull:unreported-44136fa355b3678a",
+        "used_by": "topomt.qhull",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "qhull",
+          "route": "original",
+          "software": "qhull",
+          "version": null,
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+        "used_by": "topomt.delaunay_mesh.DelaunayMesh.__init__",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "geometry",
+          "route": "native",
+          "software": "TopoMT",
+          "version": "0.5.0+590.g8567b85.dirty",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+        "used_by": "topomt.delaunay_mesh.DelaunayMesh.__init__",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "numpy",
+          "route": "original",
+          "software": "TopoMT",
+          "version": "0.5.0+590.g8567b85.dirty",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "doi:10.1038/s41586-020-2649-2",
+        "used_by": "topomt.delaunay_mesh.DelaunayMesh.__init__",
+        "roles": [
+          "software_description"
+        ],
+        "context": {
+          "method": "numpy",
+          "route": "original",
+          "software": "numpy",
+          "version": "2.5.5",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:reference:numpy:2.5.5",
+        "used_by": "topomt.delaunay_mesh.DelaunayMesh.__init__",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "numpy",
+          "route": "original",
+          "software": "numpy",
+          "version": "2.5.5",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "geometry",
+          "route": "native",
+          "software": "TopoMT",
+          "version": "0.5.0+590.g8567b85.dirty",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "numpy",
+          "route": "original",
+          "software": "TopoMT",
+          "version": "0.5.0+590.g8567b85.dirty",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "doi:10.1038/s41586-020-2649-2",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry",
+        "roles": [
+          "software_description"
+        ],
+        "context": {
+          "method": "numpy",
+          "route": "original",
+          "software": "numpy",
+          "version": "2.5.5",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:reference:numpy:2.5.5",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "numpy",
+          "route": "original",
+          "software": "numpy",
+          "version": "2.5.5",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+        "used_by": "topomt.scipy",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "scipy",
+          "route": "original",
+          "software": "TopoMT",
+          "version": "0.5.0+590.g8567b85.dirty",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "doi:10.1038/s41592-019-0686-2",
+        "used_by": "topomt.scipy",
+        "roles": [
+          "software_description"
+        ],
+        "context": {
+          "method": "scipy",
+          "route": "original",
+          "software": "scipy",
+          "version": "1.18.1",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:reference:scipy:1.18.1",
+        "used_by": "topomt.scipy",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "scipy",
+          "route": "original",
+          "software": "scipy",
+          "version": "1.18.1",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "dfnd",
+          "route": "native",
+          "software": "TopoMT",
+          "version": "0.5.0+590.g8567b85.dirty",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "numpy",
+          "route": "original",
+          "software": "TopoMT",
+          "version": "0.5.0+590.g8567b85.dirty",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "doi:10.1038/s41586-020-2649-2",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+        "roles": [
+          "software_description"
+        ],
+        "context": {
+          "method": "numpy",
+          "route": "original",
+          "software": "numpy",
+          "version": "2.5.5",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:reference:numpy:2.5.5",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "method": "numpy",
+          "route": "original",
+          "software": "numpy",
+          "version": "2.5.5",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "identity": {}
+        }
+      },
+      {
+        "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+        "roles": [
+          "reused_result"
+        ],
+        "context": {
+          "identity": {},
+          "method": "qhull",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "route": "original",
+          "software": "TopoMT",
+          "version": "0.5.0+590.g8567b85.dirty",
+          "relationship": "reused_geometry"
+        }
+      },
+      {
+        "item_id": "doi:10.1145/235815.235821",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+        "roles": [
+          "reused_result"
+        ],
+        "context": {
+          "identity": {},
+          "method": "qhull",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "route": "original",
+          "software": "qhull",
+          "version": null,
+          "relationship": "reused_geometry"
+        }
+      },
+      {
+        "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+        "roles": [
+          "reused_result"
+        ],
+        "context": {
+          "identity": {},
+          "method": "scipy",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "route": "original",
+          "software": "TopoMT",
+          "version": "0.5.0+590.g8567b85.dirty",
+          "relationship": "reused_geometry"
+        }
+      },
+      {
+        "item_id": "doi:10.1038/s41592-019-0686-2",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+        "roles": [
+          "reused_result"
+        ],
+        "context": {
+          "identity": {},
+          "method": "scipy",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "route": "original",
+          "software": "scipy",
+          "version": "1.18.1",
+          "relationship": "reused_geometry"
+        }
+      },
+      {
+        "item_id": "topomt:reference:scipy:1.18.1",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+        "roles": [
+          "reused_result"
+        ],
+        "context": {
+          "identity": {},
+          "method": "scipy",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "route": "original",
+          "software": "scipy",
+          "version": "1.18.1",
+          "relationship": "reused_geometry"
+        }
+      },
+      {
+        "item_id": "topomt:reference:qhull:unreported-44136fa355b3678a",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+        "roles": [
+          "reused_result"
+        ],
+        "context": {
+          "identity": {},
+          "method": "qhull",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "route": "original",
+          "software": "qhull",
+          "version": null,
+          "relationship": "reused_geometry"
+        }
+      },
+      {
+        "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+        "roles": [
+          "reused_result"
+        ],
+        "context": {
+          "identity": {},
+          "method": "geometry",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "route": "native",
+          "software": "TopoMT",
+          "version": "0.5.0+590.g8567b85.dirty",
+          "relationship": "reused_geometry"
+        }
+      },
+      {
+        "item_id": "topomt:software:0.5.0+590.g8567b85.dirty",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+        "roles": [
+          "reused_result"
+        ],
+        "context": {
+          "identity": {},
+          "method": "numpy",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "route": "original",
+          "software": "TopoMT",
+          "version": "0.5.0+590.g8567b85.dirty",
+          "relationship": "reused_geometry"
+        }
+      },
+      {
+        "item_id": "doi:10.1038/s41586-020-2649-2",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+        "roles": [
+          "reused_result"
+        ],
+        "context": {
+          "identity": {},
+          "method": "numpy",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "route": "original",
+          "software": "numpy",
+          "version": "2.5.5",
+          "relationship": "reused_geometry"
+        }
+      },
+      {
+        "item_id": "topomt:reference:numpy:2.5.5",
+        "used_by": "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography",
+        "roles": [
+          "reused_result"
+        ],
+        "context": {
+          "identity": {},
+          "method": "numpy",
+          "producer": {
+            "name": "TopoMT",
+            "version": "0.5.0+590.g8567b85.dirty"
+          },
+          "route": "original",
+          "software": "numpy",
+          "version": "2.5.5",
+          "relationship": "reused_geometry"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "get_low_modes",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1007/BF02219773",
+        "used_by": "get_low_modes",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1137/S0895479888151111",
+        "used_by": "get_low_modes",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1137/S0895479894278952",
+        "used_by": "get_low_modes",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "sample_modes",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1007/BF02219773",
+        "used_by": "sample_modes",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1137/S0895479888151111",
+        "used_by": "sample_modes",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1137/S0895479894278952",
+        "used_by": "sample_modes",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "ref:prody:editing:cfbbacc6",
+        "used_by": "sample_modes",
+        "roles": [
+          "reference_implementation"
+        ],
+        "context": {
+          "software": "ProDy",
+          "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9"
+        }
+      }
+    ],
+    "usage_tree": {
+      "topomt.dfnd.graph.DelaunayFlowNetwork._initialize_geometry": {
+        "items": [
+          "doi:10.1038/s41586-020-2649-2",
+          "topomt:reference:numpy:2.5.5",
+          "topomt:software:0.5.0+590.g8567b85.dirty"
+        ],
+        "children": [
+          "topomt.delaunay_mesh.DelaunayMesh.__init__"
+        ]
+      },
+      "topomt.delaunay_mesh.DelaunayMesh.__init__": {
+        "items": [
+          "doi:10.1038/s41586-020-2649-2",
+          "topomt:reference:numpy:2.5.5",
+          "topomt:software:0.5.0+590.g8567b85.dirty"
+        ],
+        "children": [
+          "topomt.qhull"
+        ]
+      },
+      "topomt.qhull": {
+        "items": [
+          "doi:10.1038/s41592-019-0686-2",
+          "doi:10.1145/235815.235821",
+          "topomt:reference:qhull:unreported-44136fa355b3678a",
+          "topomt:reference:scipy:1.18.1",
+          "topomt:software:0.5.0+590.g8567b85.dirty"
+        ],
+        "children": []
+      },
+      "topomt.dfnd.graph.DelaunayFlowNetwork.get_topography": {
+        "items": [
+          "doi:10.1038/s41586-020-2649-2",
+          "doi:10.1038/s41592-019-0686-2",
+          "doi:10.1145/235815.235821",
+          "topomt:reference:numpy:2.5.5",
+          "topomt:reference:qhull:unreported-44136fa355b3678a",
+          "topomt:reference:scipy:1.18.1",
+          "topomt:software:0.5.0+590.g8567b85.dirty"
+        ],
+        "children": [
+          "topomt.scipy"
+        ]
+      },
+      "topomt.scipy": {
+        "items": [
+          "doi:10.1038/s41592-019-0686-2",
+          "topomt:reference:scipy:1.18.1",
+          "topomt:software:0.5.0+590.g8567b85.dirty"
+        ],
+        "children": []
+      },
+      "get_low_modes": {
+        "items": [
+          "doi:10.1007/BF02219773",
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1137/S0895479888151111",
+          "doi:10.1137/S0895479894278952"
+        ],
+        "children": []
+      },
+      "sample_modes": {
+        "items": [
+          "doi:10.1007/BF02219773",
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1137/S0895479888151111",
+          "doi:10.1137/S0895479894278952",
+          "ref:prody:editing:cfbbacc6"
+        ],
+        "children": []
+      }
+    }
+  }
+}

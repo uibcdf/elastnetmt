@@ -82,8 +82,16 @@ def _prepared_side_chain(protein, group, target):
         anchors = ("N", "CA", "C")
         if not all(name in original and name in rebuilt for name in anchors):
             invalid("nodes", f"N, CA and C coordinates to anchor group {target}")
-        before = _coordinates(protein, [original[name] for name in anchors])
-        after = _coordinates(candidate, [rebuilt[name] for name in anchors])
+        source, mapped = msm.topology.get_atom_name_correspondence(
+            protein,
+            selection=[atom for name, atom in original.items() if name in anchors],
+            reference_molecular_system=candidate,
+            reference_selection=[
+                atom for name, atom in rebuilt.items() if name in anchors
+            ],
+        ).T
+        before = _coordinates(protein, source)
+        after = _coordinates(candidate, mapped)
         # The public PDBFixer conversion transports PDB coordinates at 0.001 Å precision.
         if not np.allclose(before, after, rtol=0.0, atol=0.00051):
             invalid(
@@ -206,14 +214,16 @@ def scan_essa2(
             error = (
                 puw.get_value(actual, to_unit="degree") - pair + 180.0
             ) % 360.0 - 180.0
-            distances = msm.structure.get_distances(
+            _, minimum = msm.structure.get_minimum_distances(
                 pose,
                 selection=side_chain,
                 molecular_system_2=source,
                 selection_2=neighborhood,
                 pbc=False,
             )
-            closest = float(np.min(puw.get_value(distances, to_unit="angstrom")))
+            closest = float(
+                np.asarray(puw.get_value(minimum, to_unit="angstrom")).item()
+            )
             status = "accepted"
             if not np.all(np.abs(error) <= 1e-5) or not np.isfinite(closest):
                 status = "invalid_geometry"

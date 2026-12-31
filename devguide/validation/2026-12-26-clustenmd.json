@@ -1,0 +1,803 @@
+{
+  "date": "2026-12-26",
+  "elastnetmt_base": "ef376ef07f1d6bdc6edf22191d323d86a8744622",
+  "working_tree_sha256": {
+    "elastnetmt/_private/mechanics.py": "a2ede0eaa6c91e30cf86faa821888b96dbd437f8f798cc30413b6a6d24b15ce5",
+    "elastnetmt/refinement.py": "503197eda8d9749d49bdd1d637b0c33609971fd82a58dcdadc0f34514fa9e32e",
+    "elastnetmt/dynamics.py": "ad8ef19f06789fbadfe7a385b58db6101d5c078c5d1dfe0bdadd0ad1ddcbd522",
+    "molsysviewer_elastnetmt/panels/results.py": "de3b3148710f8506518ac8a9ccc260125c666db8b8e5d30c8db2ad73dccc1401",
+    "devtools/clustenm_reference.py": "8566ea3a856d40defd4db8d6b0338b539eda1978b06a945f2a84af3a11bca0f3",
+    "tests/conftest.py": "195b3ba0e247894c243b5673862c253266b9ef0ba6c5c2111c13024f52dcdcb6",
+    "tests/integration/test_addon_studio.py": "cf2e7692c3aed88f4de5826c241f0ef8e9aac0b070a5ec4014e563bc26af9196",
+    "tests/physical/test_refined_mode_path.py": "11e37ca6eba49212e367e9b9afbc455dfc93d6e3d33883bd2d688db4affa02bf",
+    "tests/physical/test_mode_sampling.py": "81d12af9e0672d4e4e6df277649c8fdcf586d6a565a5da62de707954bade573d"
+  },
+  "editable_providers": {
+    "molsysmt": "942c8483cfcd63ad5dc864c6caf76323359f27c1",
+    "molsysviewer": "a35d909f16cb42950cb1a9e5321ede67f3b203b0",
+    "smonitor": "6ff940ccd9a67b5521611ad1bc8a4981b575f412",
+    "argdigest": "81f1c55e59a00f5afa3d5469b43cb23fc53833fe",
+    "depdigest": "5ef6b22c8dc1ddec99cf33f030d9ec70d693bc4b",
+    "pyunitwizard": "e26492d6eace02d64307b99e214d533be41fffe6",
+    "lindelint": "150b2a4010bbed6918be96f209c4d90c9dddd1a0",
+    "ackredit": "a95a95beece69748e1d5c5d936a7d4e58a1e786a"
+  },
+  "prody": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+  "local_native_sha256": {
+    "elastnetmt/_rust.abi3.so": "0af3a8168f86540a06598e55db39ca2360256bee46c46f4c4cb2293f000cf449",
+    "../molsysmt/molsysmt/_rust.abi3.so": "baf0ea84c0e5bfd9974f9edac54e307962b8772d3ea42e3f3e37270422c096ce"
+  },
+  "platform": "Linux x86_64",
+  "python": "3.14.10",
+  "openmm": "8.6.1",
+  "numpy": "2.5.5",
+  "threads": 1,
+  "command": "python devtools/clustenm_reference.py --lineage {arguments} --archive {name}.npz",
+  "settings": {
+    "force_field_resources": [
+      "amber99sbildn.xml",
+      "amber99_obc.xml"
+    ],
+    "temperature_K": 300,
+    "time_step_ps": 0.002,
+    "integration_steps": 4,
+    "friction_per_ps": 1,
+    "force_tolerance_kj_mol_nm": 10,
+    "node_amplitude_nm": 0.025,
+    "cluster_radius_nm": 0.031,
+    "mode_indices": [
+      0,
+      2
+    ],
+    "proposals_by_generation": [
+      13,
+      26
+    ]
+  },
+  "focused_source_check": {
+    "command": "python -B -m pytest --receptor=llm -p no:cacheprovider -q",
+    "arguments": [
+      "tests/physical/test_refined_mode_path.py",
+      "tests/physical/test_mode_sampling.py::test_generational_sampling_accepts_explicit_signed_mode_mixtures",
+      "tests/integration/test_addon_studio.py::test_reopened_representatives_keep_diagnostics_and_molecular_view",
+      "tests/integration/test_addon_studio.py::test_181l_studio_response_roundtrip_and_signed_mode_path",
+      "tests/integration/test_addon_studio.py::test_results_open_native_scientific_archives_and_page_numeric_axes",
+      "tests/smoke/test_optional_engines.py",
+      "tests/integration/test_provider_contract.py",
+      "tests/integration/test_molsysviewer_addon.py::test_molsysviewer_elastnetmt_demo_bundle_builds_complete_mvp_state",
+      "tests/integration/test_molsysviewer_addon.py::test_figure_preset_disables_excluded_region_without_masking_atoms",
+      "--tb=short"
+    ],
+    "pytest_receptor": "1.2.2",
+    "passed": 72,
+    "skipped": 0,
+    "duration_s": 94.85,
+    "warnings": {
+      "RegionOverlapWarning": 5,
+      "BioassemblyIdentifierCollisionWarning": 1
+    },
+    "peak_child_rss_kib": 727212
+  },
+  "runs": {
+    "181l": {
+      "arguments": "",
+      "exit_code": 0,
+      "output_sha256": "5875bb435acebe05915e2b7b23f5a292517a6ebedd306ae510014aa5aa9bd522",
+      "fixture_sha256": "aa27b48aaa3a7e8e9db797232db574193473e461765ad24a573fbaf2c4553c2a",
+      "system_sha256": "025925e8117e8d2913a998c596f781a078c634633ae8cd8ac988f44fd614d5f5",
+      "nonbonded_method": "CutoffNonPeriodic",
+      "atoms": 2612,
+      "nodes": 162,
+      "constraints": 1318,
+      "seed": 11,
+      "iteration_limit": 4,
+      "summary": {
+        "representatives": 4,
+        "converged": 0,
+        "unconverged": 4,
+        "unmeasured": 0,
+        "budget_exhausted": 4
+      },
+      "parents": [
+        -1,
+        0,
+        0,
+        2,
+        1
+      ],
+      "proposal_indices": [
+        [
+          1,
+          5
+        ],
+        [
+          14,
+          8
+        ]
+      ],
+      "cluster_populations": [
+        [
+          3,
+          4,
+          3,
+          3
+        ],
+        [
+          3,
+          4,
+          3,
+          7,
+          3,
+          6
+        ]
+      ],
+      "max_proposal_rms_error_nm": 3.122502256758253e-17,
+      "matched_replay": {
+        "identical_reference_structure": true,
+        "identical_reports": true,
+        "identical_endpoint_energies": true,
+        "max_coordinate_difference_nm": 0.0
+      },
+      "representatives": [
+        {
+          "structure_index": 1,
+          "iterations": 4,
+          "stop_reason": "iteration_budget",
+          "converged": false,
+          "gradient_rms_kj_mol_nm": 793.461566706752,
+          "raw_relative_error": 0.1796762302265079,
+          "projected_relative_error": 8.918738307217566e-06,
+          "endpoint_potential_kj_mol": -22806.359727230207,
+          "minimization_nodal_rms_nm": 0.007986316751520305,
+          "integration_nodal_rms_nm": 0.005062895968703205
+        },
+        {
+          "structure_index": 2,
+          "iterations": 4,
+          "stop_reason": "iteration_budget",
+          "converged": false,
+          "gradient_rms_kj_mol_nm": 780.2174025669149,
+          "raw_relative_error": 0.17695029031983112,
+          "projected_relative_error": 7.84734802516951e-06,
+          "endpoint_potential_kj_mol": -22434.667127663903,
+          "minimization_nodal_rms_nm": 0.007854659736490877,
+          "integration_nodal_rms_nm": 0.005084602178891721
+        },
+        {
+          "structure_index": 3,
+          "iterations": 4,
+          "stop_reason": "iteration_budget",
+          "converged": false,
+          "gradient_rms_kj_mol_nm": 346.73339938486555,
+          "raw_relative_error": 0.018222389576650583,
+          "projected_relative_error": 4.710331894308695e-06,
+          "endpoint_potential_kj_mol": -24355.65034147705,
+          "minimization_nodal_rms_nm": 0.005020532557440013,
+          "integration_nodal_rms_nm": 0.004744860925845698
+        },
+        {
+          "structure_index": 4,
+          "iterations": 4,
+          "stop_reason": "iteration_budget",
+          "converged": false,
+          "gradient_rms_kj_mol_nm": 337.24304556636014,
+          "raw_relative_error": 0.01481978460630196,
+          "projected_relative_error": 8.50227866666664e-06,
+          "endpoint_potential_kj_mol": -24994.886406453992,
+          "minimization_nodal_rms_nm": 0.0045462489642212845,
+          "integration_nodal_rms_nm": 0.004505603391039636
+        }
+      ]
+    },
+    "cutoff": {
+      "arguments": "--case villin --max-iterations 2200 --require-convergence",
+      "exit_code": 1,
+      "output_sha256": "d69bf7c21466b62a34b92ef02f9bb95b8f4b87523eef538691f89f0092f2efc3",
+      "fixture_sha256": "3f0c9fef2aa572a4189ac07733fb7106f8b497b5bb457e016e8e1c4508710ad0",
+      "system_sha256": "43d49969503f01f11363e63b0e54f1abc3cac4bb720ac03821a0b9bb4deaf84f",
+      "nonbonded_method": "CutoffNonPeriodic",
+      "atoms": 605,
+      "nodes": 36,
+      "constraints": 306,
+      "seed": 11,
+      "iteration_limit": 2200,
+      "summary": {
+        "representatives": 4,
+        "converged": 0,
+        "unconverged": 4,
+        "unmeasured": 0,
+        "budget_exhausted": 0
+      },
+      "parents": [
+        -1,
+        0,
+        0,
+        2,
+        1
+      ],
+      "proposal_indices": [
+        [
+          1,
+          5
+        ],
+        [
+          14,
+          8
+        ]
+      ],
+      "cluster_populations": [
+        [
+          3,
+          4,
+          3,
+          3
+        ],
+        [
+          3,
+          11,
+          3,
+          3,
+          6
+        ]
+      ],
+      "max_proposal_rms_error_nm": 1.0408340855860843e-17,
+      "matched_replay": {
+        "identical_reference_structure": true,
+        "identical_reports": true,
+        "identical_endpoint_energies": true,
+        "max_coordinate_difference_nm": 0.0
+      },
+      "representatives": [
+        {
+          "structure_index": 1,
+          "iterations": 83,
+          "stop_reason": "engine_returned",
+          "converged": false,
+          "gradient_rms_kj_mol_nm": 254.07060885697166,
+          "raw_relative_error": 2.9003943955710567e-05,
+          "projected_relative_error": 1.6501238342403468e-07,
+          "endpoint_potential_kj_mol": -4105.803756994884,
+          "minimization_nodal_rms_nm": 0.005087217038747975,
+          "integration_nodal_rms_nm": 0.004610421246476496
+        },
+        {
+          "structure_index": 2,
+          "iterations": 160,
+          "stop_reason": "engine_returned",
+          "converged": false,
+          "gradient_rms_kj_mol_nm": 267.6562277137245,
+          "raw_relative_error": 3.591712777016985e-05,
+          "projected_relative_error": 1.8858967565371643e-07,
+          "endpoint_potential_kj_mol": -4146.009164139515,
+          "minimization_nodal_rms_nm": 0.007569080330074842,
+          "integration_nodal_rms_nm": 0.0036588918672333676
+        },
+        {
+          "structure_index": 3,
+          "iterations": 100,
+          "stop_reason": "engine_returned",
+          "converged": false,
+          "gradient_rms_kj_mol_nm": 787.984447970427,
+          "raw_relative_error": 6.369901284371135e-05,
+          "projected_relative_error": 2.0066945216612453e-07,
+          "endpoint_potential_kj_mol": -3997.7588864237528,
+          "minimization_nodal_rms_nm": 0.006314916171300288,
+          "integration_nodal_rms_nm": 0.004629043448823559
+        },
+        {
+          "structure_index": 4,
+          "iterations": 90,
+          "stop_reason": "engine_returned",
+          "converged": false,
+          "gradient_rms_kj_mol_nm": 47.14263771995322,
+          "raw_relative_error": 1.563363792386983e-05,
+          "projected_relative_error": 5.827607052477646e-08,
+          "endpoint_potential_kj_mol": -4185.5365749397415,
+          "minimization_nodal_rms_nm": 0.0062260515137608505,
+          "integration_nodal_rms_nm": 0.004325057668731203
+        }
+      ]
+    },
+    "short": {
+      "arguments": "--case villin --no-cutoff --require-convergence",
+      "exit_code": 1,
+      "output_sha256": "bb3cb3188b8f69502e74c0579e226675ba808da2628a755259ea8ac32e071765",
+      "fixture_sha256": "3f0c9fef2aa572a4189ac07733fb7106f8b497b5bb457e016e8e1c4508710ad0",
+      "system_sha256": "9e6325e88124530649ac099c0fdff2448418b2a8d8e99cdd1e3f120258cf54a6",
+      "nonbonded_method": "NoCutoff",
+      "atoms": 605,
+      "nodes": 36,
+      "constraints": 306,
+      "seed": 11,
+      "iteration_limit": 4,
+      "summary": {
+        "representatives": 4,
+        "converged": 0,
+        "unconverged": 4,
+        "unmeasured": 0,
+        "budget_exhausted": 4
+      },
+      "parents": [
+        -1,
+        0,
+        0,
+        2,
+        1
+      ],
+      "proposal_indices": [
+        [
+          1,
+          5
+        ],
+        [
+          14,
+          8
+        ]
+      ],
+      "cluster_populations": [
+        [
+          3,
+          4,
+          3,
+          3
+        ],
+        [
+          3,
+          4,
+          7,
+          3,
+          3,
+          6
+        ]
+      ],
+      "max_proposal_rms_error_nm": 1.0408340855860843e-17,
+      "matched_replay": {
+        "identical_reference_structure": true,
+        "identical_reports": true,
+        "identical_endpoint_energies": true,
+        "max_coordinate_difference_nm": 0.0
+      },
+      "representatives": [
+        {
+          "structure_index": 1,
+          "iterations": 4,
+          "stop_reason": "iteration_budget",
+          "converged": false,
+          "gradient_rms_kj_mol_nm": 179.91117245572818,
+          "raw_relative_error": 0.009354509468544799,
+          "projected_relative_error": 5.415763113525429e-07,
+          "endpoint_potential_kj_mol": -3400.368890388969,
+          "minimization_nodal_rms_nm": 0.0033760733825349653,
+          "integration_nodal_rms_nm": 0.0046288574517918376
+        },
+        {
+          "structure_index": 2,
+          "iterations": 4,
+          "stop_reason": "iteration_budget",
+          "converged": false,
+          "gradient_rms_kj_mol_nm": 190.889054995382,
+          "raw_relative_error": 0.01121187757428116,
+          "projected_relative_error": 3.8298030458072674e-07,
+          "endpoint_potential_kj_mol": -3340.9428496048226,
+          "minimization_nodal_rms_nm": 0.0040503536509199625,
+          "integration_nodal_rms_nm": 0.0036896469067002266
+        },
+        {
+          "structure_index": 3,
+          "iterations": 4,
+          "stop_reason": "iteration_budget",
+          "converged": false,
+          "gradient_rms_kj_mol_nm": 295.7978201250048,
+          "raw_relative_error": 0.012926212345087208,
+          "projected_relative_error": 1.2038089616250858e-06,
+          "endpoint_potential_kj_mol": -3096.693084255032,
+          "minimization_nodal_rms_nm": 0.0045833832010911705,
+          "integration_nodal_rms_nm": 0.004768650210079494
+        },
+        {
+          "structure_index": 4,
+          "iterations": 4,
+          "stop_reason": "iteration_budget",
+          "converged": false,
+          "gradient_rms_kj_mol_nm": 361.56155625247106,
+          "raw_relative_error": 0.021540948397385233,
+          "projected_relative_error": 9.479860150207742e-07,
+          "endpoint_potential_kj_mol": -3417.426522574132,
+          "minimization_nodal_rms_nm": 0.00502468757620008,
+          "integration_nodal_rms_nm": 0.004528246009238041
+        }
+      ]
+    },
+    "heating": {
+      "arguments": "--case villin --no-cutoff --max-iterations 2200 --require-convergence --compare-heating",
+      "exit_code": 0,
+      "output_sha256": "c55ea057c1edaa8e45886a7f8c420e08bccb5c358e500f20ec85199d81d928eb",
+      "fixture_sha256": "3f0c9fef2aa572a4189ac07733fb7106f8b497b5bb457e016e8e1c4508710ad0",
+      "system_sha256": "9e6325e88124530649ac099c0fdff2448418b2a8d8e99cdd1e3f120258cf54a6",
+      "nonbonded_method": "NoCutoff",
+      "atoms": 605,
+      "nodes": 36,
+      "constraints": 306,
+      "seed": 11,
+      "iteration_limit": 2200,
+      "summary": {
+        "representatives": 4,
+        "converged": 4,
+        "unconverged": 0,
+        "unmeasured": 0,
+        "budget_exhausted": 0
+      },
+      "parents": [
+        -1,
+        0,
+        0,
+        2,
+        2
+      ],
+      "proposal_indices": [
+        [
+          1,
+          5
+        ],
+        [
+          21,
+          14
+        ]
+      ],
+      "cluster_populations": [
+        [
+          3,
+          4,
+          3,
+          3
+        ],
+        [
+          3,
+          8,
+          6,
+          9
+        ]
+      ],
+      "max_proposal_rms_error_nm": 1.0408340855860843e-17,
+      "matched_replay": {
+        "identical_reference_structure": true,
+        "identical_reports": true,
+        "identical_endpoint_energies": true,
+        "max_coordinate_difference_nm": 0.0
+      },
+      "representatives": [
+        {
+          "structure_index": 1,
+          "iterations": 1037,
+          "stop_reason": "engine_returned",
+          "converged": true,
+          "gradient_rms_kj_mol_nm": 4.544042532856045,
+          "raw_relative_error": 1.4828962367647672e-05,
+          "projected_relative_error": 3.648359558905412e-08,
+          "endpoint_potential_kj_mol": -3628.5710723462953,
+          "minimization_nodal_rms_nm": 0.020847591345963618,
+          "integration_nodal_rms_nm": 0.00460812477421772
+        },
+        {
+          "structure_index": 2,
+          "iterations": 1191,
+          "stop_reason": "engine_returned",
+          "converged": true,
+          "gradient_rms_kj_mol_nm": 5.3264059194450155,
+          "raw_relative_error": 1.4649931496934821e-05,
+          "projected_relative_error": 3.4194382880770036e-08,
+          "endpoint_potential_kj_mol": -3648.8273252197314,
+          "minimization_nodal_rms_nm": 0.025054698462659463,
+          "integration_nodal_rms_nm": 0.003674162605487032
+        },
+        {
+          "structure_index": 3,
+          "iterations": 413,
+          "stop_reason": "engine_returned",
+          "converged": true,
+          "gradient_rms_kj_mol_nm": 7.086323095736102,
+          "raw_relative_error": 1.4381386142722774e-05,
+          "projected_relative_error": 3.686725069673713e-08,
+          "endpoint_potential_kj_mol": -3524.3162539388504,
+          "minimization_nodal_rms_nm": 0.009371685103048763,
+          "integration_nodal_rms_nm": 0.004607004021773726
+        },
+        {
+          "structure_index": 4,
+          "iterations": 434,
+          "stop_reason": "engine_returned",
+          "converged": true,
+          "gradient_rms_kj_mol_nm": 4.905973045699386,
+          "raw_relative_error": 1.4777342385198278e-05,
+          "projected_relative_error": 3.362675049523034e-08,
+          "endpoint_potential_kj_mol": -3690.80877034924,
+          "minimization_nodal_rms_nm": 0.010245611473765286,
+          "integration_nodal_rms_nm": 0.004321664678673801
+        }
+      ],
+      "heating_comparison": {
+        "structure_index": 1,
+        "integrator_seed": 12,
+        "maximum_minimized_coordinate_difference_nm": 0.0,
+        "heating_steps": 1306,
+        "production_steps": 4,
+        "heated_potential_energy_kj_mol": -2862.034668094624,
+        "thermal_potential_energy_kj_mol": -3628.5710723462953,
+        "endpoint_nodal_rms_difference_nm": 0.09636179533191981
+      }
+    },
+    "nocut29": {
+      "arguments": "--case villin --no-cutoff --max-iterations 2200 --seed 29 --require-convergence",
+      "exit_code": 0,
+      "output_sha256": "4516f57b2891e56eb8adc679435acc14a9626c4167223b04d3fda9631bc2d919",
+      "fixture_sha256": "3f0c9fef2aa572a4189ac07733fb7106f8b497b5bb457e016e8e1c4508710ad0",
+      "system_sha256": "9e6325e88124530649ac099c0fdff2448418b2a8d8e99cdd1e3f120258cf54a6",
+      "nonbonded_method": "NoCutoff",
+      "atoms": 605,
+      "nodes": 36,
+      "constraints": 306,
+      "seed": 29,
+      "iteration_limit": 2200,
+      "summary": {
+        "representatives": 4,
+        "converged": 4,
+        "unconverged": 0,
+        "unmeasured": 0,
+        "budget_exhausted": 0
+      },
+      "parents": [
+        -1,
+        0,
+        0,
+        2,
+        1
+      ],
+      "proposal_indices": [
+        [
+          1,
+          5
+        ],
+        [
+          14,
+          1
+        ]
+      ],
+      "cluster_populations": [
+        [
+          3,
+          4,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          10,
+          3,
+          7
+        ]
+      ],
+      "max_proposal_rms_error_nm": 1.0408340855860843e-17,
+      "matched_replay": {
+        "identical_reference_structure": true,
+        "identical_reports": true,
+        "identical_endpoint_energies": true,
+        "max_coordinate_difference_nm": 0.0
+      },
+      "representatives": [
+        {
+          "structure_index": 1,
+          "iterations": 1037,
+          "stop_reason": "engine_returned",
+          "converged": true,
+          "gradient_rms_kj_mol_nm": 4.544042532856045,
+          "raw_relative_error": 1.4828962367647672e-05,
+          "projected_relative_error": 3.648359558905412e-08,
+          "endpoint_potential_kj_mol": -3670.050471868316,
+          "minimization_nodal_rms_nm": 0.020847591345963618,
+          "integration_nodal_rms_nm": 0.0043425009531087265
+        },
+        {
+          "structure_index": 2,
+          "iterations": 1191,
+          "stop_reason": "engine_returned",
+          "converged": true,
+          "gradient_rms_kj_mol_nm": 5.3264059194450155,
+          "raw_relative_error": 1.4649931496934821e-05,
+          "projected_relative_error": 3.4194382880770036e-08,
+          "endpoint_potential_kj_mol": -3610.232941573879,
+          "minimization_nodal_rms_nm": 0.025054698462659463,
+          "integration_nodal_rms_nm": 0.004325628016362307
+        },
+        {
+          "structure_index": 3,
+          "iterations": 529,
+          "stop_reason": "engine_returned",
+          "converged": true,
+          "gradient_rms_kj_mol_nm": 8.270307762502139,
+          "raw_relative_error": 1.2867230336921729e-05,
+          "projected_relative_error": 3.6780355205934256e-08,
+          "endpoint_potential_kj_mol": -3681.156311383173,
+          "minimization_nodal_rms_nm": 0.014758611196030988,
+          "integration_nodal_rms_nm": 0.004189517403045987
+        },
+        {
+          "structure_index": 4,
+          "iterations": 411,
+          "stop_reason": "engine_returned",
+          "converged": true,
+          "gradient_rms_kj_mol_nm": 5.114277408653195,
+          "raw_relative_error": 1.4653578615132546e-05,
+          "projected_relative_error": 3.6674282055670915e-08,
+          "endpoint_potential_kj_mol": -3682.9700818695273,
+          "minimization_nodal_rms_nm": 0.008802681110094307,
+          "integration_nodal_rms_nm": 0.004200804431176196
+        }
+      ]
+    },
+    "nocut47": {
+      "arguments": "--case villin --no-cutoff --max-iterations 2200 --seed 47 --require-convergence",
+      "exit_code": 0,
+      "output_sha256": "b70890c80a640f63003023a954e297d423a2298ea493535f0cb26ed683a77410",
+      "fixture_sha256": "3f0c9fef2aa572a4189ac07733fb7106f8b497b5bb457e016e8e1c4508710ad0",
+      "system_sha256": "9e6325e88124530649ac099c0fdff2448418b2a8d8e99cdd1e3f120258cf54a6",
+      "nonbonded_method": "NoCutoff",
+      "atoms": 605,
+      "nodes": 36,
+      "constraints": 306,
+      "seed": 47,
+      "iteration_limit": 2200,
+      "summary": {
+        "representatives": 4,
+        "converged": 4,
+        "unconverged": 0,
+        "unmeasured": 0,
+        "budget_exhausted": 0
+      },
+      "parents": [
+        -1,
+        0,
+        0,
+        2,
+        1
+      ],
+      "proposal_indices": [
+        [
+          1,
+          5
+        ],
+        [
+          14,
+          5
+        ]
+      ],
+      "cluster_populations": [
+        [
+          3,
+          4,
+          3,
+          3
+        ],
+        [
+          6,
+          8,
+          6,
+          6
+        ]
+      ],
+      "max_proposal_rms_error_nm": 1.0408340855860843e-17,
+      "matched_replay": {
+        "identical_reference_structure": true,
+        "identical_reports": true,
+        "identical_endpoint_energies": true,
+        "max_coordinate_difference_nm": 0.0
+      },
+      "representatives": [
+        {
+          "structure_index": 1,
+          "iterations": 1037,
+          "stop_reason": "engine_returned",
+          "converged": true,
+          "gradient_rms_kj_mol_nm": 4.544042532856045,
+          "raw_relative_error": 1.4828962367647672e-05,
+          "projected_relative_error": 3.648359558905412e-08,
+          "endpoint_potential_kj_mol": -3654.522059041493,
+          "minimization_nodal_rms_nm": 0.020847591345963618,
+          "integration_nodal_rms_nm": 0.004412128419924975
+        },
+        {
+          "structure_index": 2,
+          "iterations": 1191,
+          "stop_reason": "engine_returned",
+          "converged": true,
+          "gradient_rms_kj_mol_nm": 5.3264059194450155,
+          "raw_relative_error": 1.4649931496934821e-05,
+          "projected_relative_error": 3.4194382880770036e-08,
+          "endpoint_potential_kj_mol": -3645.6423842478052,
+          "minimization_nodal_rms_nm": 0.025054698462659463,
+          "integration_nodal_rms_nm": 0.004045988806807539
+        },
+        {
+          "structure_index": 3,
+          "iterations": 468,
+          "stop_reason": "engine_returned",
+          "converged": true,
+          "gradient_rms_kj_mol_nm": 3.7280730231495793,
+          "raw_relative_error": 1.4674431742950817e-05,
+          "projected_relative_error": 3.374761403662774e-08,
+          "endpoint_potential_kj_mol": -3646.044652102106,
+          "minimization_nodal_rms_nm": 0.010642820364156058,
+          "integration_nodal_rms_nm": 0.003971964697520295
+        },
+        {
+          "structure_index": 4,
+          "iterations": 612,
+          "stop_reason": "engine_returned",
+          "converged": true,
+          "gradient_rms_kj_mol_nm": 5.4812595167892235,
+          "raw_relative_error": 1.4961229081432898e-05,
+          "projected_relative_error": 3.52978976048135e-08,
+          "endpoint_potential_kj_mol": -3662.5843084620606,
+          "minimization_nodal_rms_nm": 0.014060815138799317,
+          "integration_nodal_rms_nm": 0.004793617193674908
+        }
+      ]
+    }
+  },
+  "first_generation_seed_comparison": [
+    {
+      "seeds": [
+        11,
+        29
+      ],
+      "structure_indices": [
+        1,
+        2
+      ],
+      "endpoint_nodal_rms_difference_nm": [
+        0.006205659381752646,
+        0.005581547055359475
+      ],
+      "absolute_endpoint_energy_difference_kj_mol": [
+        41.479399522020685,
+        38.594383645852304
+      ]
+    },
+    {
+      "seeds": [
+        11,
+        47
+      ],
+      "structure_indices": [
+        1,
+        2
+      ],
+      "endpoint_nodal_rms_difference_nm": [
+        0.006413713688236225,
+        0.00504532126730641
+      ],
+      "absolute_endpoint_energy_difference_kj_mol": [
+        25.95098669519757,
+        3.184940971926153
+      ]
+    },
+    {
+      "seeds": [
+        29,
+        47
+      ],
+      "structure_indices": [
+        1,
+        2
+      ],
+      "endpoint_nodal_rms_difference_nm": [
+        0.006137169917550372,
+        0.00602227098392359
+      ],
+      "absolute_endpoint_energy_difference_kj_mol": [
+        15.528412826823114,
+        35.40944267392615
+      ]
+    }
+  ]
+}

@@ -1,0 +1,787 @@
+{
+  "inputs": {
+    "2026-12-27-amide-order-predictions.json": "2a00b7d4210ae7805149bea2f99a89c3cf00862e6e21022c24cd266d3f593381",
+    "2026-12-27-amide-order-results.json": "8d424a658e89297671bb6a8d572ddd27e7fa408643194a6150a9904038374038",
+    "2026-12-27-amide-repeatability.json": "855ddac2c77a3d063726167bc664d69c59c35628b99e697faf1cc7e076096204"
+  },
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.23.0+1045.gbe9aadc06",
+    "numpy": "2.5.5",
+    "ackredit": "0.12.2+6.g7b4814d"
+  },
+  "axes": 16,
+  "fits": 7,
+  "states": 46,
+  "tolerance": 1e-08,
+  "maximum_absolute_difference": {
+    "ca_rmsd_angstrom": 0.0,
+    "ligand_rmsd_angstrom": 0.0,
+    "angular": 0.0,
+    "trace": 0.0,
+    "order": 0.0
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "Amide structure comparison",
+    "context": {
+      "elastnetmt": "0.3.1",
+      "molsysmt": "0.23.0+1045.gbe9aadc06",
+      "numpy": "2.5.5",
+      "ackredit": "0.12.2+6.g7b4814d"
+    },
+    "items": [
+      {
+        "id": "ddbj-amino-acid-code-alphabet",
+        "type": "dataset",
+        "title": "DDBJ codes used in sequence description: amino acids",
+        "url": "https://www.ddbj.nig.ac.jp/ddbj/code-e.html"
+      },
+      {
+        "id": "doi:10.1016/S0006-3495(01)76033-X",
+        "type": "article",
+        "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+        "year": 2001,
+        "doi": "10.1016/S0006-3495(01)76033-X",
+        "authors": [
+          "Atilgan, Ali Rana",
+          "Durell, Stewart R.",
+          "Jernigan, Robert L.",
+          "Demirel, Melik C.",
+          "Keskin, Ozlem",
+          "Bahar, Ivet"
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.3013558",
+        "type": "article",
+        "title": "Vibrational subsystem analysis: A method for probing free energies and correlations in the harmonic limit",
+        "year": 2008,
+        "doi": "10.1063/1.3013558",
+        "authors": [
+          "Woodcock, H. Lee",
+          "Zheng, Wenjun",
+          "Ghysels, An",
+          "Shao, Yihan",
+          "Kong, Jing",
+          "Brooks, Bernard R."
+        ]
+      },
+      {
+        "id": "ref:allomt:partner_mechanics:899ab943a377e3dc36deac47300df6efd78dc6a83ad27312f6927c72bef65c50",
+        "type": "software",
+        "title": "AlloMT partner mechanics comparison (examples/_partner_mechanics.py)",
+        "version": "sha256:899ab943a377e3dc36deac47300df6efd78dc6a83ad27312f6927c72bef65c50",
+        "url": "https://git.uibcdf.org/MolI/allomt/issues/41"
+      },
+      {
+        "id": "doi:10.1016/0022-2836(87)90679-6",
+        "type": "article",
+        "doi": "10.1016/0022-2836(87)90679-6",
+        "title": "Structure of ubiquitin refined at 1.8 \u00c5 resolution",
+        "authors": [
+          "Vijay-kumar, Senadhi",
+          "Bugg, Charles E.",
+          "Cook, William J."
+        ],
+        "year": 1987
+      },
+      {
+        "id": "doi:10.1006/jmbi.1999.3411",
+        "type": "article",
+        "doi": "10.1006/jmbi.1999.3411",
+        "title": "X-ray structures of small ligand-FKBP complexes provide an estimate for hydrophobic interaction energies",
+        "authors": [
+          "Burkhard, Peter",
+          "Taylor, Paul",
+          "Walkinshaw, Malcolm D"
+        ],
+        "year": 2000
+      },
+      {
+        "id": "doi:10.1021/bi020564a",
+        "type": "article",
+        "doi": "10.1021/bi020564a",
+        "title": "Energetic and Structural Analysis of the Role of Tryptophan 59 in FKBP12",
+        "authors": [
+          "Fulton, Kate F.",
+          "Jackson, Sophie E.",
+          "Buckle, Ashley M."
+        ],
+        "year": 2003
+      },
+      {
+        "id": "doi:10.2210/pdb3GAQ/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 3GAQ",
+        "doi": "10.2210/pdb3GAQ/pdb"
+      },
+      {
+        "id": "doi:10.2210/pdb3G7X/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 3G7X",
+        "doi": "10.2210/pdb3G7X/pdb"
+      },
+      {
+        "id": "doi:10.2210/pdb1HEL/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 1HEL",
+        "doi": "10.2210/pdb1HEL/pdb"
+      },
+      {
+        "id": "doi:10.1016/0022-2836(92)90548-x",
+        "type": "article",
+        "doi": "10.1016/0022-2836(92)90548-x",
+        "title": "Refinement of an enzyme complex with inhibitor bound at partial occupancy",
+        "authors": [
+          "Cheetham, J.C.",
+          "Artymiuk, P.J.",
+          "Phillips, D.C."
+        ],
+        "year": 1992
+      },
+      {
+        "id": "doi:10.1529/biophysj.105.071902",
+        "type": "article",
+        "doi": "10.1529/biophysj.105.071902",
+        "title": "Reorientational Contact-Weighted Elastic Network Model for the Prediction of Protein Dynamics: Comparison with NMR Relaxation",
+        "authors": [
+          "Ming, Dengming",
+          "Br\u00fcschweiler, Rafael"
+        ],
+        "year": 2006
+      },
+      {
+        "id": "doi:10.1021/ja027847a",
+        "type": "article",
+        "doi": "10.1021/ja027847a",
+        "title": "Contact Model for the Prediction of NMR N\u2212H Order Parameters in Globular Proteins",
+        "authors": [
+          "Zhang, Fengli",
+          "Br\u00fcschweiler, Rafael"
+        ],
+        "year": 2002
+      },
+      {
+        "id": "doi:10.1021/ja00381a009",
+        "type": "article",
+        "doi": "10.1021/ja00381a009",
+        "title": "Model-free approach to the interpretation of nuclear magnetic resonance relaxation in macromolecules. 1. Theory and range of validity",
+        "authors": [
+          "Lipari, Giovanni",
+          "Szabo, Attila"
+        ],
+        "year": 1982
+      },
+      {
+        "id": "doi:10.1021/ja00155a020",
+        "type": "article",
+        "doi": "10.1021/ja00155a020",
+        "title": "Rotational diffusion anisotropy of human ubiquitin from 15N NMR relaxation",
+        "authors": [
+          "Tjandra, Nico",
+          "Feller, Scott E.",
+          "Pastor, Richard W.",
+          "Bax, Ad"
+        ],
+        "year": 1995
+      },
+      {
+        "id": "doi:10.13018/BMR6470",
+        "type": "dataset",
+        "doi": "10.13018/BMR6470",
+        "title": "Biological Magnetic Resonance Bank entry 6470"
+      },
+      {
+        "id": "doi:10.1016/j.jmb.2010.10.037",
+        "type": "article",
+        "doi": "10.1016/j.jmb.2010.10.037",
+        "title": "Multi-Timescale Dynamics Study of FKBP12 Along the Rapamycin\u2013mTOR Binding Coordinate",
+        "authors": [
+          "Sapienza, Paul J.",
+          "Mauldin, Randall V.",
+          "Lee, Andrew L."
+        ],
+        "year": 2011
+      },
+      {
+        "id": "doi:10.13018/BMR16925",
+        "type": "dataset",
+        "doi": "10.13018/BMR16925",
+        "title": "Biological Magnetic Resonance Bank entry 16925"
+      },
+      {
+        "id": "doi:10.13018/BMR16931",
+        "type": "dataset",
+        "doi": "10.13018/BMR16931",
+        "title": "Biological Magnetic Resonance Bank entry 16931"
+      },
+      {
+        "id": "doi:10.1073/pnas.1621154114",
+        "type": "article",
+        "doi": "10.1073/pnas.1621154114",
+        "title": "Entropy in molecular recognition by proteins",
+        "authors": [
+          "Caro, Jos\u00e9 A.",
+          "Harpole, Kyle W.",
+          "Kasinath, Vignesh",
+          "Lim, Jackwee",
+          "Granja, Jeffrey",
+          "Valentine, Kathleen G.",
+          "Sharp, Kim A.",
+          "Wand, A. Joshua"
+        ],
+        "year": 2017
+      },
+      {
+        "id": "doi:10.13018/BMR25728",
+        "type": "dataset",
+        "doi": "10.13018/BMR25728",
+        "title": "Biological Magnetic Resonance Bank entry 25728"
+      },
+      {
+        "id": "doi:10.13018/BMR25727",
+        "type": "dataset",
+        "doi": "10.13018/BMR25727",
+        "title": "Biological Magnetic Resonance Bank entry 25727"
+      },
+      {
+        "id": "doi:10.1002/pro.2092",
+        "type": "article",
+        "doi": "10.1002/pro.2092",
+        "title": "The dynamical response of hen egg white lysozyme to the binding of a carbohydrate ligand",
+        "authors": [
+          "Moorman, Veronica R.",
+          "Valentine, Kathleen G.",
+          "Wand, A. Joshua"
+        ],
+        "year": 2012
+      },
+      {
+        "id": "doi:10.13018/BMR18304",
+        "type": "dataset",
+        "doi": "10.13018/BMR18304",
+        "title": "Biological Magnetic Resonance Bank entry 18304"
+      },
+      {
+        "id": "doi:10.13018/BMR18305",
+        "type": "dataset",
+        "doi": "10.13018/BMR18305",
+        "title": "Biological Magnetic Resonance Bank entry 18305"
+      },
+      {
+        "id": "doi:10.1021/ja00019a057",
+        "type": "article",
+        "doi": "10.1021/ja00019a057",
+        "title": "Atomic structure of the rapamycin human immunophilin FKBP-12 complex",
+        "authors": [
+          "Van Duyne, Gregory D.",
+          "Standaert, Robert F.",
+          "Schreiber, Stuart L.",
+          "Clardy, Jon"
+        ],
+        "year": 1991
+      },
+      {
+        "id": "doi:10.1006/jmbi.1994.0139",
+        "type": "article",
+        "doi": "10.1006/jmbi.1994.0139",
+        "title": "Dissection of Protein\u2013Carbohydrate Interactions in Mutant Hen Egg-white Lysozyme Complexes and their Hydrolytic Activity",
+        "authors": [
+          "Maenaka, Katsumi",
+          "Matsushima, Masaaki",
+          "Song, Haiwei",
+          "Sunada, Futoshi",
+          "Watanabe, Kimitsuna",
+          "Kumagai, Izumi"
+        ],
+        "year": 1995
+      },
+      {
+        "id": "doi:10.1107/s090744499501674x",
+        "type": "article",
+        "doi": "10.1107/s090744499501674x",
+        "title": "High-Resolution Structure (1.33 \u00c5) of a HEW Lysozyme Tetragonal Crystal Grown in the APCF Apparatus. Data and Structural Comparison with a Crystal Grown under Microgravity from SpaceHab-01 Mission",
+        "authors": [
+          "Vaney, M. C.",
+          "Maignan, S.",
+          "Ri\u00e8s-Kautt, M.",
+          "Ducruix, A."
+        ],
+        "year": 1996
+      },
+      {
+        "id": "doi:10.1002/prot.22176",
+        "type": "article",
+        "doi": "10.1002/prot.22176",
+        "title": "Structural coupling between FKBP12 and buried water",
+        "authors": [
+          "Szep, Szilvia",
+          "Park, Sheldon",
+          "Boder, Eric T.",
+          "Van Duyne, Gregory D.",
+          "Saven, Jeffery G."
+        ],
+        "year": 2008
+      },
+      {
+        "id": "doi:10.1002/prot.20226",
+        "type": "article",
+        "doi": "10.1002/prot.20226",
+        "title": "Escherichia coli adenylate kinase dynamics: Comparison of elastic network model modes with mode\u2010coupling 15N\u2010NMR relaxation data",
+        "authors": [
+          "Temiz, N. Alpay",
+          "Meirovitch, Eva",
+          "Bahar, Ivet"
+        ],
+        "year": 2004
+      },
+      {
+        "id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.23.0+1045.gbe9aadc06",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "ddbj-amino-acid-code-alphabet",
+        "used_by": "molsysmt.form.molsysmt_Topology.to_string_amino_acids_1",
+        "roles": [
+          "reference_data"
+        ],
+        "context": {
+          "relationship": [
+            "reference_data"
+          ],
+          "version": null
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "reduce",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "reduce",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "ref:allomt:partner_mechanics:899ab943a377e3dc36deac47300df6efd78dc6a83ad27312f6927c72bef65c50",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "reference_implementation"
+        ],
+        "context": {
+          "software": "AlloMT",
+          "method": "uniform reinforcement of internal footprint contacts",
+          "implementation": "adaptation"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/0022-2836(87)90679-6",
+        "used_by": "NH-R1 prediction",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "1UBQ"
+        }
+      },
+      {
+        "item_id": "doi:10.1006/jmbi.1999.3411",
+        "used_by": "NH-R1 prediction",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "1D6O"
+        }
+      },
+      {
+        "item_id": "doi:10.1021/bi020564a",
+        "used_by": "NH-R1 prediction",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "2DG3"
+        }
+      },
+      {
+        "item_id": "doi:10.2210/pdb3GAQ/pdb",
+        "used_by": "NH-R1 prediction",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "3GAQ"
+        }
+      },
+      {
+        "item_id": "doi:10.2210/pdb3G7X/pdb",
+        "used_by": "NH-R1 prediction",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "3G7X"
+        }
+      },
+      {
+        "item_id": "doi:10.2210/pdb1HEL/pdb",
+        "used_by": "NH-R1 prediction",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "1HEL"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/0022-2836(92)90548-x",
+        "used_by": "NH-R1 prediction",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "1HEW"
+        }
+      },
+      {
+        "item_id": "doi:10.1529/biophysj.105.071902",
+        "used_by": "NH-R1 prediction",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "orientation from local rotations",
+          "implementation": "inspired by"
+        }
+      },
+      {
+        "item_id": "doi:10.1021/ja027847a",
+        "used_by": "NH-R1 prediction",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "inverse coordination baseline",
+          "implementation": "inspired by"
+        }
+      },
+      {
+        "item_id": "doi:10.1021/ja00381a009",
+        "used_by": "NH-R1 prediction",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "observable": "amide S2"
+        }
+      },
+      {
+        "item_id": "doi:10.1021/ja00155a020",
+        "used_by": "NH-R1 prediction",
+        "roles": [
+          "experimental_data"
+        ],
+        "context": {
+          "bmrb": [
+            "6470"
+          ],
+          "use": "prediction"
+        }
+      },
+      {
+        "item_id": "doi:10.13018/BMR6470",
+        "used_by": "NH-R1 prediction",
+        "roles": [
+          "experimental_data"
+        ],
+        "context": {
+          "atom": "N",
+          "list": "1",
+          "use": "prediction"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/j.jmb.2010.10.037",
+        "used_by": "NH-R1 evaluation",
+        "roles": [
+          "experimental_data"
+        ],
+        "context": {
+          "bmrb": [
+            "16925",
+            "16931"
+          ],
+          "use": "evaluation"
+        }
+      },
+      {
+        "item_id": "doi:10.13018/BMR16925",
+        "used_by": "NH-R1 evaluation",
+        "roles": [
+          "experimental_data"
+        ],
+        "context": {
+          "atom": "N",
+          "list": "1",
+          "use": "evaluation"
+        }
+      },
+      {
+        "item_id": "doi:10.13018/BMR16931",
+        "used_by": "NH-R1 evaluation",
+        "roles": [
+          "experimental_data"
+        ],
+        "context": {
+          "atom": "N",
+          "list": "1",
+          "use": "evaluation"
+        }
+      },
+      {
+        "item_id": "doi:10.1073/pnas.1621154114",
+        "used_by": "NH-R1 evaluation",
+        "roles": [
+          "experimental_data"
+        ],
+        "context": {
+          "bmrb": [
+            "25728",
+            "25727"
+          ],
+          "use": "evaluation"
+        }
+      },
+      {
+        "item_id": "doi:10.13018/BMR25728",
+        "used_by": "NH-R1 evaluation",
+        "roles": [
+          "experimental_data"
+        ],
+        "context": {
+          "atom": "N",
+          "list": "2",
+          "use": "evaluation"
+        }
+      },
+      {
+        "item_id": "doi:10.13018/BMR25727",
+        "used_by": "NH-R1 evaluation",
+        "roles": [
+          "experimental_data"
+        ],
+        "context": {
+          "atom": "N",
+          "list": "1",
+          "use": "evaluation"
+        }
+      },
+      {
+        "item_id": "doi:10.1002/pro.2092",
+        "used_by": "NH-R1 evaluation",
+        "roles": [
+          "experimental_data"
+        ],
+        "context": {
+          "bmrb": [
+            "18304",
+            "18305"
+          ],
+          "use": "evaluation"
+        }
+      },
+      {
+        "item_id": "doi:10.13018/BMR18304",
+        "used_by": "NH-R1 evaluation",
+        "roles": [
+          "experimental_data"
+        ],
+        "context": {
+          "atom": "N",
+          "list": "1",
+          "use": "evaluation"
+        }
+      },
+      {
+        "item_id": "doi:10.13018/BMR18305",
+        "used_by": "NH-R1 evaluation",
+        "roles": [
+          "experimental_data"
+        ],
+        "context": {
+          "atom": "N",
+          "list": "1",
+          "use": "evaluation"
+        }
+      },
+      {
+        "item_id": "doi:10.1021/ja00019a057",
+        "used_by": "NH-R2 structural repeats and mode ranks",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "1FKB"
+        }
+      },
+      {
+        "item_id": "doi:10.1006/jmbi.1994.0139",
+        "used_by": "NH-R2 structural repeats and mode ranks",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "1LZB"
+        }
+      },
+      {
+        "item_id": "doi:10.1107/s090744499501674x",
+        "used_by": "NH-R2 structural repeats and mode ranks",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "193L"
+        }
+      },
+      {
+        "item_id": "doi:10.1002/prot.22176",
+        "used_by": "NH-R2 structural repeats and mode ranks",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "2PPN"
+        }
+      },
+      {
+        "item_id": "doi:10.1002/prot.20226",
+        "used_by": "NH-R2 structural repeats and mode ranks",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "compare ENM modes with NMR",
+          "implementation": "inspired by"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "used_by": "NH-R2 alignment and contacts",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.23.0+1045.gbe9aadc06"
+        }
+      }
+    ],
+    "usage_tree": {
+      "molsysmt.form.molsysmt_Topology.to_string_amino_acids_1": {
+        "items": [
+          "ddbj-amino-acid-code-alphabet"
+        ],
+        "children": []
+      },
+      "get_force_constant_matrix": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1063/1.3013558",
+          "ref:allomt:partner_mechanics:899ab943a377e3dc36deac47300df6efd78dc6a83ad27312f6927c72bef65c50"
+        ],
+        "children": []
+      },
+      "reduce": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1063/1.3013558"
+        ],
+        "children": []
+      },
+      "NH-R1 prediction": {
+        "items": [
+          "doi:10.1006/jmbi.1999.3411",
+          "doi:10.1016/0022-2836(87)90679-6",
+          "doi:10.1016/0022-2836(92)90548-x",
+          "doi:10.1021/bi020564a",
+          "doi:10.1021/ja00155a020",
+          "doi:10.1021/ja00381a009",
+          "doi:10.1021/ja027847a",
+          "doi:10.13018/BMR6470",
+          "doi:10.1529/biophysj.105.071902",
+          "doi:10.2210/pdb1HEL/pdb",
+          "doi:10.2210/pdb3G7X/pdb",
+          "doi:10.2210/pdb3GAQ/pdb"
+        ],
+        "children": []
+      },
+      "NH-R1 evaluation": {
+        "items": [
+          "doi:10.1002/pro.2092",
+          "doi:10.1016/j.jmb.2010.10.037",
+          "doi:10.1073/pnas.1621154114",
+          "doi:10.13018/BMR16925",
+          "doi:10.13018/BMR16931",
+          "doi:10.13018/BMR18304",
+          "doi:10.13018/BMR18305",
+          "doi:10.13018/BMR25727",
+          "doi:10.13018/BMR25728"
+        ],
+        "children": []
+      },
+      "NH-R2 structural repeats and mode ranks": {
+        "items": [
+          "doi:10.1002/prot.20226",
+          "doi:10.1002/prot.22176",
+          "doi:10.1006/jmbi.1994.0139",
+          "doi:10.1021/ja00019a057",
+          "doi:10.1107/s090744499501674x"
+        ],
+        "children": [
+          "NH-R2 alignment and contacts"
+        ]
+      },
+      "NH-R2 alignment and contacts": {
+        "items": [
+          "software:molsysmt:0.23.0+1045.gbe9aadc06"
+        ],
+        "children": []
+      }
+    }
+  }
+}

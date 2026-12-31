@@ -93,11 +93,19 @@ sample includes a sine extremum, for example with eight structures.
 
 ### Optional engines
 
-Core `auto` selects Numba when discoverable, otherwise NumPy. Explicit
-`parallel` and `gpu` require Numba and CuPy respectively; dependency absence
-raises instead of silently changing the engine. Backend initialization and
-transitive import errors propagate. `engine_used` records the selected core
-engine after solving. Importing ElastNetMT itself does not load either backend.
+Dense GNM and ANM use the following backends.
+
+| Requested `engine` | Matrix assembly | Eigensolver | `engine_used` |
+| --- | --- | --- | --- |
+| `auto` | Bundled Rust | NumPy LAPACK | `rust` |
+| `rust` | Bundled Rust | Faer | `rust` |
+| `vectorized` | NumPy | NumPy LAPACK | `vectorized` |
+| `parallel` | Numba | NumPy LAPACK | `parallel` |
+| `gpu` | NumPy | CuPy | `gpu` |
+
+Missing or broken backends raise an error. Keep the requested engine when
+recording which solver generated a spectrum. Both `auto` and `rust` report
+`rust` in `engine_used` after solving.
 
 Trajectory interpolation defaults to `vectorized` and exposes
 `interpolation_engine` separately. This bounded consumer workaround avoids the

@@ -1,0 +1,5251 @@
+{
+  "reference": {
+    "source_sha256": "6ceaf66481bccd5d820f14ea74146532b4f3329843df43cdf84e525b0e3ffa80",
+    "backend": null,
+    "dry_adjacency": null,
+    "parent_structure_index": null,
+    "proposal_history": null,
+    "relaxation": null,
+    "centers_definition": {
+      "1": [
+        [
+          "D",
+          "1",
+          "GLC",
+          "C1"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C2"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C3"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C4"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C5"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "O5"
+        ]
+      ],
+      "2": [
+        [
+          "D",
+          "2",
+          "GLC",
+          "C1"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C2"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C3"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C4"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C5"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "O5"
+        ]
+      ]
+    },
+    "center_transfer": {
+      "source_wall_atom_indices": [
+        100,
+        110,
+        111,
+        112,
+        120,
+        121,
+        480,
+        482,
+        483,
+        485,
+        492,
+        508,
+        509,
+        510,
+        516,
+        517,
+        518,
+        519,
+        521,
+        877,
+        878,
+        879,
+        1207,
+        1208,
+        1209,
+        1210,
+        1211,
+        1212,
+        1213,
+        1215,
+        1216,
+        1217,
+        1219,
+        1220,
+        1221,
+        1222,
+        1223,
+        1226,
+        1227,
+        1228,
+        1229,
+        1230,
+        1231,
+        1232,
+        1233,
+        1243,
+        1244,
+        1730,
+        1732,
+        1733,
+        1734,
+        2491,
+        2492,
+        2566,
+        2567,
+        2568,
+        2569,
+        2570,
+        2571,
+        2572,
+        2573,
+        2574,
+        2575
+      ],
+      "rigid_fit": null,
+      "distance_from_current_ring_center_nm": {
+        "1": 0.0,
+        "2": 0.0
+      }
+    },
+    "coordinates_sha256": "c16f4b4d10722a8e118e1528ff70c674c2b991abc975a759801855832cab77be",
+    "values": {
+      "stage": "reference",
+      "centers_nm": {
+        "1": [
+          -1.0097333333333334,
+          1.7595166666666666,
+          -0.2632333333333334
+        ],
+        "2": [
+          -0.6279499999999999,
+          1.4767833333333333,
+          -0.12928333333333333
+        ]
+      },
+      "steric_fit": {
+        "R": {
+          "1": {
+            "clearance_nm": 0.2531732929112297,
+            "limiting_atom": [
+              "A",
+              "155",
+              "TYR",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.1531732929112297,
+              "1.4": 0.11317329291122971
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.14180931327613683,
+                "1.4": 0.10180931327613685
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "153",
+                "GLU",
+                "CG"
+              ],
+              "limiting_distance_along_ray_nm": 0.6180061288792934
+            }
+          },
+          "2": {
+            "clearance_nm": 0.22537874212231254,
+            "limiting_atom": [
+              "A",
+              "340",
+              "TRP",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.12537874212231254,
+              "1.4": 0.08537874212231256
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.12537874212231254,
+                "1.4": 0.08537874212231256
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "340",
+                "TRP",
+                "CE2"
+              ],
+              "limiting_distance_along_ray_nm": 0.0
+            }
+          }
+        },
+        "RS": {
+          "1": {
+            "clearance_nm": -0.026841035325528173,
+            "limiting_atom": [
+              "D",
+              "1",
+              "GLC",
+              "C3"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.12684103532552818,
+              "1.4": -0.16684103532552816
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.19183056054003175,
+                "1.4": -0.23183056054003173
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "1",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.12159807249506198
+            }
+          },
+          "2": {
+            "clearance_nm": -0.028242802455905103,
+            "limiting_atom": [
+              "D",
+              "2",
+              "GLC",
+              "C1"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.1282428024559051,
+              "1.4": -0.1682428024559051
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.1400154786132241,
+                "1.4": -0.1800154786132241
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "2",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.06046305143424123
+            }
+          }
+        },
+        "RF": {
+          "1": {
+            "clearance_nm": 0.2531732929112297,
+            "limiting_atom": [
+              "A",
+              "155",
+              "TYR",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.1531732929112297,
+              "1.4": 0.11317329291122971
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.14180931327613683,
+                "1.4": 0.10180931327613685
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "153",
+                "GLU",
+                "CG"
+              ],
+              "limiting_distance_along_ray_nm": 0.6180061288792934
+            }
+          },
+          "2": {
+            "clearance_nm": 0.22537874212231254,
+            "limiting_atom": [
+              "A",
+              "340",
+              "TRP",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.12537874212231254,
+              "1.4": 0.08537874212231256
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.12537874212231254,
+                "1.4": 0.08537874212231256
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "340",
+                "TRP",
+                "CE2"
+              ],
+              "limiting_distance_along_ray_nm": 0.0
+            }
+          }
+        },
+        "RSF": {
+          "1": {
+            "clearance_nm": -0.026841035325528173,
+            "limiting_atom": [
+              "D",
+              "1",
+              "GLC",
+              "C3"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.12684103532552818,
+              "1.4": -0.16684103532552816
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.19183056054003175,
+                "1.4": -0.23183056054003173
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "1",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.12159807249506198
+            }
+          },
+          "2": {
+            "clearance_nm": -0.028242802455905103,
+            "limiting_atom": [
+              "D",
+              "2",
+              "GLC",
+              "C1"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.1282428024559051,
+              "1.4": -0.1682428024559051
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.1400154786132241,
+                "1.4": -0.1800154786132241
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "2",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.06046305143424123
+            }
+          }
+        }
+      }
+    },
+    "versions": {
+      "elastnetmt": "0.3.1",
+      "molsysmt": "0.25.0+238.ga76597dd3",
+      "topomt": "0.5.0+590.g8567b85.dirty"
+    },
+    "attribution": {
+      "schema": "ackredit.attribution@1",
+      "name": "3PGF paired mapped access",
+      "context": {},
+      "items": [
+        {
+          "id": "doi:10.1038/nsmb.2002",
+          "type": "article",
+          "doi": "10.1038/nsmb.2002",
+          "title": "Allosteric control of ligand-binding affinity using engineered conformation-specific effector proteins",
+          "authors": [
+            "Rizk, S. S.",
+            "Paduch, M.",
+            "Heithaus, J. H.",
+            "Duguid, E. M.",
+            "Sandstrom, A.",
+            "Kossiakoff, A. A."
+          ],
+          "year": 2011
+        },
+        {
+          "id": "doi:10.1006/jmbi.2001.4695",
+          "type": "article",
+          "doi": "10.1006/jmbi.2001.4695",
+          "title": "Ligand-induced structural changes to maltodextrin-binding protein as studied by solution NMR spectroscopy",
+          "authors": [
+            "Even\u00e4s, J.",
+            "Tugarinov, V.",
+            "Skrynnikov, N. R.",
+            "Goto, N. K.",
+            "Muhandiram, R.",
+            "Kay, L. E."
+          ],
+          "year": 2001
+        }
+      ],
+      "uses": [
+        {
+          "item_id": "doi:10.1038/nsmb.2002",
+          "used_by": null,
+          "roles": [
+            "experimental_structures"
+          ],
+          "context": {
+            "structure": "3PGF"
+          }
+        },
+        {
+          "item_id": "doi:10.1006/jmbi.2001.4695",
+          "used_by": null,
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {
+            "structure": "3PGF"
+          }
+        }
+      ],
+      "usage_tree": {}
+    }
+  },
+  "proposal-1": {
+    "source_sha256": "6ceaf66481bccd5d820f14ea74146532b4f3329843df43cdf84e525b0e3ffa80",
+    "backend": null,
+    "dry_adjacency": null,
+    "parent_structure_index": 0,
+    "proposal_history": [
+      {
+        "proposal_index": 0,
+        "generation": 1,
+        "parent_structure_index": 0,
+        "draw_index": 0,
+        "scaled_modal_coefficients": [
+          -0.567626637852735
+        ],
+        "node_rms_nm": 0.02999999999999999,
+        "status": "retained",
+        "cluster_index": 0,
+        "structure_index": 1
+      },
+      {
+        "proposal_index": 1,
+        "generation": 1,
+        "parent_structure_index": 0,
+        "draw_index": 1,
+        "scaled_modal_coefficients": [
+          0.567626637852735
+        ],
+        "node_rms_nm": 0.02999999999999999,
+        "status": "retained",
+        "cluster_index": 1,
+        "structure_index": 2
+      }
+    ],
+    "relaxation": null,
+    "centers_definition": {
+      "1": [
+        [
+          "D",
+          "1",
+          "GLC",
+          "C1"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C2"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C3"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C4"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C5"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "O5"
+        ]
+      ],
+      "2": [
+        [
+          "D",
+          "2",
+          "GLC",
+          "C1"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C2"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C3"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C4"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C5"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "O5"
+        ]
+      ]
+    },
+    "center_transfer": {
+      "source_wall_atom_indices": [
+        100,
+        110,
+        111,
+        112,
+        120,
+        121,
+        480,
+        482,
+        483,
+        485,
+        492,
+        508,
+        509,
+        510,
+        516,
+        517,
+        518,
+        519,
+        521,
+        877,
+        878,
+        879,
+        1207,
+        1208,
+        1209,
+        1210,
+        1211,
+        1212,
+        1213,
+        1215,
+        1216,
+        1217,
+        1219,
+        1220,
+        1221,
+        1222,
+        1223,
+        1226,
+        1227,
+        1228,
+        1229,
+        1230,
+        1231,
+        1232,
+        1233,
+        1243,
+        1244,
+        1730,
+        1732,
+        1733,
+        1734,
+        2491,
+        2492,
+        2566,
+        2567,
+        2568,
+        2569,
+        2570,
+        2571,
+        2572,
+        2573,
+        2574,
+        2575
+      ],
+      "rigid_fit": {
+        "schema": "molsysmt.rigid_fit@1",
+        "status": "ok",
+        "reason": null,
+        "basis": "explicit",
+        "alignment": null,
+        "atom_correspondence": [
+          [
+            100,
+            100
+          ],
+          [
+            110,
+            110
+          ],
+          [
+            111,
+            111
+          ],
+          [
+            112,
+            112
+          ],
+          [
+            120,
+            120
+          ],
+          [
+            121,
+            121
+          ],
+          [
+            480,
+            480
+          ],
+          [
+            482,
+            482
+          ],
+          [
+            483,
+            483
+          ],
+          [
+            485,
+            485
+          ],
+          [
+            492,
+            492
+          ],
+          [
+            508,
+            508
+          ],
+          [
+            509,
+            509
+          ],
+          [
+            510,
+            510
+          ],
+          [
+            516,
+            516
+          ],
+          [
+            517,
+            517
+          ],
+          [
+            518,
+            518
+          ],
+          [
+            519,
+            519
+          ],
+          [
+            521,
+            521
+          ],
+          [
+            877,
+            877
+          ],
+          [
+            878,
+            878
+          ],
+          [
+            879,
+            879
+          ],
+          [
+            1207,
+            1207
+          ],
+          [
+            1208,
+            1208
+          ],
+          [
+            1209,
+            1209
+          ],
+          [
+            1210,
+            1210
+          ],
+          [
+            1211,
+            1211
+          ],
+          [
+            1212,
+            1212
+          ],
+          [
+            1213,
+            1213
+          ],
+          [
+            1215,
+            1215
+          ],
+          [
+            1216,
+            1216
+          ],
+          [
+            1217,
+            1217
+          ],
+          [
+            1219,
+            1219
+          ],
+          [
+            1220,
+            1220
+          ],
+          [
+            1221,
+            1221
+          ],
+          [
+            1222,
+            1222
+          ],
+          [
+            1223,
+            1223
+          ],
+          [
+            1226,
+            1226
+          ],
+          [
+            1227,
+            1227
+          ],
+          [
+            1228,
+            1228
+          ],
+          [
+            1229,
+            1229
+          ],
+          [
+            1230,
+            1230
+          ],
+          [
+            1231,
+            1231
+          ],
+          [
+            1232,
+            1232
+          ],
+          [
+            1233,
+            1233
+          ],
+          [
+            1243,
+            1243
+          ],
+          [
+            1244,
+            1244
+          ],
+          [
+            1730,
+            1730
+          ],
+          [
+            1732,
+            1732
+          ],
+          [
+            1733,
+            1733
+          ],
+          [
+            1734,
+            1734
+          ],
+          [
+            2491,
+            2491
+          ],
+          [
+            2492,
+            2492
+          ],
+          [
+            2566,
+            2566
+          ],
+          [
+            2567,
+            2567
+          ],
+          [
+            2568,
+            2568
+          ],
+          [
+            2569,
+            2569
+          ],
+          [
+            2570,
+            2570
+          ],
+          [
+            2571,
+            2571
+          ],
+          [
+            2572,
+            2572
+          ],
+          [
+            2573,
+            2573
+          ],
+          [
+            2574,
+            2574
+          ],
+          [
+            2575,
+            2575
+          ]
+        ],
+        "group_correspondence": [
+          [
+            11,
+            11
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            14,
+            14
+          ],
+          [
+            61,
+            61
+          ],
+          [
+            62,
+            62
+          ],
+          [
+            64,
+            64
+          ],
+          [
+            65,
+            65
+          ],
+          [
+            110,
+            110
+          ],
+          [
+            152,
+            152
+          ],
+          [
+            153,
+            153
+          ],
+          [
+            154,
+            154
+          ],
+          [
+            155,
+            155
+          ],
+          [
+            220,
+            220
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            330,
+            330
+          ]
+        ],
+        "moving_atom_indices": [
+          6075,
+          6076,
+          6077,
+          6078,
+          6079,
+          6080,
+          6081,
+          6082,
+          6083,
+          6084,
+          6085,
+          6086,
+          6087,
+          6088,
+          6089,
+          6090,
+          6091,
+          6092,
+          6093,
+          6094,
+          6095,
+          6096,
+          6097
+        ],
+        "structure_indices": [
+          0
+        ],
+        "reference_structure_index": 0,
+        "length_unit": "nm",
+        "convention": "(X - rotation_center) @ rotation.T + rotation_center + translation",
+        "transforms": [
+          {
+            "structure_index": 0,
+            "reference_structure_index": 0,
+            "rotation": [
+              [
+                0.9999732936648633,
+                0.006273716863818155,
+                0.0037486575937442238
+              ],
+              [
+                -0.006287596065847954,
+                0.9999733795589154,
+                0.003702203294153664
+              ],
+              [
+                -0.0037253312275857932,
+                -0.003725674466610388,
+                0.9999861205321856
+              ]
+            ],
+            "rotation_center": [
+              -0.7402047619047619,
+              1.6275539682539675,
+              -0.08103809523809523
+            ],
+            "translation": [
+              0.008259067779617713,
+              0.0019208002588577688,
+              0.0010289373282586917
+            ],
+            "rmsd": 0.0046943605843132435,
+            "length_unit": "nm"
+          }
+        ]
+      },
+      "distance_from_current_ring_center_nm": {
+        "1": 0.0007488378602725581,
+        "2": 0.00184759758546898
+      }
+    },
+    "coordinates_sha256": "efac66f5176cce6ab8b89aa0d1b66736fce646eaf4f7d770682a9e23a905590a",
+    "values": {
+      "stage": "proposal-1",
+      "centers_nm": {
+        "1": [
+          -1.0013221583897614,
+          1.7624541169949783,
+          -0.26168943408428325
+        ],
+        "2": [
+          -0.6208206772866923,
+          1.4778237208942668,
+          -0.12811019025197587
+        ]
+      },
+      "steric_fit": {
+        "R": {
+          "1": {
+            "clearance_nm": 0.2511322264081767,
+            "limiting_atom": [
+              "A",
+              "155",
+              "TYR",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.15113222640817667,
+              "1.4": 0.11113222640817669
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.1339220100324538,
+                "1.4": 0.09392201003245382
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "42",
+                "LYS",
+                "NZ"
+              ],
+              "limiting_distance_along_ray_nm": 1.1518280998759873
+            }
+          },
+          "2": {
+            "clearance_nm": 0.22698530446526846,
+            "limiting_atom": [
+              "A",
+              "340",
+              "TRP",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.12698530446526846,
+              "1.4": 0.08698530446526848
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.12698530446526846,
+                "1.4": 0.08698530446526848
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "340",
+                "TRP",
+                "CE2"
+              ],
+              "limiting_distance_along_ray_nm": 0.0
+            }
+          }
+        },
+        "RS": {
+          "1": {
+            "clearance_nm": -0.027388365637846107,
+            "limiting_atom": [
+              "D",
+              "1",
+              "GLC",
+              "C3"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.1273883656378461,
+              "1.4": -0.1673883656378461
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.19203611044701893,
+                "1.4": -0.2320361104470189
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "1",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.1224706642787052
+            }
+          },
+          "2": {
+            "clearance_nm": -0.02915389113086042,
+            "limiting_atom": [
+              "D",
+              "2",
+              "GLC",
+              "C1"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.12915389113086043,
+              "1.4": -0.1691538911308604
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.13875195841070018,
+                "1.4": -0.17875195841070016
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "2",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.05991483141146392
+            }
+          }
+        },
+        "RF": {
+          "1": {
+            "clearance_nm": 0.2511322264081767,
+            "limiting_atom": [
+              "A",
+              "155",
+              "TYR",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.15113222640817667,
+              "1.4": 0.11113222640817669
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.1339220100324538,
+                "1.4": 0.09392201003245382
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "42",
+                "LYS",
+                "NZ"
+              ],
+              "limiting_distance_along_ray_nm": 1.1518280998759873
+            }
+          },
+          "2": {
+            "clearance_nm": 0.22698530446526846,
+            "limiting_atom": [
+              "A",
+              "340",
+              "TRP",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.12698530446526846,
+              "1.4": 0.08698530446526848
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.12698530446526846,
+                "1.4": 0.08698530446526848
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "340",
+                "TRP",
+                "CE2"
+              ],
+              "limiting_distance_along_ray_nm": 0.0
+            }
+          }
+        },
+        "RSF": {
+          "1": {
+            "clearance_nm": -0.027388365637846107,
+            "limiting_atom": [
+              "D",
+              "1",
+              "GLC",
+              "C3"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.1273883656378461,
+              "1.4": -0.1673883656378461
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.19203611044701893,
+                "1.4": -0.2320361104470189
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "1",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.1224706642787052
+            }
+          },
+          "2": {
+            "clearance_nm": -0.02915389113086042,
+            "limiting_atom": [
+              "D",
+              "2",
+              "GLC",
+              "C1"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.12915389113086043,
+              "1.4": -0.1691538911308604
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.13875195841070018,
+                "1.4": -0.17875195841070016
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "2",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.05991483141146392
+            }
+          }
+        }
+      }
+    },
+    "versions": {
+      "elastnetmt": "0.3.1",
+      "molsysmt": "0.25.0+238.ga76597dd3",
+      "topomt": "0.5.0+590.g8567b85.dirty"
+    },
+    "attribution": {
+      "schema": "ackredit.attribution@1",
+      "name": "3PGF paired mapped access",
+      "context": {},
+      "items": [
+        {
+          "id": "doi:10.1016/S0006-3495(01)76033-X",
+          "type": "article",
+          "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+          "year": 2001,
+          "doi": "10.1016/S0006-3495(01)76033-X",
+          "authors": [
+            "Atilgan, Ali Rana",
+            "Durell, Stewart R.",
+            "Jernigan, Robert L.",
+            "Demirel, Melik C.",
+            "Keskin, Ozlem",
+            "Bahar, Ivet"
+          ]
+        },
+        {
+          "id": "doi:10.1063/1.3013558",
+          "type": "article",
+          "title": "Vibrational subsystem analysis: A method for probing free energies and correlations in the harmonic limit",
+          "year": 2008,
+          "doi": "10.1063/1.3013558",
+          "authors": [
+            "Woodcock, H. Lee",
+            "Zheng, Wenjun",
+            "Ghysels, An",
+            "Shao, Yihan",
+            "Kong, Jing",
+            "Brooks, Bernard R."
+          ]
+        },
+        {
+          "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "type": "software",
+          "title": "MolSysMT",
+          "authors": [
+            "Prada-Gracia, Diego",
+            "Moreno-Vargas, Liliana M."
+          ],
+          "doi": "10.5281/zenodo.1298752",
+          "url": "https://github.com/uibcdf/molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        },
+        {
+          "id": "pmcid:PMC5088496",
+          "type": "article",
+          "title": "ClustENM: ENM-Based Sampling of Essential Conformational Space at Full Atomic Resolution",
+          "year": 2016,
+          "doi": "10.1021/acs.jctc.6b00319",
+          "authors": [
+            "Kurkcuoglu, Zeynep",
+            "Bahar, Ivet",
+            "Doruker, Pemra"
+          ]
+        },
+        {
+          "id": "ref:prody:clustenm:cfbbacc6",
+          "type": "software",
+          "title": "ProDy ClustENM and ClustRTB reference implementation",
+          "authors": [
+            "ProDy developers"
+          ],
+          "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+          "url": "https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/clustenm.py"
+        },
+        {
+          "id": "software:scipy:1.18.1",
+          "type": "software",
+          "title": "SciPy",
+          "url": "https://scipy.org",
+          "version": "1.18.1"
+        },
+        {
+          "id": "software:lindelint:0.3.0",
+          "type": "software",
+          "title": "LinDelInt",
+          "url": "https://github.com/uibcdf/lindelint",
+          "version": "0.3.0"
+        },
+        {
+          "id": "doi:10.1038/nsmb.2002",
+          "type": "article",
+          "doi": "10.1038/nsmb.2002",
+          "title": "Allosteric control of ligand-binding affinity using engineered conformation-specific effector proteins",
+          "authors": [
+            "Rizk, S. S.",
+            "Paduch, M.",
+            "Heithaus, J. H.",
+            "Duguid, E. M.",
+            "Sandstrom, A.",
+            "Kossiakoff, A. A."
+          ],
+          "year": 2011
+        },
+        {
+          "id": "doi:10.1006/jmbi.2001.4695",
+          "type": "article",
+          "doi": "10.1006/jmbi.2001.4695",
+          "title": "Ligand-induced structural changes to maltodextrin-binding protein as studied by solution NMR spectroscopy",
+          "authors": [
+            "Even\u00e4s, J.",
+            "Tugarinov, V.",
+            "Skrynnikov, N. R.",
+            "Goto, N. K.",
+            "Muhandiram, R.",
+            "Kay, L. E."
+          ],
+          "year": 2001
+        }
+      ],
+      "uses": [
+        {
+          "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+          "used_by": "get_force_constant_matrix",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+          "used_by": "reduce",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1063/1.3013558",
+          "used_by": "reduce",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "molsysmt.structure.get_pairwise_rmsd",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "relationship": [
+              "executed_software"
+            ],
+            "version": "0.25.0+238.ga76597dd3"
+          }
+        },
+        {
+          "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+          "used_by": "sample_conformations",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1063/1.3013558",
+          "used_by": "sample_conformations",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "pmcid:PMC5088496",
+          "used_by": "sample_conformations",
+          "roles": [
+            "scientific_background"
+          ],
+          "context": {
+            "method": "ClustENM",
+            "stage": "generational_sampling",
+            "implementation": "adaptation"
+          }
+        },
+        {
+          "item_id": "ref:prody:clustenm:cfbbacc6",
+          "used_by": "sample_conformations",
+          "roles": [
+            "reference_implementation"
+          ],
+          "context": {
+            "software": "ProDy",
+            "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9"
+          }
+        },
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "sample_conformations",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "molsysmt",
+            "version": "0.25.0+238.ga76597dd3"
+          }
+        },
+        {
+          "item_id": "software:scipy:1.18.1",
+          "used_by": "sample_conformations",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "scipy",
+            "version": "1.18.1"
+          }
+        },
+        {
+          "item_id": "software:lindelint:0.3.0",
+          "used_by": "sample_conformations",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "lindelint",
+            "version": "0.3.0"
+          }
+        },
+        {
+          "item_id": "doi:10.1038/nsmb.2002",
+          "used_by": null,
+          "roles": [
+            "experimental_structures"
+          ],
+          "context": {
+            "structure": "3PGF"
+          }
+        },
+        {
+          "item_id": "doi:10.1006/jmbi.2001.4695",
+          "used_by": null,
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {
+            "structure": "3PGF"
+          }
+        }
+      ],
+      "usage_tree": {
+        "get_force_constant_matrix": {
+          "items": [
+            "doi:10.1016/S0006-3495(01)76033-X"
+          ],
+          "children": []
+        },
+        "reduce": {
+          "items": [
+            "doi:10.1016/S0006-3495(01)76033-X",
+            "doi:10.1063/1.3013558"
+          ],
+          "children": []
+        },
+        "molsysmt.structure.get_pairwise_rmsd": {
+          "items": [
+            "software:molsysmt:0.25.0+238.ga76597dd3"
+          ],
+          "children": []
+        },
+        "sample_conformations": {
+          "items": [
+            "doi:10.1016/S0006-3495(01)76033-X",
+            "doi:10.1063/1.3013558",
+            "pmcid:PMC5088496",
+            "ref:prody:clustenm:cfbbacc6",
+            "software:lindelint:0.3.0",
+            "software:molsysmt:0.25.0+238.ga76597dd3",
+            "software:scipy:1.18.1"
+          ],
+          "children": []
+        }
+      }
+    }
+  },
+  "relaxed-1": {
+    "source_sha256": "6ceaf66481bccd5d820f14ea74146532b4f3329843df43cdf84e525b0e3ffa80",
+    "backend": null,
+    "dry_adjacency": null,
+    "parent_structure_index": 0,
+    "proposal_history": [
+      {
+        "proposal_index": 0,
+        "generation": 1,
+        "parent_structure_index": 0,
+        "draw_index": 0,
+        "scaled_modal_coefficients": [
+          -0.567626637852735
+        ],
+        "node_rms_nm": 0.02999999999999999,
+        "status": "retained",
+        "cluster_index": 0,
+        "structure_index": 1
+      },
+      {
+        "proposal_index": 1,
+        "generation": 1,
+        "parent_structure_index": 0,
+        "draw_index": 1,
+        "scaled_modal_coefficients": [
+          0.567626637852735
+        ],
+        "node_rms_nm": 0.02999999999999999,
+        "status": "retained",
+        "cluster_index": 1,
+        "structure_index": 2
+      }
+    ],
+    "relaxation": {
+      "converged": true,
+      "iterations": 31,
+      "stop_reason": "engine_returned",
+      "springs": 35923,
+      "force_rms_kj_mol_nm": 0.04258595765537103
+    },
+    "centers_definition": {
+      "1": [
+        [
+          "D",
+          "1",
+          "GLC",
+          "C1"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C2"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C3"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C4"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C5"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "O5"
+        ]
+      ],
+      "2": [
+        [
+          "D",
+          "2",
+          "GLC",
+          "C1"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C2"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C3"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C4"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C5"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "O5"
+        ]
+      ]
+    },
+    "center_transfer": {
+      "source_wall_atom_indices": [
+        100,
+        110,
+        111,
+        112,
+        120,
+        121,
+        480,
+        482,
+        483,
+        485,
+        492,
+        508,
+        509,
+        510,
+        516,
+        517,
+        518,
+        519,
+        521,
+        877,
+        878,
+        879,
+        1207,
+        1208,
+        1209,
+        1210,
+        1211,
+        1212,
+        1213,
+        1215,
+        1216,
+        1217,
+        1219,
+        1220,
+        1221,
+        1222,
+        1223,
+        1226,
+        1227,
+        1228,
+        1229,
+        1230,
+        1231,
+        1232,
+        1233,
+        1243,
+        1244,
+        1730,
+        1732,
+        1733,
+        1734,
+        2491,
+        2492,
+        2566,
+        2567,
+        2568,
+        2569,
+        2570,
+        2571,
+        2572,
+        2573,
+        2574,
+        2575
+      ],
+      "rigid_fit": {
+        "schema": "molsysmt.rigid_fit@1",
+        "status": "ok",
+        "reason": null,
+        "basis": "explicit",
+        "alignment": null,
+        "atom_correspondence": [
+          [
+            100,
+            100
+          ],
+          [
+            110,
+            110
+          ],
+          [
+            111,
+            111
+          ],
+          [
+            112,
+            112
+          ],
+          [
+            120,
+            120
+          ],
+          [
+            121,
+            121
+          ],
+          [
+            480,
+            480
+          ],
+          [
+            482,
+            482
+          ],
+          [
+            483,
+            483
+          ],
+          [
+            485,
+            485
+          ],
+          [
+            492,
+            492
+          ],
+          [
+            508,
+            508
+          ],
+          [
+            509,
+            509
+          ],
+          [
+            510,
+            510
+          ],
+          [
+            516,
+            516
+          ],
+          [
+            517,
+            517
+          ],
+          [
+            518,
+            518
+          ],
+          [
+            519,
+            519
+          ],
+          [
+            521,
+            521
+          ],
+          [
+            877,
+            877
+          ],
+          [
+            878,
+            878
+          ],
+          [
+            879,
+            879
+          ],
+          [
+            1207,
+            1207
+          ],
+          [
+            1208,
+            1208
+          ],
+          [
+            1209,
+            1209
+          ],
+          [
+            1210,
+            1210
+          ],
+          [
+            1211,
+            1211
+          ],
+          [
+            1212,
+            1212
+          ],
+          [
+            1213,
+            1213
+          ],
+          [
+            1215,
+            1215
+          ],
+          [
+            1216,
+            1216
+          ],
+          [
+            1217,
+            1217
+          ],
+          [
+            1219,
+            1219
+          ],
+          [
+            1220,
+            1220
+          ],
+          [
+            1221,
+            1221
+          ],
+          [
+            1222,
+            1222
+          ],
+          [
+            1223,
+            1223
+          ],
+          [
+            1226,
+            1226
+          ],
+          [
+            1227,
+            1227
+          ],
+          [
+            1228,
+            1228
+          ],
+          [
+            1229,
+            1229
+          ],
+          [
+            1230,
+            1230
+          ],
+          [
+            1231,
+            1231
+          ],
+          [
+            1232,
+            1232
+          ],
+          [
+            1233,
+            1233
+          ],
+          [
+            1243,
+            1243
+          ],
+          [
+            1244,
+            1244
+          ],
+          [
+            1730,
+            1730
+          ],
+          [
+            1732,
+            1732
+          ],
+          [
+            1733,
+            1733
+          ],
+          [
+            1734,
+            1734
+          ],
+          [
+            2491,
+            2491
+          ],
+          [
+            2492,
+            2492
+          ],
+          [
+            2566,
+            2566
+          ],
+          [
+            2567,
+            2567
+          ],
+          [
+            2568,
+            2568
+          ],
+          [
+            2569,
+            2569
+          ],
+          [
+            2570,
+            2570
+          ],
+          [
+            2571,
+            2571
+          ],
+          [
+            2572,
+            2572
+          ],
+          [
+            2573,
+            2573
+          ],
+          [
+            2574,
+            2574
+          ],
+          [
+            2575,
+            2575
+          ]
+        ],
+        "group_correspondence": [
+          [
+            11,
+            11
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            14,
+            14
+          ],
+          [
+            61,
+            61
+          ],
+          [
+            62,
+            62
+          ],
+          [
+            64,
+            64
+          ],
+          [
+            65,
+            65
+          ],
+          [
+            110,
+            110
+          ],
+          [
+            152,
+            152
+          ],
+          [
+            153,
+            153
+          ],
+          [
+            154,
+            154
+          ],
+          [
+            155,
+            155
+          ],
+          [
+            220,
+            220
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            330,
+            330
+          ]
+        ],
+        "moving_atom_indices": [
+          6075,
+          6076,
+          6077,
+          6078,
+          6079,
+          6080,
+          6081,
+          6082,
+          6083,
+          6084,
+          6085,
+          6086,
+          6087,
+          6088,
+          6089,
+          6090,
+          6091,
+          6092,
+          6093,
+          6094,
+          6095,
+          6096,
+          6097
+        ],
+        "structure_indices": [
+          0
+        ],
+        "reference_structure_index": 0,
+        "length_unit": "nm",
+        "convention": "(X - rotation_center) @ rotation.T + rotation_center + translation",
+        "transforms": [
+          {
+            "structure_index": 0,
+            "reference_structure_index": 0,
+            "rotation": [
+              [
+                0.9999679086214988,
+                0.00595305239770564,
+                0.005361239996126946
+              ],
+              [
+                -0.005973129029041445,
+                0.9999751795412108,
+                0.003736580137706225
+              ],
+              [
+                -0.005338862870342573,
+                -0.0037684836039512492,
+                0.9999786473093204
+              ]
+            ],
+            "rotation_center": [
+              -0.7402047619047619,
+              1.6275539682539675,
+              -0.08103809523809523
+            ],
+            "translation": [
+              0.008469610015453655,
+              0.0016560889782042398,
+              0.0007748667034873369
+            ],
+            "rmsd": 0.0065327155758870955,
+            "length_unit": "nm"
+          }
+        ]
+      },
+      "distance_from_current_ring_center_nm": {
+        "1": 0.0005148191998274131,
+        "2": 0.0018236154471287405
+      }
+    },
+    "coordinates_sha256": "472fae51e657bef1f9abdc658ccdba3d166405cf02316aefdd70c31b372a2880",
+    "values": {
+      "stage": "relaxed-1",
+      "centers_nm": {
+        "1": [
+          -1.0014462853138637,
+          1.7620986220964578,
+          -0.2615128994540886
+        ],
+        "2": [
+          -0.6206401921844159,
+          1.4775923801324813,
+          -0.12853857257889695
+        ]
+      },
+      "steric_fit": {
+        "R": {
+          "1": {
+            "clearance_nm": 0.2508978410739394,
+            "limiting_atom": [
+              "A",
+              "155",
+              "TYR",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.15089784107393941,
+              "1.4": 0.11089784107393943
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.1328016026782755,
+                "1.4": 0.09280160267827553
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "42",
+                "LYS",
+                "NZ"
+              ],
+              "limiting_distance_along_ray_nm": 1.1526470239639923
+            }
+          },
+          "2": {
+            "clearance_nm": 0.22687282680855916,
+            "limiting_atom": [
+              "A",
+              "340",
+              "TRP",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.12687282680855916,
+              "1.4": 0.08687282680855918
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.12687282680855916,
+                "1.4": 0.08687282680855918
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "340",
+                "TRP",
+                "CE2"
+              ],
+              "limiting_distance_along_ray_nm": 0.0
+            }
+          }
+        },
+        "RS": {
+          "1": {
+            "clearance_nm": -0.02694741472200074,
+            "limiting_atom": [
+              "D",
+              "1",
+              "GLC",
+              "C3"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.12694741472200075,
+              "1.4": -0.16694741472200073
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.1920875274584073,
+                "1.4": -0.23208752745840727
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "1",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.1222647354448227
+            }
+          },
+          "2": {
+            "clearance_nm": -0.029275887391244815,
+            "limiting_atom": [
+              "D",
+              "2",
+              "GLC",
+              "C1"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.12927588739124482,
+              "1.4": -0.1692758873912448
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.13840475325511473,
+                "1.4": -0.1784047532551147
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "2",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.06101878948246587
+            }
+          }
+        },
+        "RF": {
+          "1": {
+            "clearance_nm": 0.2508978410739394,
+            "limiting_atom": [
+              "A",
+              "155",
+              "TYR",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.15089784107393941,
+              "1.4": 0.11089784107393943
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.1328016026782755,
+                "1.4": 0.09280160267827553
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "42",
+                "LYS",
+                "NZ"
+              ],
+              "limiting_distance_along_ray_nm": 1.1526470239639923
+            }
+          },
+          "2": {
+            "clearance_nm": 0.22687282680855916,
+            "limiting_atom": [
+              "A",
+              "340",
+              "TRP",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.12687282680855916,
+              "1.4": 0.08687282680855918
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.12687282680855916,
+                "1.4": 0.08687282680855918
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "340",
+                "TRP",
+                "CE2"
+              ],
+              "limiting_distance_along_ray_nm": 0.0
+            }
+          }
+        },
+        "RSF": {
+          "1": {
+            "clearance_nm": -0.02694741472200074,
+            "limiting_atom": [
+              "D",
+              "1",
+              "GLC",
+              "C3"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.12694741472200075,
+              "1.4": -0.16694741472200073
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.1920875274584073,
+                "1.4": -0.23208752745840727
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "1",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.1222647354448227
+            }
+          },
+          "2": {
+            "clearance_nm": -0.029275887391244815,
+            "limiting_atom": [
+              "D",
+              "2",
+              "GLC",
+              "C1"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.12927588739124482,
+              "1.4": -0.1692758873912448
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.13840475325511473,
+                "1.4": -0.1784047532551147
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "2",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.06101878948246587
+            }
+          }
+        }
+      }
+    },
+    "versions": {
+      "elastnetmt": "0.3.1",
+      "molsysmt": "0.25.0+238.ga76597dd3",
+      "topomt": "0.5.0+590.g8567b85.dirty"
+    },
+    "attribution": {
+      "schema": "ackredit.attribution@1",
+      "name": "3PGF paired mapped access",
+      "context": {},
+      "items": [
+        {
+          "id": "doi:10.1016/S0006-3495(01)76033-X",
+          "type": "article",
+          "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+          "year": 2001,
+          "doi": "10.1016/S0006-3495(01)76033-X",
+          "authors": [
+            "Atilgan, Ali Rana",
+            "Durell, Stewart R.",
+            "Jernigan, Robert L.",
+            "Demirel, Melik C.",
+            "Keskin, Ozlem",
+            "Bahar, Ivet"
+          ]
+        },
+        {
+          "id": "doi:10.1063/1.3013558",
+          "type": "article",
+          "title": "Vibrational subsystem analysis: A method for probing free energies and correlations in the harmonic limit",
+          "year": 2008,
+          "doi": "10.1063/1.3013558",
+          "authors": [
+            "Woodcock, H. Lee",
+            "Zheng, Wenjun",
+            "Ghysels, An",
+            "Shao, Yihan",
+            "Kong, Jing",
+            "Brooks, Bernard R."
+          ]
+        },
+        {
+          "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "type": "software",
+          "title": "MolSysMT",
+          "authors": [
+            "Prada-Gracia, Diego",
+            "Moreno-Vargas, Liliana M."
+          ],
+          "doi": "10.5281/zenodo.1298752",
+          "url": "https://github.com/uibcdf/molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        },
+        {
+          "id": "pmcid:PMC5088496",
+          "type": "article",
+          "title": "ClustENM: ENM-Based Sampling of Essential Conformational Space at Full Atomic Resolution",
+          "year": 2016,
+          "doi": "10.1021/acs.jctc.6b00319",
+          "authors": [
+            "Kurkcuoglu, Zeynep",
+            "Bahar, Ivet",
+            "Doruker, Pemra"
+          ]
+        },
+        {
+          "id": "ref:prody:clustenm:cfbbacc6",
+          "type": "software",
+          "title": "ProDy ClustENM and ClustRTB reference implementation",
+          "authors": [
+            "ProDy developers"
+          ],
+          "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+          "url": "https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/clustenm.py"
+        },
+        {
+          "id": "software:scipy:1.18.1",
+          "type": "software",
+          "title": "SciPy",
+          "url": "https://scipy.org",
+          "version": "1.18.1"
+        },
+        {
+          "id": "software:lindelint:0.3.0",
+          "type": "software",
+          "title": "LinDelInt",
+          "url": "https://github.com/uibcdf/lindelint",
+          "version": "0.3.0"
+        },
+        {
+          "id": "software:openmm:8.6.1.dev-b399af4",
+          "type": "software",
+          "title": "OpenMM",
+          "url": "https://openmm.org",
+          "version": "8.6.1.dev-b399af4"
+        },
+        {
+          "id": "doi:10.1038/nsmb.2002",
+          "type": "article",
+          "doi": "10.1038/nsmb.2002",
+          "title": "Allosteric control of ligand-binding affinity using engineered conformation-specific effector proteins",
+          "authors": [
+            "Rizk, S. S.",
+            "Paduch, M.",
+            "Heithaus, J. H.",
+            "Duguid, E. M.",
+            "Sandstrom, A.",
+            "Kossiakoff, A. A."
+          ],
+          "year": 2011
+        },
+        {
+          "id": "doi:10.1006/jmbi.2001.4695",
+          "type": "article",
+          "doi": "10.1006/jmbi.2001.4695",
+          "title": "Ligand-induced structural changes to maltodextrin-binding protein as studied by solution NMR spectroscopy",
+          "authors": [
+            "Even\u00e4s, J.",
+            "Tugarinov, V.",
+            "Skrynnikov, N. R.",
+            "Goto, N. K.",
+            "Muhandiram, R.",
+            "Kay, L. E."
+          ],
+          "year": 2001
+        }
+      ],
+      "uses": [
+        {
+          "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+          "used_by": "get_force_constant_matrix",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+          "used_by": "reduce",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1063/1.3013558",
+          "used_by": "reduce",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "molsysmt.structure.get_pairwise_rmsd",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "relationship": [
+              "executed_software"
+            ],
+            "version": "0.25.0+238.ga76597dd3"
+          }
+        },
+        {
+          "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+          "used_by": "sample_conformations",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1063/1.3013558",
+          "used_by": "sample_conformations",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "pmcid:PMC5088496",
+          "used_by": "sample_conformations",
+          "roles": [
+            "scientific_background"
+          ],
+          "context": {
+            "method": "ClustENM",
+            "stage": "generational_sampling",
+            "implementation": "adaptation"
+          }
+        },
+        {
+          "item_id": "ref:prody:clustenm:cfbbacc6",
+          "used_by": "sample_conformations",
+          "roles": [
+            "reference_implementation"
+          ],
+          "context": {
+            "software": "ProDy",
+            "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9"
+          }
+        },
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "sample_conformations",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "molsysmt",
+            "version": "0.25.0+238.ga76597dd3"
+          }
+        },
+        {
+          "item_id": "software:scipy:1.18.1",
+          "used_by": "sample_conformations",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "scipy",
+            "version": "1.18.1"
+          }
+        },
+        {
+          "item_id": "software:lindelint:0.3.0",
+          "used_by": "sample_conformations",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "lindelint",
+            "version": "0.3.0"
+          }
+        },
+        {
+          "item_id": "software:openmm:8.6.1.dev-b399af4",
+          "used_by": "molsysmt.molecular_mechanics.potential_energy_minimization",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "relationship": [
+              "executed_software"
+            ],
+            "version": "8.6.1.dev-b399af4",
+            "method": "LocalEnergyMinimizer",
+            "max_iterations": 200
+          }
+        },
+        {
+          "item_id": "doi:10.1038/nsmb.2002",
+          "used_by": null,
+          "roles": [
+            "experimental_structures"
+          ],
+          "context": {
+            "structure": "3PGF"
+          }
+        },
+        {
+          "item_id": "doi:10.1006/jmbi.2001.4695",
+          "used_by": null,
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {
+            "structure": "3PGF"
+          }
+        }
+      ],
+      "usage_tree": {
+        "get_force_constant_matrix": {
+          "items": [
+            "doi:10.1016/S0006-3495(01)76033-X"
+          ],
+          "children": []
+        },
+        "reduce": {
+          "items": [
+            "doi:10.1016/S0006-3495(01)76033-X",
+            "doi:10.1063/1.3013558"
+          ],
+          "children": []
+        },
+        "molsysmt.structure.get_pairwise_rmsd": {
+          "items": [
+            "software:molsysmt:0.25.0+238.ga76597dd3"
+          ],
+          "children": []
+        },
+        "sample_conformations": {
+          "items": [
+            "doi:10.1016/S0006-3495(01)76033-X",
+            "doi:10.1063/1.3013558",
+            "pmcid:PMC5088496",
+            "ref:prody:clustenm:cfbbacc6",
+            "software:lindelint:0.3.0",
+            "software:molsysmt:0.25.0+238.ga76597dd3",
+            "software:scipy:1.18.1"
+          ],
+          "children": []
+        },
+        "molsysmt.molecular_mechanics.potential_energy_minimization": {
+          "items": [
+            "software:openmm:8.6.1.dev-b399af4"
+          ],
+          "children": []
+        }
+      }
+    }
+  },
+  "proposal-2": {
+    "source_sha256": "6ceaf66481bccd5d820f14ea74146532b4f3329843df43cdf84e525b0e3ffa80",
+    "backend": null,
+    "dry_adjacency": null,
+    "parent_structure_index": 0,
+    "proposal_history": [
+      {
+        "proposal_index": 0,
+        "generation": 1,
+        "parent_structure_index": 0,
+        "draw_index": 0,
+        "scaled_modal_coefficients": [
+          -0.567626637852735
+        ],
+        "node_rms_nm": 0.02999999999999999,
+        "status": "retained",
+        "cluster_index": 0,
+        "structure_index": 1
+      },
+      {
+        "proposal_index": 1,
+        "generation": 1,
+        "parent_structure_index": 0,
+        "draw_index": 1,
+        "scaled_modal_coefficients": [
+          0.567626637852735
+        ],
+        "node_rms_nm": 0.02999999999999999,
+        "status": "retained",
+        "cluster_index": 1,
+        "structure_index": 2
+      }
+    ],
+    "relaxation": null,
+    "centers_definition": {
+      "1": [
+        [
+          "D",
+          "1",
+          "GLC",
+          "C1"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C2"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C3"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C4"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C5"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "O5"
+        ]
+      ],
+      "2": [
+        [
+          "D",
+          "2",
+          "GLC",
+          "C1"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C2"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C3"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C4"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C5"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "O5"
+        ]
+      ]
+    },
+    "center_transfer": {
+      "source_wall_atom_indices": [
+        100,
+        110,
+        111,
+        112,
+        120,
+        121,
+        480,
+        482,
+        483,
+        485,
+        492,
+        508,
+        509,
+        510,
+        516,
+        517,
+        518,
+        519,
+        521,
+        877,
+        878,
+        879,
+        1207,
+        1208,
+        1209,
+        1210,
+        1211,
+        1212,
+        1213,
+        1215,
+        1216,
+        1217,
+        1219,
+        1220,
+        1221,
+        1222,
+        1223,
+        1226,
+        1227,
+        1228,
+        1229,
+        1230,
+        1231,
+        1232,
+        1233,
+        1243,
+        1244,
+        1730,
+        1732,
+        1733,
+        1734,
+        2491,
+        2492,
+        2566,
+        2567,
+        2568,
+        2569,
+        2570,
+        2571,
+        2572,
+        2573,
+        2574,
+        2575
+      ],
+      "rigid_fit": {
+        "schema": "molsysmt.rigid_fit@1",
+        "status": "ok",
+        "reason": null,
+        "basis": "explicit",
+        "alignment": null,
+        "atom_correspondence": [
+          [
+            100,
+            100
+          ],
+          [
+            110,
+            110
+          ],
+          [
+            111,
+            111
+          ],
+          [
+            112,
+            112
+          ],
+          [
+            120,
+            120
+          ],
+          [
+            121,
+            121
+          ],
+          [
+            480,
+            480
+          ],
+          [
+            482,
+            482
+          ],
+          [
+            483,
+            483
+          ],
+          [
+            485,
+            485
+          ],
+          [
+            492,
+            492
+          ],
+          [
+            508,
+            508
+          ],
+          [
+            509,
+            509
+          ],
+          [
+            510,
+            510
+          ],
+          [
+            516,
+            516
+          ],
+          [
+            517,
+            517
+          ],
+          [
+            518,
+            518
+          ],
+          [
+            519,
+            519
+          ],
+          [
+            521,
+            521
+          ],
+          [
+            877,
+            877
+          ],
+          [
+            878,
+            878
+          ],
+          [
+            879,
+            879
+          ],
+          [
+            1207,
+            1207
+          ],
+          [
+            1208,
+            1208
+          ],
+          [
+            1209,
+            1209
+          ],
+          [
+            1210,
+            1210
+          ],
+          [
+            1211,
+            1211
+          ],
+          [
+            1212,
+            1212
+          ],
+          [
+            1213,
+            1213
+          ],
+          [
+            1215,
+            1215
+          ],
+          [
+            1216,
+            1216
+          ],
+          [
+            1217,
+            1217
+          ],
+          [
+            1219,
+            1219
+          ],
+          [
+            1220,
+            1220
+          ],
+          [
+            1221,
+            1221
+          ],
+          [
+            1222,
+            1222
+          ],
+          [
+            1223,
+            1223
+          ],
+          [
+            1226,
+            1226
+          ],
+          [
+            1227,
+            1227
+          ],
+          [
+            1228,
+            1228
+          ],
+          [
+            1229,
+            1229
+          ],
+          [
+            1230,
+            1230
+          ],
+          [
+            1231,
+            1231
+          ],
+          [
+            1232,
+            1232
+          ],
+          [
+            1233,
+            1233
+          ],
+          [
+            1243,
+            1243
+          ],
+          [
+            1244,
+            1244
+          ],
+          [
+            1730,
+            1730
+          ],
+          [
+            1732,
+            1732
+          ],
+          [
+            1733,
+            1733
+          ],
+          [
+            1734,
+            1734
+          ],
+          [
+            2491,
+            2491
+          ],
+          [
+            2492,
+            2492
+          ],
+          [
+            2566,
+            2566
+          ],
+          [
+            2567,
+            2567
+          ],
+          [
+            2568,
+            2568
+          ],
+          [
+            2569,
+            2569
+          ],
+          [
+            2570,
+            2570
+          ],
+          [
+            2571,
+            2571
+          ],
+          [
+            2572,
+            2572
+          ],
+          [
+            2573,
+            2573
+          ],
+          [
+            2574,
+            2574
+          ],
+          [
+            2575,
+            2575
+          ]
+        ],
+        "group_correspondence": [
+          [
+            11,
+            11
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            14,
+            14
+          ],
+          [
+            61,
+            61
+          ],
+          [
+            62,
+            62
+          ],
+          [
+            64,
+            64
+          ],
+          [
+            65,
+            65
+          ],
+          [
+            110,
+            110
+          ],
+          [
+            152,
+            152
+          ],
+          [
+            153,
+            153
+          ],
+          [
+            154,
+            154
+          ],
+          [
+            155,
+            155
+          ],
+          [
+            220,
+            220
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            330,
+            330
+          ]
+        ],
+        "moving_atom_indices": [
+          6075,
+          6076,
+          6077,
+          6078,
+          6079,
+          6080,
+          6081,
+          6082,
+          6083,
+          6084,
+          6085,
+          6086,
+          6087,
+          6088,
+          6089,
+          6090,
+          6091,
+          6092,
+          6093,
+          6094,
+          6095,
+          6096,
+          6097
+        ],
+        "structure_indices": [
+          0
+        ],
+        "reference_structure_index": 0,
+        "length_unit": "nm",
+        "convention": "(X - rotation_center) @ rotation.T + rotation_center + translation",
+        "transforms": [
+          {
+            "structure_index": 0,
+            "reference_structure_index": 0,
+            "rotation": [
+              [
+                0.9999736071445842,
+                -0.0062486431500448775,
+                -0.0037066795158201184
+              ],
+              [
+                0.006234973154591842,
+                0.9999737611773638,
+                -0.0036880979594671975
+              ],
+              [
+                0.0037296278649648516,
+                0.0036648895727571782,
+                0.9999863291367583
+              ]
+            ],
+            "rotation_center": [
+              -0.7402047619047619,
+              1.6275539682539675,
+              -0.08103809523809523
+            ],
+            "translation": [
+              -0.008259067779617713,
+              -0.0019208002588571027,
+              -0.001028937328258664
+            ],
+            "rmsd": 0.004704695607726219,
+            "length_unit": "nm"
+          }
+        ]
+      },
+      "distance_from_current_ring_center_nm": {
+        "1": 0.0007391697430706972,
+        "2": 0.0018580259024033837
+      }
+    },
+    "coordinates_sha256": "760d4907f8c41cc11c39273f9e09880031b31ec47b09e32ef3f99336017a50a9",
+    "values": {
+      "stage": "proposal-2",
+      "centers_nm": {
+        "1": [
+          -1.0181345359389053,
+          1.756583854340562,
+          -0.2647813924484072
+        ],
+        "2": [
+          -0.6350910889724102,
+          1.475744327709549,
+          -0.13044550034736355
+        ]
+      },
+      "steric_fit": {
+        "R": {
+          "1": {
+            "clearance_nm": 0.2552166960134129,
+            "limiting_atom": [
+              "A",
+              "155",
+              "TYR",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.1552166960134129,
+              "1.4": 0.11521669601341292
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.13766526363599046,
+                "1.4": 0.09766526363599048
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "14",
+                "ASP",
+                "OD2"
+              ],
+              "limiting_distance_along_ray_nm": 0.25606457972485075
+            }
+          },
+          "2": {
+            "clearance_nm": 0.22378341049214726,
+            "limiting_atom": [
+              "A",
+              "340",
+              "TRP",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.12378341049214725,
+              "1.4": 0.08378341049214727
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.12378341049214725,
+                "1.4": 0.08378341049214727
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "340",
+                "TRP",
+                "CE2"
+              ],
+              "limiting_distance_along_ray_nm": 0.0
+            }
+          }
+        },
+        "RS": {
+          "1": {
+            "clearance_nm": -0.026286694098950097,
+            "limiting_atom": [
+              "D",
+              "1",
+              "GLC",
+              "C3"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.1262866940989501,
+              "1.4": -0.16628669409895008
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.19162824482847204,
+                "1.4": -0.23162824482847202
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "1",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.12073629409748958
+            }
+          },
+          "2": {
+            "clearance_nm": -0.02823226231378234,
+            "limiting_atom": [
+              "D",
+              "2",
+              "GLC",
+              "C4"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.12823226231378235,
+              "1.4": -0.16823226231378233
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.1412874836331895,
+                "1.4": -0.18128748363318947
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "2",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.06099836798873293
+            }
+          }
+        },
+        "RF": {
+          "1": {
+            "clearance_nm": 0.2552166960134129,
+            "limiting_atom": [
+              "A",
+              "155",
+              "TYR",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.1552166960134129,
+              "1.4": 0.11521669601341292
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.13766526363599046,
+                "1.4": 0.09766526363599048
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "14",
+                "ASP",
+                "OD2"
+              ],
+              "limiting_distance_along_ray_nm": 0.25606457972485075
+            }
+          },
+          "2": {
+            "clearance_nm": 0.22378341049214726,
+            "limiting_atom": [
+              "A",
+              "340",
+              "TRP",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.12378341049214725,
+              "1.4": 0.08378341049214727
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.12378341049214725,
+                "1.4": 0.08378341049214727
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "340",
+                "TRP",
+                "CE2"
+              ],
+              "limiting_distance_along_ray_nm": 0.0
+            }
+          }
+        },
+        "RSF": {
+          "1": {
+            "clearance_nm": -0.026286694098950097,
+            "limiting_atom": [
+              "D",
+              "1",
+              "GLC",
+              "C3"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.1262866940989501,
+              "1.4": -0.16628669409895008
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.19162824482847204,
+                "1.4": -0.23162824482847202
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "1",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.12073629409748958
+            }
+          },
+          "2": {
+            "clearance_nm": -0.02823226231378234,
+            "limiting_atom": [
+              "D",
+              "2",
+              "GLC",
+              "C4"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.12823226231378235,
+              "1.4": -0.16823226231378233
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.1412874836331895,
+                "1.4": -0.18128748363318947
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "2",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.06099836798873293
+            }
+          }
+        }
+      }
+    },
+    "versions": {
+      "elastnetmt": "0.3.1",
+      "molsysmt": "0.25.0+238.ga76597dd3",
+      "topomt": "0.5.0+590.g8567b85.dirty"
+    },
+    "attribution": {
+      "schema": "ackredit.attribution@1",
+      "name": "3PGF paired mapped access",
+      "context": {},
+      "items": [
+        {
+          "id": "doi:10.1016/S0006-3495(01)76033-X",
+          "type": "article",
+          "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+          "year": 2001,
+          "doi": "10.1016/S0006-3495(01)76033-X",
+          "authors": [
+            "Atilgan, Ali Rana",
+            "Durell, Stewart R.",
+            "Jernigan, Robert L.",
+            "Demirel, Melik C.",
+            "Keskin, Ozlem",
+            "Bahar, Ivet"
+          ]
+        },
+        {
+          "id": "doi:10.1063/1.3013558",
+          "type": "article",
+          "title": "Vibrational subsystem analysis: A method for probing free energies and correlations in the harmonic limit",
+          "year": 2008,
+          "doi": "10.1063/1.3013558",
+          "authors": [
+            "Woodcock, H. Lee",
+            "Zheng, Wenjun",
+            "Ghysels, An",
+            "Shao, Yihan",
+            "Kong, Jing",
+            "Brooks, Bernard R."
+          ]
+        },
+        {
+          "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "type": "software",
+          "title": "MolSysMT",
+          "authors": [
+            "Prada-Gracia, Diego",
+            "Moreno-Vargas, Liliana M."
+          ],
+          "doi": "10.5281/zenodo.1298752",
+          "url": "https://github.com/uibcdf/molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        },
+        {
+          "id": "pmcid:PMC5088496",
+          "type": "article",
+          "title": "ClustENM: ENM-Based Sampling of Essential Conformational Space at Full Atomic Resolution",
+          "year": 2016,
+          "doi": "10.1021/acs.jctc.6b00319",
+          "authors": [
+            "Kurkcuoglu, Zeynep",
+            "Bahar, Ivet",
+            "Doruker, Pemra"
+          ]
+        },
+        {
+          "id": "ref:prody:clustenm:cfbbacc6",
+          "type": "software",
+          "title": "ProDy ClustENM and ClustRTB reference implementation",
+          "authors": [
+            "ProDy developers"
+          ],
+          "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+          "url": "https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/clustenm.py"
+        },
+        {
+          "id": "software:scipy:1.18.1",
+          "type": "software",
+          "title": "SciPy",
+          "url": "https://scipy.org",
+          "version": "1.18.1"
+        },
+        {
+          "id": "software:lindelint:0.3.0",
+          "type": "software",
+          "title": "LinDelInt",
+          "url": "https://github.com/uibcdf/lindelint",
+          "version": "0.3.0"
+        },
+        {
+          "id": "doi:10.1038/nsmb.2002",
+          "type": "article",
+          "doi": "10.1038/nsmb.2002",
+          "title": "Allosteric control of ligand-binding affinity using engineered conformation-specific effector proteins",
+          "authors": [
+            "Rizk, S. S.",
+            "Paduch, M.",
+            "Heithaus, J. H.",
+            "Duguid, E. M.",
+            "Sandstrom, A.",
+            "Kossiakoff, A. A."
+          ],
+          "year": 2011
+        },
+        {
+          "id": "doi:10.1006/jmbi.2001.4695",
+          "type": "article",
+          "doi": "10.1006/jmbi.2001.4695",
+          "title": "Ligand-induced structural changes to maltodextrin-binding protein as studied by solution NMR spectroscopy",
+          "authors": [
+            "Even\u00e4s, J.",
+            "Tugarinov, V.",
+            "Skrynnikov, N. R.",
+            "Goto, N. K.",
+            "Muhandiram, R.",
+            "Kay, L. E."
+          ],
+          "year": 2001
+        }
+      ],
+      "uses": [
+        {
+          "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+          "used_by": "get_force_constant_matrix",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+          "used_by": "reduce",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1063/1.3013558",
+          "used_by": "reduce",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "molsysmt.structure.get_pairwise_rmsd",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "relationship": [
+              "executed_software"
+            ],
+            "version": "0.25.0+238.ga76597dd3"
+          }
+        },
+        {
+          "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+          "used_by": "sample_conformations",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1063/1.3013558",
+          "used_by": "sample_conformations",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "pmcid:PMC5088496",
+          "used_by": "sample_conformations",
+          "roles": [
+            "scientific_background"
+          ],
+          "context": {
+            "method": "ClustENM",
+            "stage": "generational_sampling",
+            "implementation": "adaptation"
+          }
+        },
+        {
+          "item_id": "ref:prody:clustenm:cfbbacc6",
+          "used_by": "sample_conformations",
+          "roles": [
+            "reference_implementation"
+          ],
+          "context": {
+            "software": "ProDy",
+            "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9"
+          }
+        },
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "sample_conformations",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "molsysmt",
+            "version": "0.25.0+238.ga76597dd3"
+          }
+        },
+        {
+          "item_id": "software:scipy:1.18.1",
+          "used_by": "sample_conformations",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "scipy",
+            "version": "1.18.1"
+          }
+        },
+        {
+          "item_id": "software:lindelint:0.3.0",
+          "used_by": "sample_conformations",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "lindelint",
+            "version": "0.3.0"
+          }
+        },
+        {
+          "item_id": "doi:10.1038/nsmb.2002",
+          "used_by": null,
+          "roles": [
+            "experimental_structures"
+          ],
+          "context": {
+            "structure": "3PGF"
+          }
+        },
+        {
+          "item_id": "doi:10.1006/jmbi.2001.4695",
+          "used_by": null,
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {
+            "structure": "3PGF"
+          }
+        }
+      ],
+      "usage_tree": {
+        "get_force_constant_matrix": {
+          "items": [
+            "doi:10.1016/S0006-3495(01)76033-X"
+          ],
+          "children": []
+        },
+        "reduce": {
+          "items": [
+            "doi:10.1016/S0006-3495(01)76033-X",
+            "doi:10.1063/1.3013558"
+          ],
+          "children": []
+        },
+        "molsysmt.structure.get_pairwise_rmsd": {
+          "items": [
+            "software:molsysmt:0.25.0+238.ga76597dd3"
+          ],
+          "children": []
+        },
+        "sample_conformations": {
+          "items": [
+            "doi:10.1016/S0006-3495(01)76033-X",
+            "doi:10.1063/1.3013558",
+            "pmcid:PMC5088496",
+            "ref:prody:clustenm:cfbbacc6",
+            "software:lindelint:0.3.0",
+            "software:molsysmt:0.25.0+238.ga76597dd3",
+            "software:scipy:1.18.1"
+          ],
+          "children": []
+        }
+      }
+    }
+  },
+  "relaxed-2": {
+    "source_sha256": "6ceaf66481bccd5d820f14ea74146532b4f3329843df43cdf84e525b0e3ffa80",
+    "backend": null,
+    "dry_adjacency": null,
+    "parent_structure_index": 0,
+    "proposal_history": [
+      {
+        "proposal_index": 0,
+        "generation": 1,
+        "parent_structure_index": 0,
+        "draw_index": 0,
+        "scaled_modal_coefficients": [
+          -0.567626637852735
+        ],
+        "node_rms_nm": 0.02999999999999999,
+        "status": "retained",
+        "cluster_index": 0,
+        "structure_index": 1
+      },
+      {
+        "proposal_index": 1,
+        "generation": 1,
+        "parent_structure_index": 0,
+        "draw_index": 1,
+        "scaled_modal_coefficients": [
+          0.567626637852735
+        ],
+        "node_rms_nm": 0.02999999999999999,
+        "status": "retained",
+        "cluster_index": 1,
+        "structure_index": 2
+      }
+    ],
+    "relaxation": {
+      "converged": true,
+      "iterations": 31,
+      "stop_reason": "engine_returned",
+      "springs": 35923,
+      "force_rms_kj_mol_nm": 0.04842384836359174
+    },
+    "centers_definition": {
+      "1": [
+        [
+          "D",
+          "1",
+          "GLC",
+          "C1"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C2"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C3"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C4"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "C5"
+        ],
+        [
+          "D",
+          "1",
+          "GLC",
+          "O5"
+        ]
+      ],
+      "2": [
+        [
+          "D",
+          "2",
+          "GLC",
+          "C1"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C2"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C3"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C4"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "C5"
+        ],
+        [
+          "D",
+          "2",
+          "GLC",
+          "O5"
+        ]
+      ]
+    },
+    "center_transfer": {
+      "source_wall_atom_indices": [
+        100,
+        110,
+        111,
+        112,
+        120,
+        121,
+        480,
+        482,
+        483,
+        485,
+        492,
+        508,
+        509,
+        510,
+        516,
+        517,
+        518,
+        519,
+        521,
+        877,
+        878,
+        879,
+        1207,
+        1208,
+        1209,
+        1210,
+        1211,
+        1212,
+        1213,
+        1215,
+        1216,
+        1217,
+        1219,
+        1220,
+        1221,
+        1222,
+        1223,
+        1226,
+        1227,
+        1228,
+        1229,
+        1230,
+        1231,
+        1232,
+        1233,
+        1243,
+        1244,
+        1730,
+        1732,
+        1733,
+        1734,
+        2491,
+        2492,
+        2566,
+        2567,
+        2568,
+        2569,
+        2570,
+        2571,
+        2572,
+        2573,
+        2574,
+        2575
+      ],
+      "rigid_fit": {
+        "schema": "molsysmt.rigid_fit@1",
+        "status": "ok",
+        "reason": null,
+        "basis": "explicit",
+        "alignment": null,
+        "atom_correspondence": [
+          [
+            100,
+            100
+          ],
+          [
+            110,
+            110
+          ],
+          [
+            111,
+            111
+          ],
+          [
+            112,
+            112
+          ],
+          [
+            120,
+            120
+          ],
+          [
+            121,
+            121
+          ],
+          [
+            480,
+            480
+          ],
+          [
+            482,
+            482
+          ],
+          [
+            483,
+            483
+          ],
+          [
+            485,
+            485
+          ],
+          [
+            492,
+            492
+          ],
+          [
+            508,
+            508
+          ],
+          [
+            509,
+            509
+          ],
+          [
+            510,
+            510
+          ],
+          [
+            516,
+            516
+          ],
+          [
+            517,
+            517
+          ],
+          [
+            518,
+            518
+          ],
+          [
+            519,
+            519
+          ],
+          [
+            521,
+            521
+          ],
+          [
+            877,
+            877
+          ],
+          [
+            878,
+            878
+          ],
+          [
+            879,
+            879
+          ],
+          [
+            1207,
+            1207
+          ],
+          [
+            1208,
+            1208
+          ],
+          [
+            1209,
+            1209
+          ],
+          [
+            1210,
+            1210
+          ],
+          [
+            1211,
+            1211
+          ],
+          [
+            1212,
+            1212
+          ],
+          [
+            1213,
+            1213
+          ],
+          [
+            1215,
+            1215
+          ],
+          [
+            1216,
+            1216
+          ],
+          [
+            1217,
+            1217
+          ],
+          [
+            1219,
+            1219
+          ],
+          [
+            1220,
+            1220
+          ],
+          [
+            1221,
+            1221
+          ],
+          [
+            1222,
+            1222
+          ],
+          [
+            1223,
+            1223
+          ],
+          [
+            1226,
+            1226
+          ],
+          [
+            1227,
+            1227
+          ],
+          [
+            1228,
+            1228
+          ],
+          [
+            1229,
+            1229
+          ],
+          [
+            1230,
+            1230
+          ],
+          [
+            1231,
+            1231
+          ],
+          [
+            1232,
+            1232
+          ],
+          [
+            1233,
+            1233
+          ],
+          [
+            1243,
+            1243
+          ],
+          [
+            1244,
+            1244
+          ],
+          [
+            1730,
+            1730
+          ],
+          [
+            1732,
+            1732
+          ],
+          [
+            1733,
+            1733
+          ],
+          [
+            1734,
+            1734
+          ],
+          [
+            2491,
+            2491
+          ],
+          [
+            2492,
+            2492
+          ],
+          [
+            2566,
+            2566
+          ],
+          [
+            2567,
+            2567
+          ],
+          [
+            2568,
+            2568
+          ],
+          [
+            2569,
+            2569
+          ],
+          [
+            2570,
+            2570
+          ],
+          [
+            2571,
+            2571
+          ],
+          [
+            2572,
+            2572
+          ],
+          [
+            2573,
+            2573
+          ],
+          [
+            2574,
+            2574
+          ],
+          [
+            2575,
+            2575
+          ]
+        ],
+        "group_correspondence": [
+          [
+            11,
+            11
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            14,
+            14
+          ],
+          [
+            61,
+            61
+          ],
+          [
+            62,
+            62
+          ],
+          [
+            64,
+            64
+          ],
+          [
+            65,
+            65
+          ],
+          [
+            110,
+            110
+          ],
+          [
+            152,
+            152
+          ],
+          [
+            153,
+            153
+          ],
+          [
+            154,
+            154
+          ],
+          [
+            155,
+            155
+          ],
+          [
+            220,
+            220
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            330,
+            330
+          ]
+        ],
+        "moving_atom_indices": [
+          6075,
+          6076,
+          6077,
+          6078,
+          6079,
+          6080,
+          6081,
+          6082,
+          6083,
+          6084,
+          6085,
+          6086,
+          6087,
+          6088,
+          6089,
+          6090,
+          6091,
+          6092,
+          6093,
+          6094,
+          6095,
+          6096,
+          6097
+        ],
+        "structure_indices": [
+          0
+        ],
+        "reference_structure_index": 0,
+        "length_unit": "nm",
+        "convention": "(X - rotation_center) @ rotation.T + rotation_center + translation",
+        "transforms": [
+          {
+            "structure_index": 0,
+            "reference_structure_index": 0,
+            "rotation": [
+              [
+                0.9999687596723801,
+                -0.005871339572643401,
+                -0.005292168828062508
+              ],
+              [
+                0.005852199829021526,
+                0.9999763057379936,
+                -0.003624875136625453
+              ],
+              [
+                0.005313326306863274,
+                0.003593791064827863,
+                0.9999794264030333
+              ]
+            ],
+            "rotation_center": [
+              -0.7402047619047619,
+              1.6275539682539675,
+              -0.08103809523809523
+            ],
+            "translation": [
+              -0.008461745859692726,
+              -0.0015981128440096803,
+              -0.0007524374795562644
+            ],
+            "rmsd": 0.006568244444148216,
+            "length_unit": "nm"
+          }
+        ]
+      },
+      "distance_from_current_ring_center_nm": {
+        "1": 0.0004560751293021572,
+        "2": 0.0018377426511402809
+      }
+    },
+    "coordinates_sha256": "03db336ccab04eddb389101a52c1905f5074eff4e7461d6e45c12111cc7c5d50",
+    "values": {
+      "stage": "relaxed-2",
+      "centers_nm": {
+        "1": [
+          -1.017997248885786,
+          1.7569985269928579,
+          -0.2649398692840683
+        ],
+        "2": [
+          -0.6352747051948794,
+          1.476020613150708,
+          -0.12998017021592242
+        ]
+      },
+      "steric_fit": {
+        "R": {
+          "1": {
+            "clearance_nm": 0.25550473236353677,
+            "limiting_atom": [
+              "A",
+              "155",
+              "TYR",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.15550473236353676,
+              "1.4": 0.11550473236353678
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.13286015081984648,
+                "1.4": 0.0928601508198465
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "14",
+                "ASP",
+                "OD2"
+              ],
+              "limiting_distance_along_ray_nm": 0.2561023469402649
+            }
+          },
+          "2": {
+            "clearance_nm": 0.22392011780203155,
+            "limiting_atom": [
+              "A",
+              "340",
+              "TRP",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.12392011780203155,
+              "1.4": 0.08392011780203157
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.12392011780203155,
+                "1.4": 0.08392011780203157
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "340",
+                "TRP",
+                "CE2"
+              ],
+              "limiting_distance_along_ray_nm": 0.0
+            }
+          }
+        },
+        "RS": {
+          "1": {
+            "clearance_nm": -0.026715346472323043,
+            "limiting_atom": [
+              "D",
+              "1",
+              "GLC",
+              "C3"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.12671534647232305,
+              "1.4": -0.16671534647232303
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.19157826751100215,
+                "1.4": -0.23157826751100213
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "1",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.12097351781149412
+            }
+          },
+          "2": {
+            "clearance_nm": -0.028378235498985327,
+            "limiting_atom": [
+              "D",
+              "2",
+              "GLC",
+              "C5"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.12837823549898533,
+              "1.4": -0.1683782354989853
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.14165643319390622,
+                "1.4": -0.1816564331939062
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "2",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.059871972072670164
+            }
+          }
+        },
+        "RF": {
+          "1": {
+            "clearance_nm": 0.25550473236353677,
+            "limiting_atom": [
+              "A",
+              "155",
+              "TYR",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.15550473236353676,
+              "1.4": 0.11550473236353678
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.13286015081984648,
+                "1.4": 0.0928601508198465
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "14",
+                "ASP",
+                "OD2"
+              ],
+              "limiting_distance_along_ray_nm": 0.2561023469402649
+            }
+          },
+          "2": {
+            "clearance_nm": 0.22392011780203155,
+            "limiting_atom": [
+              "A",
+              "340",
+              "TRP",
+              "CE2"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": 0.12392011780203155,
+              "1.4": 0.08392011780203157
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": 0.12392011780203155,
+                "1.4": 0.08392011780203157
+              },
+              "certified_open": {
+                "1.0": true,
+                "1.4": true
+              },
+              "limiting_atom": [
+                "A",
+                "340",
+                "TRP",
+                "CE2"
+              ],
+              "limiting_distance_along_ray_nm": 0.0
+            }
+          }
+        },
+        "RSF": {
+          "1": {
+            "clearance_nm": -0.026715346472323043,
+            "limiting_atom": [
+              "D",
+              "1",
+              "GLC",
+              "C3"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.12671534647232305,
+              "1.4": -0.16671534647232303
+            },
+            "ray": {
+              "direction": [
+                -0.5719913334756822,
+                -0.6218480117140353,
+                0.534912109375
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.19157826751100215,
+                "1.4": -0.23157826751100213
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "1",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.12097351781149412
+            }
+          },
+          "2": {
+            "clearance_nm": -0.028378235498985327,
+            "limiting_atom": [
+              "D",
+              "2",
+              "GLC",
+              "C5"
+            ],
+            "clearance_minus_probe_nm": {
+              "1.0": -0.12837823549898533,
+              "1.4": -0.1683782354989853
+            },
+            "ray": {
+              "direction": [
+                -0.9930471278907603,
+                -0.027325894650904216,
+                0.114501953125
+              ],
+              "clearance_minus_probe_nm": {
+                "1.0": -0.14165643319390622,
+                "1.4": -0.1816564331939062
+              },
+              "certified_open": {
+                "1.0": false,
+                "1.4": false
+              },
+              "limiting_atom": [
+                "D",
+                "2",
+                "GLC",
+                "C5"
+              ],
+              "limiting_distance_along_ray_nm": 0.059871972072670164
+            }
+          }
+        }
+      }
+    },
+    "versions": {
+      "elastnetmt": "0.3.1",
+      "molsysmt": "0.25.0+238.ga76597dd3",
+      "topomt": "0.5.0+590.g8567b85.dirty"
+    },
+    "attribution": {
+      "schema": "ackredit.attribution@1",
+      "name": "3PGF paired mapped access",
+      "context": {},
+      "items": [
+        {
+          "id": "doi:10.1016/S0006-3495(01)76033-X",
+          "type": "article",
+          "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+          "year": 2001,
+          "doi": "10.1016/S0006-3495(01)76033-X",
+          "authors": [
+            "Atilgan, Ali Rana",
+            "Durell, Stewart R.",
+            "Jernigan, Robert L.",
+            "Demirel, Melik C.",
+            "Keskin, Ozlem",
+            "Bahar, Ivet"
+          ]
+        },
+        {
+          "id": "doi:10.1063/1.3013558",
+          "type": "article",
+          "title": "Vibrational subsystem analysis: A method for probing free energies and correlations in the harmonic limit",
+          "year": 2008,
+          "doi": "10.1063/1.3013558",
+          "authors": [
+            "Woodcock, H. Lee",
+            "Zheng, Wenjun",
+            "Ghysels, An",
+            "Shao, Yihan",
+            "Kong, Jing",
+            "Brooks, Bernard R."
+          ]
+        },
+        {
+          "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "type": "software",
+          "title": "MolSysMT",
+          "authors": [
+            "Prada-Gracia, Diego",
+            "Moreno-Vargas, Liliana M."
+          ],
+          "doi": "10.5281/zenodo.1298752",
+          "url": "https://github.com/uibcdf/molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        },
+        {
+          "id": "pmcid:PMC5088496",
+          "type": "article",
+          "title": "ClustENM: ENM-Based Sampling of Essential Conformational Space at Full Atomic Resolution",
+          "year": 2016,
+          "doi": "10.1021/acs.jctc.6b00319",
+          "authors": [
+            "Kurkcuoglu, Zeynep",
+            "Bahar, Ivet",
+            "Doruker, Pemra"
+          ]
+        },
+        {
+          "id": "ref:prody:clustenm:cfbbacc6",
+          "type": "software",
+          "title": "ProDy ClustENM and ClustRTB reference implementation",
+          "authors": [
+            "ProDy developers"
+          ],
+          "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+          "url": "https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/clustenm.py"
+        },
+        {
+          "id": "software:scipy:1.18.1",
+          "type": "software",
+          "title": "SciPy",
+          "url": "https://scipy.org",
+          "version": "1.18.1"
+        },
+        {
+          "id": "software:lindelint:0.3.0",
+          "type": "software",
+          "title": "LinDelInt",
+          "url": "https://github.com/uibcdf/lindelint",
+          "version": "0.3.0"
+        },
+        {
+          "id": "software:openmm:8.6.1.dev-b399af4",
+          "type": "software",
+          "title": "OpenMM",
+          "url": "https://openmm.org",
+          "version": "8.6.1.dev-b399af4"
+        },
+        {
+          "id": "doi:10.1038/nsmb.2002",
+          "type": "article",
+          "doi": "10.1038/nsmb.2002",
+          "title": "Allosteric control of ligand-binding affinity using engineered conformation-specific effector proteins",
+          "authors": [
+            "Rizk, S. S.",
+            "Paduch, M.",
+            "Heithaus, J. H.",
+            "Duguid, E. M.",
+            "Sandstrom, A.",
+            "Kossiakoff, A. A."
+          ],
+          "year": 2011
+        },
+        {
+          "id": "doi:10.1006/jmbi.2001.4695",
+          "type": "article",
+          "doi": "10.1006/jmbi.2001.4695",
+          "title": "Ligand-induced structural changes to maltodextrin-binding protein as studied by solution NMR spectroscopy",
+          "authors": [
+            "Even\u00e4s, J.",
+            "Tugarinov, V.",
+            "Skrynnikov, N. R.",
+            "Goto, N. K.",
+            "Muhandiram, R.",
+            "Kay, L. E."
+          ],
+          "year": 2001
+        }
+      ],
+      "uses": [
+        {
+          "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+          "used_by": "get_force_constant_matrix",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+          "used_by": "reduce",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1063/1.3013558",
+          "used_by": "reduce",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "molsysmt.structure.get_pairwise_rmsd",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "relationship": [
+              "executed_software"
+            ],
+            "version": "0.25.0+238.ga76597dd3"
+          }
+        },
+        {
+          "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+          "used_by": "sample_conformations",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1063/1.3013558",
+          "used_by": "sample_conformations",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "pmcid:PMC5088496",
+          "used_by": "sample_conformations",
+          "roles": [
+            "scientific_background"
+          ],
+          "context": {
+            "method": "ClustENM",
+            "stage": "generational_sampling",
+            "implementation": "adaptation"
+          }
+        },
+        {
+          "item_id": "ref:prody:clustenm:cfbbacc6",
+          "used_by": "sample_conformations",
+          "roles": [
+            "reference_implementation"
+          ],
+          "context": {
+            "software": "ProDy",
+            "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9"
+          }
+        },
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "sample_conformations",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "molsysmt",
+            "version": "0.25.0+238.ga76597dd3"
+          }
+        },
+        {
+          "item_id": "software:scipy:1.18.1",
+          "used_by": "sample_conformations",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "scipy",
+            "version": "1.18.1"
+          }
+        },
+        {
+          "item_id": "software:lindelint:0.3.0",
+          "used_by": "sample_conformations",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "lindelint",
+            "version": "0.3.0"
+          }
+        },
+        {
+          "item_id": "software:openmm:8.6.1.dev-b399af4",
+          "used_by": "molsysmt.molecular_mechanics.potential_energy_minimization",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "relationship": [
+              "executed_software"
+            ],
+            "version": "8.6.1.dev-b399af4",
+            "method": "LocalEnergyMinimizer",
+            "max_iterations": 200
+          }
+        },
+        {
+          "item_id": "doi:10.1038/nsmb.2002",
+          "used_by": null,
+          "roles": [
+            "experimental_structures"
+          ],
+          "context": {
+            "structure": "3PGF"
+          }
+        },
+        {
+          "item_id": "doi:10.1006/jmbi.2001.4695",
+          "used_by": null,
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {
+            "structure": "3PGF"
+          }
+        }
+      ],
+      "usage_tree": {
+        "get_force_constant_matrix": {
+          "items": [
+            "doi:10.1016/S0006-3495(01)76033-X"
+          ],
+          "children": []
+        },
+        "reduce": {
+          "items": [
+            "doi:10.1016/S0006-3495(01)76033-X",
+            "doi:10.1063/1.3013558"
+          ],
+          "children": []
+        },
+        "molsysmt.structure.get_pairwise_rmsd": {
+          "items": [
+            "software:molsysmt:0.25.0+238.ga76597dd3"
+          ],
+          "children": []
+        },
+        "sample_conformations": {
+          "items": [
+            "doi:10.1016/S0006-3495(01)76033-X",
+            "doi:10.1063/1.3013558",
+            "pmcid:PMC5088496",
+            "ref:prody:clustenm:cfbbacc6",
+            "software:lindelint:0.3.0",
+            "software:molsysmt:0.25.0+238.ga76597dd3",
+            "software:scipy:1.18.1"
+          ],
+          "children": []
+        },
+        "molsysmt.molecular_mechanics.potential_energy_minimization": {
+          "items": [
+            "software:openmm:8.6.1.dev-b399af4"
+          ],
+          "children": []
+        }
+      }
+    }
+  }
+}

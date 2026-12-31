@@ -14,6 +14,7 @@ from ._private.archive import compose_atom_maps
 from ._private.arguments import invalid
 from ._private.interpolation import interpolation_references, prepare_projection
 from ._private.mechanics import (
+    check_minimization_report,
     force_group_energy,
     force_group_route,
     minimization_report_record,
@@ -282,39 +283,14 @@ def _check_result(molecular_system, samples, arrays, parameters):
             "path",
             "minimization reports consistent with constraints and history settings",
         )
-    if reports is not None:
-        if (
-            not isinstance(reports, list)
-            or len(reports) != count
-            or any(
-                not isinstance(report, dict)
-                or report.get("schema") != "molsysmt.energy_minimization@1"
-                or "converged" not in report
-                or (
-                    report["converged"] is not None
-                    and type(report["converged"]) is not bool
-                )
-                for report in reports
-            )
-            or (
-                constraint_count
-                and not np.array_equal(
-                    arrays["converged"],
-                    [report["converged"] is True for report in reports],
-                )
-            )
-        ):
-            invalid(
-                "path",
-                "ordered minimization reports matching the constrained convergence flags",
-            )
-    _check_minimization_restarts(parameters, reports, count)
-    if reports is not None:
-        for report in reports:
-            _check_optimizer_history(report, stride, constraint_count)
-        for previous in parameters.get("preceding_minimization_reports") or ():
-            for report in previous:
-                _check_optimizer_history(report, stride, constraint_count)
+    _check_minimization_attempts(parameters, reports, count)
+    if constraint_count and not np.array_equal(
+        arrays["converged"], [report["converged"] is True for report in reports]
+    ):
+        invalid(
+            "path",
+            "ordered minimization reports matching the constrained convergence flags",
+        )
     modal = isinstance(samples, ModeSamples)
     for name in _UNITS if modal else _CARTESIAN_UNITS:
         values = arrays[name]
@@ -513,9 +489,6 @@ def _check_optimizer_history(report, stride, constraint_count):
         or history.get("units") != _HISTORY_UNITS
         or type(history.get("stride")) is not int
         or history.get("stride") != stride
-        or type(iterations) is not int
-        or type(report.get("max_iterations")) is not int
-        or not 0 <= iterations <= report["max_iterations"]
         or not isinstance(history.get("rows"), list)
         or type(history.get("max_records")) is not int
         or history["max_records"] < 1
@@ -597,42 +570,38 @@ def _restartable_minimization(report):
     )
 
 
-def _check_minimization_restarts(parameters, final_reports, count):
+def _check_minimization_attempts(parameters, final_reports, count):
     limit = parameters.get("max_restarts", 0)
     histories = parameters.get("preceding_minimization_reports")
     if type(limit) is not int or limit < 0 or bool(limit) != (histories is not None):
         invalid("path", "restart reports consistent with the minimization policy")
-    if histories is None:
-        return
-    budget = parameters.get("max_iterations")
-    if (
-        final_reports is None
-        or not parameters.get("constraint_count")
-        or not isinstance(histories, list)
-        or len(histories) != count
-        or type(budget) is not int
-        or budget < 1
+    constraints = parameters.get("constraint_count", 0)
+    if histories is not None and (
+        not constraints or not isinstance(histories, list) or len(histories) != count
     ):
         invalid("path", "a constrained restart schedule with one history per structure")
-    for history, final in zip(histories, final_reports, strict=True):
+    if final_reports is None:
+        return
+    if not isinstance(final_reports, list) or len(final_reports) != count:
+        invalid("path", "one final minimization report per structure")
+    for structure_index, final in enumerate(final_reports):
+        history = [] if histories is None else histories[structure_index]
         if not isinstance(history, list) or len(history) > limit:
             invalid("path", "a restart history within the declared count")
-        remaining = budget
+        remaining = parameters.get("max_iterations")
         for index, report in enumerate([*history, final]):
-            iterations = report.get("iterations") if isinstance(report, dict) else None
-            if (
-                type(iterations) is not int
-                or remaining < 1
-                or not 0 <= iterations <= remaining
-                or report.get("schema") != "molsysmt.energy_minimization@1"
-                or report.get("max_iterations") != remaining
-            ):
-                invalid(
-                    "path", "minimization attempts within one shared iteration budget"
-                )
+            check_minimization_report(
+                report,
+                budget=remaining,
+                tolerance=parameters.get("force_tolerance"),
+                constrained=bool(constraints),
+            )
+            _check_optimizer_history(
+                report, parameters.get("history_stride"), constraints
+            )
             if index < len(history) and not _restartable_minimization(report):
                 invalid("path", "restarts following an inconclusive optimizer return")
-            remaining -= iterations
+            remaining -= report["iterations"]
 
 
 def _minimize(

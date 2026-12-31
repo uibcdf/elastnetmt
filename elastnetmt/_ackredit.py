@@ -184,6 +184,40 @@ _REFERENCES = {
         ["Frappier, Vincent", "Najmanovich, Rafael J."],
         2014,
     ),
+    "atomic_contacts": (
+        "doi:10.1088/1478-3975/ac50ba",
+        "Gaussian network model revisited: effects of mutation and ligand binding on protein behavior",
+        "10.1088/1478-3975/ac50ba",
+        ["Erman, Burak"],
+        2022,
+    ),
+    "respec_background": (
+        "doi:10.1021/acs.jpcb.7b10325",
+        "RESPEC Incorporates Residue Specificity and the Ligand Effect into the Elastic Network Model",
+        "10.1021/acs.jpcb.7b10325",
+        ["Kaynak, Burak T.", "Findik, Doga", "Doruker, Pemra"],
+        2018,
+    ),
+    "hinsen_spring": (
+        "doi:10.1016/S0301-0104(00)00222-6",
+        "Harmonicity in slow protein dynamics",
+        "10.1016/S0301-0104(00)00222-6",
+        [
+            "Hinsen, Konrad",
+            "Petrescu, Andrei J.",
+            "Dellerue, Stéphane",
+            "Bellissent-Funel, Marie-Claire",
+            "Kneller, Gerald R.",
+        ],
+        2000,
+    ),
+    "configurational_work": (
+        "doi:10.1371/journal.pcbi.1004678",
+        "Structure-Based Statistical Mechanical Model Accounts for the Causality and Energetics of Allosteric Communication",
+        "10.1371/journal.pcbi.1004678",
+        ["Guarnera, Enrico", "Berezovsky, Igor N."],
+        2016,
+    ),
     "ed_enm": (
         "doi:10.1021/ct100208e",
         "Approaching elastic network models to molecular dynamics flexibility",
@@ -314,6 +348,34 @@ _REFERENCES = {
         "10.1103/PhysRevE.65.031910",
         ["Hess, Berk"],
         2002,
+    ),
+    "matrix_tree": (
+        "doi:10.1002/andp.18471481202",
+        "Ueber die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird",
+        "10.1002/andp.18471481202",
+        ["Kirchhoff, Gustav"],
+        1847,
+    ),
+    "transfer_current": (
+        "doi:10.1214/aop/1176989121",
+        "Local Characteristics, Entropy and Limit Theorems for Spanning Trees and Domino Tilings Via Transfer-Impedances",
+        "10.1214/aop/1176989121",
+        ["Burton, Robert", "Pemantle, Robin"],
+        1993,
+    ),
+    "tree_ensemble": (
+        "doi:10.1088/1478-3975/ae9e79",
+        "Spanning-tree thermostatistics of protein allostery: an exact Kirchhoff framework with application to oncogenic KRAS",
+        "10.1088/1478-3975/ae9e79",
+        ["Senguler Ciftci, Fatma", "Erman, Burak"],
+        2026,
+    ),
+    "tree_paths": (
+        "doi:10.1103/wsf9-5b8b",
+        "Intrinsic noise suppression in protein allostery: Quantifying pathway redundancy via spanning tree statistics",
+        "10.1103/wsf9-5b8b",
+        ["Erman, Burak"],
+        2026,
     ),
     "GNM_passage_times": (
         "doi:10.1371/journal.pcbi.0030172",
@@ -484,7 +546,13 @@ _REFERENCES = {
         [],
         2026,
     ),
-    "clustenm": ("pmcid:PMC5088496", "ClustENM", None, [], 2016),
+    "clustenm": (
+        "pmcid:PMC5088496",
+        "ClustENM: ENM-Based Sampling of Essential Conformational Space at Full Atomic Resolution",
+        "10.1021/acs.jctc.6b00319",
+        ["Kurkcuoglu, Zeynep", "Bahar, Ivet", "Doruker, Pemra"],
+        2016,
+    ),
     "clustenmd": (
         "doi:10.1093/bioinformatics/btab496",
         "ClustENMD: efficient sampling of biomolecular conformational space at atomic resolution",
@@ -586,8 +654,20 @@ def _without_tracking():
 
 
 def _entry(key):
+    if key == "clustenmd_selection":
+        key = "clustenmd"
     if key in _ASSIGNMENT_REFERENCES:
         return deepcopy(_ASSIGNMENT_REFERENCES[key])
+    if key == "footprint":
+        # Identify the local partner comparison by the content of its source file.
+        version = "899ab943a377e3dc36deac47300df6efd78dc6a83ad27312f6927c72bef65c50"
+        return {
+            "id": f"ref:allomt:partner_mechanics:{version}",
+            "type": "software",
+            "title": "AlloMT partner mechanics comparison (examples/_partner_mechanics.py)",
+            "version": f"sha256:{version}",
+            "url": "https://git.uibcdf.org/MolI/allomt/issues/41",
+        }
     if key == "nrgten_reference":
         version = "b7d33db846e1bfbaa2b790f341ee442eaf84889d"
         return {
@@ -645,6 +725,47 @@ def _entry(key):
 
 
 def _usage(key, item):
+    if key == "respec_background":
+        return "scientific_background", {
+            "method": "atomic contributions to reduced spring weights",
+            "implementation": "exponential atomic distance spring",
+        }
+    if key == "tree_ensemble":
+        return "scientific_criterion", {
+            "method": "weighted spanning trees on the supplied GNM",
+        }
+    if key == "tree_paths":
+        return "scientific_criterion", {
+            "method": "probabilities conditional on supplied simple paths",
+        }
+    if key == "footprint":
+        return "reference_implementation", {
+            "software": "AlloMT",
+            "method": "uniform reinforcement of internal footprint contacts",
+            "implementation": "adaptation",
+        }
+    if key == "atomic_contacts":
+        return "scientific_background", {
+            "method": "atomic contact projection",
+            "implementation": "adaptation",
+        }
+    if key == "clustenm":
+        return "scientific_background", {
+            "method": "ClustENM",
+            "stage": "generational_sampling",
+            "implementation": "adaptation",
+        }
+    if key == "clustenmd_selection":
+        return "scientific_background", {
+            "method": "ClustENMD",
+            "stage": "representative_selection",
+        }
+    if key == "clustenmd":
+        return "scientific_criterion", {
+            "method": "ClustENMD",
+            "stage": "representative_dynamics",
+            "implementation": "adaptation",
+        }
     if key in (
         "secondary_structure_background",
         "normal_mode_guided_md",
@@ -681,7 +802,22 @@ def record(operation, methods):
         "version": __version__,
         "references": entries,
     }
-    if _ENABLED.get():
+    enabled = _ENABLED.get()
+    portable_uses = operation in (
+        "sample_conformations",
+        "spanning_tree_statistics",
+        "find_spanning_tree_paths",
+        "compare_configurational_work",
+        "site_restraint_work",
+    )
+    if portable_uses or enabled:
+        uses = []
+        for method, item in zip(methods, entries, strict=True):
+            role, context = _usage(method, item)
+            uses.append({"item_id": item["id"], "roles": [role], "context": context})
+        if portable_uses:
+            data["uses"] = uses
+    if enabled:
         try:
             if is_installed("ackredit"):
                 provider = import_module("ackredit")
@@ -690,12 +826,9 @@ def record(operation, methods):
                     context={"producer": "ElastNetMT", "version": __version__},
                 ) as capture:
                     with provider.scope(operation):
-                        for method, item in zip(methods, entries, strict=True):
+                        for item, use in zip(entries, uses, strict=True):
                             provider.register_item(**item)
-                            role, context = _usage(method, item)
-                            provider.track_item(
-                                item["id"], roles=[role], context=context
-                            )
+                            provider.track_item(**use)
                 data["ackredit"] = capture.attribution.to_dict()
         except Exception as exc:
             emit_catalog(

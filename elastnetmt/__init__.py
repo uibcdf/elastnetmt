@@ -66,12 +66,16 @@ from ._private.smonitor import (
     LibraryNotFoundError as LibraryNotFoundError,
 )
 from ._private.smonitor import (
+    MinimizationConvergenceError as MinimizationConvergenceError,
+)
+from ._private.smonitor import (
     UndefinedCorrelationError as UndefinedCorrelationError,
 )
 from ._private.smonitor import (
     warn as warn,
 )
 from ._pyunitwizard import puw as pyunitwizard
+from .access import summarize_sampled_access
 from .archives import load_result
 from .chromatin import GenomicContactGNM, HiCAnalysis, hic_gnm, read_cooler_gnm
 from .communication import (
@@ -79,6 +83,16 @@ from .communication import (
     PassageTimes,
     entropy_transfer,
     passage_times,
+)
+from .configurational_work import (
+    ConfigurationalWork,
+    compare_configurational_work,
+    site_restraint_work,
+)
+from .contact_changes import (
+    ContactChangeComparison,
+    compare_contact_changes,
+    perturb_contacts,
 )
 from .covariance_response import (
     covariance_force_response,
@@ -127,6 +141,28 @@ from .model import (
     ElasticNetworkModel,
     GaussianNetworkModel,
 )
+from .mutation_cycle_decomposition import (
+    CycleStiffness,
+    MutationCycleDecomposition,
+    decompose_mutation_cycle,
+)
+from .mutation_cycle_robustness import (
+    CycleMeasurements,
+    CycleStatistics,
+    MutationCycleRobustness,
+    summarize_mutation_cycle_robustness,
+)
+from .partner_effects import PartnerEffectComparison, compare_partner_effects
+from .partner_fluctuations import (
+    PartnerFluctuationComparison,
+    compare_partner_fluctuations,
+)
+from .partner_mutation_cycle import PartnerMutationCycle, compare_partner_mutation_cycle
+from .partner_representations import (
+    PartnerRepresentationComparison,
+    compare_partner_representations,
+)
+from .partners import PartnerResponse, compare_partner_response
 from .pocket_ranking import PocketRanking, rank_essa_pockets
 from .refinement import RefinedModePath, refine_mode_path
 from .robustness import PRSRobustness as PRSRobustness
@@ -155,7 +191,16 @@ from .signatures import (
     family_perturbation_response,
     family_signatures,
 )
+from .spanning_trees import (
+    SpanningTreeStatistics,
+    find_spanning_tree_paths,
+    spanning_tree_statistics,
+)
+from .springs import AtomicContactSpring as AtomicContactSpring
+from .springs import AtomicDistanceSpring as AtomicDistanceSpring
 from .springs import EDENMSpring as EDENMSpring
+from .springs import FootprintSpring as FootprintSpring
+from .springs import HinsenSpring as HinsenSpring
 from .springs import InversePowerSpring as InversePowerSpring
 from .springs import MultiscaleSpring as MultiscaleSpring
 from .springs import SecondaryStructureSpring as SecondaryStructureSpring
@@ -166,6 +211,10 @@ from .torsion import (
     TorsionalSamples,
     sample_torsional_modes,
     torsional_modes,
+)
+from .tree_path_comparison import (
+    SpanningTreePathComparison,
+    compare_spanning_tree_paths,
 )
 from .umbrella import UmbrellaSamples, sample_umbrella
 from .variants import (
@@ -192,6 +241,9 @@ __all__ = [
     "InversePowerSpring",
     "SequenceSpring",
     "SecondaryStructureSpring",
+    "AtomicContactSpring",
+    "AtomicDistanceSpring",
+    "FootprintSpring",
     "EDENMSpring",
     "TypedRadiusSpring",
     "MultiscaleSpring",
@@ -207,6 +259,15 @@ __all__ = [
     "PerturbationResponse",
     "PassageTimes",
     "passage_times",
+    "SpanningTreeStatistics",
+    "HinsenSpring",
+    "ConfigurationalWork",
+    "compare_configurational_work",
+    "site_restraint_work",
+    "spanning_tree_statistics",
+    "find_spanning_tree_paths",
+    "SpanningTreePathComparison",
+    "compare_spanning_tree_paths",
     "EntropyTransfer",
     "entropy_transfer",
     "prs_from_covariance",
@@ -236,6 +297,26 @@ __all__ = [
     "HeterogeneousSpringFit",
     "fit_heterogeneous_springs",
     "SubsystemResponse",
+    "PartnerResponse",
+    "ContactChangeComparison",
+    "compare_contact_changes",
+    "perturb_contacts",
+    "compare_partner_response",
+    "PartnerEffectComparison",
+    "compare_partner_effects",
+    "PartnerFluctuationComparison",
+    "compare_partner_fluctuations",
+    "PartnerMutationCycle",
+    "compare_partner_mutation_cycle",
+    "CycleStiffness",
+    "MutationCycleDecomposition",
+    "decompose_mutation_cycle",
+    "summarize_mutation_cycle_robustness",
+    "MutationCycleRobustness",
+    "CycleMeasurements",
+    "CycleStatistics",
+    "PartnerRepresentationComparison",
+    "compare_partner_representations",
     "PRSRobustness",
     "summarize_prs_robustness",
     "ModeProjection",
@@ -289,6 +370,7 @@ __all__ = [
     "family_perturbation_response",
     "family_signatures",
     "SampledConformations",
+    "summarize_sampled_access",
     "adaptive_anm",
     "compare_modes",
     "hinge_candidates",
@@ -300,5 +382,6 @@ __all__ = [
     "CutoffOptimizationError",
     "DegenerateNetworkError",
     "InvalidSpectrumError",
+    "MinimizationConvergenceError",
     "UndefinedCorrelationError",
 ]

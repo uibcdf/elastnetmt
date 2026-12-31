@@ -1,0 +1,4515 @@
+{
+  "geometry_sha256": "07878b628dcdd8662f7265d9db300650db8c1ea98acc3b9953595f7da7748e12",
+  "panels": {
+    "observed": {
+      "budget": 5692,
+      "inputs": {
+        "1OMP": {
+          "partners": {},
+          "heavy_atoms": 2862,
+          "excluded": [
+            [
+              370,
+              "O"
+            ],
+            [
+              370,
+              "OXT"
+            ]
+          ]
+        },
+        "1ANF": {
+          "partners": {
+            "S": {
+              "cross_edges": 843,
+              "internal_edges": 253,
+              "relaxed_half_trace": 392.8087603579293
+            }
+          },
+          "heavy_atoms": 2860,
+          "excluded": []
+        }
+      },
+      "matched_atoms": 2860,
+      "laws": {
+        "unit12": {
+          "cases": {
+            "1OMP": {
+              "edges": 5692,
+              "lost": 0,
+              "gained": 0,
+              "low_degree": [],
+              "raw_half_trace": 5692.0,
+              "scale": 1.0,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.0715754525293934,
+                "variance": {
+                  "domains": 0.03341008891358264,
+                  "wall": 0.09816352547862674,
+                  "common_domains": 0.035103993010487916
+                }
+              },
+              "raw_variance": {
+                "domains": 0.03341008891358264,
+                "wall": 0.09816352547862674,
+                "common_domains": 0.035103993010487916
+              },
+              "complexes": {},
+              "unscaled_complexes": {}
+            },
+            "1ANF": {
+              "edges": 5707,
+              "lost": 0,
+              "gained": 0,
+              "low_degree": [],
+              "raw_half_trace": 5707.0,
+              "scale": 0.9973716488522867,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.11366291649430858,
+                "variance": {
+                  "domains": 0.02543972330177896,
+                  "wall": 0.06067585266879188,
+                  "common_domains": 0.0263665393616515
+                }
+              },
+              "raw_variance": {
+                "domains": 0.02537285877584122,
+                "wall": 0.060516375221791374,
+                "common_domains": 0.026297238837659075
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.013582924757059718,
+                  "wall": 0.019367711218750423,
+                  "common_domains": 0.01378614819369176
+                }
+              },
+              "unscaled_complexes": {
+                "RS": {
+                  "domains": 0.013552923094547755,
+                  "wall": 0.01933601065628621,
+                  "common_domains": 0.013755939681014876
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 5457.617662519713,
+            "shared_edges": 5472,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 85.36534080953214,
+                "other_weight": 149.01699667075508,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.054658397076889256,
+                  "variance": {
+                    "domains": 0.034574587983682466,
+                    "wall": 0.1123847629096566,
+                    "common_domains": 0.03624980046313077
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.06866259873243163,
+                  "variance": {
+                    "domains": 0.034101960161875035,
+                    "wall": 0.10031712995664878,
+                    "common_domains": 0.035812237856643066
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.05749391289145876,
+                  "variance": {
+                    "domains": 0.03384526368649412,
+                    "wall": 0.10995482003646034,
+                    "common_domains": 0.035551382775798585
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 108.71350972489925,
+                "other_weight": 125.66882775538812,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.04170932574545217,
+                  "variance": {
+                    "domains": 0.0846289894654069,
+                    "wall": 0.15742788786864906,
+                    "common_domains": 0.08903313263751314
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.10913706146852879,
+                  "variance": {
+                    "domains": 0.026048199946718944,
+                    "wall": 0.06331017732450257,
+                    "common_domains": 0.027006904639943756
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.04409983555385427,
+                  "variance": {
+                    "domains": 0.07869443468464954,
+                    "wall": 0.14697630171628115,
+                    "common_domains": 0.0826859987929686
+                  }
+                }
+              }
+            }
+          }
+        },
+        "unit14": {
+          "cases": {
+            "1OMP": {
+              "edges": 8463,
+              "lost": 0,
+              "gained": 2771,
+              "low_degree": [],
+              "raw_half_trace": 8463.0,
+              "scale": 0.6725747370908661,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.12270325554237277,
+                "variance": {
+                  "domains": 0.02184922288536346,
+                  "wall": 0.06851830468342111,
+                  "common_domains": 0.022852336743106237
+                }
+              },
+              "raw_variance": {
+                "domains": 0.014695235337763065,
+                "wall": 0.04608368075836382,
+                "common_domains": 0.015369904376906617
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 8524,
+              "lost": 0,
+              "gained": 2817,
+              "low_degree": [],
+              "raw_half_trace": 8524.0,
+              "scale": 0.667761614265603,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.1917604017148338,
+                "variance": {
+                  "domains": 0.015260936834944772,
+                  "wall": 0.036995921872254076,
+                  "common_domains": 0.015859615931221926
+                }
+              },
+              "raw_variance": {
+                "domains": 0.010190667816108123,
+                "wall": 0.02470445651066051,
+                "common_domains": 0.010590442735865228
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.009907226947914216,
+                  "wall": 0.016738528211077613,
+                  "common_domains": 0.010124082941529382
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 5428.901923979352,
+            "shared_edges": 8130,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 102.87276783201762,
+                "other_weight": 160.22530818863012,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.09417996467310667,
+                  "variance": {
+                    "domains": 0.022739944533333938,
+                    "wall": 0.07710655175578664,
+                    "common_domains": 0.02373467868224373
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.1185135759415794,
+                  "variance": {
+                    "domains": 0.022464886865179147,
+                    "wall": 0.07058083013864985,
+                    "common_domains": 0.023473466886944305
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.09809088745171894,
+                  "variance": {
+                    "domains": 0.022103025598418553,
+                    "wall": 0.07485375650280719,
+                    "common_domains": 0.023108711030189008
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 130.88127639605818,
+                "other_weight": 132.21679962458938,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.0681677772406373,
+                  "variance": {
+                    "domains": 0.05372128704620157,
+                    "wall": 0.10326257988196072,
+                    "common_domains": 0.05637499350866611
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.186810100007771,
+                  "variance": {
+                    "domains": 0.01570800855452039,
+                    "wall": 0.0384189592477117,
+                    "common_domains": 0.016318304303844032
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.07262690664018255,
+                  "variance": {
+                    "domains": 0.04988166209291754,
+                    "wall": 0.09427327969773219,
+                    "common_domains": 0.052375017749139795
+                  }
+                }
+              }
+            }
+          }
+        },
+        "inverse12": {
+          "cases": {
+            "1OMP": {
+              "edges": 5692,
+              "lost": 0,
+              "gained": 0,
+              "low_degree": [],
+              "raw_half_trace": 105.37822448002817,
+              "scale": 54.01495449450069,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.043688890655232446,
+                "variance": {
+                  "domains": 0.055181138566804185,
+                  "wall": 0.1554512149824692,
+                  "common_domains": 0.058066196702937556
+                }
+              },
+              "raw_variance": {
+                "domains": 2.9806066886406652,
+                "wall": 8.396690303392917,
+                "common_domains": 3.1364429725778984
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 5707,
+              "lost": 0,
+              "gained": 0,
+              "low_degree": [],
+              "raw_half_trace": 105.96153939871397,
+              "scale": 53.7176038806122,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.06838148417770644,
+                "variance": {
+                  "domains": 0.04239375489230408,
+                  "wall": 0.09402249289793703,
+                  "common_domains": 0.04394638052689259
+                }
+              },
+              "raw_variance": {
+                "domains": 2.277290932316556,
+                "wall": 5.050663029359056,
+                "common_domains": 2.360694261130266
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.02024343236016763,
+                  "wall": 0.022933270736141955,
+                  "common_domains": 0.020462482323849986
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 5449.278482127262,
+            "shared_edges": 5472,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 59.63997043542288,
+                "other_weight": 183.0815474373162,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.03260158791850033,
+                  "variance": {
+                    "domains": 0.057567092813169345,
+                    "wall": 0.18401155947688902,
+                    "common_domains": 0.06053361744518981
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.041571738088357506,
+                  "variance": {
+                    "domains": 0.05686259524340485,
+                    "wall": 0.16049249457197232,
+                    "common_domains": 0.05976663368857395
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.034446839991356296,
+                  "variance": {
+                    "domains": 0.055848976859458346,
+                    "wall": 0.17832561073327893,
+                    "common_domains": 0.05887992727605457
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 83.1726642266668,
+                "other_weight": 159.54885364607208,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.024432374711252335,
+                  "variance": {
+                    "domains": 0.14642040206616902,
+                    "wall": 0.25972448633618367,
+                    "common_domains": 0.1543746704109772
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.06657316931923114,
+                  "variance": {
+                    "domains": 0.043652477362415634,
+                    "wall": 0.09821341865585408,
+                    "common_domains": 0.04527006546882691
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.026011831114162245,
+                  "variance": {
+                    "domains": 0.13549595777420662,
+                    "wall": 0.24157527207547275,
+                    "common_domains": 0.14271102648961015
+                  }
+                }
+              }
+            }
+          }
+        },
+        "inverse_all": {
+          "cases": {
+            "1OMP": {
+              "edges": 68265,
+              "lost": 0,
+              "gained": 62573,
+              "low_degree": [],
+              "raw_half_trace": 213.30752566273765,
+              "scale": 26.684478113536745,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.7058884919764129,
+                "variance": {
+                  "domains": 0.0020780483849260666,
+                  "wall": 0.025160847448007194,
+                  "common_domains": 0.0021386860324710184
+                }
+              },
+              "raw_variance": {
+                "domains": 0.055451636646430005,
+                "wall": 0.6714040830443848,
+                "common_domains": 0.057069720625199626
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 68265,
+              "lost": 0,
+              "gained": 62558,
+              "low_degree": [],
+              "raw_half_trace": 217.50962667960124,
+              "scale": 26.168956688912445,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.8937003859901643,
+                "variance": {
+                  "domains": 0.001978531180050641,
+                  "wall": 0.021896647606786567,
+                  "common_domains": 0.002016795625857142
+                }
+              },
+              "raw_variance": {
+                "domains": 0.05177609675840805,
+                "wall": 0.573012422854376,
+                "common_domains": 0.05277743738344362
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.001924478190126042,
+                  "wall": 0.014592695951605632,
+                  "common_domains": 0.0019572192174380602
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 5476.762194616522,
+            "shared_edges": 68265,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 67.64366960597825,
+                "other_weight": 147.59413577750058,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.6707831221046932,
+                  "variance": {
+                    "domains": 0.002163724105900203,
+                    "wall": 0.0255876377732238,
+                    "common_domains": 0.002211330165972231
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.6954699491589085,
+                  "variance": {
+                    "domains": 0.002088444256051002,
+                    "wall": 0.025528169731194632,
+                    "common_domains": 0.0021488202574799207
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.6804814888871042,
+                  "variance": {
+                    "domains": 0.0021522685697715205,
+                    "wall": 0.025219345025555468,
+                    "common_domains": 0.002200344391173837
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 154.78685516094487,
+                "other_weight": 60.4509502225338,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.7881068375872059,
+                  "variance": {
+                    "domains": 0.0024322437561688577,
+                    "wall": 0.02637579500220273,
+                    "common_domains": 0.002498279031655096
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.8889131589354196,
+                  "variance": {
+                    "domains": 0.00198275358619234,
+                    "wall": 0.022072552808539283,
+                    "common_domains": 0.00202156806591456
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.7922181056927168,
+                  "variance": {
+                    "domains": 0.002426603668416277,
+                    "wall": 0.02613643557618387,
+                    "common_domains": 0.00249200545620052
+                  }
+                }
+              }
+            }
+          }
+        },
+        "gaussian8": {
+          "cases": {
+            "1OMP": {
+              "edges": 68265,
+              "lost": 0,
+              "gained": 62573,
+              "low_degree": [],
+              "raw_half_trace": 2268.0780420295323,
+              "scale": 2.5096138203898213,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.09659487039951993,
+                "variance": {
+                  "domains": 0.027171325665093574,
+                  "wall": 0.0857765798498444,
+                  "common_domains": 0.028412186424580606
+                }
+              },
+              "raw_variance": {
+                "domains": 0.06818953440743149,
+                "wall": 0.21526609025694055,
+                "common_domains": 0.07130361571861955
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 68265,
+              "lost": 0,
+              "gained": 62558,
+              "low_degree": [],
+              "raw_half_trace": 2284.0298062084585,
+              "scale": 2.4920865675780517,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.16181208814423165,
+                "variance": {
+                  "domains": 0.017746151541380022,
+                  "wall": 0.04402657121885547,
+                  "common_domains": 0.018313728298478143
+                }
+              },
+              "raw_variance": {
+                "domains": 0.04422494588247769,
+                "wall": 0.10971802675102817,
+                "common_domains": 0.04563939629491143
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.012161055351732666,
+                  "wall": 0.01870101024159622,
+                  "common_domains": 0.012378612392378282
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 5454.589080616387,
+            "shared_edges": 68265,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 74.61226147846418,
+                "other_weight": 162.7986579051489,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.07949054487763149,
+                  "variance": {
+                    "domains": 0.028272571465874627,
+                    "wall": 0.09374831526373677,
+                    "common_domains": 0.02945351318080829
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.09306130986150052,
+                  "variance": {
+                    "domains": 0.02788604637097827,
+                    "wall": 0.08807618323294898,
+                    "common_domains": 0.029117483483961287
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.0823009957518066,
+                  "variance": {
+                    "domains": 0.02751352455899843,
+                    "wall": 0.09136502773753725,
+                    "common_domains": 0.02872488988289984
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 108.26680899798939,
+                "other_weight": 129.14411038562366,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.058558078022293215,
+                  "variance": {
+                    "domains": 0.06316300977744993,
+                    "wall": 0.12092508624297427,
+                    "common_domains": 0.06622173124131359
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.15695992180920007,
+                  "variance": {
+                    "domains": 0.018187213115886672,
+                    "wall": 0.04549952157049582,
+                    "common_domains": 0.01877409595611067
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.062287739467014734,
+                  "variance": {
+                    "domains": 0.05877095369907547,
+                    "wall": 0.11189218261287245,
+                    "common_domains": 0.06162633694607013
+                  }
+                }
+              }
+            }
+          }
+        },
+        "matched_binary_4.5": {
+          "cases": {
+            "1OMP": {
+              "edges": 1829,
+              "lost": 3874,
+              "gained": 11,
+              "low_degree": [],
+              "raw_half_trace": 1829.0,
+              "scale": 3.112083105522143,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.011741404524510519,
+                "variance": {
+                  "domains": 0.24099648422553147,
+                  "wall": 0.6861646292429248,
+                  "common_domains": 0.2540794021791336
+                }
+              },
+              "raw_variance": {
+                "domains": 0.7500010870485102,
+                "wall": 2.135401350273771,
+                "common_domains": 0.7907162149828477
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 1836,
+              "lost": 3880,
+              "gained": 9,
+              "low_degree": [],
+              "raw_half_trace": 1836.0,
+              "scale": 3.100217864923747,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.013320162752636016,
+                "variance": {
+                  "domains": 0.11852512438791306,
+                  "wall": 0.20810180883364285,
+                  "common_domains": 0.12130584135350313
+                }
+              },
+              "raw_variance": {
+                "domains": 0.3674537080697174,
+                "wall": 0.645160945469006,
+                "common_domains": 0.37607453648373623
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.041006381235141894,
+                  "wall": 0.029960725553410873,
+                  "common_domains": 0.038280041519363504
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 5419.18082788671,
+            "shared_edges": 1748,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 50.00690401912543,
+                "other_weight": 222.81226809416458,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.003265350698562141,
+                  "variance": {
+                    "domains": 0.3802978309169658,
+                    "wall": 1.592790373721069,
+                    "common_domains": 0.42574109832091217
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.00982282138284588,
+                  "variance": {
+                    "domains": 0.28593267166802167,
+                    "wall": 0.8277849740832516,
+                    "common_domains": 0.2997165605975734
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.004856238896546298,
+                  "variance": {
+                    "domains": 0.3048244367127697,
+                    "wall": 1.217552882935324,
+                    "common_domains": 0.33628399056888036
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 68.20479302832243,
+                "other_weight": 204.6143790849673,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.002869989652680737,
+                  "variance": {
+                    "domains": 1.1661900244904009,
+                    "wall": 1.877739981251143,
+                    "common_domains": 1.2766669644674038
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.013069894956943669,
+                  "variance": {
+                    "domains": 0.13042078191404807,
+                    "wall": 0.23713306815465168,
+                    "common_domains": 0.13328269970002138
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.003666862017423259,
+                  "variance": {
+                    "domains": 0.8911202536969374,
+                    "wall": 1.3174751841331105,
+                    "common_domains": 0.9840427759297348
+                  }
+                }
+              }
+            }
+          }
+        },
+        "matched_count_4.5": {
+          "cases": {
+            "1OMP": {
+              "edges": 1829,
+              "lost": 3874,
+              "gained": 11,
+              "low_degree": [],
+              "raw_half_trace": 15273.0,
+              "scale": 0.37268382112224185,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.006538826215988458,
+                "variance": {
+                  "domains": 0.449125214531602,
+                  "wall": 1.2668977027896142,
+                  "common_domains": 0.47212646752350174
+                }
+              },
+              "raw_variance": {
+                "domains": 0.16738170111398404,
+                "wall": 0.4721522768466237,
+                "common_domains": 0.17595389596960465
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 1836,
+              "lost": 3880,
+              "gained": 9,
+              "low_degree": [],
+              "raw_half_trace": 15416.0,
+              "scale": 0.3692267773741567,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.004986629659053085,
+                "variance": {
+                  "domains": 0.20364729149530345,
+                  "wall": 0.3831694202528418,
+                  "common_domains": 0.21119352201535627
+                }
+              },
+              "raw_variance": {
+                "domains": 0.0751920331597864,
+                "wall": 0.1414764102282807,
+                "common_domains": 0.07797830353602801
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.0725372371939746,
+                  "wall": 0.035048914109856395,
+                  "common_domains": 0.06848567633508577
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 5167.440752733735,
+            "shared_edges": 1748,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 32.15106288520727,
+                "other_weight": 492.40818438105765,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.0012636245756974173,
+                  "variance": {
+                    "domains": 0.8282057106758428,
+                    "wall": 4.094457186245924,
+                    "common_domains": 0.9320662212653286
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.005378422315806607,
+                  "variance": {
+                    "domains": 0.5502974412610924,
+                    "wall": 1.5662955416020352,
+                    "common_domains": 0.5739366723154748
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.0018662912614794947,
+                  "variance": {
+                    "domains": 0.656233193445253,
+                    "wall": 3.0168058657623233,
+                    "common_domains": 0.7311639225390534
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 46.066921078067466,
+                "other_weight": 478.49232618819747,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.0011039679841730295,
+                  "variance": {
+                    "domains": 2.834891609769516,
+                    "wall": 4.845935710683803,
+                    "common_domains": 3.089327523350921
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.004749658688732632,
+                  "variance": {
+                    "domains": 0.23920136201004788,
+                    "wall": 0.46973768385638365,
+                    "common_domains": 0.24776747662052098
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.001635574641498501,
+                  "variance": {
+                    "domains": 1.8335141299471847,
+                    "wall": 2.9491513487207697,
+                    "common_domains": 2.0134918991689044
+                  }
+                }
+              }
+            }
+          }
+        },
+        "matched_binary_5": {
+          "cases": {
+            "1OMP": {
+              "edges": 2036,
+              "lost": 3668,
+              "gained": 12,
+              "low_degree": [],
+              "raw_half_trace": 2036.0,
+              "scale": 2.7956777996070725,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.014319454571222644,
+                "variance": {
+                  "domains": 0.1988811033439885,
+                  "wall": 0.5532281514942469,
+                  "common_domains": 0.21008484058625596
+                }
+              },
+              "raw_variance": {
+                "domains": 0.5560074853801485,
+                "wall": 1.5466476612501243,
+                "common_domains": 0.5873295248609867
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 2056,
+              "lost": 3665,
+              "gained": 14,
+              "low_degree": [],
+              "raw_half_trace": 2056.0,
+              "scale": 2.7684824902723735,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.03222180946519304,
+                "variance": {
+                  "domains": 0.07769354415852199,
+                  "wall": 0.126979165073504,
+                  "common_domains": 0.07944635929410561
+                }
+              },
+              "raw_variance": {
+                "domains": 0.21509321661007158,
+                "wall": 0.3515395951354012,
+                "common_domains": 0.21994585462161922
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.03332180839888257,
+                  "wall": 0.02379810964202541,
+                  "common_domains": 0.032163670795936995
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 5395.772373540856,
+            "shared_edges": 1949,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 50.92049719829068,
+                "other_weight": 245.30712926085306,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.004409971352448992,
+                  "variance": {
+                    "domains": 0.28285085680892813,
+                    "wall": 1.1968435540226103,
+                    "common_domains": 0.31528090294304234
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.013292535719615096,
+                  "variance": {
+                    "domains": 0.21764898600163726,
+                    "wall": 0.6071606400339525,
+                    "common_domains": 0.22834096677466878
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.00561071727586901,
+                  "variance": {
+                    "domains": 0.2551366522460472,
+                    "wall": 1.0191194557627532,
+                    "common_domains": 0.28324846676336635
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 80.28599221789884,
+                "other_weight": 215.94163424124514,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.004341990325873854,
+                  "variance": {
+                    "domains": 0.7822703299111011,
+                    "wall": 1.2769520840979889,
+                    "common_domains": 0.8499206520067751
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.012400889354684141,
+                  "variance": {
+                    "domains": 0.08509294950365678,
+                    "wall": 0.14039102285697683,
+                    "common_domains": 0.08625855555008198
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.005658762850963305,
+                  "variance": {
+                    "domains": 0.5792841692683256,
+                    "wall": 0.8957884475652204,
+                    "common_domains": 0.6322895705182554
+                  }
+                }
+              }
+            }
+          }
+        },
+        "matched_count_5": {
+          "cases": {
+            "1OMP": {
+              "edges": 2036,
+              "lost": 3668,
+              "gained": 12,
+              "low_degree": [],
+              "raw_half_trace": 24466.0,
+              "scale": 0.23264939099158016,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.008114420953586922,
+                "variance": {
+                  "domains": 0.3739562552532203,
+                  "wall": 1.0274616851489229,
+                  "common_domains": 0.3923491454668934
+                }
+              },
+              "raw_variance": {
+                "domains": 0.0870006950421536,
+                "wall": 0.2390383353170796,
+                "common_domains": 0.09127978974893965
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 2056,
+              "lost": 3665,
+              "gained": 14,
+              "low_degree": [],
+              "raw_half_trace": 24561.0,
+              "scale": 0.23174952159928341,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.016280991329458754,
+                "variance": {
+                  "domains": 0.15136369778662243,
+                  "wall": 0.26817546663964736,
+                  "common_domains": 0.15602035796180003
+                }
+              },
+              "raw_variance": {
+                "domains": 0.03507846454954826,
+                "wall": 0.06214953609840287,
+                "common_domains": 0.036157643317396106
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.058343671807947355,
+                  "wall": 0.029804302056939444,
+                  "common_domains": 0.05577174728594364
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 5224.843679200332,
+            "shared_edges": 1949,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 37.26439668130618,
+                "other_weight": 429.89192411836143,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.0016475345027413216,
+                  "variance": {
+                    "domains": 0.6770418531730027,
+                    "wall": 3.2044289821113505,
+                    "common_domains": 0.7577622329287466
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.00705467417393552,
+                  "variance": {
+                    "domains": 0.4454321927575665,
+                    "wall": 1.2133436568243912,
+                    "common_domains": 0.4641831682903041
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.0024001216609307045,
+                  "variance": {
+                    "domains": 0.5420758036693041,
+                    "wall": 2.3749359756782193,
+                    "common_domains": 0.6016205285275776
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 60.42093467177532,
+                "other_weight": 406.73538612789196,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.001521289418713295,
+                  "variance": {
+                    "domains": 2.17116454303766,
+                    "wall": 3.6633633876467764,
+                    "common_domains": 2.35295501184411
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.0075117783618681615,
+                  "variance": {
+                    "domains": 0.17285434659620608,
+                    "wall": 0.3143767154807611,
+                    "common_domains": 0.17755873134235642
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.002203214203202021,
+                  "variance": {
+                    "domains": 1.3957174093614662,
+                    "wall": 2.2620805845620637,
+                    "common_domains": 1.522117500000754
+                  }
+                }
+              }
+            }
+          }
+        },
+        "matched_binary_7": {
+          "cases": {
+            "1OMP": {
+              "edges": 3430,
+              "lost": 2349,
+              "gained": 87,
+              "low_degree": [],
+              "raw_half_trace": 3430.0,
+              "scale": 1.6594752186588921,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.03870649133416134,
+                "variance": {
+                  "domains": 0.06812483637243137,
+                  "wall": 0.19341248029172342,
+                  "common_domains": 0.07164416129036622
+                }
+              },
+              "raw_variance": {
+                "domains": 0.1130514777352418,
+                "wall": 0.3209632180234664,
+                "common_domains": 0.11889171022296341
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 3485,
+              "lost": 2318,
+              "gained": 96,
+              "low_degree": [],
+              "raw_half_trace": 3485.0,
+              "scale": 1.6332855093256815,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.06901777190672852,
+                "variance": {
+                  "domains": 0.030614790052459474,
+                  "wall": 0.051524226035295384,
+                  "common_domains": 0.0308350236813151
+                }
+              },
+              "raw_variance": {
+                "domains": 0.050002692963730076,
+                "wall": 0.08415377176266896,
+                "common_domains": 0.05036239735840618
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.02057920941440312,
+                  "wall": 0.019641806809767404,
+                  "common_domains": 0.020033942125915527
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 5280.41205164993,
+            "shared_edges": 3233,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 89.4973794395807,
+                "other_weight": 322.090568910491,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.021547283676326894,
+                  "variance": {
+                    "domains": 0.07502349688696996,
+                    "wall": 0.2749704347594261,
+                    "common_domains": 0.08011516239677637
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.03638591426559615,
+                  "variance": {
+                    "domains": 0.07207633524342727,
+                    "wall": 0.20808404477946152,
+                    "common_domains": 0.07567856598287483
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.02369947799867838,
+                  "variance": {
+                    "domains": 0.07140539108193453,
+                    "wall": 0.259262193284521,
+                    "common_domains": 0.07665082164457424
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 112.69670014347201,
+                "other_weight": 298.89124820659976,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.016778418861734996,
+                  "variance": {
+                    "domains": 0.19921887924544876,
+                    "wall": 0.3617963720863513,
+                    "common_domains": 0.21416023879331625
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.06345728320983582,
+                  "variance": {
+                    "domains": 0.032791909813930674,
+                    "wall": 0.05422063419198393,
+                    "common_domains": 0.033107409880682837
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.019241234251252674,
+                  "variance": {
+                    "domains": 0.17505979557084703,
+                    "wall": 0.3099380419710597,
+                    "common_domains": 0.1880528829197516
+                  }
+                }
+              }
+            }
+          }
+        },
+        "matched_count_7": {
+          "cases": {
+            "1OMP": {
+              "edges": 3430,
+              "lost": 2349,
+              "gained": 87,
+              "low_degree": [],
+              "raw_half_trace": 74209.0,
+              "scale": 0.0767022867846218,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.019709709291734923,
+                "variance": {
+                  "domains": 0.14706808832128035,
+                  "wall": 0.3793977340454212,
+                  "common_domains": 0.15524060729916264
+                }
+              },
+              "raw_variance": {
+                "domains": 0.011280458687284934,
+                "wall": 0.02910067380218757,
+                "common_domains": 0.011907309581679227
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 3485,
+              "lost": 2318,
+              "gained": 96,
+              "low_degree": [],
+              "raw_half_trace": 74860.0,
+              "scale": 0.07603526582954849,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.039386264020395356,
+                "variance": {
+                  "domains": 0.06370706085450327,
+                  "wall": 0.10196980896272838,
+                  "common_domains": 0.0651189973057181
+                }
+              },
+              "raw_variance": {
+                "domains": 0.004843983307291379,
+                "wall": 0.007753301531069328,
+                "common_domains": 0.004951340270693928
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.03286404535385872,
+                  "wall": 0.0219942921725244,
+                  "common_domains": 0.03199499332739956
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 5342.17163247628,
+            "shared_edges": 3233,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 57.138549877004166,
+                "other_weight": 292.6898176467155,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.007622066481749609,
+                  "variance": {
+                    "domains": 0.17997942815415982,
+                    "wall": 0.702163407052648,
+                    "common_domains": 0.1972137308004912
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.018025954629178855,
+                  "variance": {
+                    "domains": 0.15925960740229073,
+                    "wall": 0.4108315548692019,
+                    "common_domains": 0.167957536962287
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.008458951790401353,
+                  "variance": {
+                    "domains": 0.16869817970951095,
+                    "wall": 0.6543980228389168,
+                    "common_domains": 0.18523307502890926
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 82.22411781252498,
+                "other_weight": 267.604249711195,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.006098654825633177,
+                  "variance": {
+                    "domains": 0.5611146463488046,
+                    "wall": 0.9149169184975324,
+                    "common_domains": 0.6058963451527628
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.034560361879605865,
+                  "variance": {
+                    "domains": 0.0680018286195444,
+                    "wall": 0.1090028862267252,
+                    "common_domains": 0.06945963849721717
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.0069988726983064055,
+                  "variance": {
+                    "domains": 0.47634327167505414,
+                    "wall": 0.7672203830476482,
+                    "common_domains": 0.5151464504204968
+                  }
+                }
+              }
+            }
+          }
+        },
+        "all_binary_4.5": {
+          "cases": {
+            "1OMP": {
+              "edges": 1830,
+              "lost": 3873,
+              "gained": 11,
+              "low_degree": [],
+              "raw_half_trace": 1830.0,
+              "scale": 3.110382513661202,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.011737828163542553,
+                "variance": {
+                  "domains": 0.2411068969693485,
+                  "wall": 0.6862143864717173,
+                  "common_domains": 0.25418572817163343
+                }
+              },
+              "raw_variance": {
+                "domains": 0.7499346762565746,
+                "wall": 2.1343892283043795,
+                "common_domains": 0.7906148441272882
+              },
+              "complexes": {}
+            }
+          }
+        },
+        "all_count_4.5": {
+          "cases": {
+            "1OMP": {
+              "edges": 1830,
+              "lost": 3873,
+              "gained": 11,
+              "low_degree": [],
+              "raw_half_trace": 15278.0,
+              "scale": 0.37256185364576516,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.006536908573823408,
+                "variance": {
+                  "domains": 0.44926253264158256,
+                  "wall": 1.2671437257584641,
+                  "common_domains": 0.4722677903864587
+                }
+              },
+              "raw_variance": {
+                "domains": 0.16737808193453907,
+                "wall": 0.4720894153041745,
+                "common_domains": 0.17594896340356872
+              },
+              "complexes": {}
+            }
+          }
+        },
+        "all_binary_5": {
+          "cases": {
+            "1OMP": {
+              "edges": 2036,
+              "lost": 3668,
+              "gained": 12,
+              "low_degree": [],
+              "raw_half_trace": 2036.0,
+              "scale": 2.7956777996070725,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.014319454571222644,
+                "variance": {
+                  "domains": 0.1988811033439885,
+                  "wall": 0.5532281514942469,
+                  "common_domains": 0.21008484058625596
+                }
+              },
+              "raw_variance": {
+                "domains": 0.5560074853801485,
+                "wall": 1.5466476612501243,
+                "common_domains": 0.5873295248609867
+              },
+              "complexes": {}
+            }
+          }
+        },
+        "all_count_5": {
+          "cases": {
+            "1OMP": {
+              "edges": 2036,
+              "lost": 3668,
+              "gained": 12,
+              "low_degree": [],
+              "raw_half_trace": 24475.0,
+              "scale": 0.2325638406537283,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.008111734359637562,
+                "variance": {
+                  "domains": 0.3740849762667278,
+                  "wall": 1.0277426570974655,
+                  "common_domains": 0.3924842947892111
+                }
+              },
+              "raw_variance": {
+                "domains": 0.08699863881144902,
+                "wall": 0.23901577953825429,
+                "common_domains": 0.09127765499244901
+              },
+              "complexes": {}
+            }
+          }
+        },
+        "all_binary_7": {
+          "cases": {
+            "1OMP": {
+              "edges": 3430,
+              "lost": 2349,
+              "gained": 87,
+              "low_degree": [],
+              "raw_half_trace": 3430.0,
+              "scale": 1.6594752186588921,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.03870649133416134,
+                "variance": {
+                  "domains": 0.06812483637243137,
+                  "wall": 0.19341248029172342,
+                  "common_domains": 0.07164416129036622
+                }
+              },
+              "raw_variance": {
+                "domains": 0.1130514777352418,
+                "wall": 0.3209632180234664,
+                "common_domains": 0.11889171022296341
+              },
+              "complexes": {}
+            }
+          }
+        },
+        "all_count_7": {
+          "cases": {
+            "1OMP": {
+              "edges": 3430,
+              "lost": 2349,
+              "gained": 87,
+              "low_degree": [],
+              "raw_half_trace": 74246.0,
+              "scale": 0.07666406271044905,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.0197009071597622,
+                "variance": {
+                  "domains": 0.14713604901076627,
+                  "wall": 0.37956801232051884,
+                  "common_domains": 0.15531629810845365
+                }
+              },
+              "raw_variance": {
+                "domains": 0.011280047288329091,
+                "wall": 0.029099225899420756,
+                "common_domains": 0.01190717841814129
+              },
+              "complexes": {}
+            }
+          }
+        }
+      },
+      "comparisons": {
+        "unit12": {
+          "domains": {
+            "shared": 144.7722283931415,
+            "bridges": -23.6167075937176,
+            "other": 132.5123994115974,
+            "raw_geometry": -24.056296762724084,
+            "matched_geometry": -23.85616402404539,
+            "maltose": -46.60741944425989
+          },
+          "wall": {
+            "shared": 40.079387803844504,
+            "bridges": -36.889963506869115,
+            "other": 33.669721497924975,
+            "raw_geometry": -38.351465142755416,
+            "matched_geometry": -38.18900414084771,
+            "maltose": -68.08003453289409
+          }
+        },
+        "unit14": {
+          "domains": {
+            "shared": 136.24194407094015,
+            "bridges": -30.077508741573066,
+            "other": 125.67798182564887,
+            "raw_geometry": -30.653252010733944,
+            "matched_geometry": -30.153411336345993,
+            "maltose": -35.08113522081773
+          },
+          "wall": {
+            "shared": 33.9219269057913,
+            "bridges": -45.5674307425387,
+            "other": 25.943284749105032,
+            "raw_geometry": -46.3921802596533,
+            "matched_geometry": -46.00578335499051,
+            "maltose": -54.755747758157504
+          }
+        },
+        "inverse12": {
+          "domains": {
+            "shared": 154.3473969431945,
+            "bridges": -23.231647842386117,
+            "other": 142.61135188774654,
+            "raw_geometry": -23.596395962087268,
+            "matched_geometry": -23.17346833831502,
+            "maltose": -52.24902249967363
+          },
+          "wall": {
+            "shared": 41.14574490566385,
+            "bridges": -38.804977193615365,
+            "other": 35.46863576247392,
+            "raw_geometry": -39.849359130011095,
+            "matched_geometry": -39.516398820980406,
+            "maltose": -75.60873996285507
+          }
+        },
+        "inverse_all": {
+          "domains": {
+            "shared": 12.41006880389397,
+            "bridges": -5.060736936235511,
+            "other": 12.746322763700402,
+            "raw_geometry": -6.62837043288349,
+            "matched_geometry": -4.788974385645317,
+            "maltose": -2.7319756428208275
+          },
+          "wall": {
+            "shared": 3.0802266155404823,
+            "bridges": -13.536485220218086,
+            "other": 3.636456655393272,
+            "raw_geometry": -14.654611533469685,
+            "matched_geometry": -12.97333028216091,
+            "maltose": -33.35648354187869
+          }
+        },
+        "gaussian8": {
+          "domains": {
+            "shared": 123.40737507265133,
+            "bridges": -34.78023785109037,
+            "other": 113.60750627586951,
+            "raw_geometry": -35.14408586773114,
+            "matched_geometry": -34.687943606012105,
+            "maltose": -31.472154267499477
+          },
+          "wall": {
+            "shared": 28.989076659972657,
+            "bridges": -48.340720612113664,
+            "other": 22.4671905472444,
+            "raw_geometry": -49.03143982404787,
+            "matched_geometry": -48.67296959621626,
+            "maltose": -57.5233552741735
+          }
+        },
+        "matched_binary_4.5": {
+          "domains": {
+            "shared": 206.6517686094893,
+            "bridges": -54.387590213729965,
+            "other": 192.3388502925778,
+            "raw_geometry": -51.006243268824704,
+            "matched_geometry": -50.8187329915594,
+            "maltose": -65.40279417810623
+          },
+          "wall": {
+            "shared": 17.889962937456506,
+            "bridges": -71.35330120998272,
+            "other": 8.206814061077171,
+            "raw_geometry": -69.78736829091672,
+            "matched_geometry": -69.67173766108425,
+            "maltose": -85.60285193034456
+          }
+        },
+        "matched_count_4.5": {
+          "domains": {
+            "shared": 242.29317345036807,
+            "bridges": -56.53235067532194,
+            "other": 179.3997847504719,
+            "raw_geometry": -55.077506884350555,
+            "matched_geometry": -54.65690081379875,
+            "maltose": -64.38094675290711
+          },
+          "wall": {
+            "shared": 18.35355677822794,
+            "bridges": -70.00963921687938,
+            "other": -2.242587692146969,
+            "raw_geometry": -70.03585132043351,
+            "matched_geometry": -69.75529915247843,
+            "maltose": -90.8528937182073
+          }
+        },
+        "matched_binary_5": {
+          "domains": {
+            "shared": 176.56636389103878,
+            "bridges": -60.9035856004325,
+            "other": 127.04858912614361,
+            "raw_geometry": -61.314690491440075,
+            "matched_geometry": -60.934677627898225,
+            "maltose": -57.111226216049005
+          },
+          "wall": {
+            "shared": 6.693316750224576,
+            "bridges": -76.87744995309212,
+            "other": -12.101722472291199,
+            "raw_geometry": -77.27086757101105,
+            "matched_geometry": -77.04759515029407,
+            "maltose": -81.25825632240574
+          }
+        },
+        "matched_count_5": {
+          "domains": {
+            "shared": 220.6839478035737,
+            "bridges": -61.19401574320319,
+            "other": 157.47642671262452,
+            "raw_geometry": -59.68024791922406,
+            "matched_geometry": -59.52368875762535,
+            "maltose": -61.45464687960088
+          },
+          "wall": {
+            "shared": 14.321877878942434,
+            "bridges": -74.09005159316861,
+            "other": -4.751934042513595,
+            "raw_geometry": -74.00018034096382,
+            "matched_geometry": -73.8992246118864,
+            "maltose": -88.88626822192201
+          }
+        },
+        "matched_binary_7": {
+          "domains": {
+            "shared": 165.54198019533928,
+            "bridges": -54.50391629488265,
+            "other": 145.16327537506749,
+            "raw_geometry": -55.7699784510268,
+            "matched_geometry": -55.06075070024152,
+            "maltose": -32.78017135136334
+          },
+          "wall": {
+            "shared": 31.576462903326274,
+            "bridges": -73.94291607054744,
+            "other": 19.546177575889633,
+            "raw_geometry": -73.78086739007075,
+            "matched_geometry": -73.36044398087364,
+            "maltose": -61.878501976308634
+          }
+        },
+        "matched_count_7": {
+          "domains": {
+            "shared": 211.76599020427304,
+            "bridges": -57.301270718461986,
+            "other": 182.3642036299925,
+            "raw_geometry": -57.05863173142593,
+            "matched_geometry": -56.68192768282212,
+            "maltose": -48.41381016004655
+          },
+          "wall": {
+            "shared": 30.299715038971286,
+            "bridges": -73.46774245190856,
+            "other": 17.240632806206246,
+            "raw_geometry": -73.35696903868084,
+            "matched_geometry": -73.12324249397845,
+            "maltose": -78.43058411479062
+          }
+        }
+      },
+      "range_check": {
+        "unit12": {
+          "1OMP": {
+            "outside12": 0.0,
+            "interdomain": 0.03935347856640899
+          },
+          "1ANF": {
+            "outside12": 0.0,
+            "interdomain": 0.043455405642193794
+          },
+          "full_RS": {
+            "domains": 0.013582924757059708,
+            "wall": 0.019367711218750406,
+            "common_domains": 0.013786148193691734
+          }
+        },
+        "unit14": {
+          "1OMP": {
+            "outside12": 0.3274252629091339,
+            "interdomain": 0.05010043719721139
+          },
+          "1ANF": {
+            "outside12": 0.33047864852182074,
+            "interdomain": 0.055021116846550915
+          },
+          "full_RS": {
+            "domains": 0.009907226947914233,
+            "wall": 0.01673852821107762,
+            "common_domains": 0.01012408294152939
+          }
+        },
+        "inverse12": {
+          "1OMP": {
+            "outside12": 0.0,
+            "interdomain": 0.025931715930828776
+          },
+          "1ANF": {
+            "outside12": 0.0,
+            "interdomain": 0.030066061291201915
+          },
+          "full_RS": {
+            "domains": 0.020243432360167724,
+            "wall": 0.022933270736141948,
+            "common_domains": 0.02046248232385005
+          }
+        },
+        "inverse_all": {
+          "1OMP": {
+            "outside12": 0.5059798094201207,
+            "interdomain": 0.15529653132949003
+          },
+          "1ANF": {
+            "outside12": 0.5128420704119052,
+            "interdomain": 0.1706062968872846
+          },
+          "full_RS": {
+            "domains": 0.0019244781901260456,
+            "wall": 0.01459269595160564,
+            "common_domains": 0.001957219217438058
+          }
+        },
+        "gaussian8": {
+          "1OMP": {
+            "outside12": 0.15971257818745854,
+            "interdomain": 0.038326091580682634
+          },
+          "1ANF": {
+            "outside12": 0.1612715725552815,
+            "interdomain": 0.04423869655600331
+          },
+          "full_RS": {
+            "domains": 0.012161055351732614,
+            "wall": 0.01870101024159622,
+            "common_domains": 0.012378612392378249
+          }
+        },
+        "matched_binary_4.5": {
+          "1OMP": {
+            "outside12": 0.006014215418261345,
+            "interdomain": 0.018589393110989613
+          },
+          "1ANF": {
+            "outside12": 0.004901960784313725,
+            "interdomain": 0.02178649237472767
+          },
+          "full_RS": {
+            "domains": 0.041006381235142046,
+            "wall": 0.029960725553410908,
+            "common_domains": 0.03828004151936362
+          }
+        },
+        "matched_count_4.5": {
+          "1OMP": {
+            "outside12": 0.002226150723498985,
+            "interdomain": 0.009166502979113467
+          },
+          "1ANF": {
+            "outside12": 0.0014919564089257915,
+            "interdomain": 0.011611312921639855
+          },
+          "full_RS": {
+            "domains": 0.07253723719397355,
+            "wall": 0.03504891410985639,
+            "common_domains": 0.06848567633508479
+          }
+        },
+        "matched_binary_5": {
+          "1OMP": {
+            "outside12": 0.005893909626719057,
+            "interdomain": 0.019646365422396856
+          },
+          "1ANF": {
+            "outside12": 0.006809338521400778,
+            "interdomain": 0.02480544747081712
+          },
+          "full_RS": {
+            "domains": 0.03332180839888275,
+            "wall": 0.02379810964202545,
+            "common_domains": 0.03216367079593723
+          }
+        },
+        "matched_count_5": {
+          "1OMP": {
+            "outside12": 0.0024932559470285296,
+            "interdomain": 0.011362707430720183
+          },
+          "1ANF": {
+            "outside12": 0.0017914580025243272,
+            "interdomain": 0.01543096779447091
+          },
+          "full_RS": {
+            "domains": 0.05834367180794691,
+            "wall": 0.029804302056939416,
+            "common_domains": 0.05577174728594312
+          }
+        },
+        "matched_binary_7": {
+          "1OMP": {
+            "outside12": 0.025364431486880466,
+            "interdomain": 0.0326530612244898
+          },
+          "1ANF": {
+            "outside12": 0.027546628407460545,
+            "interdomain": 0.03672883787661406
+          },
+          "full_RS": {
+            "domains": 0.020579209414403016,
+            "wall": 0.019641806809767386,
+            "common_domains": 0.02003394212591543
+          }
+        },
+        "matched_count_7": {
+          "1OMP": {
+            "outside12": 0.006266086323761269,
+            "interdomain": 0.020091902599415165
+          },
+          "1ANF": {
+            "outside12": 0.005917713064386856,
+            "interdomain": 0.024499064921186215
+          },
+          "full_RS": {
+            "domains": 0.03286404535385853,
+            "wall": 0.0219942921725244,
+            "common_domains": 0.031994993327399426
+          }
+        }
+      }
+    },
+    "common": {
+      "budget": 5373,
+      "inputs": {
+        "1OMP": {
+          "partners": {},
+          "heavy_atoms": 2752,
+          "excluded": []
+        },
+        "1ANF": {
+          "partners": {
+            "S": {
+              "cross_edges": 843,
+              "internal_edges": 253,
+              "relaxed_half_trace": 392.8087603579293
+            }
+          },
+          "heavy_atoms": 2752,
+          "excluded": []
+        },
+        "3PGF": {
+          "partners": {
+            "S": {
+              "cross_edges": 866,
+              "internal_edges": 253,
+              "relaxed_half_trace": 404.2096426661004
+            },
+            "F": {
+              "cross_edges": 319,
+              "internal_edges": 6568,
+              "relaxed_half_trace": 138.24714425066918
+            }
+          },
+          "heavy_atoms": 2768,
+          "excluded": [
+            [
+              1,
+              "CD"
+            ],
+            [
+              1,
+              "CE"
+            ],
+            [
+              1,
+              "CG"
+            ],
+            [
+              1,
+              "NZ"
+            ],
+            [
+              2,
+              "CD1"
+            ],
+            [
+              2,
+              "CG1"
+            ],
+            [
+              2,
+              "CG2"
+            ],
+            [
+              3,
+              "CD"
+            ],
+            [
+              3,
+              "CG"
+            ],
+            [
+              3,
+              "OE1"
+            ],
+            [
+              3,
+              "OE2"
+            ],
+            [
+              4,
+              "CD"
+            ],
+            [
+              4,
+              "CG"
+            ],
+            [
+              4,
+              "OE1"
+            ],
+            [
+              4,
+              "OE2"
+            ],
+            [
+              270,
+              "OG"
+            ]
+          ]
+        }
+      },
+      "matched_atoms": 2752,
+      "laws": {
+        "unit12": {
+          "cases": {
+            "1OMP": {
+              "edges": 5373,
+              "lost": 0,
+              "gained": 0,
+              "low_degree": [],
+              "raw_half_trace": 5373.0,
+              "scale": 1.0,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.06263959366138863,
+                "variance": {
+                  "domains": 0.03722935087723974,
+                  "wall": 0.10959327299099132
+                }
+              },
+              "raw_variance": {
+                "domains": 0.03722935087723974,
+                "wall": 0.10959327299099132
+              },
+              "complexes": {},
+              "unscaled_complexes": {}
+            },
+            "1ANF": {
+              "edges": 5430,
+              "lost": 0,
+              "gained": 0,
+              "low_degree": [],
+              "raw_half_trace": 5430.0,
+              "scale": 0.9895027624309393,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.09973040593935137,
+                "variance": {
+                  "domains": 0.02828978979828496,
+                  "wall": 0.06611308450624451
+                }
+              },
+              "raw_variance": {
+                "domains": 0.027992825153993574,
+                "wall": 0.06541907975175908
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.01440854812533023,
+                  "wall": 0.02012347311339063
+                }
+              },
+              "unscaled_complexes": {
+                "RS": {
+                  "domains": 0.014282415198771534,
+                  "wall": 0.019992225556324753
+                }
+              }
+            },
+            "3PGF": {
+              "edges": 5488,
+              "lost": 0,
+              "gained": 0,
+              "low_degree": [],
+              "raw_half_trace": 5488.0,
+              "scale": 0.9790451895043731,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.10989527105494917,
+                "variance": {
+                  "domains": 0.02606290203994977,
+                  "wall": 0.06100815882930867
+                }
+              },
+              "raw_variance": {
+                "domains": 0.025516758866736537,
+                "wall": 0.059729744422353404
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.014034152481406893,
+                  "wall": 0.01971166736941796
+                },
+                "RF": {
+                  "domains": 0.025546751651136634,
+                  "wall": 0.057992926764812484
+                },
+                "RSF": {
+                  "domains": 0.013788729942808515,
+                  "wall": 0.019514391352577196
+                }
+              },
+              "unscaled_complexes": {
+                "RS": {
+                  "domains": 0.013786427101130408,
+                  "wall": 0.01945112679126046
+                },
+                "RF": {
+                  "domains": 0.025018185944296195,
+                  "wall": 0.056804268929736945
+                },
+                "RSF": {
+                  "domains": 0.013550015043871114,
+                  "wall": 0.019256225866516586
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 4982.360969387755,
+            "shared_edges": 5089,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 61.78698979591837,
+                "other_weight": 328.85204081632673,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.027933183748987758,
+                  "variance": {
+                    "domains": 0.04083787522174961,
+                    "wall": 0.13405072346199268
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.05210944501363485,
+                  "variance": {
+                    "domains": 0.03940804952035574,
+                    "wall": 0.11803754012742895
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.04916296691480148,
+                  "variance": {
+                    "domains": 0.03792513630698415,
+                    "wall": 0.12562600960926995
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 112.21516659149847,
+                "other_weight": 278.4238640207468,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.028095578127658734,
+                  "variance": {
+                    "domains": 0.10285617426699134,
+                    "wall": 0.19513730448395328
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.05903445536321205,
+                  "variance": {
+                    "domains": 0.030018989392472127,
+                    "wall": 0.07215699264076829
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.03561135574976441,
+                  "variance": {
+                    "domains": 0.09270368634151717,
+                    "wall": 0.172549444914265
+                  }
+                }
+              },
+              "3PGF": {
+                "bridge_weight": 112.5901967930029,
+                "other_weight": 278.04883381924196,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.02280437424761534,
+                  "variance": {
+                    "domains": 0.1085270571608637,
+                    "wall": 0.19206486039826737
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.0229965906357439,
+                  "variance": {
+                    "domains": 0.029024449661572038,
+                    "wall": 0.06893388323128806
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.03587101957090655,
+                  "variance": {
+                    "domains": 0.09518772646312913,
+                    "wall": 0.16529608955106315
+                  }
+                }
+              }
+            }
+          }
+        },
+        "unit14": {
+          "cases": {
+            "1OMP": {
+              "edges": 7979,
+              "lost": 0,
+              "gained": 2606,
+              "low_degree": [],
+              "raw_half_trace": 7979.0,
+              "scale": 0.6733926557212683,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.11155709347014699,
+                "variance": {
+                  "domains": 0.02379997075654561,
+                  "wall": 0.07393468017008316
+                }
+              },
+              "raw_variance": {
+                "domains": 0.016026725513838772,
+                "wall": 0.04978707062963489
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 8113,
+              "lost": 0,
+              "gained": 2683,
+              "low_degree": [],
+              "raw_half_trace": 8113.0,
+              "scale": 0.6622704301737952,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.18851572296259278,
+                "variance": {
+                  "domains": 0.01642365152007557,
+                  "wall": 0.03879530315358045
+                }
+              },
+              "raw_variance": {
+                "domains": 0.010876898757224952,
+                "wall": 0.025692982108244517
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.01037709778055397,
+                  "wall": 0.01731308389292955
+                }
+              }
+            },
+            "3PGF": {
+              "edges": 8238,
+              "lost": 0,
+              "gained": 2750,
+              "low_degree": [],
+              "raw_half_trace": 8238.0,
+              "scale": 0.6522214129643117,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.18667431761203768,
+                "variance": {
+                  "domains": 0.015333086832645289,
+                  "wall": 0.03596658231781286
+                }
+              },
+              "raw_variance": {
+                "domains": 0.010000567559092392,
+                "wall": 0.023458175138821133
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.010216820157568857,
+                  "wall": 0.016694627019014894
+                },
+                "RF": {
+                  "domains": 0.015187089611013923,
+                  "wall": 0.03520128181657222
+                },
+                "RSF": {
+                  "domains": 0.010120367818451484,
+                  "wall": 0.01659170539130322
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 4943.8383102694825,
+            "shared_edges": 7580,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 91.8428946359284,
+                "other_weight": 337.31879509458855,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.06387776693562179,
+                  "variance": {
+                    "domains": 0.025829781430212032,
+                    "wall": 0.08950205226115225
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.09990712038375635,
+                  "variance": {
+                    "domains": 0.025074749984472972,
+                    "wall": 0.07851451240058664
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.08142271890383554,
+                  "variance": {
+                    "domains": 0.024382417354849827,
+                    "wall": 0.08390512150560836
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 152.03463626350634,
+                "other_weight": 277.12705346701125,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.052541561743912495,
+                  "variance": {
+                    "domains": 0.06444798113783803,
+                    "wall": 0.12511526309504276
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.1720620220348221,
+                  "variance": {
+                    "domains": 0.01737069459137609,
+                    "wall": 0.04129869668379076
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.05878850503548499,
+                  "variance": {
+                    "domains": 0.05811704560993284,
+                    "wall": 0.11020091856059756
+                  }
+                }
+              },
+              "3PGF": {
+                "bridge_weight": 139.5753823743627,
+                "other_weight": 289.5863073561544,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.05293230633417398,
+                  "variance": {
+                    "domains": 0.06751335518206644,
+                    "wall": 0.124329386780215
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.09951947367875498,
+                  "variance": {
+                    "domains": 0.016646975506985358,
+                    "wall": 0.0390046640841114
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.05957671235650139,
+                  "variance": {
+                    "domains": 0.05929400198231033,
+                    "wall": 0.10641232659116377
+                  }
+                }
+              }
+            }
+          }
+        },
+        "inverse12": {
+          "cases": {
+            "1OMP": {
+              "edges": 5373,
+              "lost": 0,
+              "gained": 0,
+              "low_degree": [],
+              "raw_half_trace": 99.93184427229487,
+              "scale": 53.76664504819523,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.03816381470863629,
+                "variance": {
+                  "domains": 0.06179667018336849,
+                  "wall": 0.1742115846728597
+                }
+              },
+              "raw_variance": {
+                "domains": 3.322599630909563,
+                "wall": 9.366772436389255
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 5430,
+              "lost": 0,
+              "gained": 0,
+              "low_degree": [],
+              "raw_half_trace": 101.0402327090967,
+              "scale": 53.17683714634068,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.060408721175079956,
+                "variance": {
+                  "domains": 0.04709358597440994,
+                  "wall": 0.10226648721340455
+                }
+              },
+              "raw_variance": {
+                "domains": 2.504287951998391,
+                "wall": 5.4382083360755455
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.021421566675992685,
+                  "wall": 0.023710648376762216
+                }
+              }
+            },
+            "3PGF": {
+              "edges": 5488,
+              "lost": 0,
+              "gained": 0,
+              "low_degree": [],
+              "raw_half_trace": 101.70449181689611,
+              "scale": 52.82952506830565,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.06683921789626406,
+                "variance": {
+                  "domains": 0.04301663474586653,
+                  "wall": 0.09266889627926855
+                }
+              },
+              "raw_variance": {
+                "domains": 2.272548383660904,
+                "wall": 4.8956537790378345
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.020767226096284733,
+                  "wall": 0.02301169642875411
+                },
+                "RF": {
+                  "domains": 0.04165779304177942,
+                  "wall": 0.0856108449585843
+                },
+                "RSF": {
+                  "domains": 0.020226391430094432,
+                  "wall": 0.022710223467942686
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 5018.202861861261,
+            "shared_edges": 5089,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 40.60918144990927,
+                "other_weight": 314.1879566888289,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.022491826035036938,
+                  "variance": {
+                    "domains": 0.06716795510649516,
+                    "wall": 0.21532477317248805
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.032387307825475005,
+                  "variance": {
+                    "domains": 0.06536230528773633,
+                    "wall": 0.18679095724243
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.029166433834177382,
+                  "variance": {
+                    "domains": 0.06264184722935826,
+                    "wall": 0.20243140137533752
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 85.57235179602509,
+                "other_weight": 269.22478634271414,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.01836430227752486,
+                  "variance": {
+                    "domains": 0.17647424156153105,
+                    "wall": 0.3151281502600439
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.03735759691250182,
+                  "variance": {
+                    "domains": 0.050224506154656276,
+                    "wall": 0.11073835076331512
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.02113303303331403,
+                  "variance": {
+                    "domains": 0.1594828212439372,
+                    "wall": 0.28197062966089015
+                  }
+                }
+              },
+              "3PGF": {
+                "bridge_weight": 82.26732194471155,
+                "other_weight": 272.5298161940269,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.018712453121097733,
+                  "variance": {
+                    "domains": 0.18607582934561062,
+                    "wall": 0.3107191566316583
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.020510916514526988,
+                  "variance": {
+                    "domains": 0.048136634869563856,
+                    "wall": 0.10390454619042917
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.02127378905137608,
+                  "variance": {
+                    "domains": 0.16398996643735853,
+                    "wall": 0.2710252268476416
+                  }
+                }
+              }
+            }
+          }
+        },
+        "inverse_all": {
+          "cases": {
+            "1OMP": {
+              "edges": 63546,
+              "lost": 0,
+              "gained": 58173,
+              "low_degree": [],
+              "raw_half_trace": 200.58099964013726,
+              "scale": 26.787183280767916,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.6383451838390382,
+                "variance": {
+                  "domains": 0.002191760295543042,
+                  "wall": 0.025749229836795968
+                }
+              },
+              "raw_variance": {
+                "domains": 0.05871108474422152,
+                "wall": 0.6897493389768713
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 63546,
+              "lost": 0,
+              "gained": 58116,
+              "low_degree": [],
+              "raw_half_trace": 205.61363876672402,
+              "scale": 26.13153501016467,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.8127161457810844,
+                "variance": {
+                  "domains": 0.0020744000651498847,
+                  "wall": 0.022557092070189036
+                }
+              },
+              "raw_variance": {
+                "domains": 0.054207257927552085,
+                "wall": 0.5894514411596526
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.0020138988557025905,
+                  "wall": 0.015003132011924573
+                }
+              }
+            },
+            "3PGF": {
+              "edges": 63546,
+              "lost": 0,
+              "gained": 58058,
+              "low_degree": [],
+              "raw_half_trace": 206.9168198585092,
+              "scale": 25.966956208171407,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.7953633065150093,
+                "variance": {
+                  "domains": 0.00206231567915898,
+                  "wall": 0.0221013146696026
+                }
+              },
+              "raw_variance": {
+                "domains": 0.0535520609281465,
+                "wall": 0.573903870168587
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.0020027691080873804,
+                  "wall": 0.014776848602276665
+                },
+                "RF": {
+                  "domains": 0.0020443749390498507,
+                  "wall": 0.022058234710325548
+                },
+                "RSF": {
+                  "domains": 0.0019840573780963177,
+                  "wall": 0.014744778513992468
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 5080.775692562154,
+            "shared_edges": 63546,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 64.69913475205075,
+                "other_weight": 227.5251726857951,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.5968574553159866,
+                  "variance": {
+                    "domains": 0.002305632574758948,
+                    "wall": 0.026365116646127982
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.6249148760553147,
+                  "variance": {
+                    "domains": 0.002207834636628799,
+                    "wall": 0.026272585729189522
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.6093508915434592,
+                  "variance": {
+                    "domains": 0.002287819808845091,
+                    "wall": 0.02583960904546852
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 165.2165647651619,
+                "other_weight": 127.00774267268278,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.6984465935188754,
+                  "variance": {
+                    "domains": 0.0025817926662757224,
+                    "wall": 0.027317872365242562
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.8031238581303402,
+                  "variance": {
+                    "domains": 0.0020835404018520404,
+                    "wall": 0.02282289663225551
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.7061863942771059,
+                  "variance": {
+                    "domains": 0.0025704697852139014,
+                    "wall": 0.026952563090738128
+                  }
+                }
+              },
+              "3PGF": {
+                "bridge_weight": 156.74716905506017,
+                "other_weight": 135.47713838278443,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.6863154304910791,
+                  "variance": {
+                    "domains": 0.002561802792605348,
+                    "wall": 0.026975000289317572
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.7833609511370004,
+                  "variance": {
+                    "domains": 0.0020748761316928322,
+                    "wall": 0.02245619227573587
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.69569306843702,
+                  "variance": {
+                    "domains": 0.0025470427523660026,
+                    "wall": 0.026497732036894064
+                  }
+                }
+              }
+            }
+          }
+        },
+        "gaussian8": {
+          "cases": {
+            "1OMP": {
+              "edges": 63546,
+              "lost": 0,
+              "gained": 58173,
+              "low_degree": [],
+              "raw_half_trace": 2145.158630862906,
+              "scale": 2.5047098721266456,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.08795750498488243,
+                "variance": {
+                  "domains": 0.02961124642232485,
+                  "wall": 0.09256759819725059
+                }
+              },
+              "raw_variance": {
+                "domains": 0.07416758123997187,
+                "wall": 0.23185497704370625
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 63546,
+              "lost": 0,
+              "gained": 58116,
+              "low_degree": [],
+              "raw_half_trace": 2175.175532883969,
+              "scale": 2.470145475053306,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.14988361772035483,
+                "variance": {
+                  "domains": 0.01906205696240375,
+                  "wall": 0.04631395382534567
+                }
+              },
+              "raw_variance": {
+                "domains": 0.04708605375088999,
+                "wall": 0.11440220347350537
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.01277550069098852,
+                  "wall": 0.0193637440047047
+                }
+              }
+            },
+            "3PGF": {
+              "edges": 63546,
+              "lost": 0,
+              "gained": 58058,
+              "low_degree": [],
+              "raw_half_trace": 2200.158594856536,
+              "scale": 2.442096680012448,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.15210119259892993,
+                "variance": {
+                  "domains": 0.018184407561087027,
+                  "wall": 0.04375976727549378
+                }
+              },
+              "raw_variance": {
+                "domains": 0.044408081332923885,
+                "wall": 0.10686558238160072
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.012583557078910968,
+                  "wall": 0.018853261603941955
+                },
+                "RF": {
+                  "domains": 0.01798781062265639,
+                  "wall": 0.04280926097572198
+                },
+                "RSF": {
+                  "domains": 0.012394471546658398,
+                  "wall": 0.01871454056382496
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 5019.3942713669085,
+            "shared_edges": 63546,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 59.517334716525816,
+                "other_weight": 294.08839391656556,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.06272435212393807,
+                  "variance": {
+                    "domains": 0.03161438079837122,
+                    "wall": 0.10607694151133512
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.08025086836721665,
+                  "variance": {
+                    "domains": 0.030873445158535358,
+                    "wall": 0.09710197794755604
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.06810313571295899,
+                  "variance": {
+                    "domains": 0.030101266218119316,
+                    "wall": 0.10124218808682785
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 118.1336401472491,
+                "other_weight": 235.47208848584296,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.046402571382796916,
+                  "variance": {
+                    "domains": 0.07331339908045935,
+                    "wall": 0.14152182707420685
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.1402086686238759,
+                  "variance": {
+                    "domains": 0.01988072584994866,
+                    "wall": 0.048522716592506406
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.05082183607997462,
+                  "variance": {
+                    "domains": 0.0670002913883497,
+                    "wall": 0.12781776277539247
+                  }
+                }
+              },
+              "3PGF": {
+                "bridge_weight": 109.00498541153482,
+                "other_weight": 244.60074322155643,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.046578088485229645,
+                  "variance": {
+                    "domains": 0.07593025662819644,
+                    "wall": 0.13929467365889775
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.09806578467718169,
+                  "variance": {
+                    "domains": 0.019333889957070548,
+                    "wall": 0.04657248745325924
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.05150725043399156,
+                  "variance": {
+                    "domains": 0.06828796938161429,
+                    "wall": 0.12303870409899273
+                  }
+                }
+              }
+            }
+          }
+        },
+        "matched_binary_4.5": {
+          "cases": {
+            "1OMP": {
+              "edges": 1734,
+              "lost": 3650,
+              "gained": 11,
+              "low_degree": [],
+              "raw_half_trace": 1734.0,
+              "scale": 3.0986159169550174,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.008245408007878671,
+                "variance": {
+                  "domains": 0.2938954058824447,
+                  "wall": 0.862351580953738
+                }
+              },
+              "raw_variance": {
+                "domains": 0.9106689825872984,
+                "wall": 2.672096334754576
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 1750,
+              "lost": 3689,
+              "gained": 9,
+              "low_degree": [
+                175
+              ],
+              "raw_half_trace": 1750.0,
+              "scale": 3.0702857142857143,
+              "receptor": {
+                "nullity": 7,
+                "first_positive": 0.015214646748615999,
+                "variance": null
+              },
+              "raw_variance": null,
+              "complexes": {}
+            },
+            "3PGF": {
+              "edges": 1747,
+              "lost": 3751,
+              "gained": 10,
+              "low_degree": [
+                175
+              ],
+              "raw_half_trace": 1747.0,
+              "scale": 3.0755580995993133,
+              "receptor": {
+                "nullity": 7,
+                "first_positive": 0.002506061715927547,
+                "variance": null
+              },
+              "raw_variance": null,
+              "complexes": {}
+            }
+          },
+          "restoration": {
+            "common_weight": 4989.214285714286,
+            "shared_edges": 1625,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 34.56638853188335,
+                "other_weight": 349.2193257538311,
+                "shared": {
+                  "nullity": 15,
+                  "first_positive": 0.0030919028278179376,
+                  "variance": null
+                },
+                "bridges": {
+                  "nullity": 14,
+                  "first_positive": 0.006308719837491554,
+                  "variance": null
+                },
+                "other": {
+                  "nullity": 7,
+                  "first_positive": 0.004576216973710165,
+                  "variance": null
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 70.61657142857143,
+                "other_weight": 313.1691428571429,
+                "shared": {
+                  "nullity": 15,
+                  "first_positive": 0.002521323265623941,
+                  "variance": null
+                },
+                "bridges": {
+                  "nullity": 15,
+                  "first_positive": 0.016553072476202108,
+                  "variance": null
+                },
+                "other": {
+                  "nullity": 7,
+                  "first_positive": 0.0031220446031024595,
+                  "variance": null
+                }
+              },
+              "3PGF": {
+                "bridge_weight": 58.52523444271813,
+                "other_weight": 325.26047984299646,
+                "shared": {
+                  "nullity": 15,
+                  "first_positive": 0.00028685462538118874,
+                  "variance": null
+                },
+                "bridges": {
+                  "nullity": 15,
+                  "first_positive": 0.0002875131544607094,
+                  "variance": null
+                },
+                "other": {
+                  "nullity": 7,
+                  "first_positive": 0.002487578701213781,
+                  "variance": null
+                }
+              }
+            }
+          }
+        },
+        "matched_count_4.5": {
+          "cases": {
+            "1OMP": {
+              "edges": 1734,
+              "lost": 3650,
+              "gained": 11,
+              "low_degree": [],
+              "raw_half_trace": 14536.0,
+              "scale": 0.3696340121078701,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.004637884205635238,
+                "variance": {
+                  "domains": 0.557086465080774,
+                  "wall": 1.6610996270048328
+                }
+              },
+              "raw_variance": {
+                "domains": 0.20591810517879736,
+                "wall": 0.6139989196406829
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 1750,
+              "lost": 3689,
+              "gained": 9,
+              "low_degree": [
+                175
+              ],
+              "raw_half_trace": 14719.0,
+              "scale": 0.36503838575990216,
+              "receptor": {
+                "nullity": 7,
+                "first_positive": 0.0073110151366793386,
+                "variance": null
+              },
+              "raw_variance": null,
+              "complexes": {}
+            },
+            "3PGF": {
+              "edges": 1747,
+              "lost": 3751,
+              "gained": 10,
+              "low_degree": [
+                175
+              ],
+              "raw_half_trace": 14635.0,
+              "scale": 0.367133583874274,
+              "receptor": {
+                "nullity": 7,
+                "first_positive": 0.00115335430200892,
+                "variance": null
+              },
+              "raw_variance": null,
+              "complexes": {}
+            }
+          },
+          "restoration": {
+            "common_weight": 4656.009027865224,
+            "shared_edges": 1625,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 23.743824627996823,
+                "other_weight": 693.2471475067789,
+                "shared": {
+                  "nullity": 15,
+                  "first_positive": 0.0011068667261908795,
+                  "variance": null
+                },
+                "bridges": {
+                  "nullity": 14,
+                  "first_positive": 0.0031137527379608123,
+                  "variance": null
+                },
+                "other": {
+                  "nullity": 7,
+                  "first_positive": 0.0018529007706507572,
+                  "variance": null
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 48.79558835926147,
+                "other_weight": 668.1953837755141,
+                "shared": {
+                  "nullity": 15,
+                  "first_positive": 0.0009217343526405226,
+                  "variance": null
+                },
+                "bridges": {
+                  "nullity": 15,
+                  "first_positive": 0.008430621454506421,
+                  "variance": null
+                },
+                "other": {
+                  "nullity": 7,
+                  "first_positive": 0.0014710309067171652,
+                  "variance": null
+                }
+              },
+              "3PGF": {
+                "bridge_weight": 44.76502581524274,
+                "other_weight": 672.2259463195334,
+                "shared": {
+                  "nullity": 15,
+                  "first_positive": 0.00010872296846136065,
+                  "variance": null
+                },
+                "bridges": {
+                  "nullity": 15,
+                  "first_positive": 0.00010913332716131602,
+                  "variance": null
+                },
+                "other": {
+                  "nullity": 7,
+                  "first_positive": 0.0011394927143508744,
+                  "variance": null
+                }
+              }
+            }
+          }
+        },
+        "matched_binary_5": {
+          "cases": {
+            "1OMP": {
+              "edges": 1928,
+              "lost": 3457,
+              "gained": 12,
+              "low_degree": [],
+              "raw_half_trace": 1928.0,
+              "scale": 2.7868257261410787,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.009839098321961785,
+                "variance": {
+                  "domains": 0.24427039685727683,
+                  "wall": 0.6888319985492337
+                }
+              },
+              "raw_variance": {
+                "domains": 0.68073902609655,
+                "wall": 1.9196547345461787
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 1957,
+              "lost": 3487,
+              "gained": 14,
+              "low_degree": [
+                175
+              ],
+              "raw_half_trace": 1957.0,
+              "scale": 2.7455288707204906,
+              "receptor": {
+                "nullity": 7,
+                "first_positive": 0.02733377028151963,
+                "variance": null
+              },
+              "raw_variance": null,
+              "complexes": {}
+            },
+            "3PGF": {
+              "edges": 1972,
+              "lost": 3530,
+              "gained": 14,
+              "low_degree": [],
+              "raw_half_trace": 1972.0,
+              "scale": 2.7246450304259633,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.029207528156794005,
+                "variance": {
+                  "domains": 0.08987973130584345,
+                  "wall": 0.1332189663175341
+                }
+              },
+              "raw_variance": {
+                "domains": 0.24489036323848723,
+                "wall": 0.3629743945355531
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.03350836873535997,
+                  "wall": 0.02403582264120253
+                },
+                "RF": {
+                  "domains": 0.08325591784163239,
+                  "wall": 0.11549986850517767
+                },
+                "RSF": {
+                  "domains": 0.03206479027245949,
+                  "wall": 0.02382336522257447
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 4961.578600405679,
+            "shared_edges": 1821,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 34.74770332371037,
+                "other_weight": 376.6736962706102,
+                "shared": {
+                  "nullity": 12,
+                  "first_positive": 0.0038303289016099586,
+                  "variance": null
+                },
+                "bridges": {
+                  "nullity": 9,
+                  "first_positive": 0.008595695998979039,
+                  "variance": null
+                },
+                "other": {
+                  "nullity": 7,
+                  "first_positive": 0.005209279026741783,
+                  "variance": null
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 82.8044267677998,
+                "other_weight": 328.6169728265211,
+                "shared": {
+                  "nullity": 12,
+                  "first_positive": 0.0033182256003857825,
+                  "variance": null
+                },
+                "bridges": {
+                  "nullity": 12,
+                  "first_positive": 0.02576465240657785,
+                  "variance": null
+                },
+                "other": {
+                  "nullity": 7,
+                  "first_positive": 0.004500945028743941,
+                  "variance": null
+                }
+              },
+              "3PGF": {
+                "bridge_weight": 65.39148073022312,
+                "other_weight": 346.02991886409734,
+                "shared": {
+                  "nullity": 12,
+                  "first_positive": 0.003254261689351027,
+                  "variance": null
+                },
+                "bridges": {
+                  "nullity": 12,
+                  "first_positive": 0.020638211040690777,
+                  "variance": null
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.0050829608496646955,
+                  "variance": {
+                    "domains": 0.7331780942695989,
+                    "wall": 0.9987979269870237
+                  }
+                }
+              }
+            }
+          }
+        },
+        "matched_count_5": {
+          "cases": {
+            "1OMP": {
+              "edges": 1928,
+              "lost": 3457,
+              "gained": 12,
+              "low_degree": [],
+              "raw_half_trace": 23222.0,
+              "scale": 0.23137541986047713,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.005801070973700606,
+                "variance": {
+                  "domains": 0.46632841469168035,
+                  "wall": 1.313744900964809
+                }
+              },
+              "raw_variance": {
+                "domains": 0.10789693274215824,
+                "wall": 0.30396827805029364
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 1957,
+              "lost": 3487,
+              "gained": 14,
+              "low_degree": [
+                175
+              ],
+              "raw_half_trace": 23392.0,
+              "scale": 0.2296939124487004,
+              "receptor": {
+                "nullity": 7,
+                "first_positive": 0.008432709059068535,
+                "variance": null
+              },
+              "raw_variance": null,
+              "complexes": {}
+            },
+            "3PGF": {
+              "edges": 1972,
+              "lost": 3530,
+              "gained": 14,
+              "low_degree": [],
+              "raw_half_trace": 23305.0,
+              "scale": 0.2305513838232139,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.016859785116556423,
+                "variance": {
+                  "domains": 0.15353043916792888,
+                  "wall": 0.25532781112498026
+                }
+              },
+              "raw_variance": {
+                "domains": 0.035396655209151764,
+                "wall": 0.05886618018341639
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.05592609715369327,
+                  "wall": 0.029774779383577525
+                },
+                "RF": {
+                  "domains": 0.14008162499247476,
+                  "wall": 0.2147915335286865
+                },
+                "RSF": {
+                  "domains": 0.04998776465486021,
+                  "wall": 0.0294657574005928
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 4727.663007981079,
+            "shared_edges": 1821,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 26.902543231357107,
+                "other_weight": 618.4344487875635,
+                "shared": {
+                  "nullity": 12,
+                  "first_positive": 0.0013547783891429894,
+                  "variance": null
+                },
+                "bridges": {
+                  "nullity": 9,
+                  "first_positive": 0.0039090738624927976,
+                  "variance": null
+                },
+                "other": {
+                  "nullity": 7,
+                  "first_positive": 0.002175311225003646,
+                  "variance": null
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 62.822568260249106,
+                "other_weight": 582.5144237586715,
+                "shared": {
+                  "nullity": 12,
+                  "first_positive": 0.001139014122089078,
+                  "variance": null
+                },
+                "bridges": {
+                  "nullity": 12,
+                  "first_positive": 0.006877366656835669,
+                  "variance": null
+                },
+                "other": {
+                  "nullity": 7,
+                  "first_positive": 0.0017412367385861195,
+                  "variance": null
+                }
+              },
+              "3PGF": {
+                "bridge_weight": 56.46155978031653,
+                "other_weight": 588.8754322386044,
+                "shared": {
+                  "nullity": 12,
+                  "first_positive": 0.0011408653504492632,
+                  "variance": null
+                },
+                "bridges": {
+                  "nullity": 12,
+                  "first_positive": 0.006381486995051879,
+                  "variance": null
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.0021724853643735912,
+                  "variance": {
+                    "domains": 1.5839459030293523,
+                    "wall": 2.217402354605556
+                  }
+                }
+              }
+            }
+          }
+        },
+        "matched_binary_7": {
+          "cases": {
+            "1OMP": {
+              "edges": 3239,
+              "lost": 2214,
+              "gained": 80,
+              "low_degree": [],
+              "raw_half_trace": 3239.0,
+              "scale": 1.6588453226304416,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.03252473682867994,
+                "variance": {
+                  "domains": 0.07784008087779602,
+                  "wall": 0.22943306263678306
+                }
+              },
+              "raw_variance": {
+                "domains": 0.12912465407730722,
+                "wall": 0.38059396281180474
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 3320,
+              "lost": 2201,
+              "gained": 91,
+              "low_degree": [],
+              "raw_half_trace": 3320.0,
+              "scale": 1.6183734939759036,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.05089889212257342,
+                "variance": {
+                  "domains": 0.033109743761254966,
+                  "wall": 0.05336966035051624
+                }
+              },
+              "raw_variance": {
+                "domains": 0.05358393169554907,
+                "wall": 0.08637204369377222
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.021580127032235413,
+                  "wall": 0.01990908774340993
+                }
+              }
+            },
+            "3PGF": {
+              "edges": 3337,
+              "lost": 2246,
+              "gained": 95,
+              "low_degree": [],
+              "raw_half_trace": 3337.0,
+              "scale": 1.6101288582559186,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.07581436438867617,
+                "variance": {
+                  "domains": 0.03290938789385238,
+                  "wall": 0.05395807681373714
+                }
+              },
+              "raw_variance": {
+                "domains": 0.05298835515542968,
+                "wall": 0.08687945661378774
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.02071582752196472,
+                  "wall": 0.020110035017724785
+                },
+                "RF": {
+                  "domains": 0.03215580170234238,
+                  "wall": 0.05231276759796965
+                },
+                "RSF": {
+                  "domains": 0.019996300315163737,
+                  "wall": 0.01987253793113887
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 4769.2016781540315,
+            "shared_edges": 2962,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 68.98450198144191,
+                "other_weight": 534.8138198645277,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.002867772032609999,
+                  "variance": {
+                    "domains": 0.10089211759413927,
+                    "wall": 0.3303737598302662
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.028040507928745715,
+                  "variance": {
+                    "domains": 0.08569337156282011,
+                    "wall": 0.25549685428602265
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.019651517168169645,
+                  "variance": {
+                    "domains": 0.0832655283770633,
+                    "wall": 0.2989087401241501
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 120.20484888309605,
+                "other_weight": 483.59347296287297,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.0030072453795069684,
+                  "variance": {
+                    "domains": 0.26627096794015714,
+                    "wall": 0.4462772467100048
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.003013273451705123,
+                  "variance": {
+                    "domains": 0.047005719701447644,
+                    "wall": 0.05726754704150308
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.01609488139931362,
+                  "variance": {
+                    "domains": 0.21779923601490514,
+                    "wall": 0.36371046545161917
+                  }
+                }
+              },
+              "3PGF": {
+                "bridge_weight": 109.48876236140248,
+                "other_weight": 494.3095594845671,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.0007213464198212876,
+                  "variance": {
+                    "domains": 0.31887863356403523,
+                    "wall": 0.45308362718031614
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.0007896677599826689,
+                  "variance": {
+                    "domains": 0.06676667274476802,
+                    "wall": 0.058755781204262114
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.01520019540218017,
+                  "variance": {
+                    "domains": 0.23143687950843242,
+                    "wall": 0.3648458278202267
+                  }
+                }
+              }
+            }
+          }
+        },
+        "matched_count_7": {
+          "cases": {
+            "1OMP": {
+              "edges": 3239,
+              "lost": 2214,
+              "gained": 80,
+              "low_degree": [],
+              "raw_half_trace": 70131.0,
+              "scale": 0.0766137656671087,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.01566493948249253,
+                "variance": {
+                  "domains": 0.1747834884269941,
+                  "wall": 0.4701502100148152
+                }
+              },
+              "raw_variance": {
+                "domains": 0.01339082122482553,
+                "wall": 0.036019978018417
+              },
+              "complexes": {}
+            },
+            "1ANF": {
+              "edges": 3320,
+              "lost": 2201,
+              "gained": 91,
+              "low_degree": [],
+              "raw_half_trace": 71106.0,
+              "scale": 0.07556324360813434,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.010002250950427375,
+                "variance": {
+                  "domains": 0.0715203302913406,
+                  "wall": 0.10802500849232372
+                }
+              },
+              "raw_variance": {
+                "domains": 0.005404308140738799,
+                "wall": 0.008162720032476237
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.03562506307819881,
+                  "wall": 0.022187582951729103
+                }
+              }
+            },
+            "3PGF": {
+              "edges": 3337,
+              "lost": 2246,
+              "gained": 95,
+              "low_degree": [],
+              "raw_half_trace": 71203.0,
+              "scale": 0.07546030363889163,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.041843088076117564,
+                "variance": {
+                  "domains": 0.06310137132109817,
+                  "wall": 0.0961469755799736
+                }
+              },
+              "raw_variance": {
+                "domains": 0.004761648639920515,
+                "wall": 0.007255279971225907
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.0324207124144978,
+                  "wall": 0.02174084920769717
+                },
+                "RF": {
+                  "domains": 0.06095903256112763,
+                  "wall": 0.09005119414451598
+                },
+                "RSF": {
+                  "domains": 0.030413544360715753,
+                  "wall": 0.021505302521994646
+                }
+              }
+            }
+          },
+          "restoration": {
+            "common_weight": 4858.358123556975,
+            "shared_edges": 2962,
+            "states": {
+              "1OMP": {
+                "bridge_weight": 41.44844516264804,
+                "other_weight": 473.19343128037667,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.0005518086504301646,
+                  "variance": {
+                    "domains": 0.27283565484014616,
+                    "wall": 0.8403790700052456
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.012878511060076222,
+                  "variance": {
+                    "domains": 0.20062194066838443,
+                    "wall": 0.5405948146243966
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.007618606579131098,
+                  "variance": {
+                    "domains": 0.2010067729367273,
+                    "wall": 0.7262075596007109
+                  }
+                }
+              },
+              "1ANF": {
+                "bridge_weight": 85.79650216942271,
+                "other_weight": 428.8453742736017,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.000617663251775839,
+                  "variance": {
+                    "domains": 0.7769656854017964,
+                    "wall": 1.129419261852303
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.0006189790244502696,
+                  "variance": {
+                    "domains": 0.1323049121755978,
+                    "wall": 0.11902190369383163
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.005869820526975682,
+                  "variance": {
+                    "domains": 0.586321640523801,
+                    "wall": 0.8835595354944379
+                  }
+                }
+              },
+              "3PGF": {
+                "bridge_weight": 81.38193326205365,
+                "other_weight": 433.2599431809711,
+                "shared": {
+                  "nullity": 6,
+                  "first_positive": 0.0001396320116799606,
+                  "variance": {
+                    "domains": 0.8725489954782418,
+                    "wall": 1.1267708148970552
+                  }
+                },
+                "bridges": {
+                  "nullity": 6,
+                  "first_positive": 0.00014243351731633413,
+                  "variance": {
+                    "domains": 0.1621605184422247,
+                    "wall": 0.10975195329282869
+                  }
+                },
+                "other": {
+                  "nullity": 6,
+                  "first_positive": 0.005910983234068717,
+                  "variance": {
+                    "domains": 0.6012013535386534,
+                    "wall": 0.8613195841016336
+                  }
+                }
+              }
+            }
+          }
+        },
+        "all_binary_4.5": {
+          "cases": {
+            "3PGF": {
+              "edges": 1754,
+              "lost": 3744,
+              "gained": 10,
+              "low_degree": [
+                175
+              ],
+              "raw_half_trace": 1754.0,
+              "scale": 3.063283922462942,
+              "receptor": {
+                "nullity": 7,
+                "first_positive": 0.012380971199818382,
+                "variance": null
+              },
+              "raw_variance": null,
+              "complexes": {}
+            }
+          }
+        },
+        "all_count_4.5": {
+          "cases": {
+            "3PGF": {
+              "edges": 1754,
+              "lost": 3744,
+              "gained": 10,
+              "low_degree": [
+                175
+              ],
+              "raw_half_trace": 14706.0,
+              "scale": 0.3653610771113831,
+              "receptor": {
+                "nullity": 7,
+                "first_positive": 0.005996570087295187,
+                "variance": null
+              },
+              "raw_variance": null,
+              "complexes": {}
+            }
+          }
+        },
+        "all_binary_5": {
+          "cases": {
+            "3PGF": {
+              "edges": 1975,
+              "lost": 3527,
+              "gained": 14,
+              "low_degree": [],
+              "raw_half_trace": 1975.0,
+              "scale": 2.720506329113924,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.02916824020408036,
+                "variance": {
+                  "domains": 0.08983263845703451,
+                  "wall": 0.13341448188924995
+                }
+              },
+              "raw_variance": {
+                "domains": 0.2443902614833653,
+                "wall": 0.36295494237515946
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.033438522997786664,
+                  "wall": 0.024057349616020036
+                },
+                "RF": {
+                  "domains": 0.08320311122530144,
+                  "wall": 0.11566033609535355
+                },
+                "RSF": {
+                  "domains": 0.03199279136067395,
+                  "wall": 0.023844867291361215
+                }
+              }
+            }
+          }
+        },
+        "all_count_5": {
+          "cases": {
+            "3PGF": {
+              "edges": 1975,
+              "lost": 3527,
+              "gained": 14,
+              "low_degree": [],
+              "raw_half_trace": 23428.0,
+              "scale": 0.22934095953559844,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.016789183339838205,
+                "variance": {
+                  "domains": 0.1537557563161009,
+                  "wall": 0.2565314386115555
+                }
+              },
+              "raw_variance": {
+                "domains": 0.03526249268765623,
+                "wall": 0.0588331662822216
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.05588154065119366,
+                  "wall": 0.0298551702492222
+                },
+                "RF": {
+                  "domains": 0.14029024745772717,
+                  "wall": 0.2156932560612529
+                },
+                "RSF": {
+                  "domains": 0.04990830937641067,
+                  "wall": 0.029545948223552776
+                }
+              }
+            }
+          }
+        },
+        "all_binary_7": {
+          "cases": {
+            "3PGF": {
+              "edges": 3341,
+              "lost": 2242,
+              "gained": 95,
+              "low_degree": [],
+              "raw_half_trace": 3341.0,
+              "scale": 1.6082011373840168,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.07574263523427857,
+                "variance": {
+                  "domains": 0.03294752375864959,
+                  "wall": 0.05401324788848459
+                }
+              },
+              "raw_variance": {
+                "domains": 0.05298624518264718,
+                "wall": 0.08686416668806576
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.020735695723825987,
+                  "wall": 0.02012563408046802
+                },
+                "RF": {
+                  "domains": 0.032192402331720014,
+                  "wall": 0.05236513685099027
+                },
+                "RSF": {
+                  "domains": 0.020014626720574975,
+                  "wall": 0.01988787674644801
+                }
+              }
+            }
+          }
+        },
+        "all_count_7": {
+          "cases": {
+            "3PGF": {
+              "edges": 3341,
+              "lost": 2242,
+              "gained": 95,
+              "low_degree": [],
+              "raw_half_trace": 71599.0,
+              "scale": 0.0750429475272001,
+              "receptor": {
+                "nullity": 6,
+                "first_positive": 0.04168724776473007,
+                "variance": {
+                  "domains": 0.06335487714426632,
+                  "wall": 0.09660031770401893
+                }
+              },
+              "raw_variance": {
+                "domains": 0.004754336721129387,
+                "wall": 0.007249172572573552
+              },
+              "complexes": {
+                "RS": {
+                  "domains": 0.03249102598499146,
+                  "wall": 0.02180907377030857
+                },
+                "RF": {
+                  "domains": 0.06119661169707674,
+                  "wall": 0.09046678182917986
+                },
+                "RSF": {
+                  "domains": 0.030468323493014118,
+                  "wall": 0.021572863349167186
+                }
+              }
+            }
+          }
+        }
+      },
+      "comparisons": {
+        "unit12": {
+          "domains": {
+            "shared": 151.8646567885387,
+            "bridges": -23.825234291369355,
+            "other": 144.43863719072567,
+            "raw_geometry": -24.809795243819146,
+            "matched_geometry": -24.012132546796572,
+            "maltose": -49.06802691689235,
+            "antibody": -1.748752116834451
+          },
+          "wall": {
+            "shared": 45.5697510944657,
+            "bridges": -38.86945410513446,
+            "other": 37.35168811851886,
+            "raw_geometry": -40.30739481871611,
+            "matched_geometry": -39.6741399340459,
+            "maltose": -69.56204166893782,
+            "antibody": -1.000808369701045
+          }
+        },
+        "unit14": {
+          "domains": {
+            "shared": 149.51036195163417,
+            "bridges": -30.724355767724354,
+            "other": 138.35637280801842,
+            "raw_geometry": -32.13274447214462,
+            "matched_geometry": -30.992976049944776,
+            "maltose": -36.81613514589341,
+            "antibody": -0.9440543890353092
+          },
+          "wall": {
+            "shared": 39.79038461596056,
+            "bridges": -47.39991955489469,
+            "other": 31.33991892644068,
+            "raw_geometry": -48.39426826419625,
+            "matched_geometry": -47.527597246199306,
+            "maltose": -55.37324756970816,
+            "antibody": -0.6164955203518341
+          }
+        },
+        "inverse12": {
+          "domains": {
+            "shared": 162.7357663066118,
+            "bridges": -23.159830526846946,
+            "other": 154.59469715189474,
+            "raw_geometry": -24.628657371130778,
+            "matched_geometry": -23.792680358553742,
+            "maltose": -54.51277231758718,
+            "antibody": -2.6042701306509874
+          },
+          "wall": {
+            "shared": 46.35016009403032,
+            "bridges": -40.71535774636491,
+            "other": 39.29194173688262,
+            "raw_geometry": -41.941491874527806,
+            "matched_geometry": -41.29753919324942,
+            "maltose": -76.81484030317378,
+            "antibody": -1.310085772010794
+          }
+        },
+        "inverse_all": {
+          "domains": {
+            "shared": 11.977627942112434,
+            "bridges": -5.6296895027675875,
+            "other": 12.35455586475991,
+            "raw_geometry": -7.671169484077223,
+            "matched_geometry": -5.354610658465253,
+            "maltose": -2.9165641895080974,
+            "antibody": -0.9342929205120476
+          },
+          "wall": {
+            "shared": 3.6136980992818923,
+            "bridges": -13.130375260708805,
+            "other": 4.307162865007763,
+            "raw_geometry": -14.54120970467242,
+            "matched_geometry": -12.397022306451,
+            "maltose": -33.488182052719516,
+            "antibody": -0.21702928105560293
+          }
+        },
+        "gaussian8": {
+          "domains": {
+            "shared": 131.8988929374713,
+            "bridges": -35.60574225564723,
+            "other": 122.58296678569351,
+            "raw_geometry": -36.51396882076905,
+            "matched_geometry": -35.62561774491104,
+            "maltose": -32.97942233524041,
+            "antibody": -1.5026397628812194
+          },
+          "wall": {
+            "shared": 33.414317058796584,
+            "bridges": -50.029116174427344,
+            "other": 26.24950644663344,
+            "raw_geometry": -50.65786168051947,
+            "matched_geometry": -49.96742410162126,
+            "maltose": -58.19025929479651,
+            "antibody": -0.7357933233578473
+          }
+        },
+        "matched_binary_4.5": {
+          "domains": {
+            "shared": null,
+            "bridges": null,
+            "other": null,
+            "raw_geometry": null,
+            "matched_geometry": null,
+            "maltose": null,
+            "antibody": null
+          },
+          "wall": {
+            "shared": null,
+            "bridges": null,
+            "other": null,
+            "raw_geometry": null,
+            "matched_geometry": null,
+            "maltose": null,
+            "antibody": null
+          }
+        },
+        "matched_count_4.5": {
+          "domains": {
+            "shared": null,
+            "bridges": null,
+            "other": null,
+            "raw_geometry": null,
+            "matched_geometry": null,
+            "maltose": null,
+            "antibody": null
+          },
+          "wall": {
+            "shared": null,
+            "bridges": null,
+            "other": null,
+            "raw_geometry": null,
+            "matched_geometry": null,
+            "maltose": null,
+            "antibody": null
+          }
+        },
+        "matched_binary_5": {
+          "domains": {
+            "shared": null,
+            "bridges": null,
+            "other": null,
+            "raw_geometry": null,
+            "matched_geometry": null,
+            "maltose": null,
+            "antibody": -4.30811321882445
+          },
+          "wall": {
+            "shared": null,
+            "bridges": null,
+            "other": null,
+            "raw_geometry": null,
+            "matched_geometry": null,
+            "maltose": null,
+            "antibody": -0.8839198965624906
+          }
+        },
+        "matched_count_5": {
+          "domains": {
+            "shared": null,
+            "bridges": null,
+            "other": null,
+            "raw_geometry": null,
+            "matched_geometry": null,
+            "maltose": null,
+            "antibody": -10.618177918823179
+          },
+          "wall": {
+            "shared": null,
+            "bridges": null,
+            "other": null,
+            "raw_geometry": null,
+            "matched_geometry": null,
+            "maltose": null,
+            "antibody": -1.0378648956679393
+          }
+        },
+        "matched_binary_7": {
+          "domains": {
+            "shared": 163.9165222116664,
+            "bridges": -45.14660954028553,
+            "other": 161.57191368391187,
+            "raw_geometry": -58.5021682509459,
+            "matched_geometry": -57.464402159043026,
+            "maltose": -34.82242814126371,
+            "antibody": -3.4733210924742353
+          },
+          "wall": {
+            "shared": 35.082534078761455,
+            "bridges": -77.58581130028574,
+            "other": 21.679434766796724,
+            "raw_geometry": -77.30598692221471,
+            "matched_geometry": -76.73846143308208,
+            "maltose": -62.69586950216117,
+            "antibody": -1.1809879315306415
+          }
+        },
+        "matched_count_7": {
+          "domains": {
+            "shared": 184.77424838664103,
+            "bridges": -34.05262069800751,
+            "other": 191.69247978940624,
+            "raw_geometry": -59.64169747319428,
+            "matched_geometry": -59.08061400135393,
+            "maltose": -50.188900228677845,
+            "antibody": -6.191005392233418
+          },
+          "wall": {
+            "shared": 34.39402552532076,
+            "bridges": -77.98315846286323,
+            "other": 21.667631218303953,
+            "raw_geometry": -77.33835365390107,
+            "matched_geometry": -77.02329889655486,
+            "maltose": -79.46069779452435,
+            "antibody": -1.0834290944768288
+          }
+        }
+      }
+    }
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "MBP receptor laws",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1016/S0006-3495(01)76033-X",
+        "type": "article",
+        "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+        "year": 2001,
+        "doi": "10.1016/S0006-3495(01)76033-X",
+        "authors": [
+          "Atilgan, Ali Rana",
+          "Durell, Stewart R.",
+          "Jernigan, Robert L.",
+          "Demirel, Melik C.",
+          "Keskin, Ozlem",
+          "Bahar, Ivet"
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.3013558",
+        "type": "article",
+        "title": "Vibrational subsystem analysis: A method for probing free energies and correlations in the harmonic limit",
+        "year": 2008,
+        "doi": "10.1063/1.3013558",
+        "authors": [
+          "Woodcock, H. Lee",
+          "Zheng, Wenjun",
+          "Ghysels, An",
+          "Shao, Yihan",
+          "Kong, Jing",
+          "Brooks, Bernard R."
+        ]
+      },
+      {
+        "id": "doi:10.1073/pnas.0902159106",
+        "type": "article",
+        "title": "Protein elastic network models and the ranges of cooperativity",
+        "year": 2009,
+        "doi": "10.1073/pnas.0902159106",
+        "authors": [
+          "Yang, Lei",
+          "Song, Guang",
+          "Jernigan, Robert L."
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.4936132",
+        "type": "article",
+        "title": "Multiscale Gaussian network model (mGNM) and multiscale anisotropic network model (mANM)",
+        "year": 2015,
+        "doi": "10.1063/1.4936132",
+        "authors": [
+          "Xia, Kelin",
+          "Opron, Kristopher",
+          "Wei, Guo-Wei"
+        ]
+      },
+      {
+        "id": "doi:10.1088/1478-3975/ac50ba",
+        "type": "article",
+        "title": "Gaussian network model revisited: effects of mutation and ligand binding on protein behavior",
+        "year": 2022,
+        "doi": "10.1088/1478-3975/ac50ba",
+        "authors": [
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "doi:10.1038/nsmb.2002",
+        "type": "article",
+        "doi": "10.1038/nsmb.2002",
+        "title": "Allosteric control of ligand-binding affinity using engineered conformation-specific effector proteins",
+        "authors": [
+          "Rizk, S. S.",
+          "Paduch, M.",
+          "Heithaus, J. H.",
+          "Duguid, E. M.",
+          "Sandstrom, A.",
+          "Kossiakoff, A. A."
+        ],
+        "year": 2011
+      },
+      {
+        "id": "doi:10.1006/jmbi.2001.4695",
+        "type": "article",
+        "doi": "10.1006/jmbi.2001.4695",
+        "title": "Ligand-induced structural changes to maltodextrin-binding protein as studied by solution NMR spectroscopy",
+        "authors": [
+          "Even\u00e4s, J.",
+          "Tugarinov, V.",
+          "Skrynnikov, N. R.",
+          "Goto, N. K.",
+          "Muhandiram, R.",
+          "Kay, L. E."
+        ],
+        "year": 2001
+      },
+      {
+        "id": "doi:10.1021/bi00159a003",
+        "type": "article",
+        "doi": "10.1021/bi00159a003",
+        "title": "Crystallographic evidence of a large ligand-induced hinge-twist motion between the two domains of the maltodextrin binding protein involved in active transport and chemotaxis",
+        "authors": [
+          "Sharff, A. J.",
+          "Rodseth, L. E.",
+          "Spurlino, J. C.",
+          "Quiocho, F. A."
+        ],
+        "year": 1992
+      },
+      {
+        "id": "doi:10.1016/S0969-2126(97)00253-0",
+        "type": "article",
+        "doi": "10.1016/S0969-2126(97)00253-0",
+        "title": "Extensive features of tight oligosaccharide binding revealed in high-resolution structures of the maltodextrin transport/chemosensory receptor",
+        "authors": [
+          "Quiocho, F. A.",
+          "Spurlino, J. C.",
+          "Rodseth, L. E."
+        ],
+        "year": 1997
+      },
+      {
+        "id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.23.0+1045.gbe9aadc06",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "reduce",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "reduce",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1073/pnas.0902159106",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1088/1478-3975/ac50ba",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "atomic contact projection",
+          "implementation": "adaptation"
+        }
+      },
+      {
+        "item_id": "doi:10.1038/nsmb.2002",
+        "used_by": null,
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "structure": "3PGF"
+        }
+      },
+      {
+        "item_id": "doi:10.1006/jmbi.2001.4695",
+        "used_by": null,
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "structure": "3PGF"
+        }
+      },
+      {
+        "item_id": "doi:10.1021/bi00159a003",
+        "used_by": null,
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "structure": "1OMP"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0969-2126(97)00253-0",
+        "used_by": null,
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "structure": "1ANF"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "used_by": "MBP source maps and sugar contacts",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.23.0+1045.gbe9aadc06"
+        }
+      }
+    ],
+    "usage_tree": {
+      "get_force_constant_matrix": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1063/1.3013558",
+          "doi:10.1063/1.4936132",
+          "doi:10.1073/pnas.0902159106",
+          "doi:10.1088/1478-3975/ac50ba"
+        ],
+        "children": []
+      },
+      "reduce": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1063/1.3013558"
+        ],
+        "children": []
+      },
+      "MBP source maps and sugar contacts": {
+        "items": [
+          "software:molsysmt:0.23.0+1045.gbe9aadc06"
+        ],
+        "children": []
+      }
+    }
+  },
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.23.0+1045.gbe9aadc06",
+    "numpy": "2.5.5",
+    "ackredit": "0.12.2+6.g7b4814d"
+  }
+}

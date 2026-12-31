@@ -1,0 +1,541 @@
+{
+  "geometry_sha256": "07878b628dcdd8662f7265d9db300650db8c1ea98acc3b9953595f7da7748e12",
+  "runs": [
+    {
+      "axis": "common",
+      "cutoff_angstrom": 12,
+      "conditions": {
+        "1OMP": {
+          "shared": {
+            "edges": 5089,
+            "variance": {
+              "domains": 0.039982125285434086,
+              "wall": 0.1312417159550478
+            }
+          },
+          "bridges": {
+            "edges": 5148,
+            "variance": {
+              "domains": 0.03884017277247417,
+              "wall": 0.11634290081529959
+            }
+          },
+          "other": {
+            "edges": 5314,
+            "variance": {
+              "domains": 0.03767687120699839,
+              "wall": 0.12468682685637332
+            }
+          },
+          "native": {
+            "edges": 5373,
+            "variance": {
+              "domains": 0.037229350877239685,
+              "wall": 0.10959327299099135
+            }
+          }
+        },
+        "1ANF": {
+          "shared": {
+            "edges": 5089,
+            "variance": {
+              "domains": 0.10070084262692863,
+              "wall": 0.1910482392478774
+            }
+          },
+          "bridges": {
+            "edges": 5201,
+            "variance": {
+              "domains": 0.02950452045703579,
+              "wall": 0.0709331186651866
+            }
+          },
+          "other": {
+            "edges": 5318,
+            "variance": {
+              "domains": 0.09134445439298661,
+              "wall": 0.17009892774723026
+            }
+          },
+          "native": {
+            "edges": 5430,
+            "variance": {
+              "domains": 0.027992825153993532,
+              "wall": 0.06541907975175865
+            }
+          }
+        },
+        "3PGF": {
+          "shared": {
+            "edges": 5089,
+            "variance": {
+              "domains": 0.10625289324441291,
+              "wall": 0.1880401776457575
+            }
+          },
+          "bridges": {
+            "edges": 5204,
+            "variance": {
+              "domains": 0.02841624781917385,
+              "wall": 0.06748938677144857
+            }
+          },
+          "other": {
+            "edges": 5373,
+            "variance": {
+              "domains": 0.09319308569358878,
+              "wall": 0.1618323413188572
+            }
+          },
+          "native": {
+            "edges": 5488,
+            "variance": {
+              "domains": 0.025516758866735906,
+              "wall": 0.059729744422352474
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "common",
+      "cutoff_angstrom": 14,
+      "conditions": {
+        "1OMP": {
+          "shared": {
+            "edges": 7580,
+            "variance": {
+              "domains": 0.016846736540972372,
+              "wall": 0.05837515498897541
+            }
+          },
+          "bridges": {
+            "edges": 7709,
+            "variance": {
+              "domains": 0.016540166551122094,
+              "wall": 0.051822521605779895
+            }
+          },
+          "other": {
+            "edges": 7850,
+            "variance": {
+              "domains": 0.01623223686988235,
+              "wall": 0.05576461603324123
+            }
+          },
+          "native": {
+            "edges": 7979,
+            "variance": {
+              "domains": 0.016026725513838633,
+              "wall": 0.049787070629634625
+            }
+          }
+        },
+        "1ANF": {
+          "shared": {
+            "edges": 7580,
+            "variance": {
+              "domains": 0.0420343533204178,
+              "wall": 0.08160285367925021
+            }
+          },
+          "bridges": {
+            "edges": 7806,
+            "variance": {
+              "domains": 0.011402926059213624,
+              "wall": 0.027121692969348236
+            }
+          },
+          "other": {
+            "edges": 7887,
+            "variance": {
+              "domains": 0.03823697595038552,
+              "wall": 0.07254914874931753
+            }
+          },
+          "native": {
+            "edges": 8113,
+            "variance": {
+              "domains": 0.010876898757224928,
+              "wall": 0.025692982108244514
+            }
+          }
+        },
+        "3PGF": {
+          "shared": {
+            "edges": 7580,
+            "variance": {
+              "domains": 0.04403365591080869,
+              "wall": 0.08109028831877811
+            }
+          },
+          "bridges": {
+            "edges": 7794,
+            "variance": {
+              "domains": 0.010857513886748202,
+              "wall": 0.0254396771211374
+            }
+          },
+          "other": {
+            "edges": 8024,
+            "variance": {
+              "domains": 0.03867281775321177,
+              "wall": 0.06940439800610938
+            }
+          },
+          "native": {
+            "edges": 8238,
+            "variance": {
+              "domains": 0.010000567559092371,
+              "wall": 0.023458175138821084
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "observed",
+      "cutoff_angstrom": 12,
+      "conditions": {
+        "1OMP": {
+          "shared": {
+            "edges": 5472,
+            "variance": {
+              "domains": 0.034483713825674486,
+              "wall": 0.11208937628907872
+            }
+          },
+          "bridges": {
+            "edges": 5557,
+            "variance": {
+              "domains": 0.03404127505421446,
+              "wall": 0.10014008940274334
+            }
+          },
+          "other": {
+            "edges": 5607,
+            "variance": {
+              "domains": 0.03381674626443947,
+              "wall": 0.10984895135488765
+            }
+          },
+          "native": {
+            "edges": 5692,
+            "variance": {
+              "domains": 0.03341008891358268,
+              "wall": 0.09816352547862668
+            }
+          }
+        },
+        "1ANF": {
+          "shared": {
+            "edges": 5472,
+            "variance": {
+              "domains": 0.08440655476380779,
+              "wall": 0.15701411209887609
+            }
+          },
+          "bridges": {
+            "edges": 5581,
+            "variance": {
+              "domains": 0.025979736130492946,
+              "wall": 0.06314377594726957
+            }
+          },
+          "other": {
+            "edges": 5598,
+            "variance": {
+              "domains": 0.07848759807692206,
+              "wall": 0.14658999638497025
+            }
+          },
+          "native": {
+            "edges": 5707,
+            "variance": {
+              "domains": 0.02537285877584143,
+              "wall": 0.06051637522179174
+            }
+          }
+        }
+      }
+    },
+    {
+      "axis": "observed",
+      "cutoff_angstrom": 14,
+      "conditions": {
+        "1OMP": {
+          "shared": {
+            "edges": 8130,
+            "variance": {
+              "domains": 0.015184862069889176,
+              "wall": 0.051488795470898276
+            }
+          },
+          "bridges": {
+            "edges": 8281,
+            "variance": {
+              "domains": 0.015040513856255489,
+              "wall": 0.04725994569783913
+            }
+          },
+          "other": {
+            "edges": 8312,
+            "variance": {
+              "domains": 0.014826882252293373,
+              "wall": 0.05019536879014789
+            }
+          },
+          "native": {
+            "edges": 8463,
+            "variance": {
+              "domains": 0.014695235337763374,
+              "wall": 0.046083680758364935
+            }
+          }
+        },
+        "1ANF": {
+          "shared": {
+            "edges": 8130,
+            "variance": {
+              "domains": 0.03587301335839812,
+              "wall": 0.06895478703521007
+            }
+          },
+          "bridges": {
+            "edges": 8326,
+            "variance": {
+              "domains": 0.01048920514926446,
+              "wall": 0.025654706245656377
+            }
+          },
+          "other": {
+            "edges": 8328,
+            "variance": {
+              "domains": 0.03330905920141735,
+              "wall": 0.06295207743306926
+            }
+          },
+          "native": {
+            "edges": 8524,
+            "variance": {
+              "domains": 0.010190667816108168,
+              "wall": 0.024704456510660572
+            }
+          }
+        }
+      }
+    }
+  ],
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "MBP contact restoration",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1016/S0006-3495(01)76033-X",
+        "type": "article",
+        "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+        "year": 2001,
+        "doi": "10.1016/S0006-3495(01)76033-X",
+        "authors": [
+          "Atilgan, Ali Rana",
+          "Durell, Stewart R.",
+          "Jernigan, Robert L.",
+          "Demirel, Melik C.",
+          "Keskin, Ozlem",
+          "Bahar, Ivet"
+        ]
+      },
+      {
+        "id": "doi:10.1371/journal.pcbi.1000544",
+        "type": "article",
+        "title": "Perturbation-response scanning reveals ligand entry-exit mechanisms of ferric binding protein",
+        "year": 2009,
+        "doi": "10.1371/journal.pcbi.1000544",
+        "authors": [
+          "Atilgan, Canan",
+          "Atilgan, Ali Rana"
+        ]
+      },
+      {
+        "id": "doi:10.1038/nsmb.2002",
+        "type": "article",
+        "doi": "10.1038/nsmb.2002",
+        "title": "Allosteric control of ligand-binding affinity using engineered conformation-specific effector proteins",
+        "authors": [
+          "Rizk, S. S.",
+          "Paduch, M.",
+          "Heithaus, J. H.",
+          "Duguid, E. M.",
+          "Sandstrom, A.",
+          "Kossiakoff, A. A."
+        ],
+        "year": 2011
+      },
+      {
+        "id": "doi:10.1006/jmbi.2001.4695",
+        "type": "article",
+        "doi": "10.1006/jmbi.2001.4695",
+        "title": "Ligand-induced structural changes to maltodextrin-binding protein as studied by solution NMR spectroscopy",
+        "authors": [
+          "Even\u00e4s, J.",
+          "Tugarinov, V.",
+          "Skrynnikov, N. R.",
+          "Goto, N. K.",
+          "Muhandiram, R.",
+          "Kay, L. E."
+        ],
+        "year": 2001
+      },
+      {
+        "id": "doi:10.1021/bi00159a003",
+        "type": "article",
+        "doi": "10.1021/bi00159a003",
+        "title": "Crystallographic evidence of a large ligand-induced hinge-twist motion between the two domains of the maltodextrin binding protein involved in active transport and chemotaxis",
+        "authors": [
+          "Sharff, A. J.",
+          "Rodseth, L. E.",
+          "Spurlino, J. C.",
+          "Quiocho, F. A."
+        ],
+        "year": 1992
+      },
+      {
+        "id": "doi:10.1016/S0969-2126(97)00253-0",
+        "type": "article",
+        "doi": "10.1016/S0969-2126(97)00253-0",
+        "title": "Extensive features of tight oligosaccharide binding revealed in high-resolution structures of the maltodextrin transport/chemosensory receptor",
+        "authors": [
+          "Quiocho, F. A.",
+          "Spurlino, J. C.",
+          "Rodseth, L. E."
+        ],
+        "year": 1997
+      },
+      {
+        "id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.23.0+1045.gbe9aadc06",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "solve",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "respond_to_force",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1371/journal.pcbi.1000544",
+        "used_by": "respond_to_force",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1038/nsmb.2002",
+        "used_by": null,
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "structure": "3PGF"
+        }
+      },
+      {
+        "item_id": "doi:10.1006/jmbi.2001.4695",
+        "used_by": null,
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "structure": "3PGF"
+        }
+      },
+      {
+        "item_id": "doi:10.1021/bi00159a003",
+        "used_by": null,
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "structure": "1OMP"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0969-2126(97)00253-0",
+        "used_by": null,
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "structure": "1ANF"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "used_by": "MBP source maps and sugar contacts",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.23.0+1045.gbe9aadc06"
+        }
+      }
+    ],
+    "usage_tree": {
+      "solve": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X"
+        ],
+        "children": []
+      },
+      "get_force_constant_matrix": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X"
+        ],
+        "children": []
+      },
+      "respond_to_force": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1371/journal.pcbi.1000544"
+        ],
+        "children": []
+      },
+      "MBP source maps and sugar contacts": {
+        "items": [
+          "software:molsysmt:0.23.0+1045.gbe9aadc06"
+        ],
+        "children": []
+      }
+    }
+  }
+}

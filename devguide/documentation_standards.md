@@ -44,5 +44,24 @@ def my_method(arg1, arg2=None):
 - **LaTeX:** Use double dollar signs ($$) for mathematical equations.
 - **MyST-NB:** Notebooks for user tutorials should be executable and use MyST markdown for a clean build.
 
+## From a research check to a user example
+
+Use the [examples catalogue](examples.md) to connect three kinds of material.
+
+- A tutorial teaches the idea in context. Start with the user's question
+  and work from molecular inputs to interpretation.
+- A [Cookbook recipe](../docs/contents/user/cookbook/index.md) answers a
+  single practical question with local inputs, a small calculation and an
+  assertion. Keep it executable in a temporary working directory.
+- A [validation record](validation/README.md) preserves the protocol,
+  assumptions, scripts, input provenance, checks, outcomes and credits.
+  Keep study-specific code and unpublished methods in the source checkout.
+
+For example, follow [the ANM tutorial](../docs/contents/user/models/anm/Test_ANM.ipynb),
+[the direction recipe](../docs/contents/user/cookbook/local_direction.ipynb)
+and [the NH-R5 study](validation/2026-12-27-amide-direction.md).
+Use the [catalogue checks](../tests/documentation/test_example_catalogue.py)
+and [strict notebook build](../docs/README.md) when adding examples.
+
 ## Internal Docstrings
 Private methods (prefixed with `_`) should also be documented, but in a simpler format, focusing on developer intent rather than user guidance.

@@ -38,6 +38,9 @@ _KINDS = {
     enm.ForceResponseSamples: "force",
     enm.ModeShiftScan: "scan",
     enm.PassageTimes: "passage_times",
+    enm.SpanningTreeStatistics: "spanning_trees",
+    enm.SpanningTreePathComparison: "tree_path_comparison",
+    enm.ConfigurationalWork: "configurational_work",
     enm.EntropyTransfer: "entropy_transfer",
     enm.SubfamilyDynamics: "subfamily_dynamics",
     enm.HiCAnalysis: "hic_gnm",
@@ -63,6 +66,9 @@ _KINDS = {
 }
 _NUMERIC_KINDS = {
     "passage_times",
+    "spanning_trees",
+    "tree_path_comparison",
+    "configurational_work",
     "entropy_transfer",
     "subfamily_dynamics",
     "hic_gnm",
@@ -97,9 +103,169 @@ def _parameter_text(value):
     return str(value)
 
 
-def _numeric_table(kind, data, page):
+def _representative_table(data):
+    """Keep the original structure out of the representative axis."""
+    dynamics = data.parameters.get("dynamics")
+    columns = ["Structure", "Generation", "Parent"]
+    if dynamics:
+        constrained = bool(dynamics.get("constraint_count"))
+        columns.extend(
+            [
+                "Minimization",
+                "Gradient RMS (kJ/mol/nm)" if constrained else "Force RMS (kJ/mol/nm)",
+                "Final potential (kJ/mol)",
+            ]
+        )
+        if constrained or (
+            dynamics["records"] and "minimization_stop" in dynamics["records"][0]
+        ):
+            columns.extend(["Iterations", "Stop"])
+        if constrained:
+            columns.extend(["Raw relative error", "Projected relative error"])
+
+    def values(i):
+        index = i + 1
+        cells = [index, int(data.generations[index]), int(data.parents[index])]
+        if dynamics:
+            row = dynamics["records"][i]
+            report = row.get("minimization_report")
+            force = row["minimization_force_rms"]
+            cells.extend(
+                [
+                    "Unmeasured"
+                    if force is None
+                    else (
+                        "Converged" if row["minimization_converged"] else "Unconverged"
+                    ),
+                    None if force is None else f"{force['value']:.6g}",
+                    f"{row['potential_energy']['value']:.7g}",
+                ]
+            )
+            stop = report or row.get("minimization_stop")
+            if stop:
+                cells.extend(
+                    [
+                        stop["iterations"],
+                        "Budget exhausted"
+                        if stop["stop_reason"] == "iteration_budget"
+                        else "Engine returned",
+                    ]
+                )
+            if report:
+                error = report.get("last_reported_constraint_error")
+                cells.extend(
+                    [
+                        None if error is None else f"{error:.4g}",
+                        f"{report['final_constraint_error']:.4g}",
+                    ]
+                )
+        return cells
+
+    return columns, len(data.parents) - 1, values
+
+
+def _generation_table(data):
+    rows = data.minimization_by_generation
+    if rows is None:
+        invalid("result", "a generational ensemble with dynamics")
+    fields = (
+        "generation",
+        "representatives",
+        "converged",
+        "unconverged",
+        "unmeasured",
+        "early_returns",
+        "budget_exhausted",
+    )
+
+    def values(i):
+        row = rows[i]
+        return [row[key] if row[key] is not None else "Not recorded" for key in fields]
+
+    return [key.replace("_", " ").capitalize() for key in fields], len(rows), values
+
+
+def _probability(value, log_value):
+    """Distinguish a missing map, a lost route and an underflowed probability."""
+    if value is None:
+        return "—"
+    if value == 0 and np.isfinite(log_value):
+        return f"exp({log_value:.6g})"
+    return f"{value:.6g}"
+
+
+def _numeric_table(kind, data, page, *, by_generation=False):
     """Read one page directly from the archive's labeled numerical axes."""
-    if kind == "passage_times":
+    if kind == "generational":
+        columns, size, values = (
+            _generation_table(data) if by_generation else _representative_table(data)
+        )
+    elif kind == "configurational_work":
+        columns = ["Atom index", "Neighbors", "Local work (kJ/mol)"]
+        size = len(data.node_atoms)
+        work = data.work
+
+        def values(i):
+            return [
+                int(data.node_atoms[i]),
+                int(data.neighbor_counts[i]),
+                f"{work[i]:+.6g}" if np.isfinite(work[i]) else "Undefined",
+            ]
+    elif kind == "tree_path_comparison":
+        columns = [
+            "Status",
+            "Reference atoms",
+            "Variant atoms",
+            "Reference P",
+            "Variant P",
+            "Δ probability",
+            "Log ratio",
+        ]
+        rows = list(data.rows())
+        size = len(rows)
+
+        def values(i):
+            row = rows[i]
+            return [
+                row["status"].replace("_", " ").capitalize(),
+                " → ".join(map(str, row["reference_path"] or ())) or "—",
+                " → ".join(map(str, row["variant_path"] or ())) or "—",
+                _probability(
+                    row["reference_probability"], row["reference_log_probability"]
+                ),
+                _probability(
+                    row["variant_probability"], row["variant_log_probability"]
+                ),
+                "—" if row["delta"] is None else f"{row['delta']:+.6g}",
+                "—" if row["log_ratio"] is None else f"{row['log_ratio']:+.6g}",
+            ]
+    elif kind == "spanning_trees":
+        columns = ["Kind", "Atom indices", "Weight", "Tree probability", "Given paths"]
+        n_paths = len(data.path_log_probabilities)
+        size = n_paths + len(data.weights)
+        conditional = data.conditional_path_probabilities
+        absolute = data.path_probabilities
+
+        def values(i):
+            if i < n_paths:
+                atoms = data.node_atoms[data.parameters["paths"][i]]
+                return [
+                    "Path",
+                    " → ".join(map(str, atoms)),
+                    "—",
+                    _probability(absolute[i], data.path_log_probabilities[i]),
+                    f"{conditional[i]:.6g}",
+                ]
+            j = i - n_paths
+            a, b = data.node_atoms[data.edge_nodes[j]]
+            return [
+                "Contact",
+                f"{a} – {b}",
+                f"{data.weights[j]:.6g}",
+                f"{data.edge_probabilities[j]:.6g}",
+                "—",
+            ]
+    elif kind == "passage_times":
         columns = [
             "Source atom",
             "Receiver atom",
@@ -399,7 +565,7 @@ def _numeric_table(kind, data, page):
                 limits,
             ]
 
-    start = min(max(0, page), (size - 1) // 64) * 64
+    start = max(0, min(page, (size - 1) // 64)) * 64
     end = min(start + 64, size)
     return dict(
         columns=columns,
@@ -407,7 +573,7 @@ def _numeric_table(kind, data, page):
         page=start // 64,
         previous_rows=start > 0,
         next_rows=end < size,
-        message=f"Rows {start + 1}–{end} of {size}.",
+        message=f"Rows {start + 1}–{end} of {size}." if size else "No rows.",
     )
 
 
@@ -436,6 +602,8 @@ class ElastNetMTResultsPanel(StudioPanel):
       <div class="enm-actions">
         <button type="submit" value="show" data-primary data-enable="can_show=true"
           data-label-when="result_kind=model|Activate spectrum|Show result">Show result</button>
+        <button type="submit" value="representatives" data-when="has_representatives=true">Inspect representatives</button>
+        <button type="submit" value="generations" data-when="has_generation_summary=true">Convergence by generation</button>
         <button type="submit" value="save">Download result</button>
       </div>
       <div data-open-result></div>
@@ -471,6 +639,7 @@ class ElastNetMTResultsPanel(StudioPanel):
     _selected = None
     _handle = None
     _page = 0
+    _by_generation = False
 
     def on_unmount(self, view):
         super().on_unmount(view)
@@ -491,9 +660,14 @@ class ElastNetMTResultsPanel(StudioPanel):
         runtime = ensure_runtime(view)
         if action_id in ("previous_rows", "next_rows"):
             result = runtime.results.get(self._selected)
-            if result is not None and result.kind in _NUMERIC_KINDS:
+            if result is not None and (
+                result.kind in _NUMERIC_KINDS or result.kind == "generational"
+            ):
                 self.show_numeric(
-                    view, result, self._page + (1 if action_id == "next_rows" else -1)
+                    view,
+                    result,
+                    self._page + (1 if action_id == "next_rows" else -1),
+                    by_generation=self._by_generation,
                 )
             return
         if action_id == "load":
@@ -509,6 +683,13 @@ class ElastNetMTResultsPanel(StudioPanel):
             self.show_history(view)
         elif selected is None:
             invalid("result", "a result selected in the table")
+        elif action_id in ("representatives", "generations"):
+            if selected.kind != "generational":
+                invalid("result", "a generational ensemble")
+            self.release_presentation(view)
+            self.show_numeric(
+                view, selected, 0, by_generation=action_id == "generations"
+            )
         elif action_id == "save":
             if selected.kind in ("model", "recipe"):
                 data = (
@@ -635,6 +816,8 @@ class ElastNetMTResultsPanel(StudioPanel):
                 columns=[],
                 selected_key=None,
                 presentation=None,
+                has_representatives=False,
+                has_generation_summary=False,
             )
             return
         data = selected.data
@@ -664,6 +847,53 @@ class ElastNetMTResultsPanel(StudioPanel):
                     diagnostic["Captured variance"] = (
                         f"{data.parameters['captured_variance_fraction']:.2%}"
                     )
+            elif selected.kind == "spanning_trees":
+                diagnostic["Independent cycles"] = data.cycle_rank
+                diagnostic["Tree entropy (nat)"] = f"{data.tree_entropy:.6g}"
+                if data.path_search is not None:
+                    diagnostic["Maximum nodes per path"] = data.path_search[
+                        "max_path_nodes"
+                    ]
+                    diagnostic["Paths found"] = len(data.path_log_probabilities)
+                coverage = data.covered_probability
+                if coverage is not None:
+                    diagnostic["Path coverage"] = (
+                        f"{100 * coverage:.6g}%"
+                        if coverage
+                        else _probability(coverage, data.log_covered_probability)
+                    )
+                if data.conditional_path_entropy is not None:
+                    diagnostic["Conditional path entropy (nat)"] = (
+                        f"{data.conditional_path_entropy:.6g}"
+                    )
+            elif selected.kind == "configurational_work":
+                diagnostic["Temperature (K)"] = f"{data.temperature_kelvin:.6g}"
+                diagnostic["Positive modes"] = len(data.reference_eigenvalues)
+                diagnostic["Supported nodes"] = int(data.supported.sum())
+                diagnostic["Spectral work (kJ/mol)"] = f"{data.spectral_work:+.6g}"
+            elif selected.kind == "tree_path_comparison":
+                summary = data.summary()
+                diagnostic["Maximum nodes per path"] = data.reference.path_search[
+                    "max_path_nodes"
+                ]
+                for key in (
+                    "shared",
+                    "lost",
+                    "gained",
+                    "unmapped_reference",
+                    "unmapped_variant",
+                ):
+                    diagnostic[key.replace("_", " ").capitalize()] = summary[key]
+                for role in ("reference", "variant"):
+                    side = getattr(data, role)
+                    diagnostic[f"{role.capitalize()} coverage"] = _probability(
+                        side.covered_probability, side.log_covered_probability
+                    )
+                    entropy = summary[role]["shared_conditional_entropy"]
+                    if entropy is not None:
+                        diagnostic[f"{role.capitalize()} shared entropy (nat)"] = (
+                            f"{entropy:.6g}"
+                        )
             elif selected.kind == "domains":
                 diagnostic["Domains"] = len(data.blocks)
             elif selected.kind == "spring_laws":
@@ -704,7 +934,28 @@ class ElastNetMTResultsPanel(StudioPanel):
             if quantity is not None:
                 values = enm.pyunitwizard.get_value(quantity, to_unit=unit)
                 diagnostic[label] = f"{values.min():.4g} to {values.max():.4g} {unit}"
-        if selected.kind == "adaptive":
+        if selected.kind == "generational":
+            diagnostic["Seed"] = data.seed
+            diagnostic["Generations"] = int(data.generations[-1])
+            diagnostic["Representatives"] = len(data.parents) - 1
+            summary = data.minimization_summary
+            if summary is not None:
+                dynamics = metadata["dynamics"]
+                diagnostic["Convergence policy"] = (
+                    "Require convergence"
+                    if dynamics.get("require_convergence")
+                    else "Continue"
+                )
+                diagnostic["Force tolerance"] = _parameter_text(
+                    dynamics["force_tolerance"]
+                )
+                diagnostic["Iteration budget"] = dynamics["minimization_iterations"]
+                diagnostic["Converged"] = summary["converged"]
+                diagnostic["Unconverged"] = summary["unconverged"]
+                diagnostic["Unmeasured"] = summary["unmeasured"]
+                if summary["budget_exhausted"] is not None:
+                    diagnostic["Budget exhausted"] = summary["budget_exhausted"]
+        elif selected.kind == "adaptive":
             diagnostic["Path converged"] = "Yes" if data.converged else "No"
         elif hasattr(data, "converged"):
             diagnostic["Converged structures"] = (
@@ -721,6 +972,11 @@ class ElastNetMTResultsPanel(StudioPanel):
         self.report(
             message=message or f"Selected {selected.label}.",
             has_mechanics=can_minimize or ordered_refinement,
+            has_representatives=selected.kind == "generational"
+            and len(data.parents) > 1,
+            has_generation_summary=selected.kind == "generational"
+            and len(data.parents) > 1
+            and "dynamics" in metadata,
             can_minimize=can_minimize,
             ordered_refinement=ordered_refinement,
             result_kind=selected.kind,
@@ -778,8 +1034,11 @@ class ElastNetMTResultsPanel(StudioPanel):
             },
         )
 
-    def show_numeric(self, view, result, page):
-        table = _numeric_table(result.kind, result.data, page)
+    def show_numeric(self, view, result, page, *, by_generation=False):
+        table = _numeric_table(
+            result.kind, result.data, page, by_generation=by_generation
+        )
+        self._by_generation = by_generation
         self._page = table.pop("page")
         self.show_history(
             view,

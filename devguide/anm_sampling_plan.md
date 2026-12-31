@@ -310,6 +310,41 @@ measurements at a given cost with identical nodal targets and force-field
 settings. Record positive and negative comparisons there with inputs, source
 revisions and settings before making a scientific claim.
 
+### Matched motion and matched load
+
+The [integrated comparison](integrated_research_plan.md#p0-common-controls)
+asks two questions. Use the same receptor map, fit, rigid-motion
+projection, metric and compatible mode windows in both experiments.
+
+| Experiment | What stays fixed | Report |
+| --- | --- | --- |
+| Accessible geometry | Realized RMS displacement on mapped receptor nodes before refinement, amplitude tolerance and sampling budget | Signed directions, overlap, gate access, interface contacts and retention after refinement. Keep missed amplitudes and rejections. |
+| Mechanical response | The same balanced Cartesian force in a common frame on the same mapped receptor groups, with the same stiffness scale | Unscaled displacement, projected response at the reporter and work convention. Keep the achieved RMS as an outcome. |
+
+Apply equal and opposite forces along the line joining the two group
+centres, with the same total force per group and distribution rule.
+Check net force and torque. Restrict loads to supported directions. For
+physical comparisons keep the calibration and units fixed. Otherwise
+label the comparison in reduced units and avoid comparing absolute
+magnitudes across incompatible spring laws.
+
+**Scale control.** Replace a harmonic operator H with 2H on the same
+positive subspace. A fixed force gives half the displacement. Rescaling
+both displacements to the same RMS gives the same direction and magnitude.
+At a common temperature the harmonic variance halves and its standard
+deviation scales by `1/sqrt(2)`. An equal-amplitude experiment alone
+cannot reveal this stiffening.
+
+**Directions and independent ensembles.** Compare complete mode groups
+on the mapped receptor with [principal angles, RMSIP and projected
+variance](scientific_development_plan.md#3-empirical-comparison-and-modal-convergence).
+Reorthogonalize after projection and report effective ranks. Test a sign
+flip, permutation and rotation inside a degenerate group. They must leave
+the subspace comparison unchanged. Keep a shared reference within each
+mapped system. Measure captured variance on independent structures or
+replicas and compare with a baseline of equal rank. A target displacement
+used to fit a mixture belongs to calibration.
+
 ### Local implementation of the geometric pilot
 
 `traverse_modes` generates a signed line for selected modes. `sample_modes`
@@ -753,6 +788,210 @@ remain outside this comparison.
 OPENMM_CPU_THREADS=1 PYTHONPATH=/path/to/ProDy python devtools/clustenm_reference.py --lineage
 ```
 
+### HP35 convergence and seed sensitivity
+
+The [26 December measurements](validation/2026-12-26-clustenmd.json)
+use the same two generations, 39 proposals, force tolerance of 10 kJ/mol/nm,
+four integration steps and thermal seed schedule as the 181L replay.
+HP35 includes the caps, giving 605 atoms, 36 Cα nodes and 306 constraints.
+For each comparison, the two paths use the same selected coordinates,
+OpenMM system and seeds. The independent path checks the archived reports,
+parent indices, endpoint coordinates and potential energies. All matched.
+
+Under the ProDy implicit-solvent treatment with a 1 nm nonperiodic cutoff,
+seed 11 gave four early engine returns after 83, 160, 100 and 90 iterations.
+The last objective-gradient RMS ranged from 47.14 to 787.98 kJ/mol/nm.
+All projected relative constraint errors were below `2.1e-7`. An accurate
+projection alone leaves the gradient criterion unresolved.
+
+The separate `--no-cutoff` control changes the nonbonded and OBC forces
+to the all-pairs treatment used in the ANMD control. Both replay paths use
+this changed system. The archived system fingerprints identify the two
+models. Compare potential energies within a single model.
+
+| Seed | Iterations by structure at a limit of 2200 | Second-generation proposal indices | Parents of structures 3 and 4 |
+| --- | --- | --- | --- |
+| 11 | 1037, 1191, 413, 434 | 21, 14 | 2, 2 |
+| 29 | 1037, 1191, 529, 411 | 14, 1 | 2, 1 |
+| 47 | 1037, 1191, 468, 612 | 14, 5 | 2, 1 |
+
+All twelve all-pairs minimizations reached the requested tolerance. With
+the same model and seed 11, reducing the cap to four iterations produced
+four budget stops and zero convergences. The three long runs share the
+two first-generation proposals at indices 1 and 5. For these matched
+starts, the six pairwise endpoint comparisons across seeds yielded Cα RMS
+differences of 0.00505–0.00641 nm in the common axes and absolute potential
+energy differences of 3.18–41.48 kJ/mol. The fixed coefficient table removes
+random proposal draws. Changing the thermal and integrator seeds changes
+the structures used to construct the second generation. Its proposal indices
+refer to the candidates of each run.
+
+For structure 1 at seed 11, `--compare-heating` also ran ProDy's native
+minimization and temperature loop on the all-pairs system. The starting
+proposal, integrator seed and minimized coordinates matched. ProDy needed
+1306 heating steps to reach 300 K before the four production steps.
+ElastNetMT initialized thermal velocities and advanced four steps directly.
+The Cα endpoint RMS difference in the common Cartesian axes was 0.09636 nm.
+The respective endpoint energies were −2862.03 and −3628.57 kJ/mol.
+This comparison changes the elapsed time as well as the initialization.
+One such pair cannot establish equilibration or either protocol's accuracy.
+
+Use the [pinned ProDy source](validation/README.md#reference-calculations-on-14-december-2026)
+and one thread per numerical library. The following controls use fresh
+archive paths. Omitting `--archive` still checks a temporary NPZ round trip.
+
+```bash
+python devtools/clustenm_reference.py --lineage
+python devtools/clustenm_reference.py --lineage --case villin --max-iterations 2200
+python devtools/clustenm_reference.py --lineage --case villin --no-cutoff \
+    --max-iterations 2200 --require-convergence --compare-heating
+for seed in 11 29 47; do
+    python devtools/clustenm_reference.py --lineage --case villin --no-cutoff \
+        --max-iterations 2200 --seed "$seed" --require-convergence \
+        --archive "hp35-$seed.npz"
+done
+```
+
+`--require-convergence` prints the JSON evidence and exits unsuccessfully
+if even one representative lacks confirmed convergence. The default
+acceptance criterion checks matched replay. The two criteria answer
+different questions.
+
+### Require convergence before integration
+
+The Python argument `sample_conformations(..., require_convergence=True)`
+checks the MolSysMT report immediately after each representative's
+minimization. It requires a positive `dynamics_steps`. The reference CLI
+flag above assesses a finished replay, so it can still collect endpoint
+measurements from negative controls. The library defaults to continuation.
+
+| MolSysMT convergence | Stop | Strict sampling | Generation counts |
+| --- | --- | --- | --- |
+| True | Either | Integrate | Converged, also budget exhausted if at the cap |
+| False | `iteration_budget` | Stop | Unconverged and budget exhausted |
+| False | `engine_returned` | Stop | Unconverged and early return |
+| None | Zero constrained observations | Stop | Unmeasured |
+
+On a strict stop, `MinimizationConvergenceError` (`ENM-E032`) carries
+`minimization_report`, `completed_records` and the attempted structure,
+generation and parent indices in `extra`. The failing representative
+receives no velocities or integration steps and never becomes a parent.
+The function returns no partial result. It makes no retry or substitution
+of the mechanical model.
+
+Both policies store `require_convergence` in the dynamics settings.
+Constrained records keep the full report. Unconstrained records add
+`minimization_stop` with `iterations` and `stop_reason` alongside the existing
+physical force measurement. A strict archive requires confirmed convergence
+for every integrated record. A missing policy in an earlier archive means
+continuation. Keep unavailable stop counts as `None` in force-only records.
+
+`minimization_by_generation` groups retained records by the generation of
+their structure index. It excludes structure zero and generations with no
+representatives. The counts describe completed ensembles. Use the
+[policy tests](../tests/physical/test_representative_convergence.py) for
+the failed call and its preceding records. The [HP35 replay](validation/README.md#representative-convergence-on-26-december-2026)
+checks the same mechanical fingerprints and starts as the cutoff study.
+
+### HP35 cutoff diagnostics
+
+Use the two first-generation representatives from seed 11 to study early
+optimizer returns. The control regenerates all 13 signed mode mixtures and
+verifies selection of proposals 1 and 5 on the complete 605-atom axis.
+It stops before velocity initialization, heating and second-generation
+sampling. Each proposal starts from identical coordinates across treatments.
+Keep the 306 constraints on bonds to hydrogen, 10 kJ/mol/nm tolerance and
+2200-observation limit fixed.
+
+Run with the [pinned ProDy checkout](validation/README.md#reference-calculations-on-14-december-2026)
+and one numerical thread. Choose a new path for the optional full trace.
+
+```bash
+OPENMM_CPU_THREADS=1 PYTHONPATH=/path/to/ProDy python devtools/clustenm_reference.py \
+    --cutoff-study --traces hp35-traces.json > hp35-cutoffs.json
+```
+
+The [cutoff control](../devtools/clustenm_cutoff.py) changes both the
+nonbonded and implicit-solvent cutoffs together, then varies them separately
+at 1 nm. Treat the two mixed systems as diagnostic controls. Changing the
+treatment changes the energy function. Compare convergence at matched
+starts and evaluate energy changes within each treatment.
+
+The [native reporter](../devtools/optimizer_reference.py) records every
+OpenMM callback, including restarts of the local L-BFGS counter as the
+constraint penalty increases. MolSysMT retains at most 256 observations
+per minimization at stride 1. Match them by global callback index, including
+the local iteration, phase, energies, penalty strength, objective gradient
+and raw constraint error. Independently measure constrained distances at
+the last raw observation and on the returned structure. Compare returned
+coordinates and energy directly when the native engine returns on its own.
+A native callback budget interrupt precedes MolSysMT's final projection.
+
+#### Results on the two matched proposals
+
+The [cutoff measurements](validation/2026-12-26-hp35-cutoffs.json) are
+specific to this prepared system, force field and OpenMM CPU implementation.
+Each cell lists the results for proposals 1 and 5, in that order.
+
+| NonbondedForce cutoff | GBSAOBCForce cutoff | Observations | Final objective-gradient RMS (kJ/mol/nm) | Converged |
+| --- | --- | --- | --- | --- |
+| 1 nm | 1 nm | 83, 160 | 254.07, 267.66 | 0/2 |
+| 1.2 nm | 1.2 nm | 159, 139 | 108.11, 366.38 | 0/2 |
+| 1.5 nm | 1.5 nm | 425, 377 | 25.97, 12.22 | 0/2 |
+| None | None | 1037, 1191 | 4.54, 5.33 | 2/2 |
+| 1 nm | None | 2200, 1893 | 17.07, 5.82 | 1/2 |
+| None | 1 nm | 103, 169 | 130.57, 94.88 | 0/2 |
+
+Only the first proposal with a cutoff on NonbondedForce alone exhausted
+the budget. At the original 1 nm cutoff, the final constraint penalty
+phase began at callbacks 78 and 153. Within that phase the potential
+energy decreased by 0.154 and 0.141 kJ/mol. The gradient RMS fell from
+434.97 and 468.50 kJ/mol/nm but remained over 25 times the tolerance.
+The raw relative errors were
+`2.90e-5` and `3.59e-5`. The projected errors fell to `1.65e-7` and
+`1.89e-7` despite the large objective gradients. Increasing the common
+cutoff to 1.2 nm raised the final gradient on proposal 5. Neither proposal
+reached the tolerance at 1.5 nm.
+
+#### Local energy check
+
+At each last raw observation from the original 1 nm treatment, locate
+the atom pair closest to the boundary on the complete prepared atom axis.
+Both pairs approached the cutoff from above. On proposal 1 the last two
+reported distances were 1.000000299 and 1.000000109 nm, followed by
+1.000000016 nm after projection. On proposal 5 they were 1.000002665,
+1.000000041 and 1.000000010 nm. Neither sequence establishes a crossing
+during the line search.
+
+Displace the first atom along the pair vector to distances of 1 nm plus
+and minus the same offset. Check that exactly one pair crosses the cutoff.
+Keep these structures unprojected and evaluate the force groups without
+minimization, once with the cutoff and once with all pairs. Repeat on the
+CPU and Reference platforms. The difference below is the GBSA energy on
+the inner side minus that on the outer side.
+
+| Proposal | Zero-based atom indices | Offset (nm) | Cutoff, CPU (kJ/mol) | Cutoff, Reference (kJ/mol) | All pairs, Reference (kJ/mol) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1 | 92, 560 | 0.000002 | 3.23096 | 3.23081 | 0.000267 |
+| 1 | 92, 560 | 0.00000025 | 3.23047 | 3.23063 | 0.000033 |
+| 5 | 10, 69 | 0.000002 | 0.94238 | 0.94239 | 0.000839 |
+| 5 | 10, 69 | 0.00000025 | 0.94141 | 0.94180 | 0.000105 |
+
+The GBSA energy step persisted when the displacement shrank eightfold.
+The all-pairs Reference difference shrank by the same factor as the
+displacement. With the narrower offset the magnitude of the NonbondedForce
+difference at the cutoff stayed below 0.004 kJ/mol for both pairs.
+The single-term controls and local energy steps implicate the GBSA cutoff
+in these early returns. OpenMM's callback history does not expose the
+internal line-search termination code. The mixed control with GBSA evaluated
+over all pairs also shows that removing this one cutoff cannot guarantee
+convergence.
+
+Keep the original ProDy system for recipe comparisons and the full
+all-pairs treatment for this HP35 convergence control. The default
+MolSysMT construction in `sample_conformations` already requests no cutoff.
+The ProDy comparison supplies a separate explicit OpenMM system.
+
 ### Rebuild generalized, tensorial and implicit-membrane ANM
 
 `sample_conformations` and `adaptive_anm` now rebuild these models at each
@@ -857,6 +1096,20 @@ diagnostics and detached attribution. The loader checks the molecular
 checksum, one-reference lineage and the atom maps, including RTB block
 memberships and the VSA source and environment axes. Existing result
 archives share the snapshot reader and writer through their original schemas.
+
+`sample.proposal_history` returns detached records in evaluation order.
+History version 1 records parent, generation, draw, applied modal weights,
+node RMS in nm before and after optional proposal refinement, filter outcome
+and cluster membership. Cluster numbers restart in each generation. Average
+linkage preserves clusters beyond the representative limit. The leader
+method marks unvisited proposals with a null cluster index. Only selected
+proposals have a `structure_index`. Use this key to join representative
+dynamics and convergence records. The reader checks the per-parent
+replacement budget, filter decisions, count totals and the retained mapping.
+Earlier density histories retain their original fields. Earlier ensembles
+without a history return `None`. The [3PGF replay](validation/2026-12-26-mbp.md)
+uses separate H5MSM files for relaxation after selection. General ensemble
+archives omit discarded and intermediate coordinates.
 
 A fresh process reopened a 1,441-atom 181L ensemble with 10 structures from
 the reference and three generations of three representatives. The source
@@ -1535,9 +1788,20 @@ for that estimate.
 
 ## Applications with MolSysSuite
 
-Qualify the common sampling and atom mapping first. Use a small shared
-181L example to exercise the site and pharmacophore handoffs, then use
-independent controls for any claimed scientific gain. Component owners can
+The [integrated research plan](integrated_research_plan.md#2-sampling-and-reconstruction)
+connects the sampling controls to mutation, binding and interface studies.
+Its first joint example uses MBP. The 181L records below preserve the
+earlier site and pharmacophore work.
+
+Use the [pocket tracking plan](cryptic_pocket_tracking_plan.md) for the
+synthetic parent graph, fixed-probe TopoMT observations, blind evaluation
+and LandscapeMT handoff. Follow its [method naming and credit criteria](cryptic_pocket_tracking_plan.md#method-names-and-scientific-credit)
+when comparing sampling protocols. The [binding partner study](binding_partner_effects_plan.md)
+separates changes in geometry, mechanical coupling and direct occlusion.
+
+Qualify the common sampling and atom mapping first. Use the existing
+181L example for site and pharmacophore handoffs and independent
+controls for any claimed scientific gain. Component owners can
 also develop on matched experimental structures or other accepted inputs.
 For each analysis retain accepted-structure coverage, reproducible settings
 and the method citations. Coverage tells how often a feature appears under

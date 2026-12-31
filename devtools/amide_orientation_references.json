@@ -1,0 +1,57 @@
+{
+  "kabsch76": {
+    "doi": "10.1107/S0567739476001873",
+    "title": "A solution for the best rotation to relate two sets of vectors",
+    "authors": [
+      "Kabsch, Wolfgang"
+    ],
+    "year": 1976
+  },
+  "kabsch78": {
+    "doi": "10.1107/S0567739478001680",
+    "title": "A discussion of the solution for the best rotation to relate two sets of vectors",
+    "authors": [
+      "Kabsch, Wolfgang"
+    ],
+    "year": 1978
+  },
+  "abseher": {
+    "doi": "10.1006/jmbi.1998.1807",
+    "title": "Are there non-trivial dynamic cross-correlations in proteins?",
+    "authors": [
+      "Abseher, Roger",
+      "Nilges, Michael"
+    ],
+    "year": 1998
+  },
+  "musselman": {
+    "doi": "10.1021/jp905286h",
+    "title": "Referencing Strategy for the Direct Comparison of Nuclear Magnetic Resonance and Molecular Dynamics Motional Parameters in RNA",
+    "authors": [
+      "Musselman, Catherine",
+      "Zhang, Qi",
+      "Al-Hashimi, Hashim",
+      "Andricioaei, Ioan"
+    ],
+    "year": 2010
+  },
+  "prompers": {
+    "doi": "10.1021/ja012750u",
+    "title": "General Framework for Studying the Dynamics of Folded and Nonfolded Proteins by NMR Relaxation Spectroscopy and MD Simulation",
+    "authors": [
+      "Prompers, Jeanine J.",
+      "Brüschweiler, Rafael"
+    ],
+    "year": 2002
+  },
+  "hamaneh": {
+    "doi": "10.1016/j.bpj.2011.05.041",
+    "title": "A Direct Coupling between Global and Internal Motions in a Single Domain Protein? MD Investigation of Extreme Scenarios",
+    "authors": [
+      "Hamaneh, Mehdi Bagheri",
+      "Zhang, Liqun",
+      "Buck, Matthias"
+    ],
+    "year": 2011
+  }
+}

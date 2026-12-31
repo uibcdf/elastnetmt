@@ -6,7 +6,18 @@ node selection, cutoff, structure and boundary when comparing implementations.
 | Scientific question | Python entry point | Studio access | What to report |
 | --- | --- | --- | --- |
 | Which nodes fluctuate together? | `GaussianNetworkModel`, `AnisotropicNetworkModel` | Model, Modes, Response | Node map, boundary, cutoff and positive mode window |
+| Which contacts and routes connect two sites? | [`spanning_tree_statistics`](analysis_workflows.md#compare-routes-in-a-weighted-spanning-tree-ensemble) | Results opens Python archives | Spring weights, tree entropy, path probabilities and coverage |
+| Which short routes are gained or lost? | [`find_spanning_tree_paths` and `compare_spanning_tree_paths`](analysis_workflows.md#find-and-compare-routes-between-two-sites) | Results opens both archive types | Length bound, search selection, atom map, absolute probabilities and shared routes |
+| How does a site restraint change configurational work? | [`site_restraint_work`](analysis_workflows.md#measure-configurational-work-after-restraining-a-site) | Results opens Python archives | Site, spring law, mode count, neighborhood, temperature and signed work |
 | How does the environment affect a subsystem? | `reduce`, `get_relaxed_modes`, `rigid_blocks`, explicit-environment models | VSA, RTB and implicit membrane in Model | Retained atoms, relaxed environment or block membership |
+| What changes when one partner is present? | [`compare_partner_response`](analysis_workflows.md#remove-one-partner-at-fixed-geometry) | Python | Receptor, removed nodes, retained components, normalization and paired changes |
+| Does a receptor variant change the partner effect? | [`compare_partner_effects`](analysis_workflows.md#compare-partner-effects-across-receptor-variants) | Python | Atom correspondence, four matched responses, shared counts and missing sites |
+| Which springs change and how does the network respond? | [`compare_contact_changes` and `perturb_contacts`](analysis_workflows.md#compare-contact-changes-and-local-perturbations) | Python | Mapped pairs, losses, gains, weight changes and mean-square relative motion |
+| Does a variant change how a partner affects relative motion? | [`compare_partner_fluctuations`](analysis_workflows.md#compare-partner-effects-on-pair-fluctuations) | Python | Four graphs, contact changes, aligned receptor pairs and signed differences |
+| How does the double substitution compare with the sum of two single changes? | [`compare_partner_mutation_cycle`](analysis_workflows.md#measure-a-double-substitution-cycle) | Python | Eight graphs, shared sites, raw spring weights and three fluctuation cycles |
+| Which step contributes to the departure from additivity? | [`decompose_mutation_cycle`](analysis_workflows.md#separate-the-sources-of-a-mutation-cycle) | Python | Full-mode GNM, effective receptor stiffness and two predictions for each double |
+| Which conclusions survive changes in the model? | [`summarize_mutation_cycle_robustness`](analysis_workflows.md#check-mutation-cycles-across-model-settings) | Python | Paired configurations, signed ranges, missing predictions, reversals and measured zeros |
+| How much partner detail does the model need? | [`compare_partner_representations`](analysis_workflows.md#compare-partner-representations) | Python | Mobile nodes, interface contacts, total weight, relaxed stiffness, reinforced edges and coverage |
 | What do additional interactions change? | Generalized ANM, tensorial ANM, spring laws and prepared ENCoM | Generalized and tensorial in Model | Spring law, term units and contact source |
 | How does a fitted force or partition compare across sites? | `fit_directional_response`, `dynamic_domains` | Results opens Python archives | Mapped site, rank or membership, and normalization |
 | Which law recovers observed motion? | `compare_empirical_dynamics`, `compare_spring_laws` | Results opens Python archives | Per-replicate scores, baseline and paired uncertainty |
@@ -223,6 +234,14 @@ model class. In Studio combine **Cutoff** `all` with **Inverse distance squared*
 Compare the low modes and fluctuation profiles with your finite-cutoff
 baseline. [Yang, Song and Jernigan (2009)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2718344/)
 
+### Atomic distances in mixed-resolution networks
+
+`AtomicDistanceSpring` sums an exponential distance law over atomic pairs
+assigned to two distinct model nodes. A coarse residue node represents
+selected atoms in its group. An atomistic ligand node represents only
+its own atom. The [mixed-resolution workflow](analysis_workflows.md#use-atomic-distances-in-a-mixed-resolution-network)
+uses the same weights in GNM and ANM.
+
 ### Sequence-dependent springs
 
 `SequenceSpring` reinforces contacts connected by short paths of assigned
@@ -243,6 +262,25 @@ preassigned codes. In Studio choose **Secondary-structure weights**.
 Read Kabsch and Sander for the DSSP assignment and compare the
 spring rules with ProDy's `GammaStructureBased`.
 [DSSP paper](https://doi.org/10.1002/bip.360221211) · [ProDy spring code](https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/gamma.py#L35)
+
+### Atomic contacts between groups
+
+`AtomicContactSpring` assigns a spring between two modeled groups when
+at least one pair of contributing atoms lies within the atomic cutoff.
+Use one node per group, `cutoff="all"` on the model, and a positive length
+on the spring. Choose `weighting="binary"` for presence or `"count"` for
+multiplicity. The default includes heavy atoms. Cα nodes still define the
+directions of ANM springs. The [comparison example](analysis_workflows.md#compare-residue-contacts-and-atomic-contact-counts)
+uses the contact principle of [Erman (2022)](https://doi.org/10.1088/1478-3975/ac50ba)
+with explicit local choices for atom coverage and distance.
+
+### Local reinforcement of an interface
+
+`FootprintSpring` spreads a fixed total increment evenly over existing
+contacts inside a set of selected source atoms. Use it to compare locations
+or to measure how much of a mobile partner's effect a local stiffness
+change reproduces. The [matched weight example](analysis_workflows.md#compare-reinforcement-at-different-sites)
+adapts the [AlloMT partner comparison](https://git.uibcdf.org/MolI/allomt/issues/41).
 
 ### ED-ENM, typed radii and multiscale kernels
 
@@ -358,6 +396,9 @@ For iterative exploration with modes recalculated along the path, see
   structures from combinations of low modes and using clustering and energy
   minimization to carry representatives into later generations.
   [ClustENM](https://pubs.acs.org/doi/10.1021/acs.jctc.6b00319)
+- **Kaynak et al. (2021).** ClustENMD uses short molecular dynamics
+  trajectories to relax selected representatives before the next generation.
+  [ClustENMD](https://doi.org/10.1093/bioinformatics/btab496)
 
 ## Suggested study order
 

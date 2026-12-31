@@ -34,6 +34,16 @@ Studio responses use the calculated window, and signed sampling can reuse
 that exact basis. Sampling distinguishes Cartesian structures from GNM
 scalar fields and saves the respective native results.
 
+In Results, **Inspect representatives** pages through the generation and
+parent of each sampled structure. A reopened dynamics ensemble also exposes
+the minimization outcomes and endpoint potential energies. The summary
+excludes the initial structure and counts stops at the iteration limit
+independently of convergence. **Convergence by generation** groups the
+same records by the archived generation axis. A measured failure before
+the cap is an early return. Legacy force-only archives show missing stop
+counts as **Not recorded**. This table and the representative table page
+independently of the molecular view available through **Show result**.
+
 Fixed-geometry mode previews, traversals and coefficient draws in Sampling
 share one interpolation cache per view. The cache is cleared on molecular
 input changes and validates ordered geometry before reusing each map. The

@@ -579,8 +579,111 @@ def test_prody_cluster_representative_prefers_local_density(compact_model, tmp_p
     assert "doi:10.1093/bioinformatics/btab496" in {
         item["id"] for item in restored.attribution["references"]
     }
+    uses = {use["item_id"]: use for use in restored.attribution["uses"]}
+    selection = uses["doi:10.1093/bioinformatics/btab496"]
+    assert selection["roles"] == ["scientific_background"]
+    assert selection["context"]["stage"] == "representative_selection"
+    assert uses["ref:prody:clustenm:cfbbacc6"]["roles"] == ["reference_implementation"]
+    assert not any(key.startswith("software:openmm:") for key in uses)
     with pytest.raises(ArgumentError, match="average-linkage"):
         enm.sample_conformations(compact_model, representative="prody")
+
+
+def test_ensemble_credit_tracks_reached_stages_and_survives_reopening(
+    compact_model, tmp_path
+):
+    ackredit = pytest.importorskip("ackredit")
+    options = dict(
+        generations=1,
+        clustering="average",
+        representative="prody",
+        cluster_radius="2 nm",
+    )
+    clustenm = "pmcid:PMC5088496"
+    clustenmd = "doi:10.1093/bioinformatics/btab496"
+    with ackredit.session("ensemble study"), enm.attribution():
+        with ackredit.capture("sampling") as workflow:
+            single = enm.sample_conformations(
+                compact_model, samples_per_parent=1, **options
+            )
+            grouped = enm.sample_conformations(
+                compact_model, samples_per_parent=4, **options
+            )
+        for result in (single, grouped):
+            references = {item["id"]: item for item in result.attribution["references"]}
+            assert references[clustenm]["doi"] == "10.1021/acs.jctc.6b00319"
+            assert references[clustenm]["authors"] == [
+                "Kurkcuoglu, Zeynep",
+                "Bahar, Ivet",
+                "Doruker, Pemra",
+            ]
+            observed = {
+                use["item_id"]: use for use in result.attribution["ackredit"]["uses"]
+            }
+            for use in result.attribution["uses"]:
+                recorded = observed[use["item_id"]]
+                assert recorded["roles"] == use["roles"]
+                assert recorded["context"] == use["context"]
+            assert observed[clustenm]["context"]["implementation"] == "adaptation"
+            assert (f"software:molsysmt:{msm.__version__}" in observed) == (
+                result is grouped
+            )
+            assert (clustenmd in observed) == (result is grouped)
+            assert ("ref:prody:clustenm:cfbbacc6" in observed) == (result is grouped)
+            assert (f"software:scipy:{scipy_version}" in observed) == (
+                result is grouped
+            )
+        assert {clustenm, clustenmd} <= {
+            item["id"] for item in workflow.attribution.to_dict()["items"]
+        }
+        archive = tmp_path / "sampling-credit.npz"
+        grouped.save(archive)
+        with ackredit.capture("reading") as reading:
+            restored = enm.SampledConformations.load(archive)
+        assert restored.attribution == grouped.attribution
+        assert not reading.attribution.to_dict()["uses"]
+
+
+@pytest.mark.parametrize("limit, expected", [(1, 0), (2, 1)])
+def test_leader_rmsd_credit_requires_an_actual_comparison(
+    compact_model, limit, expected
+):
+    ackredit = pytest.importorskip("ackredit")
+    with ackredit.capture("leader sampling"), enm.attribution():
+        result = enm.sample_conformations(
+            compact_model,
+            generations=1,
+            clustering="leader",
+            max_parents=limit,
+            samples_per_parent=4,
+        )
+    items = [u["item_id"] for u in result.attribution["ackredit"]["uses"]]
+    assert items.count(f"software:molsysmt:{msm.__version__}") == expected
+
+
+def test_sampling_retains_offline_credit_if_ackredit_fails(compact_model, monkeypatch):
+    from elastnetmt import _ackredit
+
+    options = dict(seed=91, generations=1, samples_per_parent=3)
+    baseline = enm.sample_conformations(compact_model, **options)
+    diagnostics = []
+
+    def unavailable(name):
+        raise ImportError(name)
+
+    monkeypatch.setattr(_ackredit, "is_installed", lambda name: True)
+    monkeypatch.setattr(_ackredit, "import_module", unavailable)
+    monkeypatch.setattr(
+        _ackredit, "emit_catalog", lambda code, **data: diagnostics.append(code)
+    )
+    with enm.attribution():
+        result = enm.sample_conformations(compact_model, **options)
+    assert "ENM-W020" in diagnostics
+    assert result.attribution == baseline.attribution
+    assert "ackredit" not in result.attribution
+    np.testing.assert_array_equal(
+        coordinates(result.molecular_system), coordinates(baseline.molecular_system)
+    )
 
 
 def test_prody_cluster_representative_uses_first_for_equal_distances():
@@ -760,12 +863,176 @@ def test_generational_sampling_accepts_explicit_signed_mode_mixtures(compact_mod
     )
     np.testing.assert_array_equal(result.node_atom_indices, compact_model.atom_indices)
     np.testing.assert_array_equal(result.structure_indices, [0, 1, 2, 3])
+    assert result.minimization_summary is None
+    assert result.minimization_by_generation is None
     assert result.parameters["samples_per_parent"] == 3
     assert result.parameters["relative_coefficients"] == coefficients.tolist()
     with pytest.raises(enm.ArgumentError, match="nonzero rows"):
         enm.sample_conformations(
             compact_model, mode_indices=selected, relative_coefficients=[[0, 0, 0]]
         )
+
+
+def test_proposal_history_maps_each_draw_to_its_parent_and_outcome(
+    compact_model, tmp_path
+):
+    def move_halfway(system):
+        # Generation one has a common reference for all three proposals.
+        xyz = (coordinates(system) + coordinates(compact_model.molecular_system)) / 2
+        msm.set(system, coordinates=puw.quantity(xyz, "nm"))
+        return system
+
+    sampled = enm.sample_conformations(
+        compact_model,
+        generations=1,
+        mode_indices=[2, 0],
+        relative_coefficients=[[1, -1], [2, -2], [-1, 1]],
+        amplitude="0.5 angstrom",
+        cluster_radius="0.01 angstrom",
+        clustering="average",
+        refine=move_halfway,
+    )
+    path = tmp_path / "proposals.npz"
+    sampled.save(path)
+    restored = enm.load_result(path)
+    rows = restored.proposal_history
+    assert rows == sampled.proposal_history
+    assert [r["status"] for r in rows] == ["retained", "clustered_out", "retained"]
+    assert [r.get("structure_index") for r in rows] == [1, None, 2]
+    assert [r["cluster_index"] for r in rows] == [0, 0, 1]
+    basis = compact_model.get_modes()[[2, 0]].reshape(2, -1)
+    basis *= np.sign(basis[np.arange(2), np.argmax(np.abs(basis), axis=1)])[:, None]
+    xyz = coordinates(restored.molecular_system)
+    for i, row in enumerate(rows):
+        assert row["proposal_index"] == row["draw_index"] == i
+        assert row["parent_structure_index"] == 0 and row["generation"] == 1
+        assert row["node_rms_nm"] == pytest.approx(0.05)
+        assert row["refined_node_rms_nm"] == pytest.approx(0.025)
+        delta = row["scaled_modal_coefficients"] @ basis
+        child = row.get("structure_index", 1)
+        np.testing.assert_allclose(delta / 2, (xyz[child] - xyz[0]).ravel(), atol=1e-13)
+    rows.clear()
+    assert len(restored.proposal_history) == 3
+
+
+@pytest.mark.parametrize("clustering", ["average", "leader"])
+def test_cluster_history_separates_cap_from_cluster_members(
+    compact_model, tmp_path, clustering
+):
+    sampled = enm.sample_conformations(
+        compact_model,
+        generations=1,
+        mode_indices=[0, 1],
+        relative_coefficients=[[1, 0], [1, 0], [0, 1], [-1, 0]],
+        max_parents=2,
+        clustering=clustering,
+        cluster_radius="0.01 angstrom",
+        seed=1,
+    )
+    path = tmp_path / "capped.npz"
+    sampled.save(path)
+    rows = enm.load_result(path).proposal_history
+    if clustering == "average":
+        assert [row["cluster_index"] for row in rows] == [0, 0, 1, 2]
+    else:
+        # The seeded leader visits the two identical proposals first.
+        assert [row["cluster_index"] for row in rows] == [0, 0, 1, None]
+    assert [row.get("structure_index") for row in rows] == [1, None, 2, None]
+
+
+def test_proposal_history_counts_only_evaluated_density_replacements(
+    compact_model, tmp_path, monkeypatch
+):
+    scores = iter([0.5, np.nan, -0.1, 0.5, 0.8, -0.5, -0.5, -0.5, -0.5, -0.5])
+    grid = enm.DensityMap(
+        np.arange(8).reshape(2, 2, 2),
+        spacing=puw.quantity([0.1] * 3, "nm"),
+        origin=puw.quantity([0] * 3, "nm"),
+        resolution=puw.quantity(0.2, "nm"),
+    )
+    monkeypatch.setattr(enm.DensityMap, "_score", lambda *_: next(scores))
+    result = enm.sample_conformations(
+        compact_model,
+        generations=3,
+        max_parents=1,
+        samples_per_parent=2,
+        density_map=grid,
+        minimum_density_score=0,
+        density_replacements=3,
+    )
+    path = tmp_path / "filtered.npz"
+    result.save(path)
+    restored = enm.load_result(path)
+    assert "proposals" not in restored.parameters
+    assert restored.parameters["proposals_per_generation"] == [2, 0]
+    rows = restored.proposal_history
+    assert rows == restored.parameters["density_selection"]["proposals"]
+    assert [r["parent_structure_index"] for r in rows] == [0] * 4 + [1] * 5
+    assert [r["draw_index"] for r in rows] == [0, 1, 2, 3, 0, 1, 2, 3, 4]
+    assert rows[0]["status"] == "undefined_density"
+    assert "cluster_index" not in rows[0]
+    assert (
+        sum("cluster_index" in row and row["cluster_index"] is None for row in rows)
+        == 1
+    )
+    assert sum(r["status"] == "below_threshold" for r in rows) == 6
+    assert [r["structure_index"] for r in rows if r["status"] == "retained"] == [1]
+    result.parameters["density_selection"]["proposals"][0]["score"] = 1.0
+    with pytest.raises(enm.ArgumentError, match="proposal history"):
+        result.save(tmp_path / "wrong-filter.npz")
+
+
+def test_proposal_history_rejects_broken_replay_and_reads_legacy(
+    compact_model, tmp_path
+):
+    result = enm.sample_conformations(
+        compact_model,
+        generations=2,
+        samples_per_parent=3,
+        max_parents=2,
+        mode_indices=[0, 2],
+        cluster_radius="0.00001 nm",
+        seed=256,
+    )
+    path = tmp_path / "history.npz"
+    result.save(path)
+    with np.load(path, allow_pickle=False) as archive:
+        original = dict(archive)
+    for index, change in enumerate(
+        (
+            {"parent_structure_index": 0},
+            {"draw_index": 6},
+            {"status": "clustered_out"},
+            {"structure_index": 1},
+            {"scaled_modal_coefficients": [1.0]},
+            {"node_rms_nm": -0.01},
+            {"node_rms_nm": 1.1},
+            {"cluster_index": None},
+            {"proposal_index": True},
+        )
+    ):
+        metadata = json.loads(original["metadata"].item())
+        rows = metadata["parameters"]["proposals"]
+        next(r for r in rows if r.get("structure_index") == 3).update(change)
+        altered = tmp_path / f"broken-{index}.npz"
+        np.savez_compressed(altered, **{**original, "metadata": json.dumps(metadata)})
+        with pytest.raises(enm.ArgumentError, match="proposal history"):
+            enm.load_result(altered)
+    result.parameters["proposals"].pop()
+    with pytest.raises(enm.ArgumentError, match="proposal history"):
+        result.save(tmp_path / "missing.npz")
+    del result.parameters["proposals"], result.parameters["proposal_history_version"]
+    legacy = tmp_path / "legacy.npz"
+    result.save(legacy)
+    assert enm.load_result(legacy).proposal_history is None
+
+
+def test_require_convergence_needs_a_boolean_and_dynamics(compact_model):
+    for value in ("False", 1, None):
+        with pytest.raises(enm.ArgumentError, match="require_convergence"):
+            enm.sample_conformations(compact_model, require_convergence=value)
+    with pytest.raises(enm.ArgumentError, match="dynamics_steps"):
+        enm.sample_conformations(compact_model, require_convergence=True)
 
 
 def test_vsa_restores_static_environment_and_uses_mass_normalized_modes(compact_model):
@@ -1075,9 +1342,13 @@ def test_selected_modes_reproduce_independent_signed_displacements(
 ):
     source = msm.convert(network_pdb)
     original = coordinates(source)
-    msm.append_structures(
-        source, puw.quantity(original + [0.2, -0.1, 0.3], "nm"), in_place=True
+    translated = msm.copy(source)
+    msm.set(
+        translated,
+        coordinates=puw.quantity(original + [0.2, -0.1, 0.3], "nm"),
+        structure_id=[2],
     )
+    msm.append_structures(source, translated, in_place=True)
     source = msm.permute_atoms(source, np.arange(original.shape[1])[::-1])
     selected_state = source.chemical_states.append_state()
     msm.set(source, structure_chemical_state_index=[0, selected_state])

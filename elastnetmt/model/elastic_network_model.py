@@ -11,14 +11,18 @@ from elastnetmt._private.arguments import invalid
 from elastnetmt._private.contacts import get_contacts
 from elastnetmt._private.smonitor import emit_catalog
 from elastnetmt.springs import (
+    AtomicContactSpring,
+    AtomicDistanceSpring,
     EDENMSpring,
+    FootprintSpring,
+    HinsenSpring,
     InversePowerSpring,
     MultiscaleSpring,
     SecondaryStructureSpring,
     SequenceSpring,
     TypedRadiusSpring,
+    _PreparedSpringWeights,
     _RadiusWeights,
-    _TopologySpringWeights,
     edge_weights,
 )
 
@@ -102,9 +106,10 @@ class ElasticNetworkModel:
             Use minimum-image geometry when the selected structure has a box.
         spring
             Constant, spring law, or callable for dimensionless weights.
-            The default is 1.0. Built-in laws include InversePowerSpring,
+            The default is 1.0. Built-in laws include HinsenSpring, InversePowerSpring,
             SequenceSpring, SecondaryStructureSpring, EDENMSpring,
-            TypedRadiusSpring and MultiscaleSpring. A callable receives
+            TypedRadiusSpring, AtomicContactSpring, AtomicDistanceSpring, FootprintSpring and
+            MultiscaleSpring. A callable receives
             lengths and source atom pairs and returns one weight per edge.
 
         Raises
@@ -204,7 +209,7 @@ class ElasticNetworkModel:
 
         # A pending change must never relabel an already solved network.
         spring = self.spring
-        if isinstance(spring, (InversePowerSpring, MultiscaleSpring)):
+        if isinstance(spring, (HinsenSpring, InversePowerSpring, MultiscaleSpring)):
             spring = deepcopy(spring)
         prepared.spring = spring
         if (
@@ -212,13 +217,17 @@ class ElasticNetworkModel:
             and type(spring).weights is SequenceSpring.weights
         ):
             spring = spring._prepare(self.molecular_system)
+        elif isinstance(spring, (AtomicContactSpring, AtomicDistanceSpring)):
+            spring = spring._prepare(self.molecular_system, prepared)
+        elif isinstance(spring, FootprintSpring):
+            spring = spring._prepare(prepared.atom_indices)
         elif isinstance(spring, SecondaryStructureSpring):
             spring = spring._prepare(self.molecular_system, prepared.atom_indices)
         elif isinstance(spring, (EDENMSpring, TypedRadiusSpring)):
             spring = spring._prepare(self.molecular_system)
         if isinstance(spring, _RadiusWeights):
             spring.validate_cutoff(prepared.cutoff, prepared.atom_indices)
-        if isinstance(spring, _TopologySpringWeights):
+        if isinstance(spring, _PreparedSpringWeights):
             prepared.spring_context = spring
         weights = edge_weights(
             spring,
@@ -290,6 +299,27 @@ class ElasticNetworkModel:
             contact_matrix.flags.writeable = False
             self._contact_matrix = contact_matrix
         return self._contact_matrix
+
+    @property
+    def contact_weights(self):
+        """Return the dimensionless spring weight on every active node pair.
+
+        This read-only snapshot has shape ``(n_nodes, n_nodes)`` in
+        ``atom_indices`` order. It is symmetric with zeros on the diagonal
+        and for absent contacts. Sum the strict upper triangle to count
+        each spring once. Values reflect the last successful contact build
+        on the selected structure. Changing ``spring`` takes effect on the
+        next build.
+
+        Only scalar edge weights are included. Additional bending, torsion
+        and environmental terms belong to the force constant matrix.
+        Each access allocates a new dense array.
+        """
+        matrix = np.zeros((self.n_nodes, self.n_nodes), dtype=float)
+        i, j = self._network.edges.T
+        matrix[i, j] = matrix[j, i] = self._weights
+        matrix.flags.writeable = False
+        return matrix
 
     @classmethod
     def parameter_free(cls, molecular_system, **kwargs):

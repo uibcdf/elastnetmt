@@ -1,5 +1,6 @@
 """Reusable value contracts for public ENM operations."""
 
+from collections.abc import Mapping
 from numbers import Integral, Real
 
 import numpy as np
@@ -19,6 +20,37 @@ def integer(value, name, minimum=0):
     if isinstance(value, bool) or not isinstance(value, Integral) or value < minimum:
         invalid(name, f"an integer greater than or equal to {minimum}")
     return int(value)
+
+
+def tree_paths(value):
+    """Check ordered, distinct simple paths for one directed endpoint pair."""
+    if value is None:
+        return None
+
+    def sequence(items):
+        if (
+            not isinstance(items, (list, tuple, np.ndarray))
+            or (isinstance(items, np.ndarray) and items.ndim == 0)
+            or not len(items)
+        ):
+            invalid("paths", "a nonempty sequence of paths of model node positions")
+        return items
+
+    paths = []
+    seen = set()
+    for row in sequence(value):
+        nodes = tuple(integer(node, "paths") for node in sequence(row))
+        if len(nodes) < 2 or len(set(nodes)) != len(nodes):
+            invalid(
+                "paths", "at least two distinct nodes and no repeated node per path"
+            )
+        if paths and (nodes[0], nodes[-1]) != (paths[0][0], paths[0][-1]):
+            invalid("paths", "the same ordered endpoints for all paths")
+        if nodes in seen:
+            invalid("paths", "each path at most once")
+        seen.add(nodes)
+        paths.append(list(nodes))
+    return paths
 
 
 def text(value, name):
@@ -229,7 +261,10 @@ def digest_strategy(strategy):
 
 def mechanical_quantity(value, name, unit, *, allow_zero=False):
     try:
-        magnitude = np.asarray(puw.get_value(puw.ensure_quantity(value), to_unit=unit))
+        # The solver fixes the target unit. A caller may have no angular
+        # standard for ratios such as squared length per squared radian.
+        quantity = puw.ensure_quantity(value, standardized=False)
+        magnitude = np.asarray(puw.get_value(quantity, to_unit=unit))
     except (QuantityArgumentError, TypeError, ValueError):
         invalid(name, f"a scalar with explicit units compatible with {unit}")
     if (
@@ -388,6 +423,17 @@ def digest_torsion_angles(torsion_angles):
     return wrapped
 
 
+def digest_zero_tolerance(value):
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, Real)
+        or not np.isfinite(value)
+        or value < 0
+    ):
+        invalid("zero_tolerance", "a finite nonnegative absolute tolerance")
+    return float(value)
+
+
 def eigen_tolerance(value):
     if (
         isinstance(value, (bool, np.bool_))
@@ -446,6 +492,92 @@ def node_axis(value, name):
     return positions(value, name)
 
 
+def component_nodes(value, name):
+    """A required selection or integer positions on a prepared network."""
+    if isinstance(value, str):
+        return text(value, name)
+    if value is None:
+        invalid(name, "a selection or distinct model node positions")
+    if isinstance(value, (tuple, list)):
+        for item in value:
+            integer(item, name)
+    return node_axis(value, name)
+
+
+def partner_response_input(value, name):
+    from os import PathLike
+
+    from ..partners import PartnerResponse
+
+    if not isinstance(value, (PartnerResponse, str, PathLike)):
+        invalid(name, "a PartnerResponse or the path to a partner response archive")
+    return value
+
+
+def digest_reference(value, caller=None):
+    from argdigest.core.caller import caller_matches
+
+    if (
+        caller_matches(caller, ".compare_contact_changes")
+        or caller_matches(caller, ".compare_configurational_work")
+        or caller_matches(caller, ".compare_spanning_tree_paths")
+        or caller_matches(caller, ".compare_partner_fluctuations")
+        or caller_matches(caller, ".compare_partner_mutation_cycle")
+    ):
+        return value
+    if caller_matches(caller, ".compare_partner_effects"):
+        return partner_response_input(value, "reference")
+    return None if value is None else text(value, "reference")
+
+
+def digest_variant(value, caller=None):
+    from argdigest.core.caller import caller_matches
+
+    if (
+        caller_matches(caller, ".compare_contact_changes")
+        or caller_matches(caller, ".compare_configurational_work")
+        or caller_matches(caller, ".compare_spanning_tree_paths")
+        or caller_matches(caller, ".compare_partner_fluctuations")
+    ):
+        return value
+    return partner_response_input(value, "variant")
+
+
+def digest_nodes(value, caller=None):
+    from argdigest.core.caller import caller_matches
+
+    if value is not None and (
+        caller_matches(caller, ".compare_contact_changes")
+        or caller_matches(caller, ".find_spanning_tree_paths")
+        or caller_matches(caller, ".compare_partner_fluctuations")
+        or caller_matches(caller, ".compare_partner_mutation_cycle")
+        or caller_matches(caller, ".perturb_contacts")
+    ):
+        return component_nodes(value, "nodes")
+    return node_axis(value, "nodes")
+
+
+def digest_alignment_nodes(value, caller=None):
+    from argdigest.core.caller import caller_matches
+
+    if value is not None and (
+        caller_matches(caller, ".compare_contact_changes")
+        or caller_matches(caller, ".perturb_contacts")
+    ):
+        return component_nodes(value, "alignment_nodes")
+    return node_axis(value, "alignment_nodes")
+
+
+def digest_component(value, name, caller):
+    from argdigest.core.caller import caller_matches
+
+    if isinstance(value, Mapping) and caller_matches(
+        caller, ".compare_partner_mutation_cycle"
+    ):
+        return {key: component_nodes(axis, name) for key, axis in value.items()}
+    return component_nodes(value, name)
+
+
 ARGUMENT_DIGESTERS = {
     "molecular_system": molecular_system,
     "selection": lambda value: None if value is None else text(value, "selection"),
@@ -459,7 +591,31 @@ ARGUMENT_DIGESTERS = {
     "spring": lambda value: value,
     "bending_ratio": lambda value: area_ratio(value, "bending_ratio"),
     "twist_ratio": lambda value: area_ratio(value, "twist_ratio"),
-    "nodes": lambda value: node_axis(value, "nodes"),
+    "nodes": digest_nodes,
+    "receptor": lambda value, caller=None: digest_component(value, "receptor", caller),
+    "partner": lambda value, caller=None: digest_component(value, "partner", caller),
+    "single_a": lambda value: value,
+    "cycle": lambda value: value,
+    "cycles": lambda value: value,
+    "zero_tolerance": digest_zero_tolerance,
+    "single_b": lambda value: value,
+    "double": lambda value: value,
+    "variant_receptor": lambda value: (
+        None if value is None else component_nodes(value, "variant_receptor")
+    ),
+    "variant_partner": lambda value: (
+        None if value is None else component_nodes(value, "variant_partner")
+    ),
+    "reduced_partner": lambda value: (
+        None if value is None else component_nodes(value, "reduced_partner")
+    ),
+    "footprint": lambda value: (
+        None if value is None else component_nodes(value, "footprint")
+    ),
+    "match_interface_weight": lambda value: boolean(value, "match_interface_weight"),
+    "match_effective_stiffness": lambda value: boolean(
+        value, "match_effective_stiffness"
+    ),
     "sources": lambda value: node_axis(value, "sources"),
     "receivers": lambda value: node_axis(value, "receivers"),
     "forces": lambda value: value,
@@ -470,7 +626,7 @@ ARGUMENT_DIGESTERS = {
     "target_pair_variance": lambda value: value,
     "regularization": lambda value: value,
     "target_system": lambda value: value,
-    "alignment_nodes": lambda value: node_axis(value, "alignment_nodes"),
+    "alignment_nodes": digest_alignment_nodes,
     "n_domains": lambda value: value,
     "max_domains": lambda value: integer(value, "max_domains", 1),
     "n_components": lambda value: integer(value, "n_components", 1),
@@ -482,6 +638,14 @@ ARGUMENT_DIGESTERS = {
     "temperature": lambda value: value,
     "spring_constant": lambda value: value,
     "pairs": lambda value: value,
+    "paths": tree_paths,
+    "sites": lambda value: value,
+    "stiffening": lambda value: value,
+    "neighborhood_cutoff": lambda value: length(value, "neighborhood_cutoff"),
+    "source_node": lambda value: integer(value, "source_node"),
+    "target_node": lambda value: integer(value, "target_node"),
+    "max_path_nodes": lambda value: integer(value, "max_path_nodes", 2),
+    "max_paths": lambda value: integer(value, "max_paths", 1),
     "affinity": lambda value: value,
     "protected_pairs": lambda value: value,
     "model": lambda value: value,
@@ -511,6 +675,9 @@ ARGUMENT_DIGESTERS = {
     "generations": lambda value: integer(value, "generations", 1),
     "samples_per_parent": lambda value: integer(value, "samples_per_parent", 1),
     "max_parents": lambda value: integer(value, "max_parents", 1),
+    "parents": lambda value: value,
+    "observations": lambda value: value,
+    "unresolved_edges": lambda value: value,
     "seed": lambda value: integer(value, "seed"),
     "refine": lambda value: value,
     "output_selection": lambda value: node_axis(value, "output_selection"),
@@ -567,7 +734,9 @@ ARGUMENT_DIGESTERS = {
     "include_self": lambda value: boolean(value, "include_self"),
     "minimum_members": lambda value: integer(value, "minimum_members", 1),
     "member_selections": lambda value: value,
-    "reference": lambda value: None if value is None else text(value, "reference"),
+    "reference": digest_reference,
+    "variant": digest_variant,
+    "changes": lambda value: value,
     "reference_responses": lambda value: value,
     "member_responses": lambda value: value,
     "atom_map": lambda value: value,
@@ -620,6 +789,7 @@ ARGUMENT_DIGESTERS = {
     "initialization": digest_initialization,
     "independent": lambda value: boolean(value, "independent"),
     "dynamics_steps": lambda value: integer(value, "dynamics_steps"),
+    "require_convergence": lambda value: boolean(value, "require_convergence"),
     "minimization_iterations": lambda value: integer(
         value, "minimization_iterations", 1
     ),

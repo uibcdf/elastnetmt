@@ -1,0 +1,251 @@
+{
+  "baseline_sha256": "15c8477b44a0fc4e43865b60600c703467d797ef35a21be750d637e4a2d9456c",
+  "codes": {
+    "reference": "5HED",
+    "single_a": "5HF1",
+    "single_b": "5HFC",
+    "double": "5HFF"
+  },
+  "columns": [
+    "B",
+    "C",
+    "D"
+  ],
+  "pair": [
+    330,
+    372
+  ],
+  "cutoff_angstrom": 7.8,
+  "exponential_decay_length_angstrom": 1.0,
+  "absolute_tolerance": 1e-08,
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.23.0+1045.gbe9aadc06",
+    "numpy": "2.5.5",
+    "ackredit": "0.12.2+6.g7b4814d"
+  },
+  "observed": {
+    "reference_sites": 118,
+    "comparable_pairs": 6786,
+    "mapped_spring_cycles": 1761,
+    "incomplete_spring_cycles": 263,
+    "unmapped_variant_contacts": {
+      "single_a": 0,
+      "single_b": 0,
+      "double": 0
+    },
+    "max_abs_error": 2.1316282072803006e-14,
+    "values": [
+      [
+        61.422141221165944,
+        15.584439153848582,
+        -45.837702067317366
+      ],
+      [
+        37.05277495233879,
+        13.798369889070553,
+        -23.254405063268234
+      ],
+      [
+        26.59151340078858,
+        18.13876911281703,
+        -8.452744287971548
+      ],
+      [
+        37.13707981659694,
+        14.056037057470991,
+        -23.081042759125946
+      ]
+    ],
+    "cycles": [
+      34.91493268463552,
+      -2.2966627905680106,
+      -37.21159547520353
+    ]
+  },
+  "shared": {
+    "reference_sites": 117,
+    "comparable_pairs": 6786,
+    "mapped_spring_cycles": 1761,
+    "incomplete_spring_cycles": 0,
+    "unmapped_variant_contacts": {
+      "single_a": 0,
+      "single_b": 0,
+      "double": 0
+    },
+    "max_abs_error": 7.105427357601002e-14,
+    "values": [
+      [
+        61.4221412211661,
+        17.894364643844938,
+        -43.52777657732116
+      ],
+      [
+        37.05277495233879,
+        13.817963369926263,
+        -23.234811582412526
+      ],
+      [
+        26.59151340078858,
+        18.3409120071489,
+        -8.250601393639677
+      ],
+      [
+        37.13707981659694,
+        14.138098335729662,
+        -22.998981480867275
+      ]
+    ],
+    "cycles": [
+      34.91493268463567,
+      -0.1264123975005642,
+      -35.04134508213623
+    ]
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "PDZ3 pair fluctuation cycle",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1016/S1359-0278(97)00024-2",
+        "type": "article",
+        "title": "Direct evaluation of thermal fluctuations in proteins using a single-parameter harmonic potential",
+        "year": 1997,
+        "doi": "10.1016/S1359-0278(97)00024-2",
+        "authors": [
+          "Bahar, Ivet",
+          "Atilgan, Ali Rana",
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.4936132",
+        "type": "article",
+        "title": "Multiscale Gaussian network model (mGNM) and multiscale anisotropic network model (mANM)",
+        "year": 2015,
+        "doi": "10.1063/1.4936132",
+        "authors": [
+          "Xia, Kelin",
+          "Opron, Kristopher",
+          "Wei, Guo-Wei"
+        ]
+      },
+      {
+        "id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.23.0+1045.gbe9aadc06",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      },
+      {
+        "id": "doi:10.1002/prot.70188",
+        "type": "article",
+        "title": "The Geometry of Allostery: Quantifying Pathway Organization in Protein Networks",
+        "doi": "10.1002/prot.70188",
+        "authors": [
+          "Senguler Ciftci, Fatma",
+          "Erman, Burak"
+        ],
+        "year": 2026
+      },
+      {
+        "id": "doi:10.1016/j.cell.2016.05.047",
+        "type": "article",
+        "title": "Origins of Allostery and Evolvability in Proteins: A Case Study",
+        "doi": "10.1016/j.cell.2016.05.047",
+        "authors": [
+          "Raman, A. S.",
+          "White, K. I.",
+          "Ranganathan, R."
+        ],
+        "year": 2016
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "compare_partner_mutation_cycle",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "compare_partner_mutation_cycle",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "used_by": "compare_partner_mutation_cycle",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.23.0+1045.gbe9aadc06"
+        }
+      },
+      {
+        "item_id": "doi:10.1002/prot.70188",
+        "used_by": "PDZ3 T-2F calibration",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "panel": "PSD-95 PDZ3",
+          "pdb": [
+            "5HED",
+            "5HF1",
+            "5HFC",
+            "5HFF"
+          ],
+          "implementation": "adaptation",
+          "observable": "R(330,372)"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/j.cell.2016.05.047",
+        "used_by": "PDZ3 T-2F calibration",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "panel": "PSD-95 PDZ3",
+          "pdb": [
+            "5HED",
+            "5HF1",
+            "5HFC",
+            "5HFF"
+          ]
+        }
+      }
+    ],
+    "usage_tree": {
+      "compare_partner_mutation_cycle": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.4936132",
+          "software:molsysmt:0.23.0+1045.gbe9aadc06"
+        ],
+        "children": []
+      },
+      "PDZ3 T-2F calibration": {
+        "items": [
+          "doi:10.1002/prot.70188",
+          "doi:10.1016/j.cell.2016.05.047"
+        ],
+        "children": []
+      }
+    }
+  }
+}

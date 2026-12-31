@@ -6,7 +6,7 @@ from sys import modules
 
 import numpy as np
 
-from ._private.arguments import dimensionless_weights, invalid, length
+from ._private.arguments import dimensionless_weights, integer, invalid, length
 from ._private.smonitor import ArgumentError
 from ._pyunitwizard import puw
 
@@ -45,11 +45,11 @@ def scalar(value, name):
 
 def edge_weights(spring, distances, atom_pairs, molecular_system):
     """Evaluate a spring law on prepared contact lengths and source atom pairs."""
-    if isinstance(spring, (InversePowerSpring, MultiscaleSpring)):
+    if isinstance(spring, (HinsenSpring, InversePowerSpring, MultiscaleSpring)):
         weights = spring.weights(distances)
     elif isinstance(spring, SequenceSpring):
         weights = spring.weights(molecular_system, atom_pairs)
-    elif isinstance(spring, _TopologySpringWeights):
+    elif isinstance(spring, _PreparedSpringWeights):
         weights = spring.weights(distances, atom_pairs)
     elif callable(spring):
         weights = spring(puw.quantity(distances.copy(), "nm"), atom_pairs.copy())
@@ -70,6 +70,37 @@ def edge_weights(spring, distances, atom_pairs, molecular_system):
     ):
         invalid("spring", "one finite nonnegative weight per edge")
     return weights
+
+
+@dataclass(frozen=True)
+class HinsenSpring:
+    """Use the Cα spring curvature fitted by Hinsen and colleagues.
+
+    The input to `weights` is a numeric distance array in nm. The
+    reference scale for the model weights is 1 kJ/mol/nm². A separate
+    ANM cutoff chooses the candidate pairs. The model in Guarnera and
+    Berezovsky (2016) uses 25 Å. The original Amber94 parameterization
+    uses a linear branch below 4 Å and inverse sixth power above it.
+    Reject distances at which the linear curvature is nonpositive.
+    """
+
+    scale: float = 1.0
+
+    def parameters(self):
+        scale = scalar(self.scale, "scale")
+        if scale <= 0:
+            invalid("scale", "a positive Hinsen spring scale")
+        return {"kind": "hinsen", "scale": scale, "reference_unit": "kJ/mol/nm**2"}
+
+    def weights(self, distances):
+        scale = self.parameters()["scale"]
+        short = distances < 0.4
+        weights = np.empty_like(distances, dtype=float)
+        weights[short] = 860000.0 * distances[short] - 239000.0
+        weights[~short] = 128.0 / distances[~short] ** 6
+        if np.any(weights <= 0.0):
+            invalid("coordinates", "positive Hinsen curvatures above 239/860 nm")
+        return scale * weights
 
 
 @dataclass(frozen=True)
@@ -163,10 +194,14 @@ def _peptide_group_links(molecular_system, argument):
 
 
 @dataclass(frozen=True, kw_only=True)
-class _TopologySpringWeights:
-    atom_groups: np.ndarray
+class _PreparedSpringWeights:
     parameters: dict
     methods: tuple
+
+
+@dataclass(frozen=True, kw_only=True)
+class _TopologySpringWeights(_PreparedSpringWeights):
+    atom_groups: np.ndarray
 
     def on_atom_axis(self, source_atoms, source_frame, *, extra_atoms=0):
         """Retain the source group graph and reindex only the atom lookup."""
@@ -186,6 +221,329 @@ class _TopologySpringWeights:
                 },
             },
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class FootprintSpring:
+    """Distribute a fixed extra weight over existing contacts within a site.
+
+    Supply at least two distinct zero-based source `atom_indices`, all
+    selected as network nodes. Each edge starts at positive `base_scale`.
+    Divide nonnegative `added_weight` evenly across the unordered edges
+    with both ends in the footprint. Both weights are dimensionless.
+    A positive increment requires an internal edge on each rebuild.
+
+    This generalizes the AlloMT partner control. Matching a sum of spring
+    weights alone leaves the directional response unconstrained.
+    """
+
+    atom_indices: tuple[int, ...]
+    added_weight: float
+    base_scale: float = 1.0
+
+    def __post_init__(self):
+        try:
+            atoms = tuple(integer(i, "atom_indices") for i in self.atom_indices)
+        except TypeError:
+            invalid("atom_indices", "a sequence of source atom indices")
+        if len(atoms) < 2 or len(set(atoms)) != len(atoms):
+            invalid("atom_indices", "at least two distinct source atom indices")
+        extra = scalar(self.added_weight, "added_weight")
+        base = scalar(self.base_scale, "base_scale")
+        if extra < 0 or base <= 0:
+            invalid("spring", "nonnegative added_weight and positive base_scale")
+        object.__setattr__(self, "atom_indices", tuple(sorted(atoms)))
+        object.__setattr__(self, "added_weight", extra)
+        object.__setattr__(self, "base_scale", base)
+
+    def _prepare(self, nodes):
+        if not np.isin(self.atom_indices, nodes).all():
+            invalid("atom_indices", "footprint atoms selected as network nodes")
+        return _FootprintWeights(
+            atoms=self.atom_indices,
+            parameters=dict(
+                kind="footprint",
+                atom_indices=list(self.atom_indices),
+                added_weight=self.added_weight,
+                base_scale=self.base_scale,
+            ),
+            methods=("footprint",),
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class _FootprintWeights(_PreparedSpringWeights):
+    atoms: tuple[int, ...]
+
+    def weights(self, distances, atom_pairs):
+        internal = np.isin(atom_pairs, self.atoms).all(axis=1)
+        count = np.count_nonzero(internal)
+        extra = self.parameters["added_weight"]
+        if not count and extra:
+            invalid("spring", "an internal footprint edge for positive added_weight")
+        weights = np.full(len(distances), self.parameters["base_scale"])
+        if count:
+            weights[internal] += extra / count
+        return weights
+
+    def on_atom_axis(self, source_atoms, source_frame, *, extra_atoms=0):
+        # Augmented environment copies never inherit the receptor patch.
+        local = np.flatnonzero(np.isin(source_atoms, self.atoms))
+        if len(local) != len(self.atoms):
+            invalid("spring", "all footprint atoms on the reassembled axis")
+        return replace(
+            self,
+            atoms=tuple(local.tolist()),
+            parameters={
+                **self.parameters,
+                "source_topology": {
+                    "structure_index": int(source_frame),
+                    "atom_indices": source_atoms.tolist() + [None] * extra_atoms,
+                },
+            },
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class AtomicContactSpring:
+    """Project atomic neighbours onto a network with one node per group.
+
+    Give the model `cutoff="all"` so that a long distance between node
+    atoms cannot suppress a contact between their groups. The separate
+    `cutoff` here is an inclusive positive length between contributing
+    atoms. `selection` is a MolSysMT expression for those atoms on the
+    model structure. Only groups with a model node contribute. Each must
+    supply at least one atom. Resolve alternate locations before modelling.
+
+    Use `weighting="count"` for the number of unordered atom pairs per
+    edge or `"binary"` for their presence. Both include covalently linked
+    groups, omit within-group pairs and multiply by dimensionless `scale`.
+    The model's periodic policy applies. Rebuild from the complete system
+    when coordinates change. Node-only reassembly loses the contact atoms.
+
+    This is an adaptation of the contact-count idea in Erman (2022),
+    DOI 10.1088/1478-3975/ac50ba. The atom and cutoff choices are explicit.
+    """
+
+    cutoff: object
+    selection: str = 'atom_type != "H" and atom_type != "D"'
+    weighting: str = "count"
+    scale: float = 1.0
+
+    def _prepare(self, molecular_system, network):
+        import molsysmt as msm
+
+        from ._private.arguments import text
+
+        if not isinstance(network.cutoff, str) or network.cutoff != "all":
+            invalid("cutoff", 'model cutoff="all" for atomic contact springs')
+        threshold = length(self.cutoff, "cutoff")
+        cutoff_nm = float(puw.get_value(threshold, to_unit="nm"))
+        scale = scalar(self.scale, "scale")
+        if cutoff_nm <= 0 or scale <= 0:
+            invalid("spring", "a positive atomic cutoff and scale")
+        if text(self.weighting, "weighting") not in ("binary", "count"):
+            invalid("weighting", "binary or count")
+
+        groups = np.asarray(msm.get(molecular_system, element="atom", group_index=True))
+        nodes = network.atom_indices
+        if (
+            groups.ndim != 1
+            or groups.dtype.kind not in "iu"
+            or (groups[nodes] < 0).any()
+        ):
+            invalid("molecular_system", "assigned group indices for the model nodes")
+        if len(np.unique(groups[nodes])) != len(nodes):
+            invalid("selection", "one node per group for atomic contact springs")
+        selected = msm.select(
+            molecular_system, selection=text(self.selection, "selection")
+        )
+        atoms = np.intersect1d(
+            selected, np.flatnonzero(np.isin(groups, groups[nodes]))
+        ).astype(np.int64)
+        if len(np.unique(groups[atoms])) != len(nodes):
+            invalid("selection", "at least one contributing atom per modeled group")
+        order = np.argsort(groups[nodes])
+        rows = order[np.searchsorted(groups[nodes][order], groups[atoms])]
+
+        origin, target, _ = _atomic_pairs(
+            molecular_system, atoms, rows, threshold, network
+        )
+        counts = np.zeros((len(nodes), len(nodes)), dtype=np.int64)
+        np.add.at(counts, (origin, target), 1)
+        counts += counts.T
+        if self.weighting == "binary":
+            counts = counts > 0
+        node_axis = np.full(len(groups), -1, dtype=np.int64)
+        node_axis[nodes] = np.arange(len(nodes))
+        return _AtomicContactWeights(
+            atom_groups=groups,
+            parameters={
+                "kind": "atomic_contacts",
+                "cutoff": {"value": cutoff_nm, "unit": "nm"},
+                "weighting": self.weighting,
+                "scale": scale,
+                "selection": self.selection,
+                "contributing_atom_indices": atoms.tolist(),
+            },
+            methods=("atomic_contacts",),
+            node_axis=node_axis,
+            matrix=scale * counts,
+        )
+
+
+def _atomic_pairs(molecular_system, atoms, owners, threshold, network):
+    """Return every unordered atomic contact between distinct network nodes."""
+    import molsysmt as msm
+
+    offsets, targets, distances = msm.structure.get_neighbors(
+        molecular_system,
+        selection=atoms,
+        structure_indices=0,
+        threshold=threshold,
+        pbc=network.periodic,
+        output_type="csr",
+    )
+    origin = np.repeat(owners, np.diff(offsets))
+    target = owners[targets]
+    # The symmetric CSR lists both orientations. Omit contacts within a node.
+    keep = origin < target
+    return origin[keep], target[keep], distances[keep]
+
+
+@dataclass(frozen=True, kw_only=True)
+class AtomicDistanceSpring:
+    """Sum distance kernels over atomic contacts assigned to each model edge.
+
+    The model must use ``cutoff="all"``. This law uses its own inclusive
+    atomic cutoff and the model's periodic policy. An atom pair at distance
+    r contributes ``scale * exp(-(r / decay_length)**exponent)``.
+    The sum is dimensionless and excludes pairs assigned to the same node.
+
+    Each group represented by a single coarse node contributes the atoms
+    in ``selection``. Use ``atomistic_selection`` to identify model nodes
+    that each contribute only their own atom, for example ligand heavy atoms.
+    Other atoms of an atomistic group do not contribute. A group can be
+    represented entirely by atomistic nodes or by one coarse node.
+    Resolve alternate locations before modelling. A different structure or
+    node set requires the complete source system.
+
+    ANM places the spring along the representative node displacement.
+    The distance kernel is evaluated on the contributing atomic pairs.
+    The use of virtual atomic sites is inspired by Kaynak, Findik and Doruker,
+    DOI 10.1021/acs.jpcb.7b10325. The exponential law is an explicit choice
+    for this model.
+    """
+
+    cutoff: object
+    decay_length: object
+    exponent: float = 2.0
+    scale: float = 1.0
+    selection: str = 'atom_type != "H" and atom_type != "D"'
+    atomistic_selection: str | None = None
+
+    def _prepare(self, molecular_system, network):
+        import molsysmt as msm
+
+        from ._private.arguments import text
+
+        if not isinstance(network.cutoff, str) or network.cutoff != "all":
+            invalid("cutoff", 'model cutoff="all" for atomic distance springs')
+        threshold = length(self.cutoff, "cutoff")
+        cutoff_nm = float(puw.get_value(threshold, to_unit="nm"))
+        if cutoff_nm <= 0:
+            invalid("cutoff", "a positive cutoff between contributing atoms")
+        scale = scalar(self.scale, "scale")
+        if scale <= 0:
+            invalid("scale", "a positive scale")
+        kernel = MultiscaleSpring(
+            (self.decay_length,), (scale,), exponent=self.exponent
+        )
+        kernel_settings = kernel.parameters()
+
+        nodes = network.atom_indices
+        selection = text(self.selection, "selection")
+        contributors = np.asarray(
+            msm.select(molecular_system, selection=selection), dtype=np.int64
+        )
+        atomistic = np.empty(0, dtype=np.int64)
+        if self.atomistic_selection is not None:
+            atomistic = np.asarray(
+                msm.select(
+                    molecular_system,
+                    selection=text(self.atomistic_selection, "atomistic_selection"),
+                ),
+                dtype=np.int64,
+            )
+            if not len(atomistic) or not np.isin(atomistic, nodes).all():
+                invalid("atomistic_selection", "a nonempty subset of model atoms")
+            if not np.isin(atomistic, contributors).all():
+                invalid("selection", "all atomistic nodes among contributing atoms")
+
+        groups = np.asarray(msm.get(molecular_system, element="atom", group_index=True))
+        if groups.ndim != 1 or groups.dtype.kind not in "iu":
+            invalid("molecular_system", "integer group assignments")
+        coarse = np.flatnonzero(~np.isin(nodes, atomistic))
+        coarse_groups = groups[nodes[coarse]]
+        if np.any(coarse_groups < 0) or len(np.unique(coarse_groups)) != len(coarse):
+            invalid("selection", "one coarse model node per assigned group")
+        if np.isin(coarse_groups, groups[atomistic]).any():
+            invalid(
+                "atomistic_selection", "separate groups for atomistic and coarse nodes"
+            )
+
+        owner = np.full(len(groups), -1, dtype=np.int64)
+        coarse_atoms = contributors[np.isin(groups[contributors], coarse_groups)]
+        order = np.argsort(coarse_groups)
+        positions = np.searchsorted(coarse_groups[order], groups[coarse_atoms])
+        owner[coarse_atoms] = coarse[order[positions]]
+        atomistic_positions = np.flatnonzero(np.isin(nodes, atomistic))
+        owner[nodes[atomistic_positions]] = atomistic_positions
+        atoms = np.flatnonzero(owner >= 0)
+        if len(np.unique(owner[atoms])) != len(nodes):
+            invalid("selection", "at least one contributing atom per model node")
+
+        origin, target, distances = _atomic_pairs(
+            molecular_system, atoms, owner[atoms], threshold, network
+        )
+        contributions = kernel.weights(puw.get_value(distances, to_unit="nm"))
+        weights = np.zeros((len(nodes), len(nodes)))
+        np.add.at(weights, (origin, target), contributions)
+        weights += weights.T
+        node_axis = np.full(len(groups), -1, dtype=np.int64)
+        node_axis[nodes] = np.arange(len(nodes))
+        return _AtomicContactWeights(
+            atom_groups=groups,
+            node_axis=node_axis,
+            matrix=weights,
+            parameters={
+                "kind": "atomic_distance",
+                "cutoff": {"value": cutoff_nm, "unit": "nm"},
+                "distance_kernel": kernel_settings,
+                "selection": selection,
+                "atomistic_selection": self.atomistic_selection,
+                "atomistic_atom_indices": atomistic.tolist(),
+                "contributing_atom_indices": atoms.tolist(),
+            },
+            methods=("respec_background", "multiscale_springs"),
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class _AtomicContactWeights(_TopologySpringWeights):
+    node_axis: np.ndarray
+    matrix: np.ndarray
+
+    def weights(self, distances, atom_pairs):
+        if np.any(atom_pairs >= len(self.node_axis)) or np.any(
+            self.node_axis[atom_pairs] < 0
+        ):
+            invalid("spring", "the original atomic contact nodes without augmentation")
+        first, second = self.node_axis[atom_pairs].T
+        return self.matrix[first, second]
+
+    def on_atom_axis(self, source_atoms, source_frame, *, extra_atoms=0):
+        invalid("spring", "a fresh atomic contact network from the complete structure")
 
 
 @dataclass(frozen=True)

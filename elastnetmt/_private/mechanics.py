@@ -6,6 +6,7 @@ from inspect import signature
 import molsysmt as msm
 
 from .._pyunitwizard import puw
+from .arguments import invalid
 from .smonitor import InternalAlgorithmError
 
 
@@ -106,3 +107,75 @@ def minimization_report_record(report):
                 "unit": "kJ/mol/nm",
             }
     return report
+
+
+def _nonnegative(value):
+    return type(value) in (int, float) and 0 <= value < float("inf")
+
+
+def _force_value(quantity):
+    if (
+        not isinstance(quantity, dict)
+        or quantity.get("unit") != "kJ/mol/nm"
+        or not _nonnegative(quantity.get("value"))
+    ):
+        invalid("path", "a finite nonnegative minimization force in kJ/mol/nm")
+    return quantity["value"]
+
+
+def check_minimization_stop(report, budget):
+    """Check the stop recorded by a full report or a compact force-only record."""
+    if (
+        not isinstance(report, dict)
+        or type(budget) is not int
+        or budget < 1
+        or type(report.get("iterations")) is not int
+        or not 0 <= report["iterations"] <= budget
+        or report.get("stop_reason")
+        != ("iteration_budget" if report["iterations"] == budget else "engine_returned")
+    ):
+        invalid(
+            "path", "minimization stops consistent with the shared iteration budget"
+        )
+
+
+def check_minimization_report(report, *, budget, tolerance, constrained):
+    """Validate one archived MolSysMT OpenMM attempt against its remaining budget."""
+    check_minimization_stop(report, budget)
+    measure = (
+        "last_objective_gradient_rms_including_constraint_penalties"
+        if constrained
+        else "final_physical_force_rms"
+    )
+    threshold = _force_value(tolerance)
+    if (
+        report.get("schema") != "molsysmt.energy_minimization@1"
+        or type(report.get("max_iterations")) is not int
+        or report["max_iterations"] != budget
+        or threshold <= 0
+        or _force_value(report.get("force_tolerance")) != threshold
+        or report.get("force_measure") != measure
+        or "force_rms" not in report
+        or "converged" not in report
+    ):
+        invalid("path", "a minimization report matching the recorded force settings")
+    if constrained:
+        if not _nonnegative(report.get("final_constraint_error")):
+            invalid("path", "a finite relative error after constraint projection")
+        if not report["iterations"]:
+            # No callback means there is no measurement of the penalized objective.
+            if any(
+                report.get(key) is not None
+                for key in ("last_reported_constraint_error", "force_rms", "converged")
+            ):
+                invalid(
+                    "path", "an unmeasured constrained minimization at zero callbacks"
+                )
+            return
+        if not _nonnegative(report.get("last_reported_constraint_error")):
+            invalid("path", "a finite relative constraint error at the last callback")
+    force = _force_value(report["force_rms"])
+    if type(report["converged"]) is not bool or (
+        report["converged"] and force > threshold
+    ):
+        invalid("path", "a minimization status consistent with the measured force RMS")

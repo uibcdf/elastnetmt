@@ -38,6 +38,11 @@ The [analysis guide](docs/contents/user/models/analysis_workflows.md) covers
 weighted models, relaxed subsystems, directed forces, pocket perturbations,
 conformational sampling and visualization of saved results.
 
+Try a [Cookbook notebook](docs/contents/user/cookbook/index.md) to
+count pocket openings, compare reinforcement at two sites or test a
+local rotation. The [examples catalogue](devguide/examples.md) also
+links each research comparison to its data, scripts and checks.
+
 For development, start with the [current checkpoint](devguide/CHECKPOINT.md)
 and the [developer guide](devguide/README.md).
 

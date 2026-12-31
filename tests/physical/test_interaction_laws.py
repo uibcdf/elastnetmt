@@ -33,6 +33,10 @@ def test_generalized_thermal_and_vibrational_scales_agree(tmp_path):
     with puw.context(standard_units=["angstroms", "ps", "kJ/mol"]):
         calibrated = build("100 angstrom**2/rad**2")
         hessian = calibrated.get_force_constant_matrix()
+        degrees = puw.quantity(100 * (np.pi / 180) ** 2, "angstrom**2/degree**2")
+        np.testing.assert_allclose(
+            build(degrees).get_force_constant_matrix(), hessian, atol=1e-13
+        )
     np.testing.assert_allclose(
         hessian, normalized.get_force_constant_matrix(), atol=1e-13
     )

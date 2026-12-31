@@ -9,9 +9,12 @@ The development line after the `0.3.1` source tag includes MolSysMT
 dynamics and optimizer history, crystal copy provenance and the
 MolSysViewer `View` migration. Work currently targets Linux and Python 3.14.
 
-1. **Check ClustENMD convergence.** Preserve the [short 181L replay](anm_sampling_plan.md#two-generations-with-dynamics-on-the-selected-representatives).
-   Add a converged control on a smaller structure, then assess how the
-   selected representatives and their energies vary across seeds.
+1. **Verify ClustENMD convergence decisions.** Preserve the [short 181L replay](anm_sampling_plan.md#two-generations-with-dynamics-on-the-selected-representatives),
+   the [HP35 seed comparison](anm_sampling_plan.md#hp35-convergence-and-seed-sensitivity)
+   and the [cutoff controls](anm_sampling_plan.md#hp35-cutoff-diagnostics).
+   The [opt-in stop](anm_sampling_plan.md#require-convergence-before-integration)
+   and Studio generation table are implemented. Compare any restart experiments
+   against this baseline with the same force model and total budget.
 2. **Protect the provider interfaces.** Keep crystal mappings and minimizer
    reports intact across saved results. Check the demo and figure export
    when changing the [viewer pair](pending_proposals/adopt_required_python_314.md#view-integration-2026-12-25).
@@ -21,6 +24,76 @@ MolSysViewer `View` migration. Work currently targets Linux and Python 3.14.
    [ElastNetMT #15](https://git.uibcdf.org/MolI/elastnetmt/issues/15).
    Other platforms, interpreter versions and package publication remain
    future distribution work.
+
+## Research priorities across MolSysSuite
+
+The [weighted spanning-tree model](validation/README.md#weighted-spanning-trees-on-29-december-2026)
+now measures GNM contact inclusion, tree entropy and path probabilities.
+[Bounded searches and mapped comparisons](validation/README.md#bounded-path-searches-on-29-december-2026)
+cover F47G in 1VII and two receptor regions with and without a peptide
+in 1ATP. Preserve both the probability outside the search and any
+unmapped routes. Next, match site separation and contact degree across
+controls and test an independent functional reporter in AlloMT.
+For atomistic ligands, qualify [RESPEC and uANM](binding_partner_effects_plan.md#residue-specific-and-unified-networks)
+against their respective experimental and numerical observables.
+The [1ATP and 3AKE controls](validation/README.md#mixed-resolution-atomic-distance-springs-on-30-december-2026)
+establish a common mixed-resolution baseline with a specified
+exponential distance kernel.
+The [configurational work calculation](validation/README.md#configurational-work-after-site-restraints-on-30-december-2026)
+adds the site restraints and local mode intensities of Guarnera and
+Berezovsky. The 1ATP replay recovered the sign and exposed sensitivity
+to the site definition and mode window. Matching the published value
+needs the original site list and normal-mode setup.
+
+The development API now [compares receptor responses with and without
+one partner](../docs/contents/user/models/analysis_workflows.md#remove-one-partner-at-fixed-geometry)
+while keeping other components mobile. It also [compares that effect
+across receptor variants](../docs/contents/user/models/analysis_workflows.md#compare-partner-effects-across-receptor-variants)
+on common source–receiver pairs. [Partner representations](integrated_research_plan.md#comparing-partner-representations)
+now share a deletion control and can match total interface weight or
+[effective stiffness](validation/README.md#effective-stiffness-on-28-december-2026).
+[Local perturbations](integrated_research_plan.md#local-changes-and-substitutions)
+track gains, losses and changes in weight across variants.
+The [partner fluctuation comparison](integrated_research_plan.md#partner-effects-on-relative-motion)
+keeps these changes alongside the four measurements on receptor pairs.
+The [mutation cycle](integrated_research_plan.md#double-substitution-cycles)
+now covers two substitutions and the [GNM stiffness checks](validation/README.md#mutation-cycle-decomposition-on-29-december-2026)
+before and after relaxation. The [robustness comparison](validation/README.md#mutation-cycle-robustness-on-29-december-2026)
+keeps missing predictions separate from measured zeros. Next, identify
+when a network representation fails to distinguish an edit in either
+sequence background. The [workflow inventory](integrated_research_plan.md#reusable-workflows)
+tracks which calculations still live in individual studies.
+
+The [research priorities](integrated_research_plan.md#start-here) run
+alongside release work. Keep the [P0 controls](integrated_research_plan.md#p0-common-controls)
+and reserve independent families. The [P1 calibration record](validation/2026-12-26-p1.md)
+covers PDZ3 and the branching DFND chamber. The [peptide comparison](validation/2026-12-27-pdz3-resolution.md)
+adds matched-stiffness and common-edge controls. [1TCD-R1](validation/2026-12-27-1tcd-interface.md)
+applies these to both sides of an interface. [3PGF-R1](validation/2026-12-27-3pgf-antibody.md)
+tests the antibody response at both sugar occupancies and transfers
+weights from 1TCD. Extend preparation controls
+and preserve missing proposals in sampling. Combine sampling and the
+[MBP example](integrated_research_plan.md#first-joint-demonstration) in
+P2. Test remote effects and landscape estimates in P3. The [P4 amide
+order pilot](validation/2026-12-27-amide-order.md) found a higher error
+with explicit ligands. [Repeating the comparison](validation/2026-12-27-amide-repeatability.md)
+preserved that result across structures of both primary families.
+The [free-protein pilot](validation/2026-12-27-amide-free.md) found
+higher ANM error and weaker site ordering in all four primary families.
+[Changing the reference axes](validation/2026-12-27-amide-orientation.md)
+reduced the FCCH error. The primary mean still favours inverse degree.
+[Local rotations](validation/2026-12-27-amide-direction.md) followed
+deposited N–H directions better on average than a fixed vector.
+[Linearization](validation/2026-12-27-amide-linear.md) increased
+mean error at full displacement, especially at chain ends.
+[Signed ANM samples](validation/2026-12-27-amide-modal.md) gave a
+small mean gap at 0.25 Å RMS but a 50° gap at one internal site.
+[Local inspection priorities](validation/2026-12-27-amide-screen.md)
+recovered most large gaps, with many checks below the threshold.
+[Mixed modes](validation/2026-12-28-amide-mixtures.md) showed why
+equal inspection counts can take different times. The [fit timing
+question](integrated_research_plan.md#cost-of-local-checks) stays in
+the research track. Keep ligand weights fixed.
 
 ## Implementation history
 
@@ -117,10 +190,19 @@ and [the reproducible samples](benchmarks/rust_enm_2026_10_10.md).
 - [x] **B-Factor Engine:** Separate raw predictions and fitted scale; protect repeated fitting and final cutoff state (#21).
 
 ## Phase 3: Drug Discovery & Pocket Dynamics
-*Focus: Integration with TopoMT and PharmacophoreMT.*
 
-- [ ] **Ligand Perturbation:** Implement `model.add_ligand()` to add non-protein nodes to the Hessian matrix.
-- [ ] **Pocket Breathing:** Develop tools to track pocket volume (TopoMT) along mode trajectories.
+Use the [research sequence and completion criteria](integrated_research_plan.md#start-here)
+for these studies. The historical phase numbers refer to the broader roadmap.
+
+- [ ] Verify the [common controls](integrated_research_plan.md#p0-common-controls) and record the comparison, uncertainty and decision rule for each study.
+- [ ] Run the [representation benchmark](binding_partner_effects_plan.md#representation-benchmark) across ligands, peptides, interfaces, antibody fragments and mutations. Compare experimental error, cost and coverage before recommending a model. Evaluate the proposed `model.add_ligand()` convenience operation against explicit MolSysMT assembly and node selection.
+- [ ] Verify [sampling and reconstruction](integrated_research_plan.md#2-sampling-and-reconstruction) with matched budgets and retained convergence evidence.
+- [ ] Track [pockets and interface geometry](integrated_research_plan.md#3-cryptic-pockets-and-interfaces) with TopoMT and BindingMT. Include an interface without a pocket.
+- [ ] Test [remote responses and state estimates](integrated_research_plan.md#4-allostery-and-conformational-landscapes) with AlloMT and LandscapeMT on appropriate inputs.
+- [ ] Evaluate [blind site recovery and functional predictions](integrated_research_plan.md#5-independent-evaluation) on held-out families.
+
+Longer-term applications include the following.
+
 - [ ] **Dynamic Pharmacophores:** Define tolerance ellipsoids for pharmacophoric points based on local flexibility.
 - [ ] **AI-Binder Ensembles:** Create standard exporters for conformational ensembles compatible with BindCraft and RFdiffusion.
 

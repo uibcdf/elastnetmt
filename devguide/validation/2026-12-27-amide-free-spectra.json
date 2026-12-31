@@ -1,0 +1,3535 @@
+{
+  "inputs": {
+    "2026-12-27-amide-free-predictions.json": "b933a3a56a57f0dc7d382bdc026f8709e1005f9eb7b8a9f673a21750a58be16a",
+    "2026-12-27-amide-free-results.json": "0dea0968014c9f669cc6f060b74ef0cf5b4b8b73f59a3640188407636e99b804"
+  },
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.23.0+1045.gbe9aadc06",
+    "numpy": "2.5.5",
+    "ackredit": "0.12.2+6.g7b4814d"
+  },
+  "families": {
+    "2JUO": [
+      {
+        "structure_index": 0,
+        "anm12": {
+          "minimum_stiffness": 0.22041672113706862,
+          "condition_number": 97.88684988130515,
+          "mode_one_terminal_share": 0.043497809069505525,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999998
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.03104933642243301,
+          "max_relative_error": 7.216449660063518e-15,
+          "max_order_difference": 2.609024107869118e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.4147453063373448,
+          "condition_number": 71.81425767349319,
+          "mode_one_terminal_share": 0.024148727656118148,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.035128358104060495,
+          "max_relative_error": 2.6645352591003757e-15,
+          "max_order_difference": 6.661338147750939e-16
+        }
+      },
+      {
+        "structure_index": 1,
+        "anm12": {
+          "minimum_stiffness": 0.1729849637275138,
+          "condition_number": 123.94303887768375,
+          "mode_one_terminal_share": 0.04513834593932439,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.022857433406220675,
+          "max_relative_error": 6.5503158452884236e-15,
+          "max_order_difference": 2.220446049250313e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.34538575481338496,
+          "condition_number": 86.64892250874423,
+          "mode_one_terminal_share": 0.02515294193055607,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.03519467364802679,
+          "max_relative_error": 2.886579864025407e-15,
+          "max_order_difference": 1.0547118733938987e-15
+        }
+      },
+      {
+        "structure_index": 2,
+        "anm12": {
+          "minimum_stiffness": 0.11094476036320579,
+          "condition_number": 192.54491265935008,
+          "mode_one_terminal_share": 0.02704633990692125,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.11979694158406372,
+          "max_relative_error": 1.9984014443252818e-14,
+          "max_order_difference": 4.773959005888173e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.39685912557890085,
+          "condition_number": 75.47085470578739,
+          "mode_one_terminal_share": 0.0403822832025752,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 1.1102230246251565e-16,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 70,
+          "mode_one_angular_share": 0.042607158132242334,
+          "max_relative_error": 1.199040866595169e-14,
+          "max_order_difference": 4.385380947269368e-15
+        }
+      },
+      {
+        "structure_index": 3,
+        "anm12": {
+          "minimum_stiffness": 0.11417708790641101,
+          "condition_number": 189.36010966618755,
+          "mode_one_terminal_share": 0.026462403730283687,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 2.220446049250313e-16,
+            "residual_angular_ratio": 1.0000000000000002
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.08293028954586817,
+          "max_relative_error": 9.103828801926284e-15,
+          "max_order_difference": 2.9698465908722937e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.19351489651512377,
+          "condition_number": 156.28305705661631,
+          "mode_one_terminal_share": 0.014604599956902787,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.1637528632777879,
+          "max_relative_error": 2.020605904817785e-14,
+          "max_order_difference": 5.162537064506978e-15
+        }
+      },
+      {
+        "structure_index": 4,
+        "anm12": {
+          "minimum_stiffness": 0.14234927365231365,
+          "condition_number": 149.93743804305248,
+          "mode_one_terminal_share": 0.18186583068865989,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0000000000000002
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.02766109026332799,
+          "max_relative_error": 1.6209256159527285e-14,
+          "max_order_difference": 5.88418203051333e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.2819054740330119,
+          "condition_number": 106.48754559824158,
+          "mode_one_terminal_share": 0.025961382895488255,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999998
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.06766361145631276,
+          "max_relative_error": 2.6645352591003757e-15,
+          "max_order_difference": 8.881784197001252e-16
+        }
+      },
+      {
+        "structure_index": 5,
+        "anm12": {
+          "minimum_stiffness": 0.13702456965919638,
+          "condition_number": 157.36804534969485,
+          "mode_one_terminal_share": 0.044879748054173635,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 1.1102230246251565e-16,
+            "residual_angular_ratio": 0.9999999999999998
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.03830500662260928,
+          "max_relative_error": 5.329070518200751e-15,
+          "max_order_difference": 1.4432899320127035e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.4036852187155426,
+          "condition_number": 74.67920633348457,
+          "mode_one_terminal_share": 0.02886695853830771,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999999
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.0667043096978214,
+          "max_relative_error": 1.3988810110276972e-14,
+          "max_order_difference": 4.6351811278100286e-15
+        }
+      },
+      {
+        "structure_index": 6,
+        "anm12": {
+          "minimum_stiffness": 0.12253405201912818,
+          "condition_number": 176.9175778616684,
+          "mode_one_terminal_share": 0.03253329789822446,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.09708463813738777,
+          "max_relative_error": 2.609024107869118e-14,
+          "max_order_difference": 6.772360450213455e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.496327840397674,
+          "condition_number": 60.32614109563713,
+          "mode_one_terminal_share": 0.07013793172177357,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999999
+          },
+          "mode_one_site": 70,
+          "mode_one_angular_share": 0.028687534928098606,
+          "max_relative_error": 4.884981308350689e-15,
+          "max_order_difference": 1.1102230246251565e-15
+        }
+      },
+      {
+        "structure_index": 7,
+        "anm12": {
+          "minimum_stiffness": 0.11197853602236128,
+          "condition_number": 192.78204232327536,
+          "mode_one_terminal_share": 0.05421446583965368,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.09079314861413852,
+          "max_relative_error": 1.2323475573339238e-14,
+          "max_order_difference": 4.551914400963142e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.18117415691834343,
+          "condition_number": 164.84730214938966,
+          "mode_one_terminal_share": 0.014203006253876499,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.2003153341021307,
+          "max_relative_error": 8.215650382226158e-15,
+          "max_order_difference": 2.886579864025407e-15
+        }
+      },
+      {
+        "structure_index": 8,
+        "anm12": {
+          "minimum_stiffness": 0.21998630782783718,
+          "condition_number": 97.5832065172986,
+          "mode_one_terminal_share": 0.060251869321112345,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.010493762019240517,
+          "max_relative_error": 4.551914400963142e-15,
+          "max_order_difference": 1.3322676295501878e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.44174046231418873,
+          "condition_number": 67.58308955814921,
+          "mode_one_terminal_share": 0.028886583079009986,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.016023067748550016,
+          "max_relative_error": 4.6629367034256575e-15,
+          "max_order_difference": 1.3322676295501878e-15
+        }
+      },
+      {
+        "structure_index": 9,
+        "anm12": {
+          "minimum_stiffness": 0.13300428377019397,
+          "condition_number": 161.14470614323017,
+          "mode_one_terminal_share": 0.032728748640402115,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999997
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.03180865320981497,
+          "max_relative_error": 1.6431300764452317e-14,
+          "max_order_difference": 5.828670879282072e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.2605734333643971,
+          "condition_number": 114.54100111024042,
+          "mode_one_terminal_share": 0.022699290883979484,
+          "mode_one_region": {
+            "nodes": 89,
+            "rigid_share": 1.1102230246251565e-16,
+            "residual_angular_ratio": 0.9999999999999998
+          },
+          "mode_one_site": 69,
+          "mode_one_angular_share": 0.04059355313757295,
+          "max_relative_error": 4.218847493575595e-15,
+          "max_order_difference": 1.5543122344752192e-15
+        }
+      }
+    ],
+    "2LZJ": [
+      {
+        "structure_index": 0,
+        "anm12": {
+          "minimum_stiffness": 0.005261989855096615,
+          "condition_number": 4167.235790175725,
+          "mode_one_terminal_share": 0.8609045830188031,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9996635343088327,
+            "residual_angular_ratio": 0.0015602197266775264
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.02101630816475233,
+          "max_relative_error": 8.271161533457416e-14,
+          "max_order_difference": 1.9095836023552692e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.02300368241877641,
+          "condition_number": 1301.8340851988019,
+          "mode_one_terminal_share": 0.8637391294447532,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9985337522571568,
+            "residual_angular_ratio": 0.007509265697605206
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.006807318540136032,
+          "max_relative_error": 1.3533618670180658e-13,
+          "max_order_difference": 2.2495894036467234e-14
+        }
+      },
+      {
+        "structure_index": 1,
+        "anm12": {
+          "minimum_stiffness": 0.0003878365493514486,
+          "condition_number": 55962.23708325089,
+          "mode_one_terminal_share": 0.6177264734545039,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999991148210277,
+            "residual_angular_ratio": 5.39502313541696e-06
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.27350253410465736,
+          "max_relative_error": 2.971400903106769e-12,
+          "max_order_difference": 6.796785356755208e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0007990262755028697,
+          "condition_number": 37921.153208238145,
+          "mode_one_terminal_share": 0.6296068241318683,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999988493987026,
+            "residual_angular_ratio": 3.5596640700720826e-05
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.2732372655881305,
+          "max_relative_error": 5.435651928564766e-13,
+          "max_order_difference": 1.2156942119645464e-13
+        }
+      },
+      {
+        "structure_index": 2,
+        "anm12": {
+          "minimum_stiffness": 0.0003770407745288619,
+          "condition_number": 58694.697294658654,
+          "mode_one_terminal_share": 0.753999327973826,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999992234352022,
+            "residual_angular_ratio": 2.71517507277907e-06
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.27296697137763615,
+          "max_relative_error": 1.5147993970288098e-11,
+          "max_order_difference": 2.361222328772783e-12
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0031460423262944398,
+          "condition_number": 9643.73525442853,
+          "mode_one_terminal_share": 0.7185932773359249,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999930272471181,
+            "residual_angular_ratio": 3.065601407946074e-05
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.0853456543484555,
+          "max_relative_error": 4.14890344302421e-13,
+          "max_order_difference": 1.479372180313021e-13
+        }
+      },
+      {
+        "structure_index": 3,
+        "anm12": {
+          "minimum_stiffness": 0.0018417055591690324,
+          "condition_number": 11918.842347500125,
+          "mode_one_terminal_share": 0.955149826019144,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999826703876099,
+            "residual_angular_ratio": 0.00014936411138064668
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.022726749717277468,
+          "max_relative_error": 1.226352353000948e-12,
+          "max_order_difference": 1.3600232051658168e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.01870982188830624,
+          "condition_number": 1617.1062096539388,
+          "mode_one_terminal_share": 0.9540261299255685,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9997052330617443,
+            "residual_angular_ratio": 0.0016459784308683913
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.003559088380384728,
+          "max_relative_error": 7.482903185973555e-14,
+          "max_order_difference": 2.4980018054066022e-15
+        }
+      },
+      {
+        "structure_index": 4,
+        "anm12": {
+          "minimum_stiffness": 0.0004962155832190803,
+          "condition_number": 43043.817854219116,
+          "mode_one_terminal_share": 0.5334625846767928,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999904733501962,
+            "residual_angular_ratio": 0.00018100395050434033
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.2949099932738565,
+          "max_relative_error": 1.4081180665925785e-11,
+          "max_order_difference": 3.024358541381389e-12
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0011272325816126267,
+          "condition_number": 26644.665553413186,
+          "mode_one_terminal_share": 0.5319555478210297,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999961417046808,
+            "residual_angular_ratio": 3.384241073369264e-05
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.29340341107236473,
+          "max_relative_error": 2.050581926482664e-12,
+          "max_order_difference": 3.872457909892546e-13
+        }
+      },
+      {
+        "structure_index": 5,
+        "anm12": {
+          "minimum_stiffness": 0.00044129102272649057,
+          "condition_number": 49425.340789459704,
+          "mode_one_terminal_share": 0.7576122196041282,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999988865206088,
+            "residual_angular_ratio": 9.361940295465672e-06
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.2577549457628431,
+          "max_relative_error": 6.271960728554404e-11,
+          "max_order_difference": 9.532596934036519e-12
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0008099106836941376,
+          "condition_number": 37726.28563977054,
+          "mode_one_terminal_share": 0.7521838060840812,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.999999182168523,
+            "residual_angular_ratio": 9.107712838912588e-06
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.25515992175983643,
+          "max_relative_error": 4.956479671136549e-12,
+          "max_order_difference": 4.354294702579864e-13
+        }
+      },
+      {
+        "structure_index": 6,
+        "anm12": {
+          "minimum_stiffness": 6.239975906463856e-05,
+          "condition_number": 343497.1551100956,
+          "mode_one_terminal_share": 0.725128110577283,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999999396627665,
+            "residual_angular_ratio": 1.8756976642338163e-06
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.4780035685769212,
+          "max_relative_error": 2.779643182293512e-11,
+          "max_order_difference": 1.0097811475873186e-11
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0006066678485509272,
+          "condition_number": 49015.5903937526,
+          "mode_one_terminal_share": 0.6198911786368513,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999996434973865,
+            "residual_angular_ratio": 2.2763639378566394e-06
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.33002588376668723,
+          "max_relative_error": 2.5258684033246936e-12,
+          "max_order_difference": 2.3514523661560816e-13
+        }
+      },
+      {
+        "structure_index": 7,
+        "anm12": {
+          "minimum_stiffness": 0.00010168225193926002,
+          "condition_number": 216556.0208457899,
+          "mode_one_terminal_share": 0.7184978954754784,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999999749970386,
+            "residual_angular_ratio": 2.801096912395124e-07
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.578243054295852,
+          "max_relative_error": 4.768652139830465e-11,
+          "max_order_difference": 1.0324519017501643e-11
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0003317011735868386,
+          "condition_number": 90576.820214526,
+          "mode_one_terminal_share": 0.7295137446763482,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999999378949382,
+            "residual_angular_ratio": 5.287662806221464e-07
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.4249235787343152,
+          "max_relative_error": 5.577471817730384e-11,
+          "max_order_difference": 1.5195511515742055e-11
+        }
+      },
+      {
+        "structure_index": 8,
+        "anm12": {
+          "minimum_stiffness": 3.344308480012786e-07,
+          "condition_number": 65675079.35810066,
+          "mode_one_terminal_share": 0.6573910525281039,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999999999949656,
+            "residual_angular_ratio": 4.0013453353831795e-11
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.995201813901078,
+          "max_relative_error": 9.096216180282113e-08,
+          "max_order_difference": 7.49475284611556e-09
+        },
+        "anm14": {
+          "minimum_stiffness": 0.00023843460634501604,
+          "condition_number": 126535.33891856443,
+          "mode_one_terminal_share": 0.6899602743199064,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999999476799465,
+            "residual_angular_ratio": 7.594366124433522e-07
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.545796240706719,
+          "max_relative_error": 6.149303288793817e-12,
+          "max_order_difference": 1.7528201112781971e-12
+        }
+      },
+      {
+        "structure_index": 9,
+        "anm12": {
+          "minimum_stiffness": 0.04989624514589032,
+          "condition_number": 438.65059189292094,
+          "mode_one_terminal_share": 0.7441524220141721,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9966286573012284,
+            "residual_angular_ratio": 0.010355364468178927
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.004756145867493352,
+          "max_relative_error": 6.8833827526759706e-15,
+          "max_order_difference": 2.3314683517128287e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.08389119113796951,
+          "condition_number": 361.6573981732836,
+          "mode_one_terminal_share": 0.7226862150682165,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9972534732744119,
+            "residual_angular_ratio": 0.011731011799727244
+          },
+          "mode_one_site": 108,
+          "mode_one_angular_share": 0.0029886283038486052,
+          "max_relative_error": 1.3322676295501878e-14,
+          "max_order_difference": 3.066991105526995e-15
+        }
+      },
+      {
+        "structure_index": 10,
+        "anm12": {
+          "minimum_stiffness": 0.00020396611484000773,
+          "condition_number": 104625.85978360973,
+          "mode_one_terminal_share": 0.6753644005148841,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999992541126954,
+            "residual_angular_ratio": 1.583233577768254e-05
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.13191034456206505,
+          "max_relative_error": 1.0232925617970068e-11,
+          "max_order_difference": 2.195243986591322e-12
+        },
+        "anm14": {
+          "minimum_stiffness": 0.00040796245121436133,
+          "condition_number": 72586.20632248721,
+          "mode_one_terminal_share": 0.8137752340647951,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.999999793350107,
+            "residual_angular_ratio": 2.7679104209398753e-06
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.2277822419074971,
+          "max_relative_error": 4.64672744726613e-12,
+          "max_order_difference": 8.001377338473503e-13
+        }
+      },
+      {
+        "structure_index": 11,
+        "anm12": {
+          "minimum_stiffness": 0.00012531563124077366,
+          "condition_number": 171879.20979182684,
+          "mode_one_terminal_share": 0.6692567348256598,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999997849565877,
+            "residual_angular_ratio": 1.9776677059420025e-06
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.3585626748884982,
+          "max_relative_error": 9.599210315514028e-12,
+          "max_order_difference": 3.1769031849648854e-12
+        },
+        "anm14": {
+          "minimum_stiffness": 0.00018838307956212317,
+          "condition_number": 158357.43074258897,
+          "mode_one_terminal_share": 0.688322824329391,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999999457024681,
+            "residual_angular_ratio": 6.988816998792744e-07
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.4739561501484453,
+          "max_relative_error": 4.798983432863224e-11,
+          "max_order_difference": 1.129130122734523e-11
+        }
+      },
+      {
+        "structure_index": 12,
+        "anm12": {
+          "minimum_stiffness": 0.0002662199640371416,
+          "condition_number": 81722.04130717354,
+          "mode_one_terminal_share": 0.7039008662650891,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999997543582422,
+            "residual_angular_ratio": 5.722228082568443e-06
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.40932086114218674,
+          "max_relative_error": 4.953704113574986e-12,
+          "max_order_difference": 1.0761391777691642e-12
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0004616306869663962,
+          "condition_number": 64262.70848503355,
+          "mode_one_terminal_share": 0.7041483948952735,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.999999557117576,
+            "residual_angular_ratio": 5.470849764215283e-06
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.4038014707417897,
+          "max_relative_error": 5.4874216282030375e-11,
+          "max_order_difference": 1.2854162179110062e-11
+        }
+      },
+      {
+        "structure_index": 13,
+        "anm12": {
+          "minimum_stiffness": 2.236225118379959e-05,
+          "condition_number": 957215.9929027554,
+          "mode_one_terminal_share": 0.7425670326517388,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999999956815415,
+            "residual_angular_ratio": 3.663303387812971e-08
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.3836352159669257,
+          "max_relative_error": 1.1390153265011804e-09,
+          "max_order_difference": 2.7924222656405817e-10
+        },
+        "anm14": {
+          "minimum_stiffness": 0.00015197939069827148,
+          "condition_number": 197590.89285767282,
+          "mode_one_terminal_share": 0.5870722175452762,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999999719028981,
+            "residual_angular_ratio": 1.9750440088887785e-07
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.6118763641216409,
+          "max_relative_error": 7.532245938079996e-10,
+          "max_order_difference": 2.183189184989942e-10
+        }
+      },
+      {
+        "structure_index": 14,
+        "anm12": {
+          "minimum_stiffness": 0.0003387671174018183,
+          "condition_number": 63707.1328624234,
+          "mode_one_terminal_share": 0.7727795753380824,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999924289870922,
+            "residual_angular_ratio": 0.00014360793760505018
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.23984700068770595,
+          "max_relative_error": 4.1882053380959405e-12,
+          "max_order_difference": 6.024070131616099e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.001291839789182899,
+          "condition_number": 23439.87157771449,
+          "mode_one_terminal_share": 0.842627442073108,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999861958514366,
+            "residual_angular_ratio": 5.396841362303111e-05
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.10017172697634823,
+          "max_relative_error": 7.54885043363629e-12,
+          "max_order_difference": 1.1100009800202315e-12
+        }
+      },
+      {
+        "structure_index": 15,
+        "anm12": {
+          "minimum_stiffness": 3.754685173860873e-07,
+          "condition_number": 58165984.65923369,
+          "mode_one_terminal_share": 0.45506637912795,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.999999999998823,
+            "residual_angular_ratio": 7.92040564348809e-12
+          },
+          "mode_one_site": 110,
+          "mode_one_angular_share": 0.9977747687174553,
+          "max_relative_error": 5.2431885499970576e-08,
+          "max_order_difference": 4.092763787599818e-09
+        },
+        "anm14": {
+          "minimum_stiffness": 0.000270950339935373,
+          "condition_number": 109501.71151600945,
+          "mode_one_terminal_share": 0.518837567205156,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999999075453399,
+            "residual_angular_ratio": 4.868986613077352e-07
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.5908563762629567,
+          "max_relative_error": 2.7816637881983297e-11,
+          "max_order_difference": 1.0230649660769586e-11
+        }
+      },
+      {
+        "structure_index": 16,
+        "anm12": {
+          "minimum_stiffness": 0.0005355637897640489,
+          "condition_number": 40582.52357446422,
+          "mode_one_terminal_share": 0.8048889566541791,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999680736965231,
+            "residual_angular_ratio": 3.8140209448867576e-05
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.1207074217989938,
+          "max_relative_error": 3.212896615423233e-11,
+          "max_order_difference": 5.4289905904170155e-12
+        },
+        "anm14": {
+          "minimum_stiffness": 0.005148236460589488,
+          "condition_number": 5820.052948240869,
+          "mode_one_terminal_share": 0.8220728321348005,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999664430445587,
+            "residual_angular_ratio": 0.0002654402902152803
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.04065663895760356,
+          "max_relative_error": 3.703704010149522e-13,
+          "max_order_difference": 1.2678746941219288e-13
+        }
+      },
+      {
+        "structure_index": 17,
+        "anm12": {
+          "minimum_stiffness": 0.0007193672983976862,
+          "condition_number": 29907.172377117236,
+          "mode_one_terminal_share": 0.7830948058452288,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999958973724096,
+            "residual_angular_ratio": 1.5434452004420104e-05
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.17052753071866814,
+          "max_relative_error": 9.28723764559436e-12,
+          "max_order_difference": 1.397326698793222e-12
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0022526942138097936,
+          "condition_number": 13119.043170687512,
+          "mode_one_terminal_share": 0.7717087014949058,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999940434884564,
+            "residual_angular_ratio": 2.7489229920777798e-05
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.10283362631160861,
+          "max_relative_error": 1.7552626019323725e-13,
+          "max_order_difference": 3.319566843629218e-14
+        }
+      },
+      {
+        "structure_index": 18,
+        "anm12": {
+          "minimum_stiffness": 0.00657016316459426,
+          "condition_number": 3349.4252658952405,
+          "mode_one_terminal_share": 0.7060914070132638,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9985227346025701,
+            "residual_angular_ratio": 0.028451752755119988
+          },
+          "mode_one_site": 111,
+          "mode_one_angular_share": 0.002491945270196912,
+          "max_relative_error": 4.4853010194856324e-13,
+          "max_order_difference": 1.0855205623272468e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.016742804512093742,
+          "condition_number": 1818.5010775802657,
+          "mode_one_terminal_share": 0.8433503838873084,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9998065987053151,
+            "residual_angular_ratio": 0.002809943258310957
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.010976969232582994,
+          "max_relative_error": 5.3734794391857577e-14,
+          "max_order_difference": 1.8318679906315083e-14
+        }
+      },
+      {
+        "structure_index": 19,
+        "anm12": {
+          "minimum_stiffness": 0.0007176663280664158,
+          "condition_number": 30394.5129545086,
+          "mode_one_terminal_share": 0.6645910057139782,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999962476601386,
+            "residual_angular_ratio": 6.553366083455149e-05
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.27930455219054445,
+          "max_relative_error": 8.91298146399322e-12,
+          "max_order_difference": 1.6434631433526192e-12
+        },
+        "anm14": {
+          "minimum_stiffness": 0.001317213281417789,
+          "condition_number": 22949.908271370077,
+          "mode_one_terminal_share": 0.7542526856551308,
+          "mode_one_region": {
+            "nodes": 79,
+            "rigid_share": 0.9999947273916558,
+            "residual_angular_ratio": 3.591077863113987e-05
+          },
+          "mode_one_site": 112,
+          "mode_one_angular_share": 0.13061174334546694,
+          "max_relative_error": 9.570788606083624e-12,
+          "max_order_difference": 1.5404344466674047e-12
+        }
+      }
+    ],
+    "2RQS": [
+      {
+        "structure_index": 0,
+        "anm12": {
+          "minimum_stiffness": 0.0006534062348136498,
+          "condition_number": 38710.73423172004,
+          "mode_one_terminal_share": 0.8822411810635254,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9999483289498919,
+            "residual_angular_ratio": 0.0003084131660640882
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.19885354113436493,
+          "max_relative_error": 2.460032177964422e-12,
+          "max_order_difference": 3.680389326632394e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.008200573978112585,
+          "condition_number": 4046.352939647579,
+          "mode_one_terminal_share": 0.9190124521639691,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9996861461280524,
+            "residual_angular_ratio": 0.0039164302187918295
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.02086242219668863,
+          "max_relative_error": 1.3922196728799463e-13,
+          "max_order_difference": 1.872807464664561e-14
+        }
+      },
+      {
+        "structure_index": 1,
+        "anm12": {
+          "minimum_stiffness": 0.0006675774645152549,
+          "condition_number": 38649.043141242495,
+          "mode_one_terminal_share": 0.8302216309777601,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9999688772754797,
+            "residual_angular_ratio": 0.0008971031627156545
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.313515956869817,
+          "max_relative_error": 4.6349590832051035e-12,
+          "max_order_difference": 6.822320486321587e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.003638401814332622,
+          "condition_number": 9484.769361891289,
+          "mode_one_terminal_share": 0.8623207764281574,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9999353079282531,
+            "residual_angular_ratio": 0.000501997396503434
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.09832037363010762,
+          "max_relative_error": 7.843725668976731e-13,
+          "max_order_difference": 6.683542608243442e-14
+        }
+      },
+      {
+        "structure_index": 2,
+        "anm12": {
+          "minimum_stiffness": 0.003235910751459772,
+          "condition_number": 7981.20287823946,
+          "mode_one_terminal_share": 0.8889011157046602,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9995780362966515,
+            "residual_angular_ratio": 0.002516031877419384
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.03854690143802702,
+          "max_relative_error": 4.141131881851834e-13,
+          "max_order_difference": 1.4710455076283324e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.017644529683623088,
+          "condition_number": 1904.8996024853589,
+          "mode_one_terminal_share": 0.8352988075828994,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9988834260330598,
+            "residual_angular_ratio": 0.003358353824739891
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.01689517795654796,
+          "max_relative_error": 5.384581669432009e-14,
+          "max_order_difference": 1.4654943925052066e-14
+        }
+      },
+      {
+        "structure_index": 3,
+        "anm12": {
+          "minimum_stiffness": 3.7133824731736915e-05,
+          "condition_number": 692671.805358284,
+          "mode_one_terminal_share": 0.8253051462534229,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9999999251782391,
+            "residual_angular_ratio": 4.7087976211597557e-07
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.8409499366036022,
+          "max_relative_error": 5.5184079528203256e-11,
+          "max_order_difference": 1.8025192449755423e-11
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0028744652506636436,
+          "condition_number": 11632.498512278305,
+          "mode_one_terminal_share": 0.8002981120975421,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.999977739601091,
+            "residual_angular_ratio": 0.00016075266396377565
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.11869417367419313,
+          "max_relative_error": 7.093214904330125e-13,
+          "max_order_difference": 5.906386491005833e-14
+        }
+      },
+      {
+        "structure_index": 4,
+        "anm12": {
+          "minimum_stiffness": 0.002339563052762878,
+          "condition_number": 11058.519239000678,
+          "mode_one_terminal_share": 0.8552887925028958,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9997326519041448,
+            "residual_angular_ratio": 0.013601834569342703
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.06920798673813391,
+          "max_relative_error": 5.621059173677168e-13,
+          "max_order_difference": 3.652633751016765e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.010984878522109307,
+          "condition_number": 3054.9036496907684,
+          "mode_one_terminal_share": 0.8979069040836963,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9993546235795361,
+            "residual_angular_ratio": 0.0014486891912959797
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.016250842096820033,
+          "max_relative_error": 4.169997680492088e-13,
+          "max_order_difference": 9.03305208410643e-14
+        }
+      },
+      {
+        "structure_index": 5,
+        "anm12": {
+          "minimum_stiffness": 0.0014566751830966385,
+          "condition_number": 17669.288177497485,
+          "mode_one_terminal_share": 0.8592061903006013,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9999738793499121,
+            "residual_angular_ratio": 0.0008192007648523536
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.10653877222062194,
+          "max_relative_error": 5.982991879704969e-13,
+          "max_order_difference": 5.617728504603292e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.004520225458907735,
+          "condition_number": 7364.107997894225,
+          "mode_one_terminal_share": 0.8707953636749957,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.999913511138414,
+            "residual_angular_ratio": 0.0003615963093329249
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.05542269204006753,
+          "max_relative_error": 1.9251267247000214e-13,
+          "max_order_difference": 1.4210854715202004e-14
+        }
+      },
+      {
+        "structure_index": 6,
+        "anm12": {
+          "minimum_stiffness": 0.001611046950437796,
+          "condition_number": 15915.627391723247,
+          "mode_one_terminal_share": 0.8496514104750036,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9998072590192406,
+            "residual_angular_ratio": 0.003761960532570512
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.1020586737856749,
+          "max_relative_error": 1.935562821131498e-12,
+          "max_order_difference": 1.4843681839238343e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.01830812035599544,
+          "condition_number": 1841.5330405339625,
+          "mode_one_terminal_share": 0.8697654202012316,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9989007768646881,
+            "residual_angular_ratio": 0.008768687347738727
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.01214109702621599,
+          "max_relative_error": 3.1308289294429414e-14,
+          "max_order_difference": 1.0907941216942163e-14
+        }
+      },
+      {
+        "structure_index": 7,
+        "anm12": {
+          "minimum_stiffness": 0.00024207289481336836,
+          "condition_number": 108689.36383732868,
+          "mode_one_terminal_share": 0.9690443970715207,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9999974380280608,
+            "residual_angular_ratio": 4.186709046580777e-05
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.09207886893629524,
+          "max_relative_error": 2.8925084549769053e-11,
+          "max_order_difference": 3.374633905650626e-12
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0008783842606467637,
+          "condition_number": 39025.737057948136,
+          "mode_one_terminal_share": 0.8571794943385911,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9999963847182537,
+            "residual_angular_ratio": 3.396868425696876e-05
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.25719449235849123,
+          "max_relative_error": 3.856026609128094e-12,
+          "max_order_difference": 5.243583345304614e-13
+        }
+      },
+      {
+        "structure_index": 8,
+        "anm12": {
+          "minimum_stiffness": 0.010888204880819274,
+          "condition_number": 2345.284680429069,
+          "mode_one_terminal_share": 0.875204427024603,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9987948031967934,
+            "residual_angular_ratio": 0.004415348249255783
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.014163672323358797,
+          "max_relative_error": 2.8277380437202737e-13,
+          "max_order_difference": 8.484879465697759e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.020369012062744402,
+          "condition_number": 1649.5585977038174,
+          "mode_one_terminal_share": 0.8226290430606068,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9994847487693873,
+            "residual_angular_ratio": 0.003380055350857119
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.017308351158228232,
+          "max_relative_error": 6.128431095930864e-14,
+          "max_order_difference": 1.9761969838327786e-14
+        }
+      },
+      {
+        "structure_index": 9,
+        "anm12": {
+          "minimum_stiffness": 0.007680456238750765,
+          "condition_number": 3394.253405314944,
+          "mode_one_terminal_share": 0.7531770060154753,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9954989733085328,
+            "residual_angular_ratio": 0.01496029178911007
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.03819617786663003,
+          "max_relative_error": 3.452793606584237e-13,
+          "max_order_difference": 8.749945212827015e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.013791218939771253,
+          "condition_number": 2495.3298084970916,
+          "mode_one_terminal_share": 0.7993823575018983,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9988114511900488,
+            "residual_angular_ratio": 0.00693547011493288
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.026299582985392256,
+          "max_relative_error": 1.6209256159527285e-14,
+          "max_order_difference": 3.552713678800501e-15
+        }
+      },
+      {
+        "structure_index": 10,
+        "anm12": {
+          "minimum_stiffness": 0.055727487341568,
+          "condition_number": 468.0159734654004,
+          "mode_one_terminal_share": 0.7591440996554577,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9731949805835695,
+            "residual_angular_ratio": 0.11344084554338033
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.005930862654815939,
+          "max_relative_error": 2.398081733190338e-14,
+          "max_order_difference": 8.659739592076221e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.08093132647479324,
+          "condition_number": 427.536337706538,
+          "mode_one_terminal_share": 0.8825778353686916,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9892173066972637,
+            "residual_angular_ratio": 0.03650314539098862
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.002833941333653289,
+          "max_relative_error": 2.5757174171303632e-14,
+          "max_order_difference": 9.270362255620057e-15
+        }
+      },
+      {
+        "structure_index": 11,
+        "anm12": {
+          "minimum_stiffness": 0.0031679477304195625,
+          "condition_number": 8289.68715982023,
+          "mode_one_terminal_share": 0.8612827508451729,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9991471945062584,
+            "residual_angular_ratio": 0.010165290459999643
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.05890172121463983,
+          "max_relative_error": 3.93796106834543e-13,
+          "max_order_difference": 3.3861802251067274e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.021445347702347288,
+          "condition_number": 1604.8926423271905,
+          "mode_one_terminal_share": 0.8231785983867701,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9992987149453219,
+            "residual_angular_ratio": 0.005296950777306147
+          },
+          "mode_one_site": 3,
+          "mode_one_angular_share": 0.01991783472037012,
+          "max_relative_error": 1.4945822357503857e-12,
+          "max_order_difference": 1.152966611073225e-13
+        }
+      },
+      {
+        "structure_index": 12,
+        "anm12": {
+          "minimum_stiffness": 0.00014488007967433558,
+          "condition_number": 173997.62429684313,
+          "mode_one_terminal_share": 0.8777638853396069,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9999991033198017,
+            "residual_angular_ratio": 1.9124560121051807e-06
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.46427255558446523,
+          "max_relative_error": 5.593148166838091e-11,
+          "max_order_difference": 1.1829204282776118e-11
+        },
+        "anm14": {
+          "minimum_stiffness": 0.004966101311367252,
+          "condition_number": 6780.676149006628,
+          "mode_one_terminal_share": 0.8692546605541291,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9986865643947836,
+            "residual_angular_ratio": 0.007825612804257203
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.040145839979129815,
+          "max_relative_error": 9.678924328682115e-13,
+          "max_order_difference": 5.742628594873622e-14
+        }
+      },
+      {
+        "structure_index": 13,
+        "anm12": {
+          "minimum_stiffness": 0.002618659020797122,
+          "condition_number": 9804.053907902613,
+          "mode_one_terminal_share": 0.8454703800094535,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9996419022699087,
+            "residual_angular_ratio": 0.0007812803720504886
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.06629265736285211,
+          "max_relative_error": 3.9013237085328e-13,
+          "max_order_difference": 3.042011087472929e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.012656735975195163,
+          "condition_number": 2630.8455252213084,
+          "mode_one_terminal_share": 0.8497109827349685,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.999170952587401,
+            "residual_angular_ratio": 0.003568380130760646
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.021119709819758633,
+          "max_relative_error": 1.20570220474292e-13,
+          "max_order_difference": 9.978129433818594e-15
+        }
+      },
+      {
+        "structure_index": 14,
+        "anm12": {
+          "minimum_stiffness": 0.015481880775769778,
+          "condition_number": 1631.7029624226845,
+          "mode_one_terminal_share": 0.8569648182067577,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9965378182192626,
+            "residual_angular_ratio": 0.014061470787361741
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.015750035686434457,
+          "max_relative_error": 3.0309088572266774e-14,
+          "max_order_difference": 6.5780714209040525e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.02221138827534614,
+          "condition_number": 1504.2373856956808,
+          "mode_one_terminal_share": 0.8853588566062567,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9990921301709835,
+            "residual_angular_ratio": 0.004279997736905732
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.01257887461786232,
+          "max_relative_error": 5.3734794391857577e-14,
+          "max_order_difference": 1.1476930517062556e-14
+        }
+      },
+      {
+        "structure_index": 15,
+        "anm12": {
+          "minimum_stiffness": 0.0005011369147587106,
+          "condition_number": 50983.408350793594,
+          "mode_one_terminal_share": 0.8516816379870655,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9999809020447771,
+            "residual_angular_ratio": 9.674579187090771e-05
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.2593268164700856,
+          "max_relative_error": 4.741429471266656e-12,
+          "max_order_difference": 4.969358258222201e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.002931203891634085,
+          "condition_number": 11616.477275942556,
+          "mode_one_terminal_share": 0.8588726166848922,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9999664466975089,
+            "residual_angular_ratio": 0.00011702902423121284
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.08559419318134358,
+          "max_relative_error": 2.8177460364986473e-12,
+          "max_order_difference": 2.51909604287448e-13
+        }
+      },
+      {
+        "structure_index": 16,
+        "anm12": {
+          "minimum_stiffness": 0.00019449544631965874,
+          "condition_number": 130969.68386641215,
+          "mode_one_terminal_share": 0.8489575502907032,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.99999606621236,
+            "residual_angular_ratio": 4.000991226855303e-05
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.48048704367703027,
+          "max_relative_error": 2.3210544597418448e-11,
+          "max_order_difference": 3.973599227435898e-12
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0035772223854418383,
+          "condition_number": 9399.954927425473,
+          "mode_one_terminal_share": 0.803079475799047,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9999598888568619,
+            "residual_angular_ratio": 0.00034872681572416524
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.09165803508081243,
+          "max_relative_error": 1.2999601395335958e-12,
+          "max_order_difference": 1.325606291402437e-13
+        }
+      },
+      {
+        "structure_index": 17,
+        "anm12": {
+          "minimum_stiffness": 0.008597597098873772,
+          "condition_number": 2926.64665086944,
+          "mode_one_terminal_share": 0.7677363082170505,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9946686817678108,
+            "residual_angular_ratio": 0.027312347498692557
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.0337342409016229,
+          "max_relative_error": 1.305622276959184e-13,
+          "max_order_difference": 1.9872992140790302e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.01930358042740357,
+          "condition_number": 1726.2841586765433,
+          "mode_one_terminal_share": 0.7734460137642505,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9981054025907333,
+            "residual_angular_ratio": 0.017159128888248266
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.021910145881644222,
+          "max_relative_error": 1.255662240851052e-13,
+          "max_order_difference": 4.18554080283684e-14
+        }
+      },
+      {
+        "structure_index": 18,
+        "anm12": {
+          "minimum_stiffness": 0.0010251932882596473,
+          "condition_number": 25450.82414841091,
+          "mode_one_terminal_share": 0.8641000723932566,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9997984495274136,
+            "residual_angular_ratio": 0.0070850161214375115
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.15119926013038673,
+          "max_relative_error": 2.7439162053610744e-12,
+          "max_order_difference": 2.405853294362714e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0020502443301981493,
+          "condition_number": 16334.536404596347,
+          "mode_one_terminal_share": 0.8988770813548241,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.999951442554272,
+            "residual_angular_ratio": 0.000221291906449033
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.09470586602688619,
+          "max_relative_error": 1.6217027720699662e-12,
+          "max_order_difference": 1.5232259897857148e-13
+        }
+      },
+      {
+        "structure_index": 19,
+        "anm12": {
+          "minimum_stiffness": 0.004801758191005534,
+          "condition_number": 5192.61683286535,
+          "mode_one_terminal_share": 0.867618328859937,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.9997381583009849,
+            "residual_angular_ratio": 0.0020511602281546473
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.03879681759904838,
+          "max_relative_error": 1.0014211682118912e-13,
+          "max_order_difference": 8.056055822436292e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.006446405895175459,
+          "condition_number": 5227.3068576038595,
+          "mode_one_terminal_share": 0.8850771615462386,
+          "mode_one_region": {
+            "nodes": 88,
+            "rigid_share": 0.999926342217925,
+            "residual_angular_ratio": 0.0005431396231047421
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.03800166763762498,
+          "max_relative_error": 1.8052226380405045e-13,
+          "max_order_difference": 9.2148511043888e-15
+        }
+      }
+    ],
+    "9QUX": [
+      {
+        "structure_index": 0,
+        "anm12": {
+          "minimum_stiffness": 0.0848680104960969,
+          "condition_number": 269.0678905589276,
+          "mode_one_terminal_share": 0.18698469472339563,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.053062862313877246,
+            "residual_angular_ratio": 0.9927650574923981
+          },
+          "mode_one_site": 23,
+          "mode_one_angular_share": 0.01742269649009597,
+          "max_relative_error": 2.6867397195928788e-14,
+          "max_order_difference": 5.551115123125783e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.28155068535677097,
+          "condition_number": 107.74977446840083,
+          "mode_one_terminal_share": 0.3230453017483701,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.08394412427886178,
+            "residual_angular_ratio": 0.9923430083002959
+          },
+          "mode_one_site": 22,
+          "mode_one_angular_share": 0.0072837548570040475,
+          "max_relative_error": 3.9968028886505635e-15,
+          "max_order_difference": 1.4432899320127035e-15
+        }
+      },
+      {
+        "structure_index": 1,
+        "anm12": {
+          "minimum_stiffness": 0.016053487086652357,
+          "condition_number": 1379.8154839109336,
+          "mode_one_terminal_share": 0.8429281591654547,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9638735541755813,
+            "residual_angular_ratio": 0.21593448556685782
+          },
+          "mode_one_site": 2,
+          "mode_one_angular_share": 0.005423718365854253,
+          "max_relative_error": 4.907185768843192e-14,
+          "max_order_difference": 6.494804694057166e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.047742326927469964,
+          "condition_number": 623.8620640277952,
+          "mode_one_terminal_share": 0.8451185907275403,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9559534058578943,
+            "residual_angular_ratio": 0.3191807025595844
+          },
+          "mode_one_site": 2,
+          "mode_one_angular_share": 0.00300186565862022,
+          "max_relative_error": 1.787459069646502e-14,
+          "max_order_difference": 1.4988010832439613e-15
+        }
+      },
+      {
+        "structure_index": 2,
+        "anm12": {
+          "minimum_stiffness": 0.0004096522074208085,
+          "condition_number": 56795.822956700606,
+          "mode_one_terminal_share": 0.8525726603641989,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9999695676206362,
+            "residual_angular_ratio": 7.625798700824902e-05
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.14801291445840445,
+          "max_relative_error": 1.291011741955117e-11,
+          "max_order_difference": 1.5244472351128024e-12
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0104078808861914,
+          "condition_number": 2907.315456798671,
+          "mode_one_terminal_share": 0.8289484034661518,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9994239846351531,
+            "residual_angular_ratio": 0.00630651980964137
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.015262473778223153,
+          "max_relative_error": 7.294165271787278e-14,
+          "max_order_difference": 5.10702591327572e-15
+        }
+      },
+      {
+        "structure_index": 3,
+        "anm12": {
+          "minimum_stiffness": 6.473961085200936e-05,
+          "condition_number": 348465.5407689984,
+          "mode_one_terminal_share": 0.9606941908346929,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9999995631083826,
+            "residual_angular_ratio": 4.2577650742330826e-06
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.24970387217525794,
+          "max_relative_error": 1.0506595593540169e-10,
+          "max_order_difference": 1.6453838291852207e-11
+        },
+        "anm14": {
+          "minimum_stiffness": 0.01025158923132024,
+          "condition_number": 2925.415498027667,
+          "mode_one_terminal_share": 0.9257724827560875,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9994207645765038,
+            "residual_angular_ratio": 0.014092490249680512
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.005308613272929277,
+          "max_relative_error": 1.9051427102567686e-13,
+          "max_order_difference": 8.895661984809067e-15
+        }
+      },
+      {
+        "structure_index": 4,
+        "anm12": {
+          "minimum_stiffness": 0.021115364000442734,
+          "condition_number": 1091.5403055110648,
+          "mode_one_terminal_share": 0.9664954704669302,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.958230568618335,
+            "residual_angular_ratio": 0.5713275450927076
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.000662890246256495,
+          "max_relative_error": 1.3100631690576847e-14,
+          "max_order_difference": 4.718447854656915e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.29611920857646684,
+          "condition_number": 101.58244489566776,
+          "mode_one_terminal_share": 0.21669592854724815,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.05154688998566426,
+            "residual_angular_ratio": 0.9874839429139741
+          },
+          "mode_one_site": 23,
+          "mode_one_angular_share": 0.008475214633418857,
+          "max_relative_error": 3.3306690738754696e-15,
+          "max_order_difference": 7.216449660063518e-16
+        }
+      },
+      {
+        "structure_index": 5,
+        "anm12": {
+          "minimum_stiffness": 0.0027026686721725035,
+          "condition_number": 8023.092537805367,
+          "mode_one_terminal_share": 0.9068379670845477,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9995678200146101,
+            "residual_angular_ratio": 0.0018117128971871506
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.01871533834165522,
+          "max_relative_error": 3.717026686445024e-13,
+          "max_order_difference": 1.1657341758564144e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.024977841141946913,
+          "condition_number": 1192.4768978348511,
+          "mode_one_terminal_share": 0.837990352357788,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9897950741791623,
+            "residual_angular_ratio": 0.1102905880798506
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.005531004260565139,
+          "max_relative_error": 6.616929226765933e-14,
+          "max_order_difference": 1.2295719997723609e-14
+        }
+      },
+      {
+        "structure_index": 6,
+        "anm12": {
+          "minimum_stiffness": 0.06030324065846243,
+          "condition_number": 371.64360794470946,
+          "mode_one_terminal_share": 0.6102007815870286,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.5256705985789343,
+            "residual_angular_ratio": 0.8795618626547986
+          },
+          "mode_one_site": 3,
+          "mode_one_angular_share": 0.006001304647547417,
+          "max_relative_error": 2.6423307986078726e-14,
+          "max_order_difference": 5.731526364627371e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.17149898906459451,
+          "condition_number": 174.08955411163035,
+          "mode_one_terminal_share": 0.6878667921924763,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.6798135911986574,
+            "residual_angular_ratio": 0.8813105508997521
+          },
+          "mode_one_site": 3,
+          "mode_one_angular_share": 0.00266034273441389,
+          "max_relative_error": 4.440892098500626e-15,
+          "max_order_difference": 1.609823385706477e-15
+        }
+      },
+      {
+        "structure_index": 7,
+        "anm12": {
+          "minimum_stiffness": 0.002373916443873309,
+          "condition_number": 9426.733725561655,
+          "mode_one_terminal_share": 0.8649148434602073,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9996344818264205,
+            "residual_angular_ratio": 0.005494227133072692
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.02658208926433635,
+          "max_relative_error": 5.100808664337819e-12,
+          "max_order_difference": 3.8058445284150366e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.025799173914764193,
+          "condition_number": 1163.9998875484457,
+          "mode_one_terminal_share": 0.8653806968765865,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9840812114558886,
+            "residual_angular_ratio": 0.15773122671027667
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.004137403328038182,
+          "max_relative_error": 7.893685705084863e-14,
+          "max_order_difference": 1.326716514427062e-14
+        }
+      },
+      {
+        "structure_index": 8,
+        "anm12": {
+          "minimum_stiffness": 0.003158934857132771,
+          "condition_number": 7135.042614603706,
+          "mode_one_terminal_share": 0.9193403748542535,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.999478962710621,
+            "residual_angular_ratio": 0.0025944348066264224
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.012264178754761816,
+          "max_relative_error": 9.177547610761394e-12,
+          "max_order_difference": 5.552225346150408e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.009273084803332571,
+          "condition_number": 3196.729021445647,
+          "mode_one_terminal_share": 0.9234049314045069,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9996891743703615,
+            "residual_angular_ratio": 0.0020243474647109825
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.0061233102275036755,
+          "max_relative_error": 1.8762769116165146e-13,
+          "max_order_difference": 6.872280522429719e-14
+        }
+      },
+      {
+        "structure_index": 9,
+        "anm12": {
+          "minimum_stiffness": 0.07445262316061402,
+          "condition_number": 299.463882269004,
+          "mode_one_terminal_share": 0.2778600931827125,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.07409312314279659,
+            "residual_angular_ratio": 0.9890755606611512
+          },
+          "mode_one_site": 23,
+          "mode_one_angular_share": 0.017120764943413695,
+          "max_relative_error": 1.2989609388114332e-14,
+          "max_order_difference": 2.886579864025407e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.22463727916678383,
+          "condition_number": 133.2955733634878,
+          "mode_one_terminal_share": 0.6884789562517531,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.2556942147971497,
+            "residual_angular_ratio": 0.9935229101802577
+          },
+          "mode_one_site": 3,
+          "mode_one_angular_share": 0.004157003145965007,
+          "max_relative_error": 8.659739592076221e-15,
+          "max_order_difference": 3.219646771412954e-15
+        }
+      },
+      {
+        "structure_index": 10,
+        "anm12": {
+          "minimum_stiffness": 0.013634150996733744,
+          "condition_number": 1618.80205392747,
+          "mode_one_terminal_share": 0.8189664643166072,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9864871008227099,
+            "residual_angular_ratio": 0.14093811320867802
+          },
+          "mode_one_site": 3,
+          "mode_one_angular_share": 0.006027368395039944,
+          "max_relative_error": 5.094813460004843e-13,
+          "max_order_difference": 9.259260025373806e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.03440699265071347,
+          "condition_number": 861.7329707808228,
+          "mode_one_terminal_share": 0.8767084621312367,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9952647302737058,
+            "residual_angular_ratio": 0.09227952736934857
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.0025467353270300325,
+          "max_relative_error": 3.197442310920451e-14,
+          "max_order_difference": 1.887379141862766e-15
+        }
+      },
+      {
+        "structure_index": 11,
+        "anm12": {
+          "minimum_stiffness": 0.0068158402233589824,
+          "condition_number": 3300.4002650626812,
+          "mode_one_terminal_share": 0.8674668125413166,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9946232242823819,
+            "residual_angular_ratio": 0.06747432217986166
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.010110876877154338,
+          "max_relative_error": 3.574918139293004e-14,
+          "max_order_difference": 5.551115123125783e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.013949172074756372,
+          "condition_number": 2135.1001864935483,
+          "mode_one_terminal_share": 0.879311815257435,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.996064582938709,
+            "residual_angular_ratio": 0.04777059030802274
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.00710431346798928,
+          "max_relative_error": 5.861977570020827e-14,
+          "max_order_difference": 1.6792123247455493e-14
+        }
+      },
+      {
+        "structure_index": 12,
+        "anm12": {
+          "minimum_stiffness": 0.007496177380789527,
+          "condition_number": 3085.107889822579,
+          "mode_one_terminal_share": 0.871881678457898,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9927727551369935,
+            "residual_angular_ratio": 0.0746314768166393
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.008865531998976408,
+          "max_relative_error": 1.7741363933510002e-13,
+          "max_order_difference": 6.142308883738679e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.015078205837281842,
+          "condition_number": 1992.431087642861,
+          "mode_one_terminal_share": 0.9192360836425627,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9949480120080685,
+            "residual_angular_ratio": 0.04077478831468197
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.004313478684895259,
+          "max_relative_error": 5.662137425588298e-15,
+          "max_order_difference": 1.7763568394002505e-15
+        }
+      },
+      {
+        "structure_index": 13,
+        "anm12": {
+          "minimum_stiffness": 0.012004992056730201,
+          "condition_number": 1890.8590802428048,
+          "mode_one_terminal_share": 0.9421932665700035,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9925519760254052,
+            "residual_angular_ratio": 0.050160902517810954
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.0020973022841101327,
+          "max_relative_error": 2.6867397195928788e-14,
+          "max_order_difference": 8.104628079763643e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.04039171991455285,
+          "condition_number": 744.7364659727093,
+          "mode_one_terminal_share": 0.9468996956515563,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9856868308655754,
+            "residual_angular_ratio": 0.15017142989900367
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.0009837106808401417,
+          "max_relative_error": 9.325873406851315e-15,
+          "max_order_difference": 1.9984014443252818e-15
+        }
+      },
+      {
+        "structure_index": 14,
+        "anm12": {
+          "minimum_stiffness": 0.06821460460916963,
+          "condition_number": 335.42733083206537,
+          "mode_one_terminal_share": 0.6579927323743453,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.32506741747909074,
+            "residual_angular_ratio": 0.9267456062711088
+          },
+          "mode_one_site": 121,
+          "mode_one_angular_share": 0.007043025784286601,
+          "max_relative_error": 1.0436096431476471e-14,
+          "max_order_difference": 1.9984014443252818e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.12915775159844292,
+          "condition_number": 233.01009273148483,
+          "mode_one_terminal_share": 0.9291948771186043,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.865774172888797,
+            "residual_angular_ratio": 0.43046299823886713
+          },
+          "mode_one_site": 121,
+          "mode_one_angular_share": 0.0005314223149002114,
+          "max_relative_error": 5.10702591327572e-15,
+          "max_order_difference": 1.8041124150158794e-15
+        }
+      },
+      {
+        "structure_index": 15,
+        "anm12": {
+          "minimum_stiffness": 2.0028450916609253e-05,
+          "condition_number": 1156557.2846919675,
+          "mode_one_terminal_share": 0.9376161457270653,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9999995763908391,
+            "residual_angular_ratio": 7.107740655970471e-07
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.5576666338259474,
+          "max_relative_error": 2.1011814510529803e-10,
+          "max_order_difference": 6.310396649666927e-11
+        },
+        "anm14": {
+          "minimum_stiffness": 5.2818580314112134e-05,
+          "condition_number": 560893.5354248076,
+          "mode_one_terminal_share": 0.9612291882570912,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9999999564578289,
+            "residual_angular_ratio": 2.433638882671708e-06
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.37147303289532085,
+          "max_relative_error": 4.60840254845607e-11,
+          "max_order_difference": 8.622325076146353e-12
+        }
+      },
+      {
+        "structure_index": 16,
+        "anm12": {
+          "minimum_stiffness": 0.018112257645729275,
+          "condition_number": 1218.853096476732,
+          "mode_one_terminal_share": 0.883989974558016,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9925454009062084,
+            "residual_angular_ratio": 0.27486054099220614
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.003007537704729312,
+          "max_relative_error": 2.5979218776228663e-14,
+          "max_order_difference": 9.492406860545088e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.10570012370871651,
+          "condition_number": 282.3892699407735,
+          "mode_one_terminal_share": 0.87596959748028,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9524224280660498,
+            "residual_angular_ratio": 0.6328927517052877
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.0012484256886249798,
+          "max_relative_error": 3.9968028886505635e-14,
+          "max_order_difference": 1.3433698597964394e-14
+        }
+      },
+      {
+        "structure_index": 17,
+        "anm12": {
+          "minimum_stiffness": 0.0021277440628690147,
+          "condition_number": 10570.359723390571,
+          "mode_one_terminal_share": 0.9154175269749514,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9996857616792851,
+            "residual_angular_ratio": 0.002145753546254495
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.020158628900212673,
+          "max_relative_error": 4.82058837292243e-13,
+          "max_order_difference": 8.659739592076221e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.004537629663497935,
+          "condition_number": 6512.065114371672,
+          "mode_one_terminal_share": 0.9481369290660119,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9999252290712136,
+            "residual_angular_ratio": 0.0008051739687140972
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.008629776129658828,
+          "max_relative_error": 3.8258285428582894e-13,
+          "max_order_difference": 3.4416913763379853e-15
+        }
+      },
+      {
+        "structure_index": 18,
+        "anm12": {
+          "minimum_stiffness": 0.0006699142549442492,
+          "condition_number": 34740.30084426029,
+          "mode_one_terminal_share": 0.8759573264612567,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9999887086148633,
+            "residual_angular_ratio": 3.194460110992071e-05
+          },
+          "mode_one_site": 2,
+          "mode_one_angular_share": 0.10298150832212623,
+          "max_relative_error": 2.0734525207899424e-12,
+          "max_order_difference": 1.454392162258955e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.003409893167473046,
+          "condition_number": 8973.860339258037,
+          "mode_one_terminal_share": 0.926967883747022,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9999730528036124,
+            "residual_angular_ratio": 0.00015610316821678387
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.018668917479351177,
+          "max_relative_error": 5.00155472593633e-13,
+          "max_order_difference": 3.186340080674199e-14
+        }
+      },
+      {
+        "structure_index": 19,
+        "anm12": {
+          "minimum_stiffness": 0.0069551370840165525,
+          "condition_number": 3262.297375946345,
+          "mode_one_terminal_share": 0.9151093701186912,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9975960244083042,
+            "residual_angular_ratio": 0.02597055188959324
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.005523088388926709,
+          "max_relative_error": 1.730837695390619e-13,
+          "max_order_difference": 1.5314138845923253e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.03693081921993188,
+          "condition_number": 810.5945743367063,
+          "mode_one_terminal_share": 0.8949668624155067,
+          "mode_one_region": {
+            "nodes": 110,
+            "rigid_share": 0.9650322375802975,
+            "residual_angular_ratio": 0.2930074367139567
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.0025376791484097647,
+          "max_relative_error": 1.2323475573339238e-14,
+          "max_order_difference": 2.706168622523819e-15
+        }
+      }
+    ],
+    "2L6B": [
+      {
+        "structure_index": 0,
+        "anm12": {
+          "minimum_stiffness": 0.0051412120128064565,
+          "condition_number": 4717.474531837143,
+          "mode_one_terminal_share": 0.7872591681563654,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.8388220441367166,
+            "residual_angular_ratio": 0.880442922321708
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.05706028018524852,
+          "max_relative_error": 2.8399504969911504e-13,
+          "max_order_difference": 1.017519402068956e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.014150523336645359,
+          "condition_number": 2349.7879281266996,
+          "mode_one_terminal_share": 0.8136170350936557,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.8819202617300034,
+            "residual_angular_ratio": 0.8926564353289581
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.02723308901708585,
+          "max_relative_error": 2.8199664825478976e-13,
+          "max_order_difference": 5.889733145636455e-14
+        }
+      },
+      {
+        "structure_index": 1,
+        "anm12": {
+          "minimum_stiffness": 0.01138470554238894,
+          "condition_number": 2122.457792898722,
+          "mode_one_terminal_share": 0.9468648524977193,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.28717341811518826,
+            "residual_angular_ratio": 0.961023732881597
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.03648075850390358,
+          "max_relative_error": 1.247890679678676e-13,
+          "max_order_difference": 4.030109579389318e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.02096419617482725,
+          "condition_number": 1617.142015771259,
+          "mode_one_terminal_share": 0.9503891399888815,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.37192059406680844,
+            "residual_angular_ratio": 0.9298383064595973
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.03341334713447355,
+          "max_relative_error": 1.2401191185062999e-13,
+          "max_order_difference": 4.193867475521529e-14
+        }
+      },
+      {
+        "structure_index": 2,
+        "anm12": {
+          "minimum_stiffness": 0.0009166227292267499,
+          "condition_number": 26824.85875603435,
+          "mode_one_terminal_share": 0.7828417795537751,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.920011580721848,
+            "residual_angular_ratio": 0.8895461613694366
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.23889706387281906,
+          "max_relative_error": 2.2445600933451715e-11,
+          "max_order_difference": 1.8215429165024943e-12
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0017932888994648937,
+          "condition_number": 18418.894120271896,
+          "mode_one_terminal_share": 0.7538483410058605,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.8638083419250484,
+            "residual_angular_ratio": 0.9308154881122972
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.24281388189053088,
+          "max_relative_error": 1.7750245717707003e-12,
+          "max_order_difference": 4.306277556764826e-13
+        }
+      },
+      {
+        "structure_index": 3,
+        "anm12": {
+          "minimum_stiffness": 0.013137004589516704,
+          "condition_number": 1840.800942725561,
+          "mode_one_terminal_share": 0.7502578155352781,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.6487030514807346,
+            "residual_angular_ratio": 0.6510583421587263
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.03988602218945032,
+          "max_relative_error": 4.732880753977042e-13,
+          "max_order_difference": 9.092726571680032e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.03296113897791587,
+          "condition_number": 1050.2920028897352,
+          "mode_one_terminal_share": 0.789211159360727,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.7931060327586165,
+            "residual_angular_ratio": 0.43198621444069324
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.017773008915710882,
+          "max_relative_error": 1.7541523789077473e-14,
+          "max_order_difference": 5.10702591327572e-15
+        }
+      },
+      {
+        "structure_index": 4,
+        "anm12": {
+          "minimum_stiffness": 0.004421180626136603,
+          "condition_number": 5553.909941181713,
+          "mode_one_terminal_share": 0.8642621240949697,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.9599757483877752,
+            "residual_angular_ratio": 0.2475453904683172
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.019397993416089977,
+          "max_relative_error": 2.873257187729905e-13,
+          "max_order_difference": 3.93574062229618e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.019166528462389965,
+          "condition_number": 1761.5291564538863,
+          "mode_one_terminal_share": 0.8007418615816707,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.9020178689772432,
+            "residual_angular_ratio": 0.6711447628921591
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.015083752985028091,
+          "max_relative_error": 1.503241975342462e-13,
+          "max_order_difference": 3.785860513971784e-14
+        }
+      },
+      {
+        "structure_index": 5,
+        "anm12": {
+          "minimum_stiffness": 0.013603587642915122,
+          "condition_number": 1798.8649702306145,
+          "mode_one_terminal_share": 0.7797620123828186,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.6947233056695761,
+            "residual_angular_ratio": 0.7892364494982316
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.029422352760560284,
+          "max_relative_error": 2.6756374893466273e-14,
+          "max_order_difference": 5.88418203051333e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.028986411842668654,
+          "condition_number": 1181.2232570904205,
+          "mode_one_terminal_share": 0.909871665127896,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.10394372100950044,
+            "residual_angular_ratio": 0.9942527681545998
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.024369416866727528,
+          "max_relative_error": 1.694200335577989e-13,
+          "max_order_difference": 5.4511950509095186e-14
+        }
+      },
+      {
+        "structure_index": 6,
+        "anm12": {
+          "minimum_stiffness": 0.0015527500131746177,
+          "condition_number": 16241.95576614919,
+          "mode_one_terminal_share": 0.9412776440337156,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.2510230403494329,
+            "residual_angular_ratio": 0.9912077732664961
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.6356158980893709,
+          "max_relative_error": 1.3834489109854076e-12,
+          "max_order_difference": 1.887379141862766e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0030134390039926492,
+          "condition_number": 11269.038278227248,
+          "mode_one_terminal_share": 0.9392680949230462,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.2642680908948307,
+            "residual_angular_ratio": 0.9919616097107573
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.5699840312071934,
+          "max_relative_error": 7.904787935331115e-13,
+          "max_order_difference": 2.2093438190040615e-14
+        }
+      },
+      {
+        "structure_index": 7,
+        "anm12": {
+          "minimum_stiffness": 0.019329831724672532,
+          "condition_number": 1296.7132241212446,
+          "mode_one_terminal_share": 0.9241375484923576,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.4342833454945858,
+            "residual_angular_ratio": 1.0004232966068258
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.01746203774262599,
+          "max_relative_error": 1.1590728377086634e-13,
+          "max_order_difference": 1.5931700403370996e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.033492106855716255,
+          "condition_number": 1018.0652733360978,
+          "mode_one_terminal_share": 0.9064494167679302,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.1140658696996274,
+            "residual_angular_ratio": 1.0237489016006807
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.03788129470605231,
+          "max_relative_error": 4.0967229608668276e-14,
+          "max_order_difference": 9.71445146547012e-15
+        }
+      },
+      {
+        "structure_index": 8,
+        "anm12": {
+          "minimum_stiffness": 0.005821333467190045,
+          "condition_number": 4081.7547072650077,
+          "mode_one_terminal_share": 0.7266552666958538,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.767075227990615,
+            "residual_angular_ratio": 0.8375974277431593
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.04568069248614135,
+          "max_relative_error": 1.4066525722000733e-13,
+          "max_order_difference": 5.0681681074138396e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.025545007887481725,
+          "condition_number": 1343.1890706816043,
+          "mode_one_terminal_share": 0.9215699930725194,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.39156706010644793,
+            "residual_angular_ratio": 1.006944235426055
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.05355951536368588,
+          "max_relative_error": 7.02327085377874e-13,
+          "max_order_difference": 1.2467804566540508e-13
+        }
+      },
+      {
+        "structure_index": 9,
+        "anm12": {
+          "minimum_stiffness": 0.000847429136147312,
+          "condition_number": 28835.961543212117,
+          "mode_one_terminal_share": 0.8096546510187131,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.9730145225571345,
+            "residual_angular_ratio": 0.3060147687268257
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.14335020877214583,
+          "max_relative_error": 1.542654892716655e-12,
+          "max_order_difference": 1.9384494009955233e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0056265710207521824,
+          "condition_number": 6001.972595443975,
+          "mode_one_terminal_share": 0.7346735791874588,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.9437081086566127,
+            "residual_angular_ratio": 0.5721784728586155
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.07529859584757907,
+          "max_relative_error": 6.772360450213455e-14,
+          "max_order_difference": 2.4702462297909733e-14
+        }
+      },
+      {
+        "structure_index": 10,
+        "anm12": {
+          "minimum_stiffness": 0.0008487538779671549,
+          "condition_number": 29988.913298552536,
+          "mode_one_terminal_share": 0.9678595802894643,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.07138359226873703,
+            "residual_angular_ratio": 0.9865784520344134
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.3602617777984523,
+          "max_relative_error": 1.389999226830696e-12,
+          "max_order_difference": 3.7941871866564725e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.010960684743459478,
+          "condition_number": 3170.8856511768345,
+          "mode_one_terminal_share": 0.9510711887967405,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.9842625481104377,
+            "residual_angular_ratio": 0.1290306065629285
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.00945417555208344,
+          "max_relative_error": 1.3922196728799463e-13,
+          "max_order_difference": 2.3647750424515834e-14
+        }
+      },
+      {
+        "structure_index": 11,
+        "anm12": {
+          "minimum_stiffness": 0.00421951696697119,
+          "condition_number": 6148.5290172552395,
+          "mode_one_terminal_share": 0.6742731348240063,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.6961636329583745,
+            "residual_angular_ratio": 0.8088738548653527
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.13294203317598186,
+          "max_relative_error": 4.121147867408581e-13,
+          "max_order_difference": 3.530509218307998e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.007056055759693989,
+          "condition_number": 4955.992384453661,
+          "mode_one_terminal_share": 0.6695386262748044,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.704132018957961,
+            "residual_angular_ratio": 0.7580999363536791
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.1272587512462747,
+          "max_relative_error": 6.290523657526137e-13,
+          "max_order_difference": 2.311484337269576e-13
+        }
+      },
+      {
+        "structure_index": 12,
+        "anm12": {
+          "minimum_stiffness": 0.0006264780818594451,
+          "condition_number": 39633.39853496431,
+          "mode_one_terminal_share": 0.9511984756317695,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.8129229696639813,
+            "residual_angular_ratio": 0.9319592769024284
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.09618240619381903,
+          "max_relative_error": 4.990896584899929e-12,
+          "max_order_difference": 6.52811138479592e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0062364274554874664,
+          "condition_number": 5464.635345377076,
+          "mode_one_terminal_share": 0.9600587724652229,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.7485653062808895,
+            "residual_angular_ratio": 0.9689750350475245
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.06992886053739729,
+          "max_relative_error": 1.5476508963274682e-13,
+          "max_order_difference": 3.4416913763379853e-15
+        }
+      },
+      {
+        "structure_index": 13,
+        "anm12": {
+          "minimum_stiffness": 0.002797101965898031,
+          "condition_number": 8957.874380473524,
+          "mode_one_terminal_share": 0.951578332048013,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.9880600949091454,
+            "residual_angular_ratio": 0.04948318484639596
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.020782702293294396,
+          "max_relative_error": 5.164757510556228e-13,
+          "max_order_difference": 1.6209256159527285e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.020879084547848585,
+          "condition_number": 1644.734090193241,
+          "mode_one_terminal_share": 0.7010896647143305,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.8903876560954566,
+            "residual_angular_ratio": 0.5960258014972338
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.04714959279988978,
+          "max_relative_error": 1.0391687510491465e-13,
+          "max_order_difference": 2.8976820942716586e-14
+        }
+      },
+      {
+        "structure_index": 14,
+        "anm12": {
+          "minimum_stiffness": 0.015818353886577846,
+          "condition_number": 1564.5200712559104,
+          "mode_one_terminal_share": 0.8261485508437694,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.8841474274200473,
+            "residual_angular_ratio": 0.7972608043176563
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.02074400055463977,
+          "max_relative_error": 3.241851231905457e-13,
+          "max_order_difference": 1.0902390101819037e-13
+        },
+        "anm14": {
+          "minimum_stiffness": 0.05534874882318044,
+          "condition_number": 632.4055424259155,
+          "mode_one_terminal_share": 0.8570601828249549,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.9261422911847019,
+            "residual_angular_ratio": 0.7597188105922196
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.007573364828677096,
+          "max_relative_error": 2.8199664825478976e-14,
+          "max_order_difference": 8.992806499463768e-15
+        }
+      },
+      {
+        "structure_index": 15,
+        "anm12": {
+          "minimum_stiffness": 0.013372660770735708,
+          "condition_number": 1804.8630719387477,
+          "mode_one_terminal_share": 0.9322728290309423,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.20331291026202702,
+            "residual_angular_ratio": 0.9845924012027116
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.06115191008398848,
+          "max_relative_error": 7.349676423018536e-14,
+          "max_order_difference": 3.635980405647388e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.07723202995648921,
+          "condition_number": 442.9653121690584,
+          "mode_one_terminal_share": 0.937321972035185,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.18972128758493634,
+            "residual_angular_ratio": 0.9797376805934489
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.032123743472089135,
+          "max_relative_error": 2.398081733190338e-14,
+          "max_order_difference": 4.385380947269368e-15
+        }
+      },
+      {
+        "structure_index": 16,
+        "anm12": {
+          "minimum_stiffness": 0.006757906973942026,
+          "condition_number": 3739.834218875604,
+          "mode_one_terminal_share": 0.9613272090328417,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.2637703461479681,
+            "residual_angular_ratio": 0.9755357481126211
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.10185789664922935,
+          "max_relative_error": 2.290390099801698e-13,
+          "max_order_difference": 7.061018436615996e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.013068839179065645,
+          "condition_number": 2663.430484628163,
+          "mode_one_terminal_share": 0.9002294608820672,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.3264668508060733,
+            "residual_angular_ratio": 0.9395817910721364
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.08694416984016912,
+          "max_relative_error": 7.915890165577366e-13,
+          "max_order_difference": 2.450817326860033e-13
+        }
+      },
+      {
+        "structure_index": 17,
+        "anm12": {
+          "minimum_stiffness": 0.03143375429594854,
+          "condition_number": 782.8441999876994,
+          "mode_one_terminal_share": 0.8166911894746129,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.04370594222172619,
+            "residual_angular_ratio": 0.9788512474376064
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.03171192056511341,
+          "max_relative_error": 3.086420008457935e-14,
+          "max_order_difference": 4.551914400963142e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.05082993902002488,
+          "condition_number": 657.6271674985217,
+          "mode_one_terminal_share": 0.8869147531774926,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.20946579730232695,
+            "residual_angular_ratio": 0.9826854348787711
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.047397472085801515,
+          "max_relative_error": 3.730349362740526e-14,
+          "max_order_difference": 3.8719027983802334e-15
+        }
+      },
+      {
+        "structure_index": 18,
+        "anm12": {
+          "minimum_stiffness": 0.004683727440451726,
+          "condition_number": 5138.2448538564395,
+          "mode_one_terminal_share": 0.863409308343352,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.9291456438495455,
+            "residual_angular_ratio": 0.7514079558820063
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.02711217096408151,
+          "max_relative_error": 3.5371705564557487e-13,
+          "max_order_difference": 2.5701663020072374e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.048984607770352954,
+          "condition_number": 691.1342289684607,
+          "mode_one_terminal_share": 0.801886901850273,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.8641474097784552,
+            "residual_angular_ratio": 0.8957413681634921
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.012609986902708216,
+          "max_relative_error": 2.4313884239290928e-14,
+          "max_order_difference": 2.7755575615628914e-15
+        }
+      },
+      {
+        "structure_index": 19,
+        "anm12": {
+          "minimum_stiffness": 0.013633967003179193,
+          "condition_number": 1810.7953397595134,
+          "mode_one_terminal_share": 0.7877678239305328,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.8630614143493549,
+            "residual_angular_ratio": 0.8070202292612358
+          },
+          "mode_one_site": 109,
+          "mode_one_angular_share": 0.01988958807207483,
+          "max_relative_error": 7.149836278586008e-14,
+          "max_order_difference": 2.4980018054066022e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.03321616055270937,
+          "condition_number": 1042.5921956981706,
+          "mode_one_terminal_share": 0.8888613216081998,
+          "mode_one_region": {
+            "nodes": 99,
+            "rigid_share": 0.2652417621660417,
+            "residual_angular_ratio": 0.9313569731186271
+          },
+          "mode_one_site": 4,
+          "mode_one_angular_share": 0.03192063722038227,
+          "max_relative_error": 1.3389289676979388e-13,
+          "max_order_difference": 1.021405182655144e-14
+        }
+      }
+    ],
+    "5MWW": [
+      {
+        "structure_index": 0,
+        "anm12": {
+          "minimum_stiffness": 0.06141903345437967,
+          "condition_number": 356.82884099773247,
+          "mode_one_terminal_share": 0.8020939695034647,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999998
+          },
+          "mode_one_site": 75,
+          "mode_one_angular_share": 0.030752896827833588,
+          "max_relative_error": 7.105427357601002e-15,
+          "max_order_difference": 2.0816681711721685e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.14488775113482208,
+          "condition_number": 202.1191769335432,
+          "mode_one_terminal_share": 0.7345332066220751,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999998
+          },
+          "mode_one_site": 75,
+          "mode_one_angular_share": 0.021913464400187033,
+          "max_relative_error": 1.2212453270876722e-14,
+          "max_order_difference": 3.9968028886505635e-15
+        }
+      },
+      {
+        "structure_index": 1,
+        "anm12": {
+          "minimum_stiffness": 0.010878267877326753,
+          "condition_number": 2096.286829476228,
+          "mode_one_terminal_share": 0.6951953741836152,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999997
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.12153399684206403,
+          "max_relative_error": 1.354472090042691e-13,
+          "max_order_difference": 4.979350265443827e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.037286685562299166,
+          "condition_number": 827.2341843893861,
+          "mode_one_terminal_share": 0.7436826289674502,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999999
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.07095483457425333,
+          "max_relative_error": 3.419486915845482e-14,
+          "max_order_difference": 9.992007221626409e-15
+        }
+      },
+      {
+        "structure_index": 2,
+        "anm12": {
+          "minimum_stiffness": 0.005625459594434901,
+          "condition_number": 3902.087370312551,
+          "mode_one_terminal_share": 0.8658042712744481,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999999
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.15973971240188095,
+          "max_relative_error": 1.4632739464559563e-13,
+          "max_order_difference": 5.262457136723242e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.0229273817410303,
+          "condition_number": 1248.7642382838503,
+          "mode_one_terminal_share": 0.8369130483727764,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999997
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.03205167314761907,
+          "max_relative_error": 5.861977570020827e-14,
+          "max_order_difference": 2.1371793224034263e-14
+        }
+      },
+      {
+        "structure_index": 3,
+        "anm12": {
+          "minimum_stiffness": 0.182408868481551,
+          "condition_number": 119.97338895193407,
+          "mode_one_terminal_share": 0.5288631379012886,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 2.220446049250313e-16,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 2,
+          "mode_one_angular_share": 0.012293917866217722,
+          "max_relative_error": 3.6637359812630166e-15,
+          "max_order_difference": 1.1102230246251565e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.4674050649322085,
+          "condition_number": 63.320384275407605,
+          "mode_one_terminal_share": 0.5170243901325235,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0000000000000002
+          },
+          "mode_one_site": 2,
+          "mode_one_angular_share": 0.005786677539707834,
+          "max_relative_error": 3.1086244689504383e-15,
+          "max_order_difference": 8.881784197001252e-16
+        }
+      },
+      {
+        "structure_index": 4,
+        "anm12": {
+          "minimum_stiffness": 0.16539806429213602,
+          "condition_number": 135.84449842115092,
+          "mode_one_terminal_share": 0.7428545881219113,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999999
+          },
+          "mode_one_site": 74,
+          "mode_one_angular_share": 0.1000212397269275,
+          "max_relative_error": 4.440892098500626e-15,
+          "max_order_difference": 1.609823385706477e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.5990203799942786,
+          "condition_number": 50.375052318995735,
+          "mode_one_terminal_share": 0.40604707983328203,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0000000000000002
+          },
+          "mode_one_site": 3,
+          "mode_one_angular_share": 0.007455777961982891,
+          "max_relative_error": 2.220446049250313e-15,
+          "max_order_difference": 5.551115123125783e-16
+        }
+      },
+      {
+        "structure_index": 5,
+        "anm12": {
+          "minimum_stiffness": 0.014066182087477756,
+          "condition_number": 1528.0635350339817,
+          "mode_one_terminal_share": 0.9024670725277532,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.1912214771286323,
+          "max_relative_error": 1.3100631690576847e-13,
+          "max_order_difference": 6.161737786669619e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.02352001093517987,
+          "condition_number": 1230.8436619291294,
+          "mode_one_terminal_share": 0.9430052709818731,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 1,
+          "mode_one_angular_share": 0.2495314531816632,
+          "max_relative_error": 8.01581023779363e-14,
+          "max_order_difference": 1.4988010832439613e-15
+        }
+      },
+      {
+        "structure_index": 6,
+        "anm12": {
+          "minimum_stiffness": 0.04190729116601119,
+          "condition_number": 526.7825707160567,
+          "mode_one_terminal_share": 0.7729115093641241,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.039610011359310617,
+          "max_relative_error": 6.661338147750939e-15,
+          "max_order_difference": 1.3322676295501878e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.16790513531702728,
+          "condition_number": 174.48646806779442,
+          "mode_one_terminal_share": 0.7355887976287675,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 1.1102230246251565e-16,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.013110898377720216,
+          "max_relative_error": 5.995204332975845e-15,
+          "max_order_difference": 1.1102230246251565e-15
+        }
+      },
+      {
+        "structure_index": 7,
+        "anm12": {
+          "minimum_stiffness": 0.012162530247954072,
+          "condition_number": 1836.4928552925796,
+          "mode_one_terminal_share": 0.801903975852508,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.18281155406697494,
+          "max_relative_error": 7.049916206369744e-14,
+          "max_order_difference": 2.2842838731662596e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.020974370567678365,
+          "condition_number": 1396.739057751541,
+          "mode_one_terminal_share": 0.8375748596071002,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": -2.220446049250313e-16,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.1438313114433011,
+          "max_relative_error": 3.26405569239796e-14,
+          "max_order_difference": 7.355227538141662e-15
+        }
+      },
+      {
+        "structure_index": 8,
+        "anm12": {
+          "minimum_stiffness": 0.005854364703321424,
+          "condition_number": 3705.3708962275546,
+          "mode_one_terminal_share": 0.8470028876379133,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999998
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.25399602791092135,
+          "max_relative_error": 1.0613732115416497e-13,
+          "max_order_difference": 1.865174681370263e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.026156161464008263,
+          "condition_number": 1110.7332796413987,
+          "mode_one_terminal_share": 0.8383905467110923,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": -2.220446049250313e-16,
+            "residual_angular_ratio": 1.0000000000000002
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.13018189693095295,
+          "max_relative_error": 7.183142969324763e-14,
+          "max_order_difference": 1.2156942119645464e-14
+        }
+      },
+      {
+        "structure_index": 9,
+        "anm12": {
+          "minimum_stiffness": 0.01893242774587787,
+          "condition_number": 1139.3532055672936,
+          "mode_one_terminal_share": 0.6508690733695511,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999997
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.06251693434138389,
+          "max_relative_error": 1.3100631690576847e-14,
+          "max_order_difference": 3.608224830031759e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.04179075464876424,
+          "condition_number": 702.4991798727847,
+          "mode_one_terminal_share": 0.6984405388413768,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": -2.220446049250313e-16,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.04663264794747279,
+          "max_relative_error": 1.9984014443252818e-14,
+          "max_order_difference": 3.677613769070831e-15
+        }
+      },
+      {
+        "structure_index": 10,
+        "anm12": {
+          "minimum_stiffness": 0.01865240452818278,
+          "condition_number": 1182.3614731764792,
+          "mode_one_terminal_share": 0.7445550614588665,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0000000000000002
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.06994293736623369,
+          "max_relative_error": 3.3306690738754696e-14,
+          "max_order_difference": 1.176836406102666e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.05598666280104991,
+          "condition_number": 517.2846144673346,
+          "mode_one_terminal_share": 0.8721566086235949,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0000000000000004
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.036492793202481846,
+          "max_relative_error": 1.2434497875801753e-14,
+          "max_order_difference": 3.3306690738754696e-15
+        }
+      },
+      {
+        "structure_index": 11,
+        "anm12": {
+          "minimum_stiffness": 0.030794459792330444,
+          "condition_number": 701.0186897821715,
+          "mode_one_terminal_share": 0.7901043479933813,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0000000000000002
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.03497110540811056,
+          "max_relative_error": 6.661338147750939e-15,
+          "max_order_difference": 2.3869795029440866e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.05106827067283386,
+          "condition_number": 560.1752857227043,
+          "mode_one_terminal_share": 0.8488014841578927,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 2.220446049250313e-16,
+            "residual_angular_ratio": 1.0000000000000004
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.035974493963178596,
+          "max_relative_error": 4.6407322429331543e-14,
+          "max_order_difference": 9.547918011776346e-15
+        }
+      },
+      {
+        "structure_index": 12,
+        "anm12": {
+          "minimum_stiffness": 0.0032813436872646544,
+          "condition_number": 6653.12559083541,
+          "mode_one_terminal_share": 0.8108146494389534,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0000000000000002
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.27444423801029344,
+          "max_relative_error": 9.514611321037592e-14,
+          "max_order_difference": 1.4432899320127035e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.011318680877751435,
+          "condition_number": 2619.2839787924017,
+          "mode_one_terminal_share": 0.815705752234655,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999998
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.3104357897587286,
+          "max_relative_error": 7.30526750203353e-14,
+          "max_order_difference": 9.103828801926284e-15
+        }
+      },
+      {
+        "structure_index": 13,
+        "anm12": {
+          "minimum_stiffness": 0.012739291756686024,
+          "condition_number": 1676.3973964649163,
+          "mode_one_terminal_share": 0.8206604364889927,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 2.220446049250313e-16,
+            "residual_angular_ratio": 0.9999999999999997
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.08125478622611183,
+          "max_relative_error": 1.1102230246251565e-13,
+          "max_order_difference": 2.360611706109239e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.025294250131245904,
+          "condition_number": 1136.8073319469615,
+          "mode_one_terminal_share": 0.8398322944666113,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 2.220446049250313e-16,
+            "residual_angular_ratio": 1.0000000000000004
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.10834933338187408,
+          "max_relative_error": 6.339373470609644e-14,
+          "max_order_difference": 4.6074255521944e-15
+        }
+      },
+      {
+        "structure_index": 14,
+        "anm12": {
+          "minimum_stiffness": 0.01586389578455765,
+          "condition_number": 1378.8546227531249,
+          "mode_one_terminal_share": 0.7341083280818307,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.06600628306474894,
+          "max_relative_error": 4.18554080283684e-14,
+          "max_order_difference": 1.4988010832439613e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.036412584135645666,
+          "condition_number": 804.124155405592,
+          "mode_one_terminal_share": 0.7750372188259452,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.033221970409482146,
+          "max_relative_error": 2.4424906541753444e-14,
+          "max_order_difference": 7.771561172376096e-15
+        }
+      },
+      {
+        "structure_index": 15,
+        "anm12": {
+          "minimum_stiffness": 0.019945262897119186,
+          "condition_number": 1112.6224523667213,
+          "mode_one_terminal_share": 0.6737814928430158,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": -2.220446049250313e-16,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.0664971967163382,
+          "max_relative_error": 1.092459456231154e-13,
+          "max_order_difference": 3.219646771412954e-14
+        },
+        "anm14": {
+          "minimum_stiffness": 0.036449211782457754,
+          "condition_number": 801.7149786559376,
+          "mode_one_terminal_share": 0.7036848590240151,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 2.220446049250313e-16,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.054794642332855345,
+          "max_relative_error": 9.325873406851315e-14,
+          "max_order_difference": 1.099120794378905e-14
+        }
+      },
+      {
+        "structure_index": 16,
+        "anm12": {
+          "minimum_stiffness": 0.01776516426569855,
+          "condition_number": 1194.5036227832707,
+          "mode_one_terminal_share": 0.706740988699414,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 1.1102230246251565e-16,
+            "residual_angular_ratio": 1.0000000000000002
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.07639997141699222,
+          "max_relative_error": 2.1649348980190553e-14,
+          "max_order_difference": 7.93809462606987e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.034269352410773224,
+          "condition_number": 835.5185131639402,
+          "mode_one_terminal_share": 0.7264851526290129,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.059567618403108744,
+          "max_relative_error": 1.6209256159527285e-14,
+          "max_order_difference": 5.551115123125783e-15
+        }
+      },
+      {
+        "structure_index": 17,
+        "anm12": {
+          "minimum_stiffness": 0.019068597250381784,
+          "condition_number": 1136.499373060027,
+          "mode_one_terminal_share": 0.8008000697473195,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.07511321298485323,
+          "max_relative_error": 2.7533531010703882e-14,
+          "max_order_difference": 7.327471962526033e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.04184989859151557,
+          "condition_number": 685.9458066119079,
+          "mode_one_terminal_share": 0.7883560689246294,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 1.1102230246251565e-16,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.04109745342470669,
+          "max_relative_error": 6.561418075534675e-14,
+          "max_order_difference": 1.0436096431476471e-14
+        }
+      },
+      {
+        "structure_index": 18,
+        "anm12": {
+          "minimum_stiffness": 0.03420682880033767,
+          "condition_number": 637.5413640518071,
+          "mode_one_terminal_share": 0.7837711255203912,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.03720617795427818,
+          "max_relative_error": 2.6978419498391304e-14,
+          "max_order_difference": 8.104628079763643e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.060336954274136365,
+          "condition_number": 485.4224675321181,
+          "mode_one_terminal_share": 0.8545034350481909,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 0.9999999999999999
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.05299694507043047,
+          "max_relative_error": 2.1760371282653068e-14,
+          "max_order_difference": 6.661338147750939e-15
+        }
+      },
+      {
+        "structure_index": 19,
+        "anm12": {
+          "minimum_stiffness": 0.06802449364728039,
+          "condition_number": 320.31946223759843,
+          "mode_one_terminal_share": 0.8027907973520663,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 76,
+          "mode_one_angular_share": 0.08460170600387819,
+          "max_relative_error": 2.6423307986078726e-14,
+          "max_order_difference": 4.385380947269368e-15
+        },
+        "anm14": {
+          "minimum_stiffness": 0.20187045402750903,
+          "condition_number": 147.2454607280832,
+          "mode_one_terminal_share": 0.2246143267789169,
+          "mode_one_region": {
+            "nodes": 76,
+            "rigid_share": 0.0,
+            "residual_angular_ratio": 1.0
+          },
+          "mode_one_site": 6,
+          "mode_one_angular_share": 0.026764016987193655,
+          "max_relative_error": 8.215650382226158e-15,
+          "max_order_difference": 2.248201624865942e-15
+        }
+      }
+    ]
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "NH-R3 internal spectrum audit",
+    "context": {
+      "elastnetmt": "0.3.1",
+      "molsysmt": "0.23.0+1045.gbe9aadc06",
+      "numpy": "2.5.5",
+      "ackredit": "0.12.2+6.g7b4814d"
+    },
+    "items": [
+      {
+        "id": "ddbj-amino-acid-code-alphabet",
+        "type": "dataset",
+        "title": "DDBJ codes used in sequence description: amino acids",
+        "url": "https://www.ddbj.nig.ac.jp/ddbj/code-e.html"
+      },
+      {
+        "id": "doi:10.1016/S0006-3495(01)76033-X",
+        "type": "article",
+        "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+        "year": 2001,
+        "doi": "10.1016/S0006-3495(01)76033-X",
+        "authors": [
+          "Atilgan, Ali Rana",
+          "Durell, Stewart R.",
+          "Jernigan, Robert L.",
+          "Demirel, Melik C.",
+          "Keskin, Ozlem",
+          "Bahar, Ivet"
+        ]
+      },
+      {
+        "id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.23.0+1045.gbe9aadc06",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "ddbj-amino-acid-code-alphabet",
+        "used_by": "molsysmt.form.molsysmt_Topology.to_string_amino_acids_1",
+        "roles": [
+          "reference_data"
+        ],
+        "context": {
+          "relationship": [
+            "reference_data"
+          ],
+          "version": null
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "used_by": "NH-R3 spectral check",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.23.0+1045.gbe9aadc06"
+        }
+      }
+    ],
+    "usage_tree": {
+      "molsysmt.form.molsysmt_Topology.to_string_amino_acids_1": {
+        "items": [
+          "ddbj-amino-acid-code-alphabet"
+        ],
+        "children": []
+      },
+      "get_force_constant_matrix": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X"
+        ],
+        "children": []
+      },
+      "NH-R3 spectral check": {
+        "items": [
+          "software:molsysmt:0.23.0+1045.gbe9aadc06"
+        ],
+        "children": []
+      }
+    }
+  }
+}

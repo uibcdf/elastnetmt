@@ -1,0 +1,1240 @@
+{
+  "laws_sha256": "145d078cb8e8bc011c0315a551e8ec6a66388408d064785d00d091eccdafb42d",
+  "results": {
+    "1OMP": {
+      "controls": {
+        "inverse_all": {
+          "R": {
+            "nullity": 6,
+            "first_positive": 0.7058884919764146,
+            "variance": {
+              "domains": 0.0020780483849260666,
+              "wall": 0.025160847448007184,
+              "common_domains": 0.0021386860324710166
+            }
+          }
+        },
+        "gaussian8": {
+          "R": {
+            "nullity": 6,
+            "first_positive": 0.09659487039952068,
+            "variance": {
+              "domains": 0.027171325665093636,
+              "wall": 0.08577657984984584,
+              "common_domains": 0.0284121864245807
+            }
+          }
+        }
+      },
+      "grid": [
+        {
+          "share": 0,
+          "near": "inverse_all",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.043688890655231793,
+              "variance": {
+                "domains": 0.05518113856680337,
+                "wall": 0.1554512149824648,
+                "common_domains": 0.05806619670293676
+              }
+            }
+          }
+        },
+        {
+          "share": 0,
+          "near": "gaussian8",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.047040136928442784,
+              "variance": {
+                "domains": 0.05209947951932365,
+                "wall": 0.14532463708754376,
+                "common_domains": 0.05485854636911078
+              }
+            }
+          }
+        },
+        {
+          "share": 0.01,
+          "near": "inverse_all",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.0652855818097888,
+              "variance": {
+                "domains": 0.03334154037968469,
+                "wall": 0.11279074235755997,
+                "common_domains": 0.034816329685074955
+              }
+            }
+          }
+        },
+        {
+          "share": 0.01,
+          "near": "inverse_all",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.04720565770260581,
+              "variance": {
+                "domains": 0.051730381833604254,
+                "wall": 0.1475940716395249,
+                "common_domains": 0.05438314807657471
+              }
+            }
+          }
+        },
+        {
+          "share": 0.01,
+          "near": "gaussian8",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.06924343892520017,
+              "variance": {
+                "domains": 0.03206069819581058,
+                "wall": 0.10672306252091886,
+                "common_domains": 0.03350997690287185
+              }
+            }
+          }
+        },
+        {
+          "share": 0.01,
+          "near": "gaussian8",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.050549737974813116,
+              "variance": {
+                "domains": 0.049001802696307564,
+                "wall": 0.13844310664795711,
+                "common_domains": 0.051548881445453866
+              }
+            }
+          }
+        },
+        {
+          "share": 0.05,
+          "near": "inverse_all",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.1296720194460064,
+              "variance": {
+                "domains": 0.013990647108859744,
+                "wall": 0.06835848237847557,
+                "common_domains": 0.014459320651078451
+              }
+            }
+          }
+        },
+        {
+          "share": 0.05,
+          "near": "inverse_all",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.06054546626992552,
+              "variance": {
+                "domains": 0.04173273120424089,
+                "wall": 0.1238749673267857,
+                "common_domains": 0.04375634265704545
+              }
+            }
+          }
+        },
+        {
+          "share": 0.05,
+          "near": "gaussian8",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.13421853819633023,
+              "variance": {
+                "domains": 0.013685182654941607,
+                "wall": 0.06547189251207951,
+                "common_domains": 0.014154196114954602
+              }
+            }
+          }
+        },
+        {
+          "share": 0.05,
+          "near": "gaussian8",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.06386657454308,
+              "variance": {
+                "domains": 0.03991427515941796,
+                "wall": 0.11742965279063984,
+                "common_domains": 0.041877312166752306
+              }
+            }
+          }
+        },
+        {
+          "share": 0.15,
+          "near": "inverse_all",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.2679682021994036,
+              "variance": {
+                "domains": 0.006032509329278886,
+                "wall": 0.04417015851047889,
+                "common_domains": 0.0062040318376502795
+              }
+            }
+          }
+        },
+        {
+          "share": 0.15,
+          "near": "inverse_all",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.0906246926957111,
+              "variance": {
+                "domains": 0.028810519858961322,
+                "wall": 0.09105829133646412,
+                "common_domains": 0.030116620748770292
+              }
+            }
+          }
+        },
+        {
+          "share": 0.15,
+          "near": "gaussian8",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.2731168754971379,
+              "variance": {
+                "domains": 0.005960258198204937,
+                "wall": 0.04282847893748424,
+                "common_domains": 0.006131394621393954
+              }
+            }
+          }
+        },
+        {
+          "share": 0.15,
+          "near": "gaussian8",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.09385807979251432,
+              "variance": {
+                "domains": 0.027930531160207328,
+                "wall": 0.08773865587089899,
+                "common_domains": 0.029211284912554956
+              }
+            }
+          }
+        },
+        {
+          "share": 0.3,
+          "near": "inverse_all",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.45855626920636133,
+              "variance": {
+                "domains": 0.0033236599480053496,
+                "wall": 0.0324322285662865,
+                "common_domains": 0.0034163232550028116
+              }
+            }
+          }
+        },
+        {
+          "share": 0.3,
+          "near": "inverse_all",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.13076752945170667,
+              "variance": {
+                "domains": 0.02013867290811755,
+                "wall": 0.06754799153334337,
+                "common_domains": 0.021020103307681958
+              }
+            }
+          }
+        },
+        {
+          "share": 0.3,
+          "near": "gaussian8",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.4638434180751956,
+              "variance": {
+                "domains": 0.003299773141756334,
+                "wall": 0.031799175144396154,
+                "common_domains": 0.0033915865753218846
+              }
+            }
+          }
+        },
+        {
+          "share": 0.3,
+          "near": "gaussian8",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.1337536297957576,
+              "variance": {
+                "domains": 0.019732020707044762,
+                "wall": 0.06598094275784379,
+                "common_domains": 0.020602018393995725
+              }
+            }
+          }
+        },
+        {
+          "share": 0.5,
+          "near": "inverse_all",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.698874889721753,
+              "variance": {
+                "domains": 0.002100641542470308,
+                "wall": 0.025311480323188446,
+                "common_domains": 0.0021618364584919136
+              }
+            }
+          }
+        },
+        {
+          "share": 0.5,
+          "near": "inverse_all",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.17854652420456085,
+              "variance": {
+                "domains": 0.014660825723506939,
+                "wall": 0.051980478163659395,
+                "common_domains": 0.015294953639090418
+              }
+            }
+          }
+        },
+        {
+          "share": 0.5,
+          "near": "gaussian8",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.7035627492405014,
+              "variance": {
+                "domains": 0.002091772800396827,
+                "wall": 0.0250429448220555,
+                "common_domains": 0.0021522418431221507
+              }
+            }
+          }
+        },
+        {
+          "share": 0.5,
+          "near": "gaussian8",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.1810095329199684,
+              "variance": {
+                "domains": 0.014481135796414602,
+                "wall": 0.051317493504824,
+                "common_domains": 0.015109995184143715
+              }
+            }
+          }
+        }
+      ]
+    },
+    "1ANF": {
+      "controls": {
+        "inverse_all": {
+          "R": {
+            "nullity": 6,
+            "first_positive": 0.8937003859901655,
+            "variance": {
+              "domains": 0.0019785311800506414,
+              "wall": 0.02189664760678656,
+              "common_domains": 0.0020167956258571426
+            }
+          },
+          "RS": {
+            "nullity": 6,
+            "first_positive": 0.9084165421916865,
+            "variance": {
+              "domains": 0.0019244781901260435,
+              "wall": 0.014592695951605634,
+              "common_domains": 0.0019572192174380602
+            }
+          }
+        },
+        "gaussian8": {
+          "R": {
+            "nullity": 6,
+            "first_positive": 0.16181208814423,
+            "variance": {
+              "domains": 0.017746151541380106,
+              "wall": 0.0440265712188556,
+              "common_domains": 0.01831372829847827
+            }
+          },
+          "RS": {
+            "nullity": 6,
+            "first_positive": 0.209644025337674,
+            "variance": {
+              "domains": 0.012161055351732616,
+              "wall": 0.01870101024159621,
+              "common_domains": 0.01237861239237823
+            }
+          }
+        }
+      },
+      "grid": [
+        {
+          "share": 0,
+          "near": "inverse_all",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.06838148417770186,
+              "variance": {
+                "domains": 0.04239375489230521,
+                "wall": 0.09402249289793904,
+                "common_domains": 0.04394638052689375
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.11211639769617071,
+              "variance": {
+                "domains": 0.020243432360167696,
+                "wall": 0.022933270736141934,
+                "common_domains": 0.020462482323850003
+              }
+            }
+          }
+        },
+        {
+          "share": 0,
+          "near": "gaussian8",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.07231680439448504,
+              "variance": {
+                "domains": 0.039472155787642384,
+                "wall": 0.08792950504460166,
+                "common_domains": 0.04092149107310716
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.12118218258716817,
+              "variance": {
+                "domains": 0.018862517771087203,
+                "wall": 0.021997781451646103,
+                "common_domains": 0.0190601485644425
+              }
+            }
+          }
+        },
+        {
+          "share": 0.01,
+          "near": "inverse_all",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.09391224948344468,
+              "variance": {
+                "domains": 0.02767387591324348,
+                "wall": 0.07408280051687124,
+                "common_domains": 0.02851256080933036
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.1336763942079878,
+              "variance": {
+                "domains": 0.016857009900587337,
+                "wall": 0.022404549765390663,
+                "common_domains": 0.017019404675154344
+              }
+            }
+          }
+        },
+        {
+          "share": 0.01,
+          "near": "inverse_all",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.07622673113666174,
+              "variance": {
+                "domains": 0.038629608414726194,
+                "wall": 0.08638248076710092,
+                "common_domains": 0.040020440738347755
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.12005525581612334,
+              "variance": {
+                "domains": 0.01945469832075572,
+                "wall": 0.022621615195557318,
+                "common_domains": 0.01968021891402796
+              }
+            }
+          }
+        },
+        {
+          "share": 0.01,
+          "near": "gaussian8",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.09897961477842587,
+              "variance": {
+                "domains": 0.026316356911722644,
+                "wall": 0.07004443178505212,
+                "common_domains": 0.027118354597050684
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.14234012449682562,
+              "variance": {
+                "domains": 0.015890643310952333,
+                "wall": 0.0215135167889855,
+                "common_domains": 0.01603787719984036
+              }
+            }
+          }
+        },
+        {
+          "share": 0.01,
+          "near": "gaussian8",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.08022133446507172,
+              "variance": {
+                "domains": 0.03616274409624605,
+                "wall": 0.08121783089958654,
+                "common_domains": 0.037467158512546735
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.12871768761335994,
+              "variance": {
+                "domains": 0.018188820360505082,
+                "wall": 0.021724249045306916,
+                "common_domains": 0.018393298447852164
+              }
+            }
+          }
+        },
+        {
+          "share": 0.05,
+          "near": "inverse_all",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.17389242041229624,
+              "variance": {
+                "domains": 0.01258847739221851,
+                "wall": 0.05102137693126778,
+                "common_domains": 0.012841424745041186
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.2054469199321293,
+              "variance": {
+                "domains": 0.01018143766427965,
+                "wall": 0.020935782418951825,
+                "common_domains": 0.01026399779661849
+              }
+            }
+          }
+        },
+        {
+          "share": 0.05,
+          "near": "inverse_all",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.10016592783962014,
+              "variance": {
+                "domains": 0.029182678249417497,
+                "wall": 0.06732452205923382,
+                "common_domains": 0.030180163406019745
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.14415062383411772,
+              "variance": {
+                "domains": 0.016907144317679083,
+                "wall": 0.021518924368360497,
+                "common_domains": 0.017144869321601752
+              }
+            }
+          }
+        },
+        {
+          "share": 0.05,
+          "near": "gaussian8",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.17998485339643458,
+              "variance": {
+                "domains": 0.012244106618140667,
+                "wall": 0.04878692371466462,
+                "common_domains": 0.012489386876685427
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.2141571363077259,
+              "variance": {
+                "domains": 0.009823773481032602,
+                "wall": 0.02017032545433501,
+                "common_domains": 0.009898774083795312
+              }
+            }
+          }
+        },
+        {
+          "share": 0.05,
+          "near": "gaussian8",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.10531857804795093,
+              "variance": {
+                "domains": 0.027700113977594976,
+                "wall": 0.06416076277717572,
+                "common_domains": 0.028647260055246912
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.15249226682380262,
+              "variance": {
+                "domains": 0.01598006925476321,
+                "wall": 0.02074997979621359,
+                "common_domains": 0.016198865726662317
+              }
+            }
+          }
+        },
+        {
+          "share": 0.15,
+          "near": "inverse_all",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.346015083264615,
+              "variance": {
+                "domains": 0.0056607308582467455,
+                "wall": 0.03603558237546087,
+                "common_domains": 0.005747993139936759
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.3696472524160847,
+              "variance": {
+                "domains": 0.005194712759419198,
+                "wall": 0.01870171987946243,
+                "common_domains": 0.005242364688176237
+              }
+            }
+          }
+        },
+        {
+          "share": 0.15,
+          "near": "inverse_all",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.15116833277784025,
+              "variance": {
+                "domains": 0.019033456497094106,
+                "wall": 0.046784338270107785,
+                "common_domains": 0.01964530241904807
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.19645455639663423,
+              "variance": {
+                "domains": 0.012950726235484437,
+                "wall": 0.019427631419820814,
+                "common_domains": 0.013182638310261379
+              }
+            }
+          }
+        },
+        {
+          "share": 0.15,
+          "near": "gaussian8",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.35314955857475827,
+              "variance": {
+                "domains": 0.005578502518481308,
+                "wall": 0.03488304462199068,
+                "common_domains": 0.005662331496153693
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.3784552967771889,
+              "variance": {
+                "domains": 0.005102307489693826,
+                "wall": 0.018141508588965648,
+                "common_domains": 0.005146094694217478
+              }
+            }
+          }
+        },
+        {
+          "share": 0.15,
+          "near": "gaussian8",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.15641424027338865,
+              "variance": {
+                "domains": 0.018374535926294733,
+                "wall": 0.04531080851605976,
+                "common_domains": 0.018964423622780453
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.20415905583945537,
+              "variance": {
+                "domains": 0.012450924396177239,
+                "wall": 0.018876828655362058,
+                "common_domains": 0.012669649761959223
+              }
+            }
+          }
+        },
+        {
+          "share": 0.3,
+          "near": "inverse_all",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.5810115413538238,
+              "variance": {
+                "domains": 0.0031732573025465886,
+                "wall": 0.027620531543871153,
+                "common_domains": 0.003224248007063771
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.5995316949367102,
+              "variance": {
+                "domains": 0.003031965740137948,
+                "wall": 0.01657825623313566,
+                "common_domains": 0.003069401347407921
+              }
+            }
+          }
+        },
+        {
+          "share": 0.3,
+          "near": "inverse_all",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.21954926867715877,
+              "variance": {
+                "domains": 0.012983483896190386,
+                "wall": 0.03424972075117709,
+                "common_domains": 0.013389995888140323
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.2665466098921378,
+              "variance": {
+                "domains": 0.009790557740451768,
+                "wall": 0.017272147209172195,
+                "common_domains": 0.009997747153223246
+              }
+            }
+          }
+        },
+        {
+          "share": 0.3,
+          "near": "gaussian8",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.5884308250932516,
+              "variance": {
+                "domains": 0.003146266472642274,
+                "wall": 0.027023930814965916,
+                "common_domains": 0.003195172816152035
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.6080140309155041,
+              "variance": {
+                "domains": 0.003002198593406417,
+                "wall": 0.016209448634807073,
+                "common_domains": 0.0030373634139474045
+              }
+            }
+          }
+        },
+        {
+          "share": 0.3,
+          "near": "gaussian8",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.2244793729615768,
+              "variance": {
+                "domains": 0.012693107801864549,
+                "wall": 0.03355965178037923,
+                "common_domains": 0.0130898198579347
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.27329644354726446,
+              "variance": {
+                "domains": 0.009545672215706498,
+                "wall": 0.01691569841294095,
+                "common_domains": 0.009745222961774191
+              }
+            }
+          }
+        },
+        {
+          "share": 0.5,
+          "near": "inverse_all",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.8753271661803848,
+              "variance": {
+                "domains": 0.00202392328680482,
+                "wall": 0.02214854630602538,
+                "common_domains": 0.0020626138318903756
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.890219977325834,
+              "variance": {
+                "domains": 0.001967333606441833,
+                "wall": 0.014691333683786436,
+                "common_domains": 0.002000253097649463
+              }
+            }
+          }
+        },
+        {
+          "share": 0.5,
+          "near": "inverse_all",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.3015241688453413,
+              "variance": {
+                "domains": 0.009352250520929726,
+                "wall": 0.026479349544556767,
+                "common_domains": 0.009644507366777811
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.34988143835363605,
+              "variance": {
+                "domains": 0.007538724029537895,
+                "wall": 0.01534407424999851,
+                "common_domains": 0.007718394815708914
+              }
+            }
+          }
+        },
+        {
+          "share": 0.5,
+          "near": "gaussian8",
+          "far": "inverse_all",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.8818964257247,
+              "variance": {
+                "domains": 0.0020139920524081803,
+                "wall": 0.021861566287698392,
+                "common_domains": 0.0020514465116115285
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.8974032380074319,
+              "variance": {
+                "domains": 0.0019566615863425394,
+                "wall": 0.014479569740989007,
+                "common_domains": 0.0019882622425884218
+              }
+            }
+          }
+        },
+        {
+          "share": 0.5,
+          "near": "gaussian8",
+          "far": "gaussian8",
+          "states": {
+            "R": {
+              "nullity": 6,
+              "first_positive": 0.3056277754516138,
+              "variance": {
+                "domains": 0.009229992903135179,
+                "wall": 0.02616864778912655,
+                "common_domains": 0.00951804086374469
+              }
+            },
+            "RS": {
+              "nullity": 6,
+              "first_positive": 0.35519062140178687,
+              "variance": {
+                "domains": 0.007428694946818516,
+                "wall": 0.015140299457565691,
+                "common_domains": 0.007604502348779902
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "MBP distant spring weight",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1016/S0006-3495(01)76033-X",
+        "type": "article",
+        "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+        "year": 2001,
+        "doi": "10.1016/S0006-3495(01)76033-X",
+        "authors": [
+          "Atilgan, Ali Rana",
+          "Durell, Stewart R.",
+          "Jernigan, Robert L.",
+          "Demirel, Melik C.",
+          "Keskin, Ozlem",
+          "Bahar, Ivet"
+        ]
+      },
+      {
+        "id": "doi:10.1073/pnas.0902159106",
+        "type": "article",
+        "title": "Protein elastic network models and the ranges of cooperativity",
+        "year": 2009,
+        "doi": "10.1073/pnas.0902159106",
+        "authors": [
+          "Yang, Lei",
+          "Song, Guang",
+          "Jernigan, Robert L."
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.4936132",
+        "type": "article",
+        "title": "Multiscale Gaussian network model (mGNM) and multiscale anisotropic network model (mANM)",
+        "year": 2015,
+        "doi": "10.1063/1.4936132",
+        "authors": [
+          "Xia, Kelin",
+          "Opron, Kristopher",
+          "Wei, Guo-Wei"
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.3013558",
+        "type": "article",
+        "title": "Vibrational subsystem analysis: A method for probing free energies and correlations in the harmonic limit",
+        "year": 2008,
+        "doi": "10.1063/1.3013558",
+        "authors": [
+          "Woodcock, H. Lee",
+          "Zheng, Wenjun",
+          "Ghysels, An",
+          "Shao, Yihan",
+          "Kong, Jing",
+          "Brooks, Bernard R."
+        ]
+      },
+      {
+        "id": "doi:10.1038/nsmb.2002",
+        "type": "article",
+        "doi": "10.1038/nsmb.2002",
+        "title": "Allosteric control of ligand-binding affinity using engineered conformation-specific effector proteins",
+        "authors": [
+          "Rizk, S. S.",
+          "Paduch, M.",
+          "Heithaus, J. H.",
+          "Duguid, E. M.",
+          "Sandstrom, A.",
+          "Kossiakoff, A. A."
+        ],
+        "year": 2011
+      },
+      {
+        "id": "doi:10.1006/jmbi.2001.4695",
+        "type": "article",
+        "doi": "10.1006/jmbi.2001.4695",
+        "title": "Ligand-induced structural changes to maltodextrin-binding protein as studied by solution NMR spectroscopy",
+        "authors": [
+          "Even\u00e4s, J.",
+          "Tugarinov, V.",
+          "Skrynnikov, N. R.",
+          "Goto, N. K.",
+          "Muhandiram, R.",
+          "Kay, L. E."
+        ],
+        "year": 2001
+      },
+      {
+        "id": "doi:10.1021/bi00159a003",
+        "type": "article",
+        "doi": "10.1021/bi00159a003",
+        "title": "Crystallographic evidence of a large ligand-induced hinge-twist motion between the two domains of the maltodextrin binding protein involved in active transport and chemotaxis",
+        "authors": [
+          "Sharff, A. J.",
+          "Rodseth, L. E.",
+          "Spurlino, J. C.",
+          "Quiocho, F. A."
+        ],
+        "year": 1992
+      },
+      {
+        "id": "doi:10.1016/S0969-2126(97)00253-0",
+        "type": "article",
+        "doi": "10.1016/S0969-2126(97)00253-0",
+        "title": "Extensive features of tight oligosaccharide binding revealed in high-resolution structures of the maltodextrin transport/chemosensory receptor",
+        "authors": [
+          "Quiocho, F. A.",
+          "Spurlino, J. C.",
+          "Rodseth, L. E."
+        ],
+        "year": 1997
+      },
+      {
+        "id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.23.0+1045.gbe9aadc06",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1073/pnas.0902159106",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "reduce",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "reduce",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1038/nsmb.2002",
+        "used_by": null,
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "structure": "3PGF"
+        }
+      },
+      {
+        "item_id": "doi:10.1006/jmbi.2001.4695",
+        "used_by": null,
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "structure": "3PGF"
+        }
+      },
+      {
+        "item_id": "doi:10.1021/bi00159a003",
+        "used_by": null,
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "structure": "1OMP"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0969-2126(97)00253-0",
+        "used_by": null,
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "structure": "1ANF"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.23.0+1045.gbe9aadc06",
+        "used_by": "MBP source maps and sugar contacts",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.23.0+1045.gbe9aadc06"
+        }
+      }
+    ],
+    "usage_tree": {
+      "get_force_constant_matrix": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1063/1.3013558",
+          "doi:10.1063/1.4936132",
+          "doi:10.1073/pnas.0902159106"
+        ],
+        "children": []
+      },
+      "reduce": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1063/1.3013558"
+        ],
+        "children": []
+      },
+      "MBP source maps and sugar contacts": {
+        "items": [
+          "software:molsysmt:0.23.0+1045.gbe9aadc06"
+        ],
+        "children": []
+      }
+    }
+  },
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.23.0+1045.gbe9aadc06",
+    "numpy": "2.5.5",
+    "ackredit": "0.12.2+6.g7b4814d"
+  }
+}
