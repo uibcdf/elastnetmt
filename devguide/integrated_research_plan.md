@@ -1,6 +1,6 @@
 # Integrated research plan for mutations, binding and cryptic pockets
 
-**ElastNetMT · Revision 4 · 29 December 2026**
+**ElastNetMT · Revision 5 · 31 December 2026**
 
 How do mutations and binding alter receptor motion, pocket access and
 interfaces? Which changes help explain an independently measured response?
@@ -17,7 +17,9 @@ against independent observations, including the most detailed model.
 This plan sets the order of the scientific work. The linked studies hold
 the protocols and the [validation records](validation/README.md) hold the
 measurements. The [0.4.0 engineering priorities](roadmap.md#priorities-toward-040)
-and [HP35 experiment](CHECKPOINT.md#next-experiment) continue separately.
+and [HP35 experiment](CHECKPOINT.md#hp35-restart-result) continue separately.
+The [31 December report](validation/2026-12-31-development-cycle.md)
+summarizes the ten milestones and lists replay commands.
 The [181L screen](modernization_plan.md#current-implementation-priority)
 remains deferred.
 
@@ -38,7 +40,7 @@ questions.
 | P1 | [PDZ3 variants and peptides](#1-mutations-and-binding-partners). The [resolution study](validation/2026-12-27-pdz3-resolution.md) crosses five peptide models with four variants. | Repeat on independent preparations. Report the reinforced edges and both cycles. |
 | P1 | [Synthetic pocket tracking](#3-cryptic-pockets-and-interfaces). [DFND recovered both openings](validation/2026-12-26-p1.md#branching-chamber-results) at two probes. | Preserve the mapped parent edges, occlusion and unresolved observations when moving to sampled structures. |
 | P2 | [Sampling](#2-sampling-and-reconstruction) and the [MBP demonstration](#first-joint-demonstration). The [ligand](validation/2026-12-27-ligand-resolution.md), [interface](validation/2026-12-27-1tcd-interface.md) and [antibody](validation/2026-12-27-3pgf-antibody.md) comparisons use matched effective stiffness. | Check chemical preparation. Track the global route at the sugar site through [TopoMT #204](https://git.uibcdf.org/MolI/topomt/issues/204). |
-| P3 | [AlloMT and LandscapeMT](#4-allostery-and-conformational-landscapes) | Join observations by identity, reproduce missing-data controls and identify which claims have independent measurements or justified sampling. |
+| P3 | [AlloMT and LandscapeMT](#4-allostery-and-conformational-landscapes). The [MBP controls](validation/2026-12-31-development-cycle.md#8-remote-observations) compare mechanical and geometric projections and preserve unresolved analytic weight. | Find an intervention that tests a route and independently sampled data with justified weights. |
 | P4 | [Independent evaluation](#5-independent-evaluation). The [NH-R1](validation/2026-12-27-amide-order.md) loss persisted in [NH-R2](validation/2026-12-27-amide-repeatability.md). [NH-R3](validation/2026-12-27-amide-free.md) failed both free-state endpoints. [NH-R4](validation/2026-12-27-amide-orientation.md) through [NH-R7](validation/2026-12-27-amide-modal.md) tested reference axes, local directions, linearization and mode amplitudes. [NH-R8](validation/2026-12-27-amide-screen.md) and [NH-R9](validation/2026-12-28-amide-mixtures.md) tested local checks on single modes and mixtures. | [Account for fit calls](#cost-of-local-checks). Keep the baselines and unused families. |
 
 Prepare the family split and reserve evaluation labels during P0. P4 is
@@ -62,10 +64,11 @@ a scientific calculation or its correspondence rules.
 | Compare the partner effect across receptor variants | [Partner effects](../docs/contents/user/models/analysis_workflows.md#compare-partner-effects-across-receptor-variants) uses two saved or in-memory responses, original atom maps and finite observations shared across four conditions. | Reviewing the molecular correspondence and separating preparation, geometry and sequence effects. |
 | Identify local contact changes and measure motion elsewhere | [Contact changes and perturbations](../docs/contents/user/models/analysis_workflows.md#compare-contact-changes-and-local-perturbations) separates edge gains, losses and changed weights on mapped atoms, then replays edits at fixed geometry. | Choosing the substitution, side-chain preparation, comparable weight scales and independent reporter pairs. |
 | Measure how a variant changes a partner's effect on a receptor pair | [Partner fluctuations](../docs/contents/user/models/analysis_workflows.md#compare-partner-effects-on-pair-fluctuations) retains four graphs, contact changes in B and C, signed effects and common support. | Selecting reporter sites independently and testing alternate preparations. |
-| Test the additivity of two substitutions | The [mutation cycle](../docs/contents/user/models/analysis_workflows.md#measure-a-double-substitution-cycle) measures the eight graphs. The [GNM decomposition](../docs/contents/user/models/analysis_workflows.md#separate-the-sources-of-a-mutation-cycle) tests additivity of springs, effective receptor stiffness and fluctuations. | Assessing sensitivity to preparation, contact law and common sites, then evaluating the response against independent data. |
-| Compare cycles across model settings | [Mutation cycle robustness](../docs/contents/user/models/analysis_workflows.md#check-mutation-cycles-across-model-settings) preserves eight measurements per pair, mapped sites and the support of each prediction. | Choosing comparable scales, testing whether each substitution changes the network, and separating model sensitivity from uncertainty across independent structures. |
-| Sample motions and inspect local changes | [Mode sampling](../docs/contents/user/models/analysis_workflows.md#traverse-or-sample-selected-modes) returns structures, coefficients, atom maps and displacement diagnostics. | NH-R9's local rankings, inspection quotas and fit timings. The 5° threshold and 5% budget are pilot settings. |
-| Associate motion with access to a site | [Site scoring](../docs/contents/user/models/analysis_workflows.md#compare-pocket-scores-from-essa-essa2-and-apop) and [access summaries](../docs/contents/user/models/analysis_workflows.md#measure-access-along-branches-of-a-sampled-ensemble) consume supplied regions or matched states. | Joining TopoMT observations to sampled structures and preserving ambiguous matches, probe identity, exclusions and alternative views across conditions. |
+| Measure how binding changes mobility at a site | [GNM mobility and anchored fluctuations](../docs/contents/user/models/analysis_workflows.md#compare-fluctuation-origins-and-anchored-sites) distinguish receptor and complex origins and retain a specified anchor. | Identifying the original preparation and plotted scale of each literature comparison. |
+| Test the additivity of two substitutions | The [mutation cycle](../docs/contents/user/models/analysis_workflows.md#measure-a-double-substitution-cycle) measures the eight graphs. The [GNM and Cartesian ANM decomposition](../docs/contents/user/models/analysis_workflows.md#separate-the-sources-of-a-mutation-cycle) tests additivity of springs, effective receptor stiffness and fluctuations. | Assessing sensitivity to preparation, contact law and common sites, then evaluating the response against independent data. |
+| Compare cycles across model settings | [Mutation cycle robustness](../docs/contents/user/models/analysis_workflows.md#check-mutation-cycles-across-model-settings) preserves eight measurements per pair, mapped sites and the support of each prediction. [Mutation sensitivity](#double-substitution-cycles) checks each edit in both backgrounds. | Choosing comparable scales and separating model sensitivity from uncertainty across independent structures. |
+| Sample motions and inspect local changes | [Mode sampling](../docs/contents/user/models/analysis_workflows.md#traverse-or-sample-selected-modes) returns structures, coefficients, atom maps and displacement diagnostics. [Explicit mixtures](validation/2026-12-31-development-cycle.md#5-parent-modes-and-dynamics) retain the parent mode signs and scale. | NH-R9's local rankings, inspection quotas and fit timings. The 5° threshold and 5% budget are pilot settings. |
+| Associate motion with access to a site | [Site scoring](../docs/contents/user/models/analysis_workflows.md#compare-pocket-scores-from-essa-essa2-and-apop) and [access summaries](../docs/contents/user/models/analysis_workflows.md#measure-access-along-branches-of-a-sampled-ensemble) consume supplied regions or matched states. Paired comparisons report persistence, missing observations and bounds. | Matching TopoMT observations to sampled structures by site, probe, view and structure identity. |
 
 ### First reusable comparison
 
@@ -159,8 +162,10 @@ checks each spring. The [PDZ3 replay](validation/2026-12-29-pdz3-mutation-cycle.
 verifies reporter coverage and the original 16 measurements.
 
 [`decompose_mutation_cycle`](../elastnetmt/mutation_cycle_decomposition.py)
-now tests those three steps on a shared receptor with all positive
-GNM modes. The [five-node controls](../docs/contents/user/cookbook/mutation_cycle_decomposition.ipynb)
+tests those three steps on a shared receptor with all positive modes.
+For Cartesian ANM supply the original reference model. All mapped
+coordinates must agree exactly across the four complexes. The
+[five-node controls](../docs/contents/user/cookbook/mutation_cycle_decomposition.ipynb)
 isolate each term. The [molecular checks](validation/README.md#mutation-cycle-decomposition-on-29-december-2026)
 show when only two terms can be separated. Keep negative predicted
 springs and incomplete correspondence visible. In particular, an
@@ -176,20 +181,16 @@ not measure sampling uncertainty.
 
 The [PDZ3 sensitivity study](validation/README.md#mutation-cycle-robustness-on-29-december-2026)
 found a measured zero at all pairs when one substitution stopped changing
-the binary graph. Next, check whether **each substitution changes the
-network in both sequence backgrounds**. Compare each single with the
-reference and the double with the opposite single. Resolve edge changes,
-effective stiffness, and reporter response in order. Keep incomplete
-correspondence distinct from equality. A GNM can have identical mapped
-spring weights across an edit. In ANM also check the contact directions.
-Use independent backbone and side-chain preparations before interpreting
-the PDZ3 results as sequence effects.
-
-Before extending the operator comparison to ANM, define a common
-Cartesian basis and the treatment of rigid motions. Check rotations,
-atom permutations, extra null modes and agreement with direct native
-measurements. Interpret functional cycles with independent measurements
-in AlloMT.
+the binary graph. Apply `summarize_mutation_sensitivity` to the cycle
+or its decomposition. Compare each single with the reference and the
+double with the opposite single. The [PDZ3 replay](validation/2026-12-31-development-cycle.md#3-mutation-visibility-and-cartesian-cycles)
+distinguishes unchanged graphs from a cancellation of nonzero reporter
+responses. Keep incomplete correspondence distinct from equality.
+The [Cartesian controls](../tests/physical/test_mutation_sensitivity.py)
+test rotations, atom permutations, negative weights and the direct
+pseudoinverse. Use independent backbone and side-chain preparations
+before interpreting the PDZ3 results as sequence effects. Interpret
+functional cycles with independent measurements in AlloMT.
 
 ## P0 common controls
 
@@ -534,8 +535,8 @@ For a new family derive its basis from permitted input structures using
 the frozen procedure. Project independent structures onto the corresponding
 basis and compare with geometry alone. Preserve
 source indices, mappings, replicates, gaps and the origin of weights.
-For the [weighted control](cryptic_pocket_tracking_plan.md#populations-time-and-allostery),
-recover a conditional open fraction of 1/4 and overall bounds of 1/6 to
+The [weighted control](validation/2026-12-31-development-cycle.md#9-coordinates-and-equilibrium-weights)
+recovers a conditional open fraction of 1/4 and overall bounds of 1/6 to
 3/6 with the unresolved weight. With ENM proposals alone report sampling
 coverage. For populations or free energies require a justified target
 distribution, support and uncertainty. For rates require continuous timed

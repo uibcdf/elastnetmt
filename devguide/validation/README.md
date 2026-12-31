@@ -6,6 +6,15 @@ Selections overlap across runs.
 For the 27 and 28 December manifests use the
 [historical attribution source](#replay-of-the-december-manifests).
 
+## Ten development milestones on 31 December 2026
+
+The [cycle report](2026-12-31-development-cycle.md) connects the public
+operations to the molecular contact, mutation, ligand, sampling and access
+controls. It retains the glucokinase and PDZ3 discrepancies, the limits
+of the sealed localization pilot and the MBP observations for AlloMT and
+LandscapeMT. Use the [replay commands](2026-12-31-development-cycle.md#replaying-the-measurements)
+with the inputs and provider revisions in the individual records.
+
 ## Five milestone checks on 30–31 December 2026
 
 The [run protocol](2026-12-30-five-milestones-protocol.md) and

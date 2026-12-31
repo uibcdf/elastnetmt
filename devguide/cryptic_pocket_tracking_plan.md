@@ -93,6 +93,12 @@ identifier. Link parent, generation, cluster, selection, refinement and
 measurement status, even when the proposal never becomes a saved
 structure. Record which stage failed and why.
 
+Use [compare_sampled_access](../elastnetmt/access.py) for two views of
+the same lineage. The [worked example](../docs/contents/user/cookbook/pocket_access.ipynb)
+retains an unknown partner in a pair. The [3PGF replay](validation/2026-12-31-development-cycle.md#7-paired-access)
+keeps ring, probe, view and stage separate. The analysis consumes matched
+observations. TopoMT determines geometric correspondence between sites.
+
 For a fixed site, view, probe and cohort, let O, Z and U be the counts of
 open, closed and unknown observations. Let N = O + Z + U. Report all three
 counts, coverage `(O + Z)/N`, conditional open fraction `O/(O + Z)`
@@ -191,6 +197,11 @@ absence according to the prespecified site criterion. A missing feature ID
 or failed call cannot establish closure.
 
 ## Discovery and calibration
+
+The [sealed two-family pilot](validation/2026-12-31-development-cycle.md#10-blind-localization)
+failed the lining criterion on both ligand-deleted holo controls.
+Keep the frozen rankings. Use separate calibration positives and
+negatives to qualify the detector before extending the blind panel.
 
 1. **Known site.** The [181L calibration](anm_sampling_plan.md#experimental-calibration-of-the-181l-cavity)
    uses the benzene site. In the [probe check](anm_sampling_plan.md#fitted-mixtures-and-held-out-crystal-structures),

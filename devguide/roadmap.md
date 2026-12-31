@@ -8,15 +8,20 @@ revision, environment, commands and [validation records](validation/README.md).
 The development line after the `0.3.1` source tag includes MolSysMT
 dynamics and optimizer history, crystal copy provenance and the
 MolSysViewer `View` migration. Work currently targets Linux and Python 3.14.
+The [31 December review](validation/2026-12-31-development-cycle.md)
+connects the ten milestones with implementation evidence and open questions.
 
 1. **Verify ClustENMD convergence decisions.** Preserve the [short 181L replay](anm_sampling_plan.md#two-generations-with-dynamics-on-the-selected-representatives),
    the [HP35 seed comparison](anm_sampling_plan.md#hp35-convergence-and-seed-sensitivity)
    and the [cutoff controls](anm_sampling_plan.md#hp35-cutoff-diagnostics).
    The [opt-in stop](anm_sampling_plan.md#require-convergence-before-integration)
-   and Studio generation table are implemented. Compare any restart experiments
-   against this baseline with the same force model and total budget.
+   and Studio generation table are implemented. Bounded restarts at 1 nm
+   left both gradients above tolerance. Repeat the [heating control](validation/2026-12-31-development-cycle.md#5-parent-modes-and-dynamics)
+   on matched converged structures across seeds.
 2. **Protect the provider interfaces.** Keep crystal mappings and minimizer
-   reports intact across saved results. Check the demo and figure export
+   reports intact across saved results. Preserve the [MolSysMT group
+   contact controls](molecular_reuse_audit.md#group-contact-receipt) on
+   provider updates. Check the demo and figure export
    when changing the [viewer pair](pending_proposals/adopt_required_python_314.md#view-integration-2026-12-25).
 3. **Repeat complete Linux validation** on a new candidate with the
    [current Forgejo inputs](../devtools/requirements/forgejo_py314.txt).
@@ -59,9 +64,11 @@ keeps these changes alongside the four measurements on receptor pairs.
 The [mutation cycle](integrated_research_plan.md#double-substitution-cycles)
 now covers two substitutions and the [GNM stiffness checks](validation/README.md#mutation-cycle-decomposition-on-29-december-2026)
 before and after relaxation. The [robustness comparison](validation/README.md#mutation-cycle-robustness-on-29-december-2026)
-keeps missing predictions separate from measured zeros. Next, identify
-when a network representation fails to distinguish an edit in either
-sequence background. The [workflow inventory](integrated_research_plan.md#reusable-workflows)
+keeps missing predictions separate from measured zeros. [Edit visibility
+and Cartesian cycles](validation/2026-12-31-development-cycle.md#3-mutation-visibility-and-cartesian-cycles)
+now identify insensitive contact laws and allow an ANM decomposition on
+shared geometry. Next, separate sequence changes from preparation effects
+on independent backbones. The [workflow inventory](integrated_research_plan.md#reusable-workflows)
 tracks which calculations still live in individual studies.
 
 The [research priorities](integrated_research_plan.md#start-here) run
@@ -71,10 +78,12 @@ covers PDZ3 and the branching DFND chamber. The [peptide comparison](validation/
 adds matched-stiffness and common-edge controls. [1TCD-R1](validation/2026-12-27-1tcd-interface.md)
 applies these to both sides of an interface. [3PGF-R1](validation/2026-12-27-3pgf-antibody.md)
 tests the antibody response at both sugar occupancies and transfers
-weights from 1TCD. Extend preparation controls
-and preserve missing proposals in sampling. Combine sampling and the
-[MBP example](integrated_research_plan.md#first-joint-demonstration) in
-P2. Test remote effects and landscape estimates in P3. The [P4 amide
+weights from 1TCD. The [paired MBP controls](validation/2026-12-31-development-cycle.md#7-paired-access)
+cover straight rays. Global paths still depend on TopoMT. The P3
+[remote and projection controls](validation/2026-12-31-development-cycle.md#8-remote-observations)
+need an independent intervention and justified weights for physical inference.
+Before enlarging the [blind panel](validation/2026-12-31-development-cycle.md#10-blind-localization),
+qualify the detector on separate calibration cases. The [P4 amide
 order pilot](validation/2026-12-27-amide-order.md) found a higher error
 with explicit ligands. [Repeating the comparison](validation/2026-12-27-amide-repeatability.md)
 preserved that result across structures of both primary families.

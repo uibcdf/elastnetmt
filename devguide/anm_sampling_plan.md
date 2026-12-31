@@ -17,6 +17,15 @@ implementation. [Modernization priorities](modernization_plan.md#current-impleme
 
 ## Sampling interface and ownership
 
+For draws specified by `relative_coefficients`, version 2 of the proposal
+history stores `mode_signs`, `mode_rms` and `parent_mode_coefficients`.
+Use the latter on the unit-RMS modes of the saved parent, before local
+reconstruction and structural refinement. A positive input coefficient
+can correspond to the negative endpoint of a traversal. The
+[187L replay](validation/2026-12-31-development-cycle.md#5-parent-modes-and-dynamics)
+checks the projections and all-atom outputs against the saved ensemble.
+Preserve older histories without inventing the missing signs.
+
 Give users a sampling module for following a signed path, exploring an
 explicit mode subspace and reconstructing a mapped path between structures.
 Share reconstruction and refinement across them. Build on `trajectory_along_mode`,
@@ -991,6 +1000,13 @@ Keep the original ProDy system for recipe comparisons and the full
 all-pairs treatment for this HP35 convergence control. The default
 MolSysMT construction in `sample_conformations` already requests no cutoff.
 The ProDy comparison supplies a separate explicit OpenMM system.
+
+The [bounded restart](validation/2026-12-31-hp35-bounded-restarts.json)
+uses the remaining part of one budget per proposal. Neither 1 nm
+proposal reaches tolerance. The [all-pairs comparison](validation/2026-12-31-hp35-heating.json)
+starts from identical minimized coordinates for the first representative.
+It separates native heating from the current thermal initialization.
+Repeat with several matched seeds before changing the default.
 
 ### Rebuild generalized, tensorial and implicit-membrane ANM
 

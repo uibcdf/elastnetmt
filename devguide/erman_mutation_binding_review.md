@@ -134,6 +134,12 @@ uses principal minors of the full complex Laplacian L. With M(S) the
 determinant after deleting rows and columns in S, and Q the quartet,
 `χ = M(Q) M({i})² / ∏ₐ M({i,a})`. Use log determinants to avoid underflow.
 
+The [public implementation](../docs/contents/user/models/analysis_workflows.md#compare-fluctuation-origins-and-anchored-sites)
+accepts three or four nodes and records the original atom identities.
+The [31 December replay](validation/2026-12-31-anchored-pdz3.json)
+checks the normalized determinant against independent principal minors
+for the deposited systems and the common-node comparison.
+
 **Figure 4 remains open.** At 332 the 5HEB and 5HED values give
 `χ(5HED) − χ(5HEB) = −0.03832`. Neither raw value nor this difference
 recovers the reported peak near 0.40. The [other fourth-order notebook](https://github.com/fatmasenguler/laplacian-minor-hierarchy/blob/990c1cbdee23cf979dcf32204037f672f51dcc7e/compute_Rijkl.ipynb)

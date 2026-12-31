@@ -1,8 +1,11 @@
 # ElastNetMT development checkpoint
 
-**29 December 2026 · Linux x86_64 · Python 3.14**
+**31 December 2026 · Linux x86_64 · Python 3.14**
 
-Resume on [Forgejo main](https://git.uibcdf.org/MolI/elastnetmt/src/branch/main).
+The [ten-milestone cycle](validation/2026-12-31-development-cycle.md)
+uses local source `95c0108`. Compare the checkout with
+[Forgejo main](https://git.uibcdf.org/MolI/elastnetmt/src/branch/main)
+before relying on the new APIs.
 The [ClustENMD control](validation/README.md#clustenmd-on-26-december-2026)
 uses the working tree based on `ef376ef`. At a limit of 2200 observations
 the all-pairs HP35 runs reached the requested tolerance. The
@@ -49,6 +52,10 @@ selects a compatible MolSysMT and MolSysViewer together. The add-on uses
 | `c83110c` | MolSysMT handles bounded integration, force-group queries, minimizer history and crystal neighbors. Preserve the [capability checks](scientific_development_plan.md#local-implementation-checkpoint) for older providers. |
 | `e9be148` | Reopened samples retain crystal copy mappings and optimizer diagnostics. The [scientific record](validation/2026-12-14-scientific.json) includes the seven reference commands and their results. |
 | `437b2f2` | The demo, figure export, examples and tests use `View` without an alias. The [viewer record](validation/2026-12-25-view.json) identifies the tested pairs and individual cases. |
+| `8e6ec39`–`7339cdc` | Reusable partner, mutation, pocket and sampling calculations share the development line with the reviewed DepDigest channel hints. |
+| `eb3fb4c`–`28c03bc` | Preserve [group contacts](molecular_reuse_audit.md#group-contact-receipt), both mutation backgrounds, ANM coordinate checks and each parent's signed coefficients. |
+| `bbe8aae`–`421a9bf` | [Mobility and anchored fluctuations](validation/2026-12-31-development-cycle.md#4-ligand-and-higher-order-measurements) retain the reference convention and original atom identities. |
+| `890e340`–`95c0108` | Keep missing access observations, study inputs, [worked examples](examples.md) and the matched HP35 heating control together. |
 
 ## Current controls
 
@@ -71,9 +78,12 @@ selects a compatible MolSysMT and MolSysViewer together. The add-on uses
 
 The [matched 1 nm replay](validation/2026-12-31-five-milestones.md#hp35-optimization-at-1-nm)
 uses the same system fingerprint and proposal coordinates. A single
-restart reduced both objective-gradient RMS values. Both final values
-remain above the 10 kJ/mol/nm threshold. Keep the exact stop and eligible
-remaining budget alongside any proposed continuation policy.
+restart reduced both objective-gradient RMS values. The
+[bounded continuation](validation/2026-12-31-development-cycle.md#5-parent-modes-and-dynamics)
+stopped at a worsening gradient on both structures. Both final values
+remain above the 10 kJ/mol/nm threshold. Compare thermal initialization
+with the original heating schedule across matched seeds on the converged
+all-pairs control before considering a change in production.
 
 The [roadmap](roadmap.md) separates these controls from longer-term work.
 The [181L screening study](modernization_plan.md#current-implementation-priority)
@@ -218,10 +228,11 @@ before extending any of those measurements.
 
 ## Outstanding checks
 
-The last complete source and installed test runs covered `ce976cc`.
-Later checks were focused. Arrange the next complete Linux/Python 3.14
-run through the [manual validation procedure](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/MOLI_GIT_GUIDE.md#interim-manual-linux-validation)
-and record its exact revision in [ElastNetMT #15](https://git.uibcdf.org/MolI/elastnetmt/issues/15).
+The [earlier snapshot](validation/2026-12-31-five-milestones.md#linux-source-and-wheel-candidate)
+passed 952 source tests and 75 installed tests. The source revision above
+has separate evidence. Use the [manual validation procedure](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/MOLI_GIT_GUIDE.md#interim-manual-linux-validation)
+and [ElastNetMT #15](https://git.uibcdf.org/MolI/elastnetmt/issues/15)
+for Linux validation of each candidate.
 The historical hosted inputs still need compatible providers. Other
 interpreters, other operating systems and Conda publication are outside
 this development checkpoint.
