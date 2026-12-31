@@ -285,7 +285,7 @@ def scan_anchored_fluctuations(model, nodes, *, other_nodes=None, dense_memory_m
 
     Parameters
     ----------
-    model : GaussianNetworkModel or ReducedNetwork
+    model : GaussianNetworkModel or ``ReducedNetwork``
         Connected isolated scalar network or its statically relaxed reduction.
     nodes : list of int, numpy.ndarray or str
         Two or three fixed model positions, anchor first. A MolSysMT
@@ -374,11 +374,11 @@ def compare_anchored_scans(reference, variant, *, atom_map=None):
 
     Parameters
     ----------
-    reference, variant : AnchoredFluctuationScan or path
+    reference, variant : AnchoredFluctuationScan or ``path``
         Checked scans with the same model type, cutoff and spring
         specification. Use the same physical preparation and verify the
         behavior of custom weight functions on both inputs.
-    atom_map : mapping or None, default=None
+    atom_map : ``mapping`` or None, default=None
         Partial bijection from original reference atoms to variant atoms.
         Include the anchor and every fixed atom. Omitting the map asserts
         identical atom identity and indexing across the full model axes.
