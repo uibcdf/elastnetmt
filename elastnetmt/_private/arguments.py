@@ -519,6 +519,7 @@ def digest_reference(value, caller=None):
 
     if (
         caller_matches(caller, ".compare_contact_changes")
+        or caller_matches(caller, ".compare_anchored_scans")
         or caller_matches(caller, ".compare_configurational_work")
         or caller_matches(caller, ".compare_spanning_tree_paths")
         or caller_matches(caller, ".compare_partner_fluctuations")
@@ -535,6 +536,7 @@ def digest_variant(value, caller=None):
 
     if (
         caller_matches(caller, ".compare_contact_changes")
+        or caller_matches(caller, ".compare_anchored_scans")
         or caller_matches(caller, ".compare_configurational_work")
         or caller_matches(caller, ".compare_spanning_tree_paths")
         or caller_matches(caller, ".compare_partner_fluctuations")
@@ -543,9 +545,19 @@ def digest_variant(value, caller=None):
     return partner_response_input(value, "variant")
 
 
+def digest_other_nodes(value, caller=None):
+    from argdigest.core.caller import caller_matches
+
+    if value is not None and caller_matches(caller, ".scan_anchored_fluctuations"):
+        return component_nodes(value, "other_nodes")
+    return node_axis(value, "other_nodes")
+
+
 def digest_nodes(value, caller=None):
     from argdigest.core.caller import caller_matches
 
+    if caller_matches(caller, ".scan_anchored_fluctuations"):
+        return component_nodes(value, "nodes")
     if value is not None and (
         caller_matches(caller, ".compare_contact_changes")
         or caller_matches(caller, ".find_spanning_tree_paths")
@@ -660,7 +672,7 @@ ARGUMENT_DIGESTERS = {
     "comparison": lambda value: value,
     "spectrum": lambda value: value,
     "other": lambda value: value,
-    "other_nodes": lambda value: node_axis(value, "other_nodes"),
+    "other_nodes": digest_other_nodes,
     "target": molecular_system,
     "target_selection": lambda value: node_axis(value, "target_selection"),
     "target_structure_index": lambda value: integer(value, "target_structure_index"),

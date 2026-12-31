@@ -62,3 +62,23 @@ def test_signed_difference_joins_by_identity_and_retains_mediator_gaps():
     assert result["first_only"] == [340] and result["second_only"] == [339]
     with pytest.raises(ValueError, match="unique"):
         scan.contrast(first, dict(second, sites=[332, 339, 332]))
+
+
+def test_public_scans_replay_all_mapped_control_values():
+    source = scan.BASELINE.with_name("2026-12-31-pdz3-quartets.json")
+    baseline = json.loads(source.read_text())
+    record = json.loads(source.with_name("2026-12-31-pdz3-scan-check.json").read_text())
+    assert record["baseline_sha256"] == sha256(source.read_bytes()).hexdigest()
+    assert record["n_determinants"] == 7 * 4 * 113
+    assert record["n_differences"] == 5 * 4 * 113
+    assert (
+        max(record["maximum_determinant_error"], record["maximum_delta_error"]) < 1e-11
+    )
+    for pair, readings in baseline["contrasts"].items():
+        for name, value in readings.items():
+            row = record["contrasts"][pair][name]
+            assert row["target"]["delta"] == pytest.approx(
+                value["target_delta"], abs=1e-11
+            )
+            assert row["target"]["absolute_rank"] == value["target_absolute_rank"]
+            assert row["absolute_peak_site"] == value["absolute_peak_site"]

@@ -76,7 +76,13 @@ from ._private.smonitor import (
 )
 from ._pyunitwizard import puw as pyunitwizard
 from .access import compare_sampled_access, summarize_sampled_access
-from .anchored_fluctuations import AnchoredFluctuations, anchored_fluctuations
+from .anchored_fluctuations import (
+    AnchoredFluctuations,
+    AnchoredFluctuationScan,
+    anchored_fluctuations,
+    compare_anchored_scans,
+    scan_anchored_fluctuations,
+)
 from .archives import load_result
 from .chromatin import GenomicContactGNM, HiCAnalysis, hic_gnm, read_cooler_gnm
 from .communication import (
@@ -269,6 +275,9 @@ __all__ = [
     "passage_times",
     "AnchoredFluctuations",
     "anchored_fluctuations",
+    "AnchoredFluctuationScan",
+    "scan_anchored_fluctuations",
+    "compare_anchored_scans",
     "SpanningTreeStatistics",
     "HinsenSpring",
     "ConfigurationalWork",

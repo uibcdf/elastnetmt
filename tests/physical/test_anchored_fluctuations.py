@@ -82,3 +82,78 @@ def test_invalid_anchored_axes():
         )
     with pytest.raises(enm.ArgumentError, match="dense_memory_mib"):
         enm.anchored_fluctuations(model, [1, 2, 3], dense_memory_mib=1e-8)
+
+
+@pytest.mark.parametrize("fixed", [[3, 1], [3, 1, 5]])
+def test_scan_matches_single_and_relaxed_with_checked_archive(fixed, tmp_path):
+    _, model, _ = _model()
+    scan = enm.scan_anchored_fluctuations(model, fixed, other_nodes=[4, 2])
+    assert model._eigenvalues is None
+    np.testing.assert_array_equal(scan.mediator_atoms, [4, 2])
+    expected = [
+        enm.anchored_fluctuations(model, [*fixed, i]).normalized_determinant
+        for i in (4, 2)
+    ]
+    np.testing.assert_allclose(scan.normalized_determinant, expected, atol=1e-13)
+    np.testing.assert_allclose(scan.complement, 1 - np.array(expected), atol=1e-13)
+    assert scan.structure_index == 0
+    assert "doi:10.1002/prot.70188" in [r["id"] for r in scan.attribution["references"]]
+    reduced = model.reduce([*fixed, 4, 2], environment_motion="relaxed")
+    partial = enm.scan_anchored_fluctuations(reduced, list(range(len(fixed))))
+    path = tmp_path / "scan.npz"
+    partial.save(path)
+    loaded = enm.load_result(path)
+    np.testing.assert_allclose(loaded.normalized_determinant, expected, atol=1e-13)
+    assert enm.compare_anchored_scans(loaded, path)["shared"] == 2
+    loaded.log_determinants[0] -= 0.01
+    with pytest.raises(enm.ArgumentError):
+        loaded.save(tmp_path / "stale.npz")
+    with pytest.raises(enm.ArgumentError):
+        enm.compare_anchored_scans(loaded, path)
+
+
+def test_compare_scans_maps_anchor_and_ranked_common_sites():
+    _, model, _ = _model()
+    first = enm.scan_anchored_fluctuations(model, [3, 1, 5])
+    second = enm.scan_anchored_fluctuations(model, [3, 5, 1], other_nodes=[4, 0, 2])
+    same = enm.compare_anchored_scans(first, second)
+    assert same["shared"] == 3
+    assert all(
+        r["absolute_rank"] == r["signed_rank"] == 1 and abs(r["delta"]) < 1e-13
+        for r in same["rows"]
+    )
+    mapping = {3: 3, 1: 1, 5: 5, 0: 2, 2: 4}
+    joined = enm.compare_anchored_scans(first, second, atom_map=mapping)
+    assert joined["shared"] == 2
+    a, b, left, right = joined["rows"]
+    assert (left["reference_atom"], left["variant_atom"]) == (4, None)
+    assert (right["reference_atom"], right["variant_atom"]) == (None, 0)
+    for row in (left, right):
+        assert row["delta"] is row["absolute_rank"] is row["signed_rank"] is None
+    assert a["delta"] == pytest.approx(
+        second.normalized_determinant[2] - first.normalized_determinant[0]
+    )
+    assert a["signed_rank"] == 1 + int(b["delta"] > a["delta"])
+    assert a["absolute_rank"] == 1 + int(abs(b["delta"]) > abs(a["delta"]))
+    for bad in ({3: 1, 1: 3, 5: 5}, {1: 1, 3: 3}, {**mapping, 4: 2}):
+        with pytest.raises(enm.ArgumentError):
+            enm.compare_anchored_scans(first, second, atom_map=bad)
+    other = enm.scan_anchored_fluctuations(model, [1, 3, 5])
+    with pytest.raises(enm.ArgumentError):
+        enm.compare_anchored_scans(first, other)
+
+
+def test_invalid_scan_requests():
+    _, model, _ = _model()
+    for fixed, sites in (
+        ([1], None),
+        ([1, 2], [2, 3]),
+        ([1, 2, 3, 4], None),
+        (None, None),
+        ([True, 2], None),
+        ([1, 2], [3, False]),
+    ):
+        with pytest.raises(enm.ArgumentError):
+            enm.scan_anchored_fluctuations(model, fixed, other_nodes=sites)
+    with pytest.raises(enm.ArgumentError, match="dense_memory_mib"):
+        enm.scan_anchored_fluctuations(model, [1, 2], dense_memory_mib=1e-8)

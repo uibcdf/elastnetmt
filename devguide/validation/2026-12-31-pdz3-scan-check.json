@@ -1,0 +1,556 @@
+{
+  "baseline_sha256": "400f4b9282aafb59798625dbb1317e27275cf28637c841fb78bf2ef45524bf80",
+  "n_determinants": 3164,
+  "n_differences": 2260,
+  "maximum_determinant_error": 1.9984014443252818e-15,
+  "maximum_delta_error": 3.552713678800501e-15,
+  "contrasts": {
+    "5HEB-5HED": {
+      "caption": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 521,
+          "reference": 0.1239840599598854,
+          "variant": 0.08566254553431238,
+          "delta": -0.03832151442557302,
+          "signed_rank": 59,
+          "absolute_rank": 55
+        },
+        "absolute_peak_site": 326
+      },
+      "anchor_only": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 521,
+          "reference": 0.8577908167653783,
+          "variant": 0.8799175257574761,
+          "delta": 0.022126708992097788,
+          "signed_rank": 113,
+          "absolute_rank": 113
+        },
+        "absolute_peak_site": 327
+      },
+      "site_only": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 521,
+          "reference": 0.36944159933957427,
+          "variant": 0.37551897073900603,
+          "delta": 0.0060773713994317635,
+          "signed_rank": 64,
+          "absolute_rank": 84
+        },
+        "absolute_peak_site": 328
+      },
+      "text": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 521,
+          "reference": 0.7508959920292875,
+          "variant": 0.8162216684228359,
+          "delta": 0.06532567639354847,
+          "signed_rank": 113,
+          "absolute_rank": 113
+        },
+        "absolute_peak_site": 327
+      }
+    },
+    "5HEB-5HEY": {
+      "caption": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 525,
+          "reference": 0.1239840599598854,
+          "variant": 0.11889870179784223,
+          "delta": -0.005085358162043169,
+          "signed_rank": 105,
+          "absolute_rank": 98
+        },
+        "absolute_peak_site": 334
+      },
+      "anchor_only": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 525,
+          "reference": 0.8577908167653783,
+          "variant": 0.8265607878749284,
+          "delta": -0.0312300288904499,
+          "signed_rank": 113,
+          "absolute_rank": 110
+        },
+        "absolute_peak_site": 327
+      },
+      "site_only": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 525,
+          "reference": 0.36944159933957427,
+          "variant": 0.4322732972046103,
+          "delta": 0.06283169786503601,
+          "signed_rank": 99,
+          "absolute_rank": 99
+        },
+        "absolute_peak_site": 334
+      },
+      "text": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 525,
+          "reference": 0.7508959920292875,
+          "variant": 0.7770025347922546,
+          "delta": 0.02610654276296709,
+          "signed_rank": 113,
+          "absolute_rank": 113
+        },
+        "absolute_peak_site": 327
+      }
+    },
+    "5HEB-5HF1": {
+      "caption": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 510,
+          "reference": 0.1239840599598854,
+          "variant": 0.07877391670967486,
+          "delta": -0.04521014325021054,
+          "signed_rank": 33,
+          "absolute_rank": 81
+        },
+        "absolute_peak_site": 300
+      },
+      "anchor_only": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 510,
+          "reference": 0.8577908167653783,
+          "variant": 0.8948635072367153,
+          "delta": 0.03707269047133699,
+          "signed_rank": 111,
+          "absolute_rank": 111
+        },
+        "absolute_peak_site": 324
+      },
+      "site_only": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 510,
+          "reference": 0.36944159933957427,
+          "variant": 0.34940980719681897,
+          "delta": -0.0200317921427553,
+          "signed_rank": 22,
+          "absolute_rank": 96
+        },
+        "absolute_peak_site": 328
+      },
+      "text": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 510,
+          "reference": 0.7508959920292875,
+          "variant": 0.8186808742627839,
+          "delta": 0.06778488223349644,
+          "signed_rank": 112,
+          "absolute_rank": 112
+        },
+        "absolute_peak_site": 325
+      }
+    },
+    "5HFC-5HFF": {
+      "caption": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 510,
+          "variant_atom": 520,
+          "reference": 0.1217688959806759,
+          "variant": 0.08793743018954103,
+          "delta": -0.03383146579113487,
+          "signed_rank": 74,
+          "absolute_rank": 40
+        },
+        "absolute_peak_site": 400
+      },
+      "anchor_only": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 510,
+          "variant_atom": 520,
+          "reference": 0.8131082900572729,
+          "variant": 0.8861333916524571,
+          "delta": 0.07302510159518416,
+          "signed_rank": 111,
+          "absolute_rank": 111
+        },
+        "absolute_peak_site": 326
+      },
+      "site_only": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 510,
+          "variant_atom": 520,
+          "reference": 0.4083134819545109,
+          "variant": 0.38022581626564955,
+          "delta": -0.02808766568886134,
+          "signed_rank": 50,
+          "absolute_rank": 65
+        },
+        "absolute_peak_site": 328
+      },
+      "text": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 510,
+          "variant_atom": 520,
+          "reference": 0.644073517930222,
+          "variant": 0.8076706717308854,
+          "delta": 0.1635971538006633,
+          "signed_rank": 111,
+          "absolute_rank": 111
+        },
+        "absolute_peak_site": 327
+      }
+    },
+    "5HEB-5HFB": {
+      "caption": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 509,
+          "reference": 0.1239840599598854,
+          "variant": 0.12815454871975712,
+          "delta": 0.004170488759871721,
+          "signed_rank": 7,
+          "absolute_rank": 12
+        },
+        "absolute_peak_site": 331
+      },
+      "anchor_only": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 509,
+          "reference": 0.8577908167653783,
+          "variant": 0.8589427817574038,
+          "delta": 0.0011519649920255226,
+          "signed_rank": 17,
+          "absolute_rank": 82
+        },
+        "absolute_peak_site": 329
+      },
+      "site_only": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 509,
+          "reference": 0.36944159933957427,
+          "variant": 0.38185103230342143,
+          "delta": 0.012409432963847167,
+          "signed_rank": 6,
+          "absolute_rank": 6
+        },
+        "absolute_peak_site": 333
+      },
+      "text": {
+        "shared": 113,
+        "target": {
+          "reference_atom": 528,
+          "variant_atom": 509,
+          "reference": 0.7508959920292875,
+          "variant": 0.7452461243126703,
+          "delta": -0.00564986771661713,
+          "signed_rank": 38,
+          "absolute_rank": 78
+        },
+        "absolute_peak_site": 329
+      }
+    }
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "PDZ3 anchored four-site scans",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1016/S1359-0278(97)00024-2",
+        "type": "article",
+        "title": "Direct evaluation of thermal fluctuations in proteins using a single-parameter harmonic potential",
+        "year": 1997,
+        "doi": "10.1016/S1359-0278(97)00024-2",
+        "authors": [
+          "Bahar, Ivet",
+          "Atilgan, Ali Rana",
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.4936132",
+        "type": "article",
+        "title": "Multiscale Gaussian network model (mGNM) and multiscale anisotropic network model (mANM)",
+        "year": 2015,
+        "doi": "10.1063/1.4936132",
+        "authors": [
+          "Xia, Kelin",
+          "Opron, Kristopher",
+          "Wei, Guo-Wei"
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.3013558",
+        "type": "article",
+        "title": "Vibrational subsystem analysis: A method for probing free energies and correlations in the harmonic limit",
+        "year": 2008,
+        "doi": "10.1063/1.3013558",
+        "authors": [
+          "Woodcock, H. Lee",
+          "Zheng, Wenjun",
+          "Ghysels, An",
+          "Shao, Yihan",
+          "Kong, Jing",
+          "Brooks, Bernard R."
+        ]
+      },
+      {
+        "id": "doi:10.1002/prot.70188",
+        "type": "article",
+        "title": "The Geometry of Allostery: Quantifying Pathway Organization in Protein Networks",
+        "year": 2026,
+        "doi": "10.1002/prot.70188",
+        "authors": [
+          "Senguler Ciftci, Fatma",
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "doi:10.1016/j.cell.2016.05.047",
+        "type": "article",
+        "title": "Origins of Allostery and Evolvability in Proteins: A Case Study",
+        "authors": [
+          "Raman, A. S.",
+          "White, K. I.",
+          "Ranganathan, R."
+        ],
+        "year": 2016,
+        "doi": "10.1016/j.cell.2016.05.047"
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "reduce",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "reduce",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "reduce",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "get_relative_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "get_relative_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "get_relative_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "solve",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "solve",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "scan_anchored_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "scan_anchored_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "scan_anchored_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1002/prot.70188",
+        "used_by": "scan_anchored_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "method": "normalized anchored Gram determinant"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "anchored_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "anchored_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "anchored_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1002/prot.70188",
+        "used_by": "anchored_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "method": "normalized anchored Gram determinant"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/j.cell.2016.05.047",
+        "used_by": null,
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {}
+      }
+    ],
+    "usage_tree": {
+      "get_force_constant_matrix": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.4936132"
+        ],
+        "children": []
+      },
+      "reduce": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.3013558",
+          "doi:10.1063/1.4936132"
+        ],
+        "children": []
+      },
+      "get_relative_fluctuations": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.3013558",
+          "doi:10.1063/1.4936132"
+        ],
+        "children": []
+      },
+      "solve": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.4936132"
+        ],
+        "children": []
+      },
+      "scan_anchored_fluctuations": {
+        "items": [
+          "doi:10.1002/prot.70188",
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.3013558",
+          "doi:10.1063/1.4936132"
+        ],
+        "children": []
+      },
+      "anchored_fluctuations": {
+        "items": [
+          "doi:10.1002/prot.70188",
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.3013558",
+          "doi:10.1063/1.4936132"
+        ],
+        "children": []
+      }
+    }
+  }
+}

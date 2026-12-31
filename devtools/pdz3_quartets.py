@@ -64,11 +64,22 @@ def _profile(path, reference):
     np.testing.assert_allclose(
         relative, full.get_relative_fluctuations(nodes=axis), atol=pdz._ATOL, rtol=0
     )
-    readings = {}
+    readings, scans = {}, {}
     for name, triad in TRIADS.items():
         fixed = [ids.index(i) for i in triad]
         sites = [i for i in POSITIONS if i in ids and i not in triad]
         chi = [pdz._decoupling(relative, [*fixed, ids.index(i)]) for i in sites]
+        scans[name] = enm.scan_anchored_fluctuations(
+            reduced, fixed, other_nodes=[ids.index(i) for i in sites]
+        )
+        scan = scans[name]
+        np.testing.assert_array_equal(scan.fixed_atoms, receptor[fixed])
+        np.testing.assert_array_equal(
+            scan.mediator_atoms, receptor[[ids.index(i) for i in sites]]
+        )
+        np.testing.assert_allclose(
+            scan.normalized_determinant, chi, rtol=0, atol=pdz._ATOL
+        )
         original = [*fixed, ids.index(TARGET)]
         value = enm.anchored_fluctuations(reduced, original).normalized_determinant
         control = pdz._minor_check(source, full, axis[original])
@@ -84,7 +95,7 @@ def _profile(path, reference):
             minor_abs_error=abs(value - control),
             target_atom_indices=receptor[original].tolist(),
         )
-    return dict(
+    return scans, dict(
         sha256=digest,
         receptor_group_ids=ids,
         receptor_atom_indices=receptor.tolist(),
@@ -115,14 +126,78 @@ def contrast(first, second):
     )
 
 
-def run(folder):
+def _verify_scans(profiles, rows, contrasts):
+    path = BASELINE.with_name("2026-12-31-pdz3-quartets.json")
+    previous = json.loads(path.read_text())
+    by_residue = {}
+    errors, changes, pairs = [], [], {}
+    for code, row in rows.items():
+        original = previous["results"][code]
+        for axis in ("receptor_atom_indices", "receptor_group_ids"):
+            if row[axis] != original[axis]:
+                raise ValueError("Different original atom mapping")
+        by_residue[code] = dict(
+            zip(row["receptor_group_ids"], row["receptor_atom_indices"], strict=True)
+        )
+        for name, scan in profiles[code].items():
+            old = previous["results"][code]["profiles"][name]
+            if row["profiles"][name]["sites"] != old["sites"]:
+                raise ValueError("Changed mediator selection")
+            errors.extend(abs(scan.normalized_determinant - old["chi"]))
+    for a, b in TRANSITIONS:
+        key = f"{a}-{b}"
+        pairs[key] = {}
+        mapping = {
+            x: by_residue[b][k] for k, x in by_residue[a].items() if k in by_residue[b]
+        }
+        for name in TRIADS:
+            joined = enm.compare_anchored_scans(
+                profiles[a][name], profiles[b][name], atom_map=mapping
+            )
+            expected = contrasts[key][name]
+            if joined["shared"] != expected["shared"]:
+                raise ValueError("Different mediator coverage")
+            measured = {r["reference_atom"]: r for r in joined["rows"]}
+            first, second = [previous["results"][c]["profiles"][name] for c in (a, b)]
+            for site, x, y in zip(
+                first["sites"], first["chi"], second["chi"], strict=True
+            ):
+                check = measured[by_residue[a][site]]
+                assert check["variant_atom"] == by_residue[b][site]
+                changes.append(abs(check["delta"] - (y - x)))
+            reporter = measured[by_residue[a][TARGET]]
+            assert reporter["absolute_rank"] == expected["target_absolute_rank"]
+            assert (
+                measured[by_residue[a][expected["absolute_peak_site"]]]["absolute_rank"]
+                == 1
+            )
+            pairs[key][name] = dict(
+                shared=joined["shared"],
+                target=reporter,
+                absolute_peak_site=expected["absolute_peak_site"],
+            )
+    if max(errors + changes) > pdz._ATOL:
+        raise ValueError("Anchored results drifted from the independent control")
+    return dict(
+        baseline_sha256=sha256(path.read_bytes()).hexdigest(),
+        n_determinants=len(errors),
+        n_differences=len(changes),
+        maximum_determinant_error=float(max(errors)),
+        maximum_delta_error=float(max(changes)),
+        contrasts=pairs,
+    )
+
+
+def run(folder, *, check_scans=False):
     """Return four fixed readings and all five plotted transitions."""
     baseline = json.loads(BASELINE.read_text())
     with ackredit.capture("PDZ3 anchored four-site scans") as cap, enm.attribution():
-        rows = {
+        results = {
             code: _profile(folder / f"{code}.pdb", baseline["results"][code])
             for code in sorted({code for pair in TRANSITIONS for code in pair})
         }
+        scans = {code: data[0] for code, data in results.items()}
+        rows = {code: data[1] for code, data in results.items()}
         doi, title, authors, year, role = pdz._ARTICLES[1]
         ackredit.register_item(
             id=f"doi:{doi}",
@@ -140,6 +215,11 @@ def run(folder):
         }
         for a, b in TRANSITIONS
     }
+    if check_scans:
+        return dict(
+            **_verify_scans(scans, rows, contrasts),
+            attribution=cap.attribution.to_dict(),
+        )
     return dict(
         settings_sha256=sha256(BASELINE.read_bytes()).hexdigest(),
         triads_anchor_first=TRIADS,
@@ -156,4 +236,10 @@ def run(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    print(json.dumps(run(parser.parse_args().directory), indent=2, allow_nan=False))
+    parser.add_argument("--check-scans", action="store_true")
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            run(args.directory, check_scans=args.check_scans), indent=2, allow_nan=False
+        )
+    )
