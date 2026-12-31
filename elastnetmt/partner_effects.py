@@ -30,7 +30,7 @@ def _spring_settings(spring):
     if not isinstance(spring, dict) or not isinstance(spring.get("kind"), str):
         invalid("variant", "recorded spring parameters")
     assignments = {
-        "atomic_contacts": ("contributing_atom_indices",),
+        "atomic_contacts": ("contributing_atom_indices", "contact_provider"),
         "atomic_distance": ("contributing_atom_indices", "atomistic_atom_indices"),
         "secondary_structure": ("group_indices", "dssp_codes"),
         "footprint": ("atom_indices",),

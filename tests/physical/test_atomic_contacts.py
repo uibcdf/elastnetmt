@@ -100,6 +100,61 @@ def test_periodicity_and_structure_index_change_contacts(chain):
     )
 
 
+def test_group_contacts_use_original_group_ids_and_legacy_parity(monkeypatch, chain):
+    if not hasattr(msm.structure, "get_group_contacts"):
+        pytest.skip("requires MolSysMT group contacts")
+    from types import SimpleNamespace
+
+    from elastnetmt.springs import _group_counts
+
+    atoms = np.array([7, 0, 3, 4, 1, 6])
+    groups = np.array([2, 0, 1, 1, 0, 2])
+
+    def evaluate():
+        return _group_counts(
+            chain,
+            atoms,
+            np.array([2, 0, 1]),
+            groups,
+            puw.quantity(410, "pm"),
+            SimpleNamespace(periodic=False),
+        )
+
+    weights, provider = evaluate()
+    assert provider.endswith(".get_group_contacts")
+    np.testing.assert_array_equal(weights, [[0, 0, 3], [0, 0, 2], [3, 2, 0]])
+
+    def failed(*args, **kwargs):
+        raise RuntimeError("provider failure")
+
+    monkeypatch.setattr(msm.structure, "get_group_contacts", failed)
+    with pytest.raises(RuntimeError, match="provider failure"):
+        evaluate()
+    monkeypatch.delattr(msm.structure, "get_group_contacts")
+    # The legacy CSR receives the sorted population from AtomicContactSpring.
+    order = np.argsort(atoms)
+    atoms, groups = atoms[order], groups[order]
+    old, provider = evaluate()
+    assert provider.endswith(".get_neighbors")
+    np.testing.assert_array_equal(old, weights)
+
+
+def test_group_contacts_reject_unknown_endpoint_and_duplicate(monkeypatch, chain):
+    if not hasattr(msm.structure, "get_group_contacts"):
+        pytest.skip("requires MolSysMT group contacts")
+    original = msm.structure.get_group_contacts
+    for second in ((0, 2), (1, 9)):
+
+        def bad(*args, **kwargs):
+            report = original(*args, **kwargs)
+            report["structures"][0]["group_pairs"][:] = [[0, 2], second]
+            return report
+
+        monkeypatch.setattr(msm.structure, "get_group_contacts", bad)
+        with pytest.raises(enm.ArgumentError, match="molecular_system"):
+            _model(chain)
+
+
 def test_atomic_contacts_credit_and_label_control(chain):
     model = _model(chain)
     changed = msm.copy(chain)

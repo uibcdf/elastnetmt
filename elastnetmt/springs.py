@@ -363,15 +363,9 @@ class AtomicContactSpring:
         ).astype(np.int64)
         if len(np.unique(groups[atoms])) != len(nodes):
             invalid("selection", "at least one contributing atom per modeled group")
-        order = np.argsort(groups[nodes])
-        rows = order[np.searchsorted(groups[nodes][order], groups[atoms])]
-
-        origin, target, _ = _atomic_pairs(
-            molecular_system, atoms, rows, threshold, network
+        counts, provider = _group_counts(
+            molecular_system, atoms, groups[nodes], groups[atoms], threshold, network
         )
-        counts = np.zeros((len(nodes), len(nodes)), dtype=np.int64)
-        np.add.at(counts, (origin, target), 1)
-        counts += counts.T
         if self.weighting == "binary":
             counts = counts > 0
         node_axis = np.full(len(groups), -1, dtype=np.int64)
@@ -380,16 +374,67 @@ class AtomicContactSpring:
             atom_groups=groups,
             parameters={
                 "kind": "atomic_contacts",
+                "contact_provider": provider,
                 "cutoff": {"value": cutoff_nm, "unit": "nm"},
                 "weighting": self.weighting,
                 "scale": scale,
                 "selection": self.selection,
                 "contributing_atom_indices": atoms.tolist(),
             },
-            methods=("atomic_contacts",),
+            methods=("atomic_contacts", f"molsysmt:{msm.__version__}"),
             node_axis=node_axis,
             matrix=scale * counts,
         )
+
+
+def _group_counts(source, atoms, node_groups, atom_groups, threshold, network):
+    """Map unordered group totals to the model axis without re-counting them."""
+    import molsysmt as msm
+
+    counts = np.zeros((len(node_groups), len(node_groups)), dtype=np.int64)
+    order = np.argsort(node_groups)
+    ordered = node_groups[order]
+    measure = getattr(msm.structure, "get_group_contacts", None)
+    if measure is None:
+        # Pre-#790 MolSysMT. Never retry an error in a present provider.
+        owners = order[np.searchsorted(ordered, atom_groups)]
+        i, j, _ = _atomic_pairs(source, atoms, owners, threshold, network)
+        np.add.at(counts, (i, j), 1)
+        counts += counts.T
+        return counts, "molsysmt.structure.get_neighbors"
+    report = measure(
+        source,
+        selection=atoms,
+        structure_indices=0,
+        threshold=threshold,
+        pbc=network.periodic,
+    )
+    if (
+        report.get("schema") != "molsysmt.group_contacts@1"
+        or report["directed"]
+        or report["pbc"] != network.periodic
+        or len(report["structures"]) != 1
+        or report["structures"][0]["structure_index"] != 0
+        or len(report["unassigned_atom_indices"]["A"])
+    ):
+        invalid("molecular_system", "a single unordered MolSysMT group contact report")
+    row = report["structures"][0]
+    pairs = np.asarray(row["group_pairs"])
+    weights = np.asarray(row["counts"])
+    if (
+        weights.ndim != 1
+        or weights.dtype.kind not in "iu"
+        or pairs.shape != (weights.size, 2)
+        or pairs.dtype.kind not in "iu"
+        or np.any(weights <= 0)
+        or np.any(pairs[:, 0] >= pairs[:, 1])
+        or not np.isin(pairs, ordered).all()
+        or len(np.unique(pairs, axis=0)) != len(pairs)
+    ):
+        invalid("molecular_system", "unique group pairs and positive contact counts")
+    i, j = order[np.searchsorted(ordered, pairs)].T
+    counts[i, j] = counts[j, i] = weights
+    return counts, "molsysmt.structure.get_group_contacts"
 
 
 def _atomic_pairs(molecular_system, atoms, owners, threshold, network):

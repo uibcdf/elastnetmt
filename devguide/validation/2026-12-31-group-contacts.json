@@ -1,0 +1,268 @@
+{
+  "results": [
+    {
+      "source": "2DG3.cif",
+      "sha256": "a5757f9612d8815bc5d06191809342f7111d0b3fdf857e719c233b3ac7c24569",
+      "alternate_A_atoms": [
+        580
+      ],
+      "receptor_group_indices": [
+        25,
+        35,
+        36,
+        45,
+        52,
+        53,
+        54,
+        55,
+        58,
+        81,
+        86,
+        89,
+        90,
+        98
+      ],
+      "counts": [
+        14,
+        11,
+        16,
+        15,
+        10,
+        30,
+        18,
+        15,
+        20,
+        19,
+        8,
+        1,
+        2,
+        9
+      ],
+      "weights": {
+        "count": 188,
+        "binary": 14
+      },
+      "provider": "molsysmt.structure.get_group_contacts"
+    },
+    {
+      "source": "1FKB.cif",
+      "sha256": "a483de9e6db2c1f6119258fdfc68765bf308eee3aa5101b0e07199802bbda44d",
+      "alternate_A_atoms": [
+        858,
+        859,
+        860,
+        861,
+        927,
+        928,
+        929
+      ],
+      "receptor_group_indices": [
+        25,
+        35,
+        36,
+        45,
+        52,
+        53,
+        54,
+        55,
+        58,
+        81,
+        86,
+        89,
+        90,
+        98
+      ],
+      "counts": [
+        16,
+        10,
+        13,
+        16,
+        10,
+        28,
+        22,
+        14,
+        19,
+        18,
+        8,
+        3,
+        2,
+        11
+      ],
+      "weights": {
+        "count": 190,
+        "binary": 14
+      },
+      "provider": "molsysmt.structure.get_group_contacts"
+    }
+  ],
+  "structure_index": 0,
+  "pbc": false,
+  "cutoff": {
+    "value": 4.5,
+    "unit": "angstrom"
+  },
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.25.0+238.ga76597dd3",
+    "ackredit": "0.12.2+24.gab80cbb"
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "Group contact checks",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1016/S1359-0278(97)00024-2",
+        "type": "article",
+        "title": "Direct evaluation of thermal fluctuations in proteins using a single-parameter harmonic potential",
+        "year": 1997,
+        "doi": "10.1016/S1359-0278(97)00024-2",
+        "authors": [
+          "Bahar, Ivet",
+          "Atilgan, Ali Rana",
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "doi:10.1088/1478-3975/ac50ba",
+        "type": "article",
+        "title": "Gaussian network model revisited: effects of mutation and ligand binding on protein behavior",
+        "year": 2022,
+        "doi": "10.1088/1478-3975/ac50ba",
+        "authors": [
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1088/1478-3975/ac50ba",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "atomic contact projection",
+          "implementation": "adaptation"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "solve",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1088/1478-3975/ac50ba",
+        "used_by": "solve",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "atomic contact projection",
+          "implementation": "adaptation"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "solve",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "get_relative_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1088/1478-3975/ac50ba",
+        "used_by": "get_relative_fluctuations",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "atomic contact projection",
+          "implementation": "adaptation"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "get_relative_fluctuations",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      }
+    ],
+    "usage_tree": {
+      "get_force_constant_matrix": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1088/1478-3975/ac50ba",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      },
+      "solve": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1088/1478-3975/ac50ba",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      },
+      "get_relative_fluctuations": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1088/1478-3975/ac50ba",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      }
+    }
+  }
+}

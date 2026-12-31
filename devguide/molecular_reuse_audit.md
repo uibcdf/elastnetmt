@@ -64,11 +64,31 @@ operation or a supported way to obtain it. MolSysMT owns the final API.
 
 | Provider issue | Evidence and current limit | Consumer acceptance check |
 | --- | --- | --- |
-| [#790 · contact counts](https://git.uibcdf.org/MolI/molsysmt/issues/790) | [AtomicContactSpring](../elastnetmt/springs.py) still counts unordered atom pairs from the neighbour list. [#731](https://git.uibcdf.org/MolI/molsysmt/issues/731) supplies presence per group pair. | Preserve multiplicity, source indices, thresholds, overlap handling and weights. Test both single-axis and receptor–partner selections. |
+| [#790 · contact counts](https://git.uibcdf.org/MolI/molsysmt/issues/790) | [AtomicContactSpring](../elastnetmt/springs.py) uses the experimental group report when present. The earlier neighbour reduction supports older installations. | [Consumer replay](#group-contact-receipt) with original indices, thresholds, order, PBC and receptor–partner controls. |
 | [#791 · distance statistics](https://git.uibcdf.org/MolI/molsysmt/issues/791) | [Domains](../elastnetmt/domains.py) still merges centred sums for blocks of eight structures after `get_distances`. | Recover mapped means and population deviations in nm with bounded storage, repeated indices and no PBC. Compare the [independent calculation](../devtools/bridging_reference.py) and bridge scores. |
 | [#792 · peptide connectivity](https://git.uibcdf.org/MolI/molsysmt/issues/792) | [Spring laws](../elastnetmt/springs.py) and [twist terms](../elastnetmt/variants.py) use directed C–N links and bounded group paths. An atom walk or a chain terminus report does not give these separations. | Keep chemical state, direction and source indices. Verify breaks within one chain, cycles, disjoint chains and non-peptide crosslinks before comparing operators. |
 | [#793 · virtual amide direction](https://git.uibcdf.org/MolI/molsysmt/issues/793) | The [pilot Jacobian](../devtools/amide_order.py) still uses the negative unit bisector from N towards the previous carbonyl C and current Cα. | Match sign and normalization for eligible sites, handle degenerate geometry explicitly and distinguish observed H. Recheck the derivative and order predictions. |
 | [#794 · orientational order](https://git.uibcdf.org/MolI/molsysmt/issues/794) | Future measurement from explicitly aligned structures. The pilot predicts S² from elastic fluctuations and compares with deposited NMR values. | Check direction reversal, orthogonal axes, common rotations, support counts and weights. Report structural order separately from the ENM prediction and NMR estimate. |
+
+### Group contact receipt
+
+On 31 December 2026, MolSysMT `a76597dd3` supplied the single-population
+group pairs to both spring laws. The [molecular replay](../devtools/group_contact_replay.py)
+also requests directed receptor–ligand pairs and checks the individual
+atom identities against the MolSysMT distance matrix. At 4.5 Å, the
+[recorded weights](validation/2026-12-31-group-contacts.json) sum to 188
+and 190 for 2DG3 and 1FKB. The binary projection sums to 14 in each.
+The Kirchhoff matrices retain those sums on the ligand diagonal.
+Run `python -m devtools.group_contact_replay INPUT_DIRECTORY` on the
+two original mmCIF files. The script verifies both hashes.
+
+The contact provider is recorded separately from the scientific law.
+The [guards](../tests/physical/test_atomic_contacts.py) check missing
+provider compatibility and reject malformed pairs. A failed report
+propagates to the caller. Remove the compatibility branch after the
+supported MolSysMT floor supplies this report. The other four proposals
+remain open as of this review. Retain the current consumers under #10
+and review them again by 27 January 2027.
 
 ### Why distinct pairs and counts both matter
 
