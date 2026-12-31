@@ -15,6 +15,7 @@ from ._private.contact_graph import atom_correspondence
 from ._private.network_analysis import ReducedNetwork
 from ._private.smonitor import InvalidSpectrumError
 from .model import GaussianNetworkModel
+from .partner_effects import _check_law
 
 
 def _check_scalar(model):
@@ -407,8 +408,7 @@ def compare_anchored_scans(reference, variant, *, atom_map=None):
     a = _checked_scan(reference, "reference")
     b = _checked_scan(variant, "variant")
     ma, mb = (s.parameters["model"] for s in (a, b))
-    if any(ma[k] != mb[k] for k in ("type", "cutoff", "spring")):
-        invalid("variant", "matching network type, cutoff and spring specification")
+    _check_law(ma, mb)
     mapping = atom_correspondence(
         atom_axis(ma["node_map"]["atom_index"]),
         atom_axis(mb["node_map"]["atom_index"]),

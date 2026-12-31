@@ -284,3 +284,16 @@ def test_additive_stiffness_control(network_pdb):
     np.testing.assert_allclose(np.diff(1 / np.array(values), n=2), 0.0, atol=1e-12)
     assert np.diff(values, n=2)[0] == pytest.approx(1 / 3)
     assert np.diff(values, n=3)[0] == pytest.approx(-1 / 4)
+
+
+def test_scan_comparison_distinguishes_atom_renumbering_from_a_new_spring_law(chain):
+    heavy = msm.extract(chain, selection='atom_type!="H"')
+    first = enm.scan_anchored_fluctuations(_model(chain), [0, 1])
+    second = enm.scan_anchored_fluctuations(_model(heavy), [0, 1])
+    mapping = {0: 0, 3: 2, 6: 4}
+    (row,) = enm.compare_anchored_scans(first, second, atom_map=mapping)["rows"]
+    assert (row["reference_atom"], row["variant_atom"]) == (6, 4)
+    assert row["delta"] == pytest.approx(0, abs=1e-13)
+    binary = enm.scan_anchored_fluctuations(_model(heavy, weighting="binary"), [0, 1])
+    with pytest.raises(enm.ArgumentError, match="spring"):
+        enm.compare_anchored_scans(first, binary, atom_map=mapping)
