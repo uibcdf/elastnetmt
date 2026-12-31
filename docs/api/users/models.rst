@@ -60,6 +60,11 @@ Models
    the scientific references for the comparison. ``fluctuations`` maps each
    context to the mean-square fluctuations on the complete retained atom axis.
 
+.. autofunction:: elastnetmt.compare_partner_mobility
+
+.. autoclass:: elastnetmt.PartnerMobility
+   :members: structure_index, background_atoms, delta, centered_delta, origin_contribution, rows, save, load
+
 .. autofunction:: elastnetmt.compare_partner_response
 
 .. autoclass:: elastnetmt.PartnerResponse

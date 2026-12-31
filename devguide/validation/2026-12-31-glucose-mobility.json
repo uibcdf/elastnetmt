@@ -1,0 +1,366 @@
+{
+  "input_sha256": {
+    "1V4S": "adaa363e69977f32d074bcb6d334fd0ebab9d5e5504f1cf47b41c51ecb860d1a",
+    "1V4T": "2a0b6c26d27f8791398f816775eb43966a5b23d564a562b74a346496d1b6d664"
+  },
+  "structure_index": 0,
+  "receptor": "chain_id==\"A\" and group_type==\"amino acid\" and atom_name==\"CA\"",
+  "ligand": "chain_id==\"A\" and group_name==\"GLC\" and group_id==500",
+  "optional_background": "chain_id==\"A\" and group_name==\"MRK\" and group_id==501",
+  "pbc": false,
+  "spring": 1,
+  "n_modes": "all",
+  "tolerance": 1e-10,
+  "units": "dimensionless",
+  "helix_group_ids": [
+    117,
+    137
+  ],
+  "receptor_mapping": {
+    "bound": 448,
+    "open": 424,
+    "shared": 424,
+    "missing_from_open": [
+      14,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179
+    ],
+    "missing_from_bound": []
+  },
+  "cases": [
+    {
+      "cutoff_angstrom": 7.5,
+      "receptor_nodes": 448,
+      "glucose_nodes": 12,
+      "background_mrk_nodes": 0,
+      "raw": {
+        "increased": 0,
+        "decreased": 448,
+        "minimum": -0.10638369615830602,
+        "maximum": -0.0009457136780251507,
+        "residue_at_maximum": 399,
+        "helix_increased": 0,
+        "helix_mean": -0.009210876743041118
+      },
+      "centered": {
+        "increased": 0,
+        "decreased": 448,
+        "minimum": -0.10530645664519458,
+        "maximum": -0.001199088752296129,
+        "residue_at_maximum": 401,
+        "helix_increased": 0,
+        "helix_mean": -0.00921256973802903
+      },
+      "post_hoc_diagnostics": {
+        "first_1": {
+          "increased": 105,
+          "decreased": 343,
+          "minimum": -0.014980288282077765,
+          "maximum": 0.003272315982060639,
+          "residue_at_maximum": 358,
+          "helix_increased": 0,
+          "helix_mean": -0.011060430467366898
+        },
+        "first_10": {
+          "increased": 20,
+          "decreased": 428,
+          "minimum": -0.021005287777221063,
+          "maximum": 0.003439220850112043,
+          "residue_at_maximum": 65,
+          "helix_increased": 0,
+          "helix_mean": -0.007929399944639651
+        },
+        "first_20": {
+          "increased": 16,
+          "decreased": 432,
+          "minimum": -0.033033061822337485,
+          "maximum": 0.0019579850549085454,
+          "residue_at_maximum": 48,
+          "helix_increased": 0,
+          "helix_mean": -0.009344968214878414
+        },
+        "first_50": {
+          "increased": 13,
+          "decreased": 435,
+          "minimum": -0.06943228533029458,
+          "maximum": 0.0045671671993421925,
+          "residue_at_maximum": 65,
+          "helix_increased": 0,
+          "helix_mean": -0.008857812387566813
+        },
+        "fraction_of_receptor_trace": {
+          "increased": 310,
+          "decreased": 138,
+          "minimum": -0.0010743997741548448,
+          "maximum": 0.00019853754706371674,
+          "residue_at_maximum": 398,
+          "helix_increased": 11,
+          "helix_mean": 6.808350722991584e-06
+        }
+      },
+      "max_abs_error": 1.4432899320127035e-15,
+      "source_structure_index": 0,
+      "solver": "NumPy LAPACK"
+    },
+    {
+      "cutoff_angstrom": 7.5,
+      "receptor_nodes": 448,
+      "glucose_nodes": 12,
+      "background_mrk_nodes": 23,
+      "raw": {
+        "increased": 0,
+        "decreased": 448,
+        "minimum": -0.10615963146129978,
+        "maximum": -0.0004778660747294383,
+        "residue_at_maximum": 400,
+        "helix_increased": 0,
+        "helix_mean": -0.007787001727489147
+      },
+      "centered": {
+        "increased": 0,
+        "decreased": 448,
+        "minimum": -0.10496480882611314,
+        "maximum": -0.0007187161222761418,
+        "residue_at_maximum": 401,
+        "helix_increased": 0,
+        "helix_mean": -0.008029824776301518
+      },
+      "post_hoc_diagnostics": {
+        "first_1": {
+          "increased": 90,
+          "decreased": 358,
+          "minimum": -0.012088342479356386,
+          "maximum": 0.001952166370114361,
+          "residue_at_maximum": 358,
+          "helix_increased": 0,
+          "helix_mean": -0.008812116162111189
+        },
+        "first_10": {
+          "increased": 23,
+          "decreased": 425,
+          "minimum": -0.022394301815406227,
+          "maximum": 0.021746822497955898,
+          "residue_at_maximum": 95,
+          "helix_increased": 0,
+          "helix_mean": -0.006546275007717292
+        },
+        "first_20": {
+          "increased": 29,
+          "decreased": 419,
+          "minimum": -0.03395084693061162,
+          "maximum": 0.008088164505650586,
+          "residue_at_maximum": 51,
+          "helix_increased": 0,
+          "helix_mean": -0.008117593953020554
+        },
+        "first_50": {
+          "increased": 29,
+          "decreased": 419,
+          "minimum": -0.06939640025706406,
+          "maximum": 0.006309965128636907,
+          "residue_at_maximum": 398,
+          "helix_increased": 0,
+          "helix_mean": -0.007420927406318157
+        },
+        "fraction_of_receptor_trace": {
+          "increased": 324,
+          "decreased": 124,
+          "minimum": -0.0011196121591197147,
+          "maximum": 0.00019870552485075528,
+          "residue_at_maximum": 398,
+          "helix_increased": 14,
+          "helix_mean": 1.632088480643238e-05
+        }
+      },
+      "max_abs_error": 1.3322676295501878e-15,
+      "source_structure_index": 0,
+      "solver": "NumPy LAPACK"
+    },
+    {
+      "cutoff_angstrom": 10,
+      "receptor_nodes": 448,
+      "glucose_nodes": 12,
+      "background_mrk_nodes": 0,
+      "raw": {
+        "increased": 0,
+        "decreased": 448,
+        "minimum": -0.023564261471456377,
+        "maximum": -0.00019186404194670992,
+        "residue_at_maximum": 400,
+        "helix_increased": 0,
+        "helix_mean": -0.0011967069395174008
+      },
+      "centered": {
+        "increased": 0,
+        "decreased": 448,
+        "minimum": -0.0233504261126513,
+        "maximum": -0.0002453331825128524,
+        "residue_at_maximum": 435,
+        "helix_increased": 0,
+        "helix_mean": -0.0012267051044057603
+      },
+      "post_hoc_diagnostics": {
+        "first_1": {
+          "increased": 76,
+          "decreased": 372,
+          "minimum": -0.0015925324101854366,
+          "maximum": 0.0002265638748874567,
+          "residue_at_maximum": 354,
+          "helix_increased": 0,
+          "helix_mean": -0.0012915145550073059
+        },
+        "first_10": {
+          "increased": 44,
+          "decreased": 404,
+          "minimum": -0.005377460906452084,
+          "maximum": 0.002897640264090312,
+          "residue_at_maximum": 268,
+          "helix_increased": 0,
+          "helix_mean": -0.0009202469641894104
+        },
+        "first_20": {
+          "increased": 22,
+          "decreased": 426,
+          "minimum": -0.007394968856544863,
+          "maximum": 0.002011223494591652,
+          "residue_at_maximum": 268,
+          "helix_increased": 0,
+          "helix_mean": -0.0011980242917342943
+        },
+        "first_50": {
+          "increased": 39,
+          "decreased": 409,
+          "minimum": -0.011803060797903971,
+          "maximum": 0.010806569485906095,
+          "residue_at_maximum": 94,
+          "helix_increased": 1,
+          "helix_mean": -0.0012432958957289343
+        },
+        "fraction_of_receptor_trace": {
+          "increased": 372,
+          "decreased": 76,
+          "minimum": -0.0006803329030399862,
+          "maximum": 0.00013602892867563623,
+          "residue_at_maximum": 14,
+          "helix_increased": 21,
+          "helix_mean": 3.169030363419414e-05
+        }
+      },
+      "max_abs_error": 5.828670879282072e-16,
+      "source_structure_index": 0,
+      "solver": "NumPy LAPACK"
+    }
+  ],
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.25.0+238.ga76597dd3",
+    "numpy": "2.5.5",
+    "ackredit": "0.12.2+24.gab80cbb"
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "Glucokinase GNM origins",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1016/S1359-0278(97)00024-2",
+        "type": "article",
+        "title": "Direct evaluation of thermal fluctuations in proteins using a single-parameter harmonic potential",
+        "year": 1997,
+        "doi": "10.1016/S1359-0278(97)00024-2",
+        "authors": [
+          "Bahar, Ivet",
+          "Atilgan, Ali Rana",
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "doi:10.3389/fmolb.2021.733148",
+        "type": "article",
+        "title": "Ligand Binding Introduces Significant Allosteric Shifts in the Locations of Protein Fluctuations",
+        "year": 2021,
+        "doi": "10.3389/fmolb.2021.733148",
+        "authors": [
+          "Kumar, Ambuj",
+          "Jernigan, Robert L."
+        ]
+      },
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "compare_partner_mobility",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.3389/fmolb.2021.733148",
+        "used_by": "compare_partner_mobility",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "GNM fluctuation changes on ligand addition",
+          "implementation": "adaptation",
+          "stage": "raw comparison"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "compare_partner_mobility",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      }
+    ],
+    "usage_tree": {
+      "compare_partner_mobility": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.3389/fmolb.2021.733148",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      }
+    }
+  }
+}

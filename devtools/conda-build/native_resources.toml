@@ -62,6 +62,7 @@ required_paths = [
   "site-packages/elastnetmt/mutation_sensitivity.py",
   "site-packages/elastnetmt/partner_effects.py",
   "site-packages/elastnetmt/partner_fluctuations.py",
+  "site-packages/elastnetmt/partner_mobility.py",
   "site-packages/elastnetmt/partner_mutation_cycle.py",
   "site-packages/elastnetmt/partner_representations.py",
   "site-packages/elastnetmt/partners.py",

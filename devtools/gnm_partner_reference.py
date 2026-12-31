@@ -27,6 +27,21 @@ def _compare(source, cutoff, tolerance):
         # Recenter the dimer fluctuations on the receptor's own node mean.
         center = np.eye(len(axis)) - np.ones_like(block) / len(axis)
         common = center @ block @ center
+        pair = enm.compare_partner_mobility(
+            full, axis, np.setdiff1d(np.arange(full.n_nodes), axis)
+        )
+        np.testing.assert_allclose(
+            pair.with_partner, block.diagonal(), atol=tolerance, rtol=0
+        )
+        np.testing.assert_allclose(
+            pair.without_partner, reference.diagonal(), atol=tolerance, rtol=0
+        )
+        np.testing.assert_allclose(
+            pair.centered_with_partner, common.diagonal(), atol=tolerance, rtol=0
+        )
+        np.testing.assert_allclose(
+            pair.centered_without_partner, reference.diagonal(), atol=tolerance, rtol=0
+        )
         # Use reversed receptor order to check the retained source mapping.
         relaxed = full.reduce(axis[::-1])
         np.testing.assert_array_equal(relaxed.atom_indices[::-1], isolated.atom_indices)

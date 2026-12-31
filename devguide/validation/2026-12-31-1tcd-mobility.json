@@ -1,0 +1,233 @@
+{
+  "source": "TcTIM/1tcd.pdb",
+  "sha256": "6a67597ad4d07d36fad72c7059a80b2297dc1218291b06261cae1f072e3c204d",
+  "structure_index": 0,
+  "selection": "(group_type == \"amino acid\" and (chain_id == \"A\" or chain_id == \"B\")) and atom_name == \"CA\"",
+  "pbc": false,
+  "spring": 1.0,
+  "n_modes": "all",
+  "covariance_units": "dimensionless",
+  "absolute_tolerance": 1e-09,
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.25.0+238.ga76597dd3",
+    "numpy": "2.5.5",
+    "ackredit": "0.12.2+24.gab80cbb"
+  },
+  "results": [
+    {
+      "chain": "A",
+      "cutoff_angstrom": 7.5,
+      "receptor_nodes": 248,
+      "raw_increases": 188,
+      "centred_increases": 0,
+      "largest_pair_variance_change": -2.220446049250313e-16,
+      "centred_to_isolated_trace": 0.9122931228469978,
+      "maximum_reduction_error": 3.635980405647388e-15
+    },
+    {
+      "chain": "B",
+      "cutoff_angstrom": 7.5,
+      "receptor_nodes": 249,
+      "raw_increases": 190,
+      "centred_increases": 0,
+      "largest_pair_variance_change": -6.8308972284159e-08,
+      "centred_to_isolated_trace": 0.9100810416281978,
+      "maximum_reduction_error": 2.581268532253489e-15
+    },
+    {
+      "chain": "A",
+      "cutoff_angstrom": 10,
+      "receptor_nodes": 248,
+      "raw_increases": 185,
+      "centred_increases": 0,
+      "largest_pair_variance_change": -3.592464223323155e-08,
+      "centred_to_isolated_trace": 0.9024751460264507,
+      "maximum_reduction_error": 8.604228440844963e-16
+    },
+    {
+      "chain": "B",
+      "cutoff_angstrom": 10,
+      "receptor_nodes": 249,
+      "raw_increases": 185,
+      "centred_increases": 0,
+      "largest_pair_variance_change": -9.087476005725792e-08,
+      "centred_to_isolated_trace": 0.9050905902241587,
+      "maximum_reduction_error": 4.579669976578771e-16
+    }
+  ],
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "1TCD GNM partner comparison",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1016/S1359-0278(97)00024-2",
+        "type": "article",
+        "title": "Direct evaluation of thermal fluctuations in proteins using a single-parameter harmonic potential",
+        "year": 1997,
+        "doi": "10.1016/S1359-0278(97)00024-2",
+        "authors": [
+          "Bahar, Ivet",
+          "Atilgan, Ali Rana",
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "doi:10.3389/fmolb.2021.733148",
+        "type": "article",
+        "title": "Ligand Binding Introduces Significant Allosteric Shifts in the Locations of Protein Fluctuations",
+        "year": 2021,
+        "doi": "10.3389/fmolb.2021.733148",
+        "authors": [
+          "Kumar, Ambuj",
+          "Jernigan, Robert L."
+        ]
+      },
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.3013558",
+        "type": "article",
+        "title": "Vibrational subsystem analysis: A method for probing free energies and correlations in the harmonic limit",
+        "year": 2008,
+        "doi": "10.1063/1.3013558",
+        "authors": [
+          "Woodcock, H. Lee",
+          "Zheng, Wenjun",
+          "Ghysels, An",
+          "Shao, Yihan",
+          "Kong, Jing",
+          "Brooks, Bernard R."
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "solve",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "get_covariance",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "compare_partner_mobility",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.3389/fmolb.2021.733148",
+        "used_by": "compare_partner_mobility",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "GNM fluctuation changes on ligand addition",
+          "implementation": "adaptation",
+          "stage": "raw comparison"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "compare_partner_mobility",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "reduce",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "reduce",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1063/1.3013558",
+        "used_by": "get_covariance",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      }
+    ],
+    "usage_tree": {
+      "solve": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2"
+        ],
+        "children": []
+      },
+      "get_covariance": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.3013558"
+        ],
+        "children": []
+      },
+      "compare_partner_mobility": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.3389/fmolb.2021.733148",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      },
+      "get_force_constant_matrix": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2"
+        ],
+        "children": []
+      },
+      "reduce": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.1063/1.3013558"
+        ],
+        "children": []
+      }
+    }
+  }
+}

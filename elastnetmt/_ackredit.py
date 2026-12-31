@@ -191,6 +191,13 @@ _REFERENCES = {
         ["Erman, Burak"],
         2022,
     ),
+    "ligand_mobility": (
+        "doi:10.3389/fmolb.2021.733148",
+        "Ligand Binding Introduces Significant Allosteric Shifts in the Locations of Protein Fluctuations",
+        "10.3389/fmolb.2021.733148",
+        ["Kumar, Ambuj", "Jernigan, Robert L."],
+        2021,
+    ),
     "respec_background": (
         "doi:10.1021/acs.jpcb.7b10325",
         "RESPEC Incorporates Residue Specificity and the Ligand Effect into the Elastic Network Model",
@@ -725,6 +732,12 @@ def _entry(key):
 
 
 def _usage(key, item):
+    if key == "ligand_mobility":
+        return "scientific_background", {
+            "method": "GNM fluctuation changes on ligand addition",
+            "implementation": "adaptation",
+            "stage": "raw comparison",
+        }
     if key == "respec_background":
         return "scientific_background", {
             "method": "atomic contributions to reduced spring weights",
@@ -804,6 +817,7 @@ def record(operation, methods):
     }
     enabled = _ENABLED.get()
     portable_uses = operation in (
+        "compare_partner_mobility",
         "sample_conformations",
         "spanning_tree_statistics",
         "find_spanning_tree_paths",
