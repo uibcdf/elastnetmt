@@ -11,6 +11,7 @@ workflows and the [model catalogue](../models/catalogue.md) lists references.
 | How does spring weighting change the preferred route between nodes? | [Compare weighted spanning trees](spanning_trees.ipynb) | Trp-Cage (1L2Y) from MolSysMT |
 | How can a substitution remove routes and increase their total probability? | [Find and compare short routes](tree_path_changes.ipynb) | Villin F47G (1VII) from MolSysMT |
 | How can a ligand stay atomistic in a residue network? | [Sum atomic distance contributions](atomic_distance.ipynb) | ATP and protein kinase A (1ATP) from MolSysMT |
+| How do ATP frequency shifts and B-factor predictions compare? | [Partition spring curvature and transfer a B-factor scale](ligand_frequencies.ipynb) | 1ATP from MolSysMT |
 | Does the origin affect a fluctuation profile? | [Compare GNM and ANM frames and match controls](partner_mobility.ipynb) | ATP and protein kinase A (1ATP) from MolSysMT |
 | Which fourth sites change after a substitution? | [Scan anchored quartets and rank mapped changes](anchored_scans.ipynb) | Villin F47G in 1VII from MolSysMT |
 | How does restraining a binding site change configurational work? | [Restrain the ATP site](configurational_work.ipynb) | Protein kinase A (1ATP) from MolSysMT |
@@ -42,6 +43,7 @@ Test1
 spanning_trees
 tree_path_changes
 atomic_distance
+ligand_frequencies
 partner_mobility
 anchored_scans
 configurational_work

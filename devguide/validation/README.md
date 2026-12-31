@@ -6,6 +6,15 @@ Selections overlap across runs.
 For the 27 and 28 December manifests use the
 [historical attribution source](#replay-of-the-december-manifests).
 
+## Crystal and occupancy controls on 31 December 2026
+
+The [third cycle](2026-12-31-representation.md) compares the two 3UUO
+copies, benzene deletion and retention, two PDZ3 preparations and
+three HP35 endpoints at equal times. Start with the [fixed protocol](2026-12-31-representation-protocol.md)
+and the [replay commands](2026-12-31-representation.md#10-reproduce-the-evidence).
+The [per-site profiles](2026-12-31-3uuo-profiles.json.gz) permit an
+offline check of the fitted scales and transferred errors.
+
 ## Mobility and access follow-up on 31 December 2026
 
 The [second cycle](2026-12-31-mobility-followup.md) links the

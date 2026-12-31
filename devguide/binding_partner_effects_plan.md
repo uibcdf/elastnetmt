@@ -582,7 +582,7 @@ questions.
 | [Kaynak, Findik and Doruker (2018)](https://doi.org/10.1021/acs.jpcb.7b10325) and [Kaynak and Doruker (2019)](https://doi.org/10.1021/acs.jcim.8b00946) | RESPEC motivates a separate residue-specific model with atomistic ligands. Evaluate B-factor agreement and frequency shifts on their respective scales. Static compliance is a different observable. |
 | [Kumar and Jernigan (2021)](https://doi.org/10.3389/fmolb.2021.733148) | The [1V4S deletion control](validation/2026-12-31-development-cycle.md#4-ligand-and-higher-order-measurements) uses Cα and glucose atoms, a 7.5 Å cutoff and uniform springs. The full GNM gives 448 decreases. Figure 1 still needs the original inputs and plotted scale. Report trace-normalized shares separately. |
 | [Erman (2022)](https://doi.org/10.1088/1478-3975/ac50ba) and [Senguler Ciftci and Erman (2026)](https://doi.org/10.1002/prot.70188) | Compare networks informed by atomic contact counts with explicit peptide atoms and a relaxed reduction. The [review and local results](erman_mutation_binding_review.md) distinguish the two models and the unresolved Figure 4 comparison. |
-| [Huang and Lai (2022)](https://doi.org/10.1021/acs.jcim.2c00138) | The unified ANM includes side-chain information and ligand heavy atoms. Compare the effect of resolution. A generic mixed-node ANM needs separate qualification before using the published uANM name. |
+| [Huang, Lai and Liu (2022)](https://doi.org/10.1021/acs.jcim.2c00138) | The unified ANM includes side-chain information and ligand heavy atoms. Compare the effect of resolution. A generic mixed-node ANM needs separate qualification before using the published uANM name. |
 | [De Los Rios et al. (2005)](https://doi.org/10.1529/biophysj.104.055004) | PDZ normal modes motivate an independent peptide-binding comparison with a remote experimental reporter. |
 | [Zen et al. (2010)](https://doi.org/10.1186/1472-6807-10-26) | Compare interfacial mobility of the isolated subunit and the subunit coupled to its partner. Test the relaxed reduction against an independent block calculation. |
 | [Dasgupta and Tiwari (2022)](https://doi.org/10.1007/s12551-022-01026-5) | Review of explicit and implicit protein partners. Use it to define comparisons and cite primary sources for any implemented method. |
@@ -601,6 +601,13 @@ Use the [F47G and 1ATP comparisons](validation/README.md#bounded-path-searches-o
 as controls for representation and atom mapping. They exercise binary
 and count springs, Cα nodes, mobile ATP atoms and peptide deletion.
 Two additional models need independent reference calculations.
+
+The [3UUO baseline](validation/2026-12-31-representation.md#5-transfer-between-3uuo-copies)
+uses [B-factor transfer and ordered frequency shifts](../docs/contents/user/models/analysis_workflows.md#compare-measured-b-factors-and-frequency-shifts).
+Retention increased correlation for both laws, but increased prediction
+error with uniform springs. Test the published definitions separately
+against these frozen controls. The [independent curvature checks](../tests/physical/test_partner_frequencies.py)
+cover central springs, including finite differences for all three blocks.
 
 The [atomic distance spring](validation/README.md#mixed-resolution-atomic-distance-springs-on-30-december-2026)
 now supplies a working baseline with virtual sites in each protein
@@ -621,7 +628,7 @@ as the main methods sections are available.
    example. Compare predicted and experimental values for the same sites
    in the free protein and intact complex. Keep the frequency-shift
    experiment separate from the B-factor fit.
-2. **Unified ANM.** [Huang and Lai](https://doi.org/10.1021/acs.jcim.2c00138)
+2. **Unified ANM.** [Huang, Lai and Liu](https://doi.org/10.1021/acs.jcim.2c00138)
    include side-chain information and ligand heavy atoms. Recover the
    directional blocks and fitted parameters. Test their Hessian against
    independent energy differences, then use the authors' supplementary

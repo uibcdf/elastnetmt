@@ -18,6 +18,7 @@ local inputs. Assertions check the expected outputs.
 | --- | --- | --- |
 | How do I turn a structure into modes? | [Quickstart](../docs/contents/showcase/Quickstart.ipynb) and [GNM foundations](../docs/contents/showcase/GNM_Foundations.ipynb) | Connectivity, fluctuations and null modes |
 | How do I compare B factors or request a physical displacement? | [GNM](../docs/contents/user/models/gnm/Test_GNM.ipynb) and [ANM](../docs/contents/user/models/anm/Test_ANM.ipynb) | Calibration and length units |
+| Can I transfer a scale and inspect the effect of a ligand on frequency ranks? | [1ATP calibration and curvature](../docs/contents/user/cookbook/ligand_frequencies.ipynb) | [Independent blocks](../tests/physical/test_partner_frequencies.py) and [two 3UUO copies](validation/2026-12-31-3uuo.json) |
 | How do I compare GNM cutoffs? | [Cutoff search](../docs/contents/user/cookbook/Test1.ipynb) | Refit the selected model |
 | Which routes connect two GNM sites? | [Weighted spanning trees on Trp-Cage](../docs/contents/user/cookbook/spanning_trees.ipynb) | [Enumerate 21 trees and test route coverage](../tests/physical/test_spanning_trees.py) |
 | What happens to the short routes after a substitution? | [Bounded path searches for villin F47G](../docs/contents/user/cookbook/tree_path_changes.ipynb) | [Mapped gains, losses and coverage in 1VII and 1ATP](validation/README.md#bounded-path-searches-on-29-december-2026) |

@@ -8,8 +8,9 @@ revision, environment, commands and [validation records](validation/README.md).
 The development line after the `0.3.1` source tag includes MolSysMT
 dynamics and optimizer history, crystal copy provenance and the
 MolSysViewer `View` migration. Work currently targets Linux and Python 3.14.
-The [31 December review](validation/2026-12-31-development-cycle.md)
-and [second cycle](validation/2026-12-31-mobility-followup.md) connect
+The [31 December review](validation/2026-12-31-development-cycle.md),
+[second cycle](validation/2026-12-31-mobility-followup.md) and
+[third cycle](validation/2026-12-31-representation.md) connect
 the milestones with implementation evidence and open questions.
 
 1. **Verify ClustENMD convergence decisions.** Preserve the [short 181L replay](anm_sampling_plan.md#two-generations-with-dynamics-on-the-selected-representatives),
@@ -18,8 +19,9 @@ the milestones with implementation evidence and open questions.
    The [opt-in stop](anm_sampling_plan.md#require-convergence-before-integration)
    and Studio generation table are implemented. Bounded restarts at 1 nm
    left both gradients above tolerance. The [three matched replicas](validation/2026-12-31-mobility-followup.md#9-hp35-initialization)
-   retain differences across protocols. Match elapsed integration time
-   next to isolate the effect of thermal initialization.
+   retain differences across protocols. [Equal elapsed time](validation/2026-12-31-representation.md#9-match-hp35-elapsed-time)
+   narrowed the differences for two seeds. Keep the defaults and evaluate
+   independent proposals at times fixed before heating.
 2. **Protect the provider interfaces.** Keep crystal mappings and minimizer
    reports intact across saved results. Preserve the [MolSysMT group
    contact controls](molecular_reuse_audit.md#group-contact-receipt) on
@@ -46,6 +48,14 @@ for site separation and contact degree. Test an independent functional
 reporter in AlloMT.
 For atomistic ligands, qualify [RESPEC and uANM](binding_partner_effects_plan.md#residue-specific-and-unified-networks)
 against their respective experimental and numerical observables.
+The [3UUO comparison](validation/2026-12-31-representation.md#5-transfer-between-3uuo-copies)
+provides a baseline for alternate laws. Test transfer to another crystal
+and family with the frozen scale. Preserve the two observables and
+report both RMSE and Pearson correlation.
+The [PDZ3 templates](validation/2026-12-31-representation.md#8-repeat-pdz3-edits-on-a-second-backbone)
+motivate a matched peptide substitution on an unchanged receptor.
+For pockets, extend [known-site controls](validation/2026-12-31-representation.md#6-test-known-sites-at-fixed-geometry)
+to an unrelated family with independent evidence of solvent access.
 The [nine-complex deletion panel](validation/2026-12-31-ligand-panel.md)
 finds raw increases in five complexes. Recentring on the same receptor
 removes them in every case. The [origin decomposition](validation/2026-12-31-ligand-origin-terms.json)

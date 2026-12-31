@@ -210,6 +210,13 @@ The [independent chamber controls](validation/2026-12-31-mobility-followup.md#8-
 identified a neighboring candidate near a blocked target. Report
 localization and access to a specified point separately. Qualify both
 on independent biological controls before selecting a new threshold.
+The [benzene controls](validation/2026-12-31-representation.md#6-test-known-sites-at-fixed-geometry)
+gave a rank-two hit after deleting benzene in both 181L and 1L83.
+Retention occluded the center in each structure. Both belong to one
+family. Use [separate observations](../docs/contents/user/models/analysis_workflows.md#measure-access-along-branches-of-a-sampled-ensemble)
+for the ranked site, probe margin and a mapped path. The latter remains
+unknown in all four views. Add an unrelated family with an independent
+path label before revisiting detector settings.
 
 1. **Known site.** The [181L calibration](anm_sampling_plan.md#experimental-calibration-of-the-181l-cavity)
    uses the benzene site. In the [probe check](anm_sampling_plan.md#fitted-mixtures-and-held-out-crystal-structures),

@@ -848,9 +848,10 @@ One such pair cannot establish equilibration or either protocol's accuracy.
 The [first-structure replicas](validation/2026-12-31-mobility-followup.md#9-hp35-initialization)
 reproduced seed 11 and added seeds 12 and 13. The all-pairs minimized
 starts matched exactly. Endpoint Cα RMS differences ranged from 0.07906
-to 0.13086 nm. Compare a time-matched direct thermal arm next, keeping
-the number of steps in each heated trajectory. Preserve the four-step
-control and the separate 1 nm failure.
+to 0.13086 nm. [Continuing the direct arm](validation/2026-12-31-representation.md#9-match-hp35-elapsed-time)
+from the same live context yielded differences of 0.05874, 0.04764
+and 0.08318 nm at equal elapsed times. Keep both measurements. The
+1 nm failure and calibration of the heating schedule remain separate.
 
 Use the [pinned ProDy source](validation/README.md#reference-calculations-on-14-december-2026)
 and one thread per numerical library. The following controls use fresh

@@ -116,6 +116,30 @@ ElastNetMT both support explicitly changing that cutoff.
 
 ## Measure access along branches of a sampled ensemble
 
+Start with separate evidence for localization, probe clearance and access
+from the exterior. `evaluate_pocket_localization` takes a ranked list of
+candidate measurements from a detector such as TopoMT. Match lining residues
+on a common axis before computing their Jaccard index. Measure centroid
+distances in one aligned frame. A single candidate must pass both tests.
+
+```python
+import elastnetmt as enm
+
+ranked = [dict(rank=1, distance_angstrom=3.2, lining_jaccard=0.42)]
+site = enm.evaluate_pocket_localization(
+    ranked, top_k=3, distance_tolerance="5 angstrom", min_lining_jaccard=0.30,
+    center_margin="-0.3 angstrom",
+)
+assert site["localization"] == "hit" and not site["probe_fits_center"]
+assert site["access_state"] == "unknown"
+```
+
+The signed margin is the minimum distance from the reference center to
+an atomic surface, minus the probe radius. This describes one point.
+Supply `access_state` only with independent path evidence for the same
+site, structure, view and probe. An unavailable ranking (`None`) remains
+unknown. A completed search with zero candidates (`[]`) is a miss.
+
 After matching one site with a fixed probe and view, use the
 `parents` array of `SampledConformations`. Supply each structure index
 once, even when a site has two mouths. Here the measurement of structure
@@ -1046,6 +1070,59 @@ cutoffs and three mode windows, saving certified within-chain and cross-chain
 PRS archives, mapped fluctuations, pocket summaries and Ackredit references. The
 {download}`companion notebook <../../../../examples/subsystem_prs_1tcd.ipynb>`
 reads those archives and compares a pocket on a shared color scale.
+
+## Compare measured B factors and frequency shifts
+
+The [ATP recipe](../cookbook/ligand_frequencies.ipynb) separates two
+questions. First, can a scale fitted on some sites predict B factors
+elsewhere? For an isolated GNM use the diagonal of the normalized
+Kirchhoff pseudoinverse. For an isolated ANM use the trace of each
+three-coordinate diagonal block of the Hessian pseudoinverse. Restrict
+the sum with `n_modes` to test a complete low-frequency subspace.
+
+```python
+fit = enm.compare_b_factors(training_model, receptor)
+fit.save("calibration.npz")
+test = enm.compare_b_factors(test_model, receptor, scale_from="calibration.npz")
+print(test.correlation, test.rmse)
+print(next(test.rows()))
+```
+
+Use model positions or a MolSysMT selection for `receptor` in each
+structure. The reported site order follows the supplied positions.
+The default experimental value is the node atom's B factor. Set
+`observation="group_heavy_mean"` on both calls for an unweighted mean
+over each selected group's non-H, non-D atoms. Supply one representative
+per group. Use the same preparation, occupancy, spring settings and mode
+window for transfer. The archive tracks the original fit by digest.
+
+For measured values $b_i$ and raw traces $x_i$ the fitted scale is
+$s=\sum_i x_i b_i/\sum_i x_i^2$. Predictions are $s x_i$ in Å².
+The fit leaves the input model unchanged. Positive rescaling preserves
+Pearson correlation and can change RMSE. Keep both measurements.
+
+Second, does adding a mobile ligand raise frequencies at fixed rank?
+Pass a complex ANM with equal node masses and specify the partner to
+delete. All other nodes remain in the comparison.
+
+```python
+result = enm.compare_partner_frequencies(complex_anm, ligand, n_modes=10)
+print(result["log_frequency_ratios"], result["subspace_overlap"])
+print(result["spring_blocks"]["interface"])
+```
+
+Each shift equals half the natural logarithm of the ratio of the complex
+and deletion eigenvalues at that positive rank. Compare subspaces to
+assess displacement similarity. The squared overlap divides the summed
+squared inner products of the two mode sets by the number of ranks.
+The control has zero displacement at the removed atoms. `n_modes="all"`
+uses as many positive ranks as the deletion control contains.
+Both windows must end on a complete eigenvalue cluster.
+
+The receptor, interface and partner curvatures sum to the selected
+complex eigenvalue sum. They describe motion of the complex. A causal
+attribution of a shift to one block would also require recomputing
+the modes under changes to that block.
 
 ## Compare fluctuation origins and anchored sites
 

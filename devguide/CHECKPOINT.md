@@ -2,6 +2,12 @@
 
 **31 December 2026 · Linux x86_64 · Python 3.14**
 
+The latest [source controls](validation/2026-12-31-representation.md)
+add transferable B-factor fits, ANM frequency and interface measurements
+and separate pocket localization, clearance and access evidence. They
+include two PDZ3 templates and three equal-time HP35 pairs. Repeat full
+Linux qualification on a new candidate before delivery.
+
 The [mobility and access follow-up](validation/2026-12-31-mobility-followup.md)
 uses [Linux candidate 9b111fe](validation/2026-12-31-mobility-followup.md#linux-qualification).
 It extends the [first ten-milestone cycle](validation/2026-12-31-development-cycle.md)
@@ -59,6 +65,7 @@ selects a compatible MolSysMT and MolSysViewer together. The add-on uses
 | `bbe8aae`–`421a9bf` | [Mobility and anchored fluctuations](validation/2026-12-31-development-cycle.md#4-ligand-and-higher-order-measurements) retain the reference convention and original atom identities. |
 | `890e340`–`95c0108` | Keep missing access observations, study inputs, [worked examples](examples.md) and the matched HP35 heating control together. |
 | `9fc0aa5`–`9b111fe` | [Matched controls, anchored scans, preparation sensitivity and access evidence](validation/2026-12-31-mobility-followup.md) with three matched HP35 replicas. |
+| `d48c3a6`–`6120b79` | [Measured B factors, ANM blocks, ligand occupancy, PDZ3 preparations and equal-time endpoints](validation/2026-12-31-representation.md). |
 
 ## Current controls
 
@@ -84,9 +91,10 @@ uses the same system fingerprint and proposal coordinates. A single
 restart reduced both objective-gradient RMS values. The
 [bounded continuation](validation/2026-12-31-development-cycle.md#5-parent-modes-and-dynamics)
 stopped at a worsening gradient on both structures. Both final values
-remain above the 10 kJ/mol/nm threshold. Compare thermal initialization
-with the original heating schedule across matched seeds on the converged
-all-pairs control before considering a change in production.
+remain above the 10 kJ/mol/nm threshold. The [equal-time comparison](validation/2026-12-31-representation.md#9-match-hp35-elapsed-time)
+on the converged all-pairs control gives seed-dependent differences.
+Keep the existing initialization until testing independent proposals
+and fixed observation times.
 
 The [roadmap](roadmap.md) separates these controls from longer-term work.
 The [181L screening study](modernization_plan.md#current-implementation-priority)
