@@ -80,11 +80,16 @@ def fit_profiles(experimental, theoretical):
             )
         except ArgumentError as error:
             raise error from exc
+    return scale, _pearson(exp_scaled, theo_scaled)
+
+
+def _pearson(exp_scaled, theo_scaled):
+    """Correlation on two validated varying profiles normalized by their maxima."""
     exp_centered, theo_centered = (
         exp_scaled - exp_scaled.mean(),
         theo_scaled - theo_scaled.mean(),
     )
-    correlation = float(
+    return float(
         np.clip(
             np.dot(exp_centered, theo_centered)
             / (np.linalg.norm(exp_centered) * np.linalg.norm(theo_centered)),
@@ -92,4 +97,3 @@ def fit_profiles(experimental, theoretical):
             1,
         )
     )
-    return scale, correlation

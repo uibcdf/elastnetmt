@@ -11,6 +11,7 @@ from smonitor import signal
 from ._ackredit import _without_tracking, record
 from ._private.archive import NumericResultArchive, atom_axis, numeric_digest
 from ._private.arguments import invalid
+from ._private.network_analysis import checked_node_order
 from ._pyunitwizard import puw
 from .model import AnisotropicNetworkModel, GaussianNetworkModel
 from .partners import _partner_axes
@@ -352,18 +353,7 @@ def compare_partner_mobility(model, receptor, partner, *, dense_memory_mib=256):
 
 def _site_distances(model, site):
     """Compute minimum site distances in bounded blocks on the prepared axis."""
-    order = np.argsort(model.atom_indices)
-    atoms = model.atom_indices[order]
-    xyz = msm.get(
-        model.molecular_system, selection=atoms, structure_indices=0, coordinates=True
-    )
-    if not np.allclose(
-        puw.get_value(xyz, to_unit="nm")[0],
-        model._coordinates()[order],
-        atol=1e-12,
-        rtol=0,
-    ):
-        invalid("model", "an unchanged molecular structure on the prepared node axis")
+    order = checked_node_order(model)
     target = np.sort(model.atom_indices[site])
     distances = np.empty(len(order))
     block = max(1, 65536 // len(site))

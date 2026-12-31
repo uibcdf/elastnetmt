@@ -115,3 +115,52 @@ def test_correspondence_can_fail_with_known_endpoints():
 def test_invalid_axes_or_double_counting_are_rejected(parents, observations, edges):
     with pytest.raises(ArgumentError):
         summarize_sampled_access(parents, observations, unresolved_edges=edges)
+
+
+def test_point_fit_and_access_are_independent_of_localization():
+    from elastnetmt import evaluate_pocket_localization
+
+    rows = [
+        dict(rank=i, distance_angstrom=d, lining_jaccard=j)
+        for i, (d, j) in enumerate(((1.0, 0.1), (7.0, 1.0), (6.0, 0.1), (5.0, 0.30)), 1)
+    ]
+    assert evaluate_pocket_localization(rows)["localization"] == "miss"
+    hit = evaluate_pocket_localization(
+        rows, top_k=4, distance_tolerance="0.5 nm", center_margin="-0.1 nm"
+    )
+    assert (hit["localization"], hit["first_rank"], hit["probe_fits_center"]) == (
+        "hit",
+        4,
+        False,
+    )
+    assert hit["access_state"] == "unknown"
+    assert hit["center_margin_angstrom"] == pytest.approx(-1)
+    assert (
+        evaluate_pocket_localization([], center_margin="0 nm")["probe_fits_center"]
+        is True
+    )
+    unknown = evaluate_pocket_localization(None, access_state="closed")
+    assert unknown["localization"] == "unknown" and unknown["probe_fits_center"] is None
+    assert unknown["access_state"] == "closed"
+
+
+def test_pocket_evidence_rejects_invalid_measurements():
+    from elastnetmt import ArgumentError, evaluate_pocket_localization
+
+    for rows in (
+        {"rank": 1},
+        [{}],
+        [dict(rank=2, distance_angstrom=1, lining_jaccard=0)],
+        [dict(rank=1, distance_angstrom=float("nan"), lining_jaccard=0.3)],
+        [dict(rank=1, distance_angstrom=2, lining_jaccard=1.1)],
+    ):
+        with pytest.raises(ArgumentError):
+            evaluate_pocket_localization(rows)
+    for options in (
+        dict(center_margin="1 ps"),
+        dict(min_lining_jaccard=-0.3),
+        dict(access_state="wet"),
+        dict(top_k=0),
+    ):
+        with pytest.raises(ArgumentError):
+            evaluate_pocket_localization([], **options)

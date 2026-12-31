@@ -211,3 +211,97 @@ def compare_sampled_access(
         if total
         else None,
     )
+
+
+@signal(tags=["enm", "pockets", "access"])
+@arg_digest()
+def evaluate_pocket_localization(
+    observations,
+    *,
+    top_k=3,
+    distance_tolerance="5 angstrom",
+    min_lining_jaccard=0.30,
+    center_margin=None,
+    access_state="unknown",
+):
+    """Keep ranked localization, point clearance and path evidence separate.
+
+    Parameters
+    ----------
+    observations : ``sequence of mappings`` or None
+        One row per candidate in consecutive rank order starting at 1.
+        Supply rank, distance_angstrom and lining_jaccard on a common
+        reference axis. An empty list means no candidates. Use None when
+        localization could not be assessed.
+    top_k : int, default=3
+        Only these first ranks can yield a hit.
+    distance_tolerance : quantity or str, default='5 angstrom'
+        Maximum center distance, inclusive.
+    min_lining_jaccard : float, default=0.30
+        Minimum intersection over union of lining identities, inclusive.
+    center_margin : quantity or str, optional
+        Signed free radius minus probe radius at the reference point.
+        Zero admits a tangent probe. Omit when unmeasured.
+    access_state : {'open', 'closed', 'unknown'}, default='unknown'
+        Independent evidence for a mapped path with the same probe.
+
+    Returns
+    -------
+    dict
+        The first rank passing both tests, point fit, supplied path state
+        and thresholds. A geometric hit alone never implies accessibility.
+    """
+    from ._pyunitwizard import puw
+    from .springs import scalar
+
+    threshold = float(puw.get_value(distance_tolerance, to_unit="angstrom"))
+    minimum = scalar(min_lining_jaccard, "min_lining_jaccard")
+    if not 0 <= minimum <= 1:
+        invalid("min_lining_jaccard", "an overlap between zero and one")
+    if access_state not in ("open", "closed", "unknown"):
+        invalid("access_state", "open, closed or unknown")
+    first = None
+    status = "unknown"
+    if observations is not None:
+        try:
+            rows = iter(observations)
+        except TypeError:
+            invalid("observations", "ranked rows or None")
+        if isinstance(observations, (str, bytes, Mapping)):
+            invalid("observations", "a sequence of ranked rows")
+        for rank, row in enumerate(rows, 1):
+            if (
+                not isinstance(row, Mapping)
+                or integer(row.get("rank"), "observations", 1) != rank
+            ):
+                invalid("observations", "consecutive candidate ranks from one")
+            distance = scalar(row.get("distance_angstrom"), "observations")
+            overlap = scalar(row.get("lining_jaccard"), "observations")
+            if distance < 0 or not 0 <= overlap <= 1:
+                invalid(
+                    "observations",
+                    "a nonnegative distance and a Jaccard index between zero and one",
+                )
+            if (
+                first is None
+                and rank <= top_k
+                and distance <= threshold
+                and overlap >= minimum
+            ):
+                first = rank
+        status = "miss" if first is None else "hit"
+    margin = (
+        None
+        if center_margin is None
+        else float(puw.get_value(center_margin, to_unit="angstrom"))
+    )
+    return dict(
+        localization=status,
+        first_rank=first,
+        center_margin_angstrom=margin,
+        probe_fits_center=None if margin is None else margin >= 0,
+        access_state=access_state,
+        top_k=top_k,
+        distance_tolerance_angstrom=threshold,
+        min_lining_jaccard=minimum,
+    )

@@ -293,6 +293,25 @@ def coordinate_digest(coordinates):
     ).hexdigest()
 
 
+def checked_node_order(model):
+    """Order nodes for MolSysMT lookup and check the prepared coordinate snapshot."""
+    order = np.argsort(model.atom_indices)
+    xyz = msm.get(
+        model.molecular_system,
+        selection=model.atom_indices[order],
+        structure_indices=0,
+        coordinates=True,
+    )
+    if not np.allclose(
+        puw.get_value(xyz, to_unit="nm")[0],
+        model._coordinates()[order],
+        atol=1e-12,
+        rtol=0,
+    ):
+        invalid("model", "an unchanged molecular structure on the prepared node axis")
+    return order
+
+
 class NetworkAnalysis:
     """Analysis shared by initialized GNM, ANM and derived networks."""
 

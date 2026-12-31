@@ -205,6 +205,13 @@ _REFERENCES = {
         ["Kumar, Ambuj", "Jernigan, Robert L."],
         2021,
     ),
+    "uanm_background": (
+        "doi:10.1021/acs.jcim.2c00138",
+        "Quantitative Analysis of Dynamic Allostery",
+        "10.1021/acs.jcim.2c00138",
+        ["Huang, Qiaojing", "Lai, Luhua", "Liu, Zhirong"],
+        2022,
+    ),
     "respec_background": (
         "doi:10.1021/acs.jpcb.7b10325",
         "RESPEC Incorporates Residue Specificity and the Ligand Effect into the Elastic Network Model",
@@ -749,6 +756,11 @@ def _usage(key, item):
             "implementation": "adaptation",
             "stage": "raw comparison",
         }
+    if key == "uanm_background":
+        return "scientific_background", {
+            "method": "ordered log frequency shifts on ligand binding",
+            "implementation": "equal-mass central ANM comparison",
+        }
     if key == "respec_background":
         return "scientific_background", {
             "method": "atomic contributions to reduced spring weights",
@@ -830,6 +842,8 @@ def record(operation, methods):
     portable_uses = operation in (
         "anchored_fluctuations",
         "compare_partner_mobility",
+        "compare_b_factors",
+        "compare_partner_frequencies",
         "sample_conformations",
         "spanning_tree_statistics",
         "find_spanning_tree_paths",

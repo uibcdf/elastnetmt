@@ -72,6 +72,13 @@ Models
    the scientific references for the comparison. ``fluctuations`` maps each
    context to the mean-square fluctuations on the complete retained atom axis.
 
+.. autofunction:: elastnetmt.compare_b_factors
+
+.. autoclass:: elastnetmt.BFactorComparison
+   :members:
+
+.. autofunction:: elastnetmt.compare_partner_frequencies
+
 .. autofunction:: elastnetmt.compare_partner_mobility
 
 .. autoclass:: elastnetmt.PartnerMobility
@@ -166,6 +173,8 @@ Models
 .. autofunction:: elastnetmt.sample_conformations
 
 .. autofunction:: elastnetmt.summarize_sampled_access
+
+.. autofunction:: elastnetmt.evaluate_pocket_localization
 
 .. autofunction:: elastnetmt.compare_sampled_access
 

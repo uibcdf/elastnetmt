@@ -51,13 +51,13 @@ def _check_settings(reference, variant):
     _check_law(first.metadata, second.metadata)
 
 
-def _check_law(first, second):
+def _check_law(first, second, *, argument="variant"):
     """Check matching model settings while allowing topology-specific assignments."""
     for key in ("type", "cutoff"):
         if first[key] != second[key]:
-            invalid("variant", f"the same model {key} as the reference")
+            invalid(argument, f"the same model {key} as the reference")
     if _spring_settings(first["spring"]) != _spring_settings(second["spring"]):
-        invalid("variant", "the same spring law and parameters as the reference")
+        invalid(argument, "the same spring law and parameters as the reference")
 
 
 def _correspondence(reference, variant, atom_map):

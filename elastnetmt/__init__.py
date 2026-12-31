@@ -75,7 +75,11 @@ from ._private.smonitor import (
     warn as warn,
 )
 from ._pyunitwizard import puw as pyunitwizard
-from .access import compare_sampled_access, summarize_sampled_access
+from .access import (
+    compare_sampled_access,
+    evaluate_pocket_localization,
+    summarize_sampled_access,
+)
 from .anchored_fluctuations import (
     AnchoredFluctuations,
     AnchoredFluctuationScan,
@@ -84,6 +88,7 @@ from .anchored_fluctuations import (
     scan_anchored_fluctuations,
 )
 from .archives import load_result
+from .b_factor_comparison import BFactorComparison, compare_b_factors
 from .chromatin import GenomicContactGNM, HiCAnalysis, hic_gnm, read_cooler_gnm
 from .communication import (
     EntropyTransfer,
@@ -165,6 +170,7 @@ from .partner_fluctuations import (
     PartnerFluctuationComparison,
     compare_partner_fluctuations,
 )
+from .partner_frequencies import compare_partner_frequencies
 from .partner_mobility import (
     CartesianPartnerMobility,
     PartnerMobility,
@@ -275,6 +281,8 @@ __all__ = [
     "passage_times",
     "AnchoredFluctuations",
     "anchored_fluctuations",
+    "BFactorComparison",
+    "compare_b_factors",
     "AnchoredFluctuationScan",
     "scan_anchored_fluctuations",
     "compare_anchored_scans",
@@ -328,6 +336,7 @@ __all__ = [
     "PartnerMobility",
     "CartesianPartnerMobility",
     "compare_partner_mobility",
+    "compare_partner_frequencies",
     "match_reporter_controls",
     "PartnerMutationCycle",
     "compare_partner_mutation_cycle",
@@ -395,6 +404,7 @@ __all__ = [
     "family_signatures",
     "SampledConformations",
     "summarize_sampled_access",
+    "evaluate_pocket_localization",
     "compare_sampled_access",
     "adaptive_anm",
     "compare_modes",

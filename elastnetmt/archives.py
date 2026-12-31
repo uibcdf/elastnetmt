@@ -14,6 +14,7 @@ def load_result(path):
     from . import (
         AnchoredFluctuations,
         AnchoredFluctuationScan,
+        BFactorComparison,
         CartesianPartnerMobility,
         ConfigurationalWork,
         ConformationalPath,
@@ -62,6 +63,7 @@ def load_result(path):
     readers = {
         AnchoredFluctuations._schema: AnchoredFluctuations,
         AnchoredFluctuationScan._schema: AnchoredFluctuationScan,
+        BFactorComparison._schema: BFactorComparison,
         CartesianPartnerMobility._schema: CartesianPartnerMobility,
         ContactChangeComparison._schema: ContactChangeComparison,
         PreparedMembrane._schema: PreparedMembrane,

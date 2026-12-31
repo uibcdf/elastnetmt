@@ -717,6 +717,12 @@ ARGUMENT_DIGESTERS = {
     "alignment": lambda value: text(value, "alignment"),
     "pca_vectors": lambda value: value,
     "observation": lambda value: None if value is None else text(value, "observation"),
+    "scale_from": lambda value: value,
+    "center_margin": lambda value: length(
+        value, "center_margin", allow_none=True, minimum=-np.inf
+    ),
+    "min_lining_jaccard": lambda value: value,
+    "access_state": lambda value: text(value, "access_state"),
     "contacts": lambda value: value,
     "bins": lambda value: value,
     "assembly": lambda value: text(value, "assembly"),
