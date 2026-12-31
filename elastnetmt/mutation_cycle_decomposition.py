@@ -1,19 +1,29 @@
-"""Separate contact, relaxation and inversion effects in scalar mutation cycles."""
+"""Separate contact, relaxation and inversion effects in mutation cycles."""
 
 from dataclasses import dataclass
 from os import PathLike
 
 import numpy as np
 from argdigest import arg_digest
+from pyunitwizard.record import QuantityRecord
 from smonitor import signal
 
 from ._ackredit import record
 from ._private.archive import numeric_digest, read_numeric_archive
 from ._private.arguments import invalid
-from ._private.cycle_stiffness import additive, analyze, axes, check_operator, graphs
+from ._private.cycle_stiffness import (
+    additive,
+    analyze,
+    axes,
+    check_operator,
+    common_geometry,
+    graphs,
+)
 from ._private.network_analysis import write_result_archive
 from ._private.smonitor import DegenerateNetworkError, InvalidSpectrumError
+from ._pyunitwizard import puw
 from .contact_changes import _check_matrix
+from .model import AnisotropicNetworkModel
 from .partner_mutation_cycle import _CONTEXTS, _STATES, PartnerMutationCycle, _cycle
 from .springs import scalar
 
@@ -103,8 +113,10 @@ class CycleStiffness(_PairContributions):
         return self.operators["double"] - self.additive_operator
 
 
-def _context(cycle, context, axis, data):
+def _context(cycle, context, axis, data, frame=None):
     n = len(axis.retained["reference"])
+    xyz = None if frame is None else frame[:n]
+    size = n if xyz is None else 3 * n
     support = axis.reporters >= 0
     spring = data["spring_status"]
     operator = data["operator_status"]
@@ -121,9 +133,9 @@ def _context(cycle, context, axis, data):
         )
     for value in (*data["operators"].values(), data["relaxed_additive_operator"]):
         if value is not None:
-            if value.shape != (n, n) or value.dtype.kind != "f":
+            if value.shape != (size, size) or value.dtype.kind != "f":
                 invalid("path", "a square operator on the shared receptor")
-            check_operator(value)
+            check_operator(value, xyz)
     for key in ("spring_prediction", "operator_prediction"):
         if data[key] is not None:
             _check_matrix(data[key], support)
@@ -150,6 +162,7 @@ class MutationCycleDecomposition:
     without_partner: CycleStiffness
     with_partner: CycleStiffness
     attribution: dict
+    reference_coordinates: object = None
 
     _schema = "elastnetmt.mutation_cycle_decomposition@1"
 
@@ -214,9 +227,19 @@ class MutationCycleDecomposition:
         meta = dict(
             schema=self._schema, cycle=source_meta, attribution=self.attribution
         )
+        xyz = None
+        if self.reference_coordinates is not None:
+            xyz = puw.get_value(self.reference_coordinates, to_unit="nm")
+            meta["reference_coordinates"] = QuantityRecord.from_quantity(
+                self.reference_coordinates,
+                field="mutation_cycle.reference_coordinates",
+                unit="nm",
+            ).to_dict()
         for context in _CONTEXTS:
             result = getattr(self, context)
-            axis = axes(self.cycle, graphs(self.cycle, context))
+            networks = graphs(self.cycle, context)
+            axis = axes(self.cycle, networks)
+            frame = common_geometry(self.cycle, networks, axis, xyz)
             meta[context] = dict(
                 spring_status=result.spring_status,
                 operator_status=result.operator_status,
@@ -227,6 +250,7 @@ class MutationCycleDecomposition:
                 context,
                 axis,
                 dict(**meta[context], operators=result.operators, **fields),
+                frame,
             )
             measurements = getattr(self.cycle, context)
             for name in _STATES:
@@ -261,22 +285,41 @@ class MutationCycleDecomposition:
             )
         source = {k: arrays["cycle_" + k] for k in PartnerMutationCycle._fields}
         cycle = PartnerMutationCycle._from_archive(source, meta.get("cycle"))
+        coordinates = xyz = None
+        if "reference_coordinates" in meta:
+            coordinates = QuantityRecord.from_dict(
+                meta["reference_coordinates"]
+            ).to_quantity(
+                field="mutation_cycle.reference_coordinates",
+                unit="nm",
+                dimensionality={"[L]": 1},
+            )
+            xyz = puw.get_value(coordinates, to_unit="nm")
         results = {}
         for context in _CONTEXTS:
-            axis = axes(cycle, graphs(cycle, context))
+            networks = graphs(cycle, context)
+            axis = axes(cycle, networks)
+            frame = common_geometry(cycle, networks, axis, xyz)
             data = meta[context].copy()
             data["operators"] = {key: arrays[f"{context}_{key}"] for key in _STATES}
             for key in _PREDICTIONS:
                 block = arrays[f"{context}_{key}"]
                 data[key] = None if block.shape == (0,) else block
-            results[context] = _context(cycle, context, axis, data)
-        return cls(cycle=cycle, **results, attribution=meta["attribution"])
+            results[context] = _context(cycle, context, axis, data, frame)
+        return cls(
+            cycle=cycle,
+            **results,
+            attribution=meta["attribution"],
+            reference_coordinates=coordinates,
+        )
 
 
 @signal(tags=["enm", "partner", "mutation", "reduction"])
 @arg_digest()
-def decompose_mutation_cycle(cycle, *, dense_memory_mib=256, skip_digestion=False):
-    """Separate spring, relaxation and inversion terms in a GNM partner cycle.
+def decompose_mutation_cycle(
+    cycle, *, reference_model=None, dense_memory_mib=256, skip_digestion=False
+):
+    """Separate spring, relaxation and inversion terms in a partner cycle.
 
     Retain every receptor site shared by the four preparations. Relax
     all other nodes of each native graph by Schur complement. Check
@@ -287,9 +330,13 @@ def decompose_mutation_cycle(cycle, *, dense_memory_mib=256, skip_digestion=Fals
     Parameters
     ----------
     cycle : PartnerMutationCycle or str
-        A complete positive-mode GNM cycle from
+        A complete positive-mode GNM or ANM cycle from
         ``compare_partner_mutation_cycle``, or the path to its saved NPZ file.
         Both strings and ``os.PathLike`` objects are accepted.
+    reference_model : AnisotropicNetworkModel, optional
+        Required for ANM only. Provides the original complex node coordinates
+        for reconstructing the directional Hessians. Every native graph must
+        have identical mapped node coordinates and complete correspondence.
     dense_memory_mib : float, default=256
         Budget in MiB for the estimated dense workspace and result arrays.
         Input archives and the source cycle require additional memory.
@@ -316,7 +363,9 @@ def decompose_mutation_cycle(cycle, *, dense_memory_mib=256, skip_digestion=Fals
     -----
     The raw prediction needs a full bijection of the nodes in that
     context and nonnegative predicted springs. Each inverted prediction
-    must be stable with only the constant null mode. The results describe
+    must be stable with the constant GNM null mode or all six rigid ANM
+    modes. The ANM receptor operators use interleaved xyz components on
+    the shared alignment sites. The results describe
     this particular order of operations in the mechanical model.
 
     Examples
@@ -336,8 +385,19 @@ def decompose_mutation_cycle(cycle, *, dense_memory_mib=256, skip_digestion=Fals
     budget = scalar(dense_memory_mib, "dense_memory_mib")
     cycle._archive_data()
     native = graphs(cycle, "with_partner")
-    n = max(len(graph.atoms) for graph in native.values())
-    shared = len(axes(cycle, native).retained["reference"])
+    cartesian = cycle.alignment_atoms is not None
+    xyz = None
+    if cartesian:
+        if type(reference_model) is not AnisotropicNetworkModel or not np.array_equal(
+            reference_model.atom_indices, native["reference"].atoms
+        ):
+            invalid("cycle", "the original ANM reference_model in node order")
+        xyz = reference_model._coordinates().copy()
+    elif reference_model is not None:
+        invalid("reference_model", "None for a scalar cycle")
+    dim = 3 if cartesian else 1
+    n = dim * max(len(graph.atoms) for graph in native.values())
+    shared = dim * len(axes(cycle, native).retained["reference"])
     p = len(cycle.reference_atoms)
     if 8 * (10 * n * n + 18 * shared * shared + 8 * p * p) > budget * 2**20:
         invalid("dense_memory_mib", "a budget covering dense reduction and predictions")
@@ -345,14 +405,18 @@ def decompose_mutation_cycle(cycle, *, dense_memory_mib=256, skip_digestion=Fals
     for context in _CONTEXTS:
         networks = native if context == "with_partner" else graphs(cycle, context)
         axis = axes(cycle, networks)
+        frame = common_geometry(cycle, networks, axis, xyz)
         try:
-            data = analyze(networks, axis, getattr(cycle, context))
-            results[context] = _context(cycle, context, axis, data)
+            data = analyze(networks, axis, getattr(cycle, context), frame)
+            results[context] = _context(cycle, context, axis, data, frame)
         except (InvalidSpectrumError, DegenerateNetworkError) as exc:
             exc.add_note(f"Mutation cycle context: {context}")
             raise
     return MutationCycleDecomposition(
         cycle=cycle,
         **results,
-        attribution=record("decompose_mutation_cycle", ["GNM", "VSA"]),
+        attribution=record(
+            "decompose_mutation_cycle", ["ANM" if cartesian else "GNM", "VSA"]
+        ),
+        reference_coordinates=None if xyz is None else puw.quantity(xyz, "nm"),
     )

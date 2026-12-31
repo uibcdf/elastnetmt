@@ -45,39 +45,43 @@ def _prepare(systems, maps, template):
     return inputs, *correspondence(keys), receipts
 
 
-def _raw_changes(springs, start, end, with_partner):
-    known, unavailable = [], 0
-    for spring in springs:
-        if with_partner or spring["retained"]:
-            before, after = (spring["weights"][name] for name in (start, end))
-            if before is None or after is None:
-                unavailable += 1
-            else:
-                known.append((before, after))
+def _raw_changes(row):
     return {
-        "compared_edges": len(known),
-        "unavailable_edges": unavailable,
-        "gained": sum(a == 0 and b > 0 for a, b in known),
-        "lost": sum(a > 0 and b == 0 for a, b in known),
-        "reweighted": sum(a > 0 and b > 0 and abs(b - a) > ATOL for a, b in known),
-        "max_abs_weight_change": max((abs(b - a) for a, b in known), default=None),
+        key: row[key]
+        for key in (
+            "compared_edges",
+            "unavailable_edges",
+            "gained",
+            "lost",
+            "reweighted",
+            "max_abs_weight_change",
+        )
     }
 
 
 def _measure(result, reporter):
     cycle = result.cycle
+    rows = {
+        (row["context"], row["start"], row["end"]): row
+        for row in enm.summarize_mutation_sensitivity(result, zero_tolerance=ATOL)
+    }
+    # Preserve the original study denominator, including contacts absent
+    # on both backgrounds of this contrast but present elsewhere in the quartet.
     springs = list(cycle.spring_rows())
     pair = tuple(cycle.reference_atoms.tolist().index(atom) for atom in reporter)
     report = {}
     for label, context in (("B", result.without_partner), ("C", result.with_partner)):
         outcomes = {}
         for contrast, start, end in CONTRASTS:
-            raw = _raw_changes(springs, start, end, label == "C")
-            op = context.operators[end] - context.operators[start]
-            response = context.measurements[end] - context.measurements[start]
-            op_max = float(np.max(np.abs(op)))
-            finite = response[np.isfinite(response)]
-            response_max = float(np.max(np.abs(finite))) if finite.size else None
+            key = "with_partner" if label == "C" else "without_partner"
+            row = rows[key, start, end]
+            raw = _raw_changes(row)
+            if not raw["unavailable_edges"]:
+                raw["compared_edges"] = sum(
+                    label == "C" or s["retained"] for s in springs
+                )
+            op_max = row["max_abs_operator_change"]
+            response_max = row["max_abs_response_change"]
             before, after = (
                 float(context.measurements[name][pair]) for name in (start, end)
             )
@@ -143,22 +147,16 @@ def _partial(inputs, keys, cutoff, law):
             ("B", comparison.without_partner, without),
             ("C", comparison.with_partner, retained),
         ):
-            springs = [
-                {
-                    "retained": True,
-                    "weights": {start: s["reference_weight"], end: s["variant_weight"]},
-                }
-                for s in result.rows()
-            ]
+            (summary,) = enm.summarize_mutation_sensitivity(result, zero_tolerance=ATOL)
             before = result.reference_relative_fluctuations
             after = result.variant_relative_fluctuations
             rows[context][name] = dict(
                 states=[start, end],
-                **_raw_changes(springs, start, end, context == "C"),
+                **_raw_changes(summary),
                 max_abs_operator_change=float(
                     np.max(np.abs(matrices[end] - matrices[start]))
                 ),
-                max_abs_response_change=float(np.max(np.abs(after - before))),
+                max_abs_response_change=summary["max_abs_response_change"],
                 reporter_before_after=[float(before[pair]), float(after[pair])],
                 reporter_change=float(after[pair] - before[pair]),
             )

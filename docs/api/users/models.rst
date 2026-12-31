@@ -87,6 +87,8 @@ Models
 
 .. autofunction:: elastnetmt.decompose_mutation_cycle
 
+.. autofunction:: elastnetmt.summarize_mutation_sensitivity
+
 .. autoclass:: elastnetmt.CycleStiffness
    :members: additive_operator, operator_cycle, observed_cycle, raw_contribution, relaxation_contribution, inversion_contribution, stiffness_contribution
 

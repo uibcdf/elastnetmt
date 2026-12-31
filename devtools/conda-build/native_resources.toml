@@ -59,6 +59,7 @@ required_paths = [
   "site-packages/elastnetmt/model/gaussian_network_model.py",
   "site-packages/elastnetmt/mutation_cycle_decomposition.py",
   "site-packages/elastnetmt/mutation_cycle_robustness.py",
+  "site-packages/elastnetmt/mutation_sensitivity.py",
   "site-packages/elastnetmt/partner_effects.py",
   "site-packages/elastnetmt/partner_fluctuations.py",
   "site-packages/elastnetmt/partner_mutation_cycle.py",

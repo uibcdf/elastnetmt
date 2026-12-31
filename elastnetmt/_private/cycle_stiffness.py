@@ -1,4 +1,4 @@
-"""Static GNM reduction and additive predictions for a mapped mutation cycle."""
+"""Static reduction and additive predictions for a mapped mutation cycle."""
 
 from dataclasses import dataclass
 
@@ -7,6 +7,7 @@ import numpy as np
 from ..partner_mutation_cycle import _STATES
 from .arguments import invalid
 from .engines import build_edge_operator, diagonalize_rust
+from .network_analysis import coordinate_digest, coordinates_axis
 from .smonitor import DegenerateNetworkError, InvalidSpectrumError
 from .spectral import validate_spectrum
 
@@ -16,6 +17,7 @@ class Graph:
     atoms: np.ndarray
     edges: np.ndarray
     weights: np.ndarray
+    coordinate_digest_nm: str
 
 
 def graphs(cycle, context):
@@ -27,14 +29,15 @@ def graphs(cycle, context):
         graph = getattr(pair, context)
         metadata = getattr(graph, role + "_metadata")
         if (
-            metadata["type"] != "GaussianNetworkModel"
+            metadata["type"] not in ("GaussianNetworkModel", "AnisotropicNetworkModel")
             or metadata["spectrum"] != "complete"
         ):
-            invalid("cycle", "a GNM cycle with all positive modes in all eight graphs")
+            invalid("cycle", "complete positive modes in all eight graphs")
         results[name] = Graph(
             np.asarray(metadata["node_map"]["atom_index"], dtype=np.int64),
             getattr(graph, role + "_edges"),
             getattr(graph, role + "_weights"),
+            metadata["coordinate_digest_nm"],
         )
     return results
 
@@ -76,6 +79,31 @@ def axes(cycle, networks):
     return Axes(retained, eliminated, complete, reporters)
 
 
+def common_geometry(cycle, networks, axis, xyz):
+    """Verify each native coordinate digest after mapping from the full reference."""
+    if cycle.alignment_atoms is None:
+        if xyz is not None:
+            invalid("cycle", "no Cartesian geometry for a scalar cycle")
+        return None
+    if xyz is None or not axis.complete:
+        invalid("cycle", "a reference_model and complete ANM atom maps")
+    source = cycle.single_a.with_partner.reference_metadata["node_map"]["atom_index"]
+    if xyz.shape != (len(source), 3) or not np.isfinite(xyz).all():
+        invalid("cycle", "the original finite ANM coordinates")
+    positions = {atom: i for i, atom in enumerate(source)}
+    indices = np.concatenate((axis.retained["reference"], axis.eliminated["reference"]))
+    ordered = xyz[[positions[i] for i in indices]]
+    for name, graph in networks.items():
+        atoms = np.concatenate((axis.retained[name], axis.eliminated[name]))
+        index = {atom: i for i, atom in enumerate(atoms)}
+        native = ordered[[index[i] for i in graph.atoms]]
+        if coordinate_digest(native) != graph.coordinate_digest_nm:
+            invalid(
+                "cycle", "identical mapped ANM coordinates in all four preparations"
+            )
+    return ordered
+
+
 def _operator(graph, retained, eliminated):
     """Build a Kirchhoff matrix with the receptor first on the mapped axis."""
     atoms = np.concatenate((retained, eliminated))
@@ -90,52 +118,79 @@ def _operator(graph, retained, eliminated):
     )
 
 
+def _hessian(kirchhoff, xyz):
+    """Project scalar weights onto the same bond directions for every variant."""
+    if xyz is None:
+        return kirchhoff
+    i, j = np.nonzero(np.triu(kirchhoff, 1))
+    return build_edge_operator(
+        len(xyz),
+        np.column_stack((i, j)).astype(np.int64),
+        xyz[j] - xyz[i],
+        -kirchhoff[i, j],
+        3,
+    )
+
+
 def _invalid(reason):
-    raise InvalidSpectrumError(extra={"model": "GNM mutation cycle", "reason": reason})
+    raise InvalidSpectrumError(extra={"model": "mutation cycle", "reason": reason})
 
 
-def check_operator(matrix):
-    """Check the translational null vector, not just the number of zeros."""
+def check_operator(matrix, xyz=None):
+    """Check the rigid null space, including rotations in the ANM frame."""
     scale = np.max(np.abs(matrix))
     tol = 64 * np.finfo(float).eps * len(matrix) * scale
+    if xyz is None:
+        residual = matrix.sum(axis=1)
+    else:
+        from ..torsion import _rigid_basis
+
+        rigid, _, _ = _rigid_basis(xyz, np.ones(len(xyz)))
+        residual = matrix @ rigid
     if (
         not np.isfinite(matrix).all()
         or np.max(np.abs(matrix - matrix.T)) > tol
-        or np.max(np.abs(matrix.sum(axis=1))) > tol
+        or np.max(np.abs(residual)) > tol
     ):
-        _invalid("expected a finite symmetric operator with zero row sums")
+        _invalid("expected a finite symmetric operator preserving rigid motions")
 
 
-def _relax(matrix, count):
-    """Use the same dense Schur kernel and scalar null mode as model.reduce."""
+def _relax(matrix, count, components):
+    """Use the same dense Schur kernel and null-mode convention as model.reduce."""
     from .. import _rust
 
+    count *= components
     if count == len(matrix):
         return matrix
     try:
         reduced, _ = _rust.relax(matrix, np.arange(count, dtype=np.int64), False)
     except ValueError as exc:
         _invalid(str(exc))
-    np.fill_diagonal(reduced, 0.0)
-    np.fill_diagonal(reduced, -reduced.sum(axis=1))
+    if components == 1:
+        np.fill_diagonal(reduced, 0.0)
+        np.fill_diagonal(reduced, -reduced.sum(axis=1))
     return reduced
 
 
-def _spectrum(matrix):
-    check_operator(matrix)
+def _spectrum(matrix, xyz):
+    check_operator(matrix, xyz)
     return validate_spectrum(
-        *diagonalize_rust(matrix), expected_zero_modes=1, model="GNM mutation cycle"
+        *diagonalize_rust(matrix),
+        expected_zero_modes=1 if xyz is None else 6,
+        model="mutation cycle",
     )
 
 
-def _response(matrix, reporters):
+def _response(matrix, reporters, xyz):
     """Invert only certified positive modes. Scatter back to original reporters."""
     from .. import _rust
 
-    values, vectors = _spectrum(matrix)
+    values, vectors = _spectrum(matrix, xyz)
     measured = reporters >= 0
-    factors = vectors[reporters[measured], 1:] / np.sqrt(values[1:])
-    traces = _rust.covariance_traces(factors, 1)
+    dim, start = (1, 1) if xyz is None else (3, 6)
+    rows = coordinates_axis(reporters[measured], dim)
+    factors = vectors[rows, start:] / np.sqrt(values[start:])
+    traces = _rust.covariance_traces(factors, dim)
     diagonal = traces.diagonal()
     response = np.maximum(0.0, diagonal[:, None] + diagonal - 2 * traces)
     if not np.isfinite(response).all():
@@ -145,7 +200,7 @@ def _response(matrix, reporters):
     return padded
 
 
-def _prediction(matrix, axis, *, raw):
+def _prediction(matrix, axis, xyz, *, raw):
     """Withhold a failed counterfactual without losing the native measurements."""
     if matrix is None:
         return "incomplete_map", None, None
@@ -156,11 +211,15 @@ def _prediction(matrix, axis, *, raw):
             if np.any(np.triu(matrix, 1) > 0):
                 return "negative_spring", None, None
             count = len(axis.retained["reference"])
-            if count != len(matrix):
+            has_environment = count != len(matrix)
+            matrix = _hessian(matrix, xyz)
+            if has_environment:
                 # A detached environmental component could disappear on reduction.
-                _spectrum(matrix)
-                matrix = _relax(matrix, count)
-        response = _response(matrix, axis.reporters)
+                _spectrum(matrix, xyz)
+                matrix = _relax(matrix, count, 1 if xyz is None else 3)
+            if xyz is not None:
+                xyz = xyz[:count]
+        response = _response(matrix, axis.reporters, xyz)
     except DegenerateNetworkError:
         return "extra_zero_modes", None, None
     except InvalidSpectrumError:
@@ -173,11 +232,12 @@ def additive(values):
     return values["single_a"] + values["single_b"] - values["reference"]
 
 
-def analyze(networks, axis, measured):
+def analyze(networks, axis, measured, xyz=None):
     """Relax each actual graph, then form the two distinct predictions."""
     operators = {}
     raw = None
     n = len(axis.retained["reference"])
+    receptor = None if xyz is None else xyz[:n]
     # Visit the reference before the singles, independent of dictionary order.
     for name in _STATES:
         graph = networks[name]
@@ -195,8 +255,8 @@ def analyze(networks, axis, measured):
                     raw -= baseline
                     np.fill_diagonal(raw, 0.0)
                     np.fill_diagonal(raw, -raw.sum(axis=1))
-            reduced = _relax(matrix, n)
-            rebuilt = _response(reduced, axis.reporters)
+            reduced = _relax(_hessian(matrix, xyz), n, 1 if xyz is None else 3)
+            rebuilt = _response(reduced, axis.reporters, receptor)
             observed = measured[name]
             present = axis.reporters >= 0
             common = np.ix_(present, present)
@@ -208,9 +268,9 @@ def analyze(networks, axis, measured):
         except (DegenerateNetworkError, InvalidSpectrumError) as exc:
             exc.add_note(f"Mutation cycle preparation: {name}")
             raise
-    spring_status, relaxed, spring_prediction = _prediction(raw, axis, raw=True)
+    spring_status, relaxed, spring_prediction = _prediction(raw, axis, xyz, raw=True)
     operator_status, _, operator_prediction = _prediction(
-        additive(operators), axis, raw=False
+        additive(operators), axis, receptor, raw=False
     )
     return dict(
         operators=operators,

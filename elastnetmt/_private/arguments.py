@@ -649,6 +649,8 @@ ARGUMENT_DIGESTERS = {
     "affinity": lambda value: value,
     "protected_pairs": lambda value: value,
     "model": lambda value: value,
+    "reference_model": lambda value: value,
+    "comparison": lambda value: value,
     "spectrum": lambda value: value,
     "other": lambda value: value,
     "other_nodes": lambda value: node_axis(value, "other_nodes"),

@@ -152,6 +152,7 @@ from .mutation_cycle_robustness import (
     MutationCycleRobustness,
     summarize_mutation_cycle_robustness,
 )
+from .mutation_sensitivity import summarize_mutation_sensitivity
 from .partner_effects import PartnerEffectComparison, compare_partner_effects
 from .partner_fluctuations import (
     PartnerFluctuationComparison,
@@ -311,6 +312,7 @@ __all__ = [
     "CycleStiffness",
     "MutationCycleDecomposition",
     "decompose_mutation_cycle",
+    "summarize_mutation_sensitivity",
     "summarize_mutation_cycle_robustness",
     "MutationCycleRobustness",
     "CycleMeasurements",
