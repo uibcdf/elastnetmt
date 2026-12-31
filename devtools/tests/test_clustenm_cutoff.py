@@ -169,3 +169,30 @@ def test_matched_hp35_replicas_retained_the_reference_start_and_first_replay():
     assert f"software:prody:{result['prody_commit']}" in {
         item["id"] for item in result["attribution"]["items"]
     }
+
+
+def test_equal_time_continuations_preserve_the_original_endpoints():
+    import json
+    from hashlib import sha256
+    from pathlib import Path
+
+    root = Path(__file__).parents[2] / "devguide/validation"
+    old = (root / "2026-12-31-hp35-heating-replicates.json").read_bytes()
+    result = json.loads((root / "2026-12-31-hp35-equal-time.json").read_text())
+    assert result["replicas_sha256"] == sha256(old).hexdigest()
+    baseline = json.loads(old)
+    for field in (
+        "fixture_sha256",
+        "system_sha256",
+        "prody_commit",
+        "minimization_report",
+    ):
+        assert result[field] == baseline[field]
+    for previous, row in zip(baseline["replicas"], result["replicas"], strict=True):
+        matched = row.pop("equal_time")
+        assert row == previous
+        assert matched["total_steps"] == row["production_steps"] + row["heating_steps"]
+        assert matched["time_ps"] == pytest.approx(matched["total_steps"] * 0.002)
+        assert 0 < matched["endpoint_nodal_rms_difference_nm"] < 0.2
+        assert np.isfinite(matched["thermal_potential_energy_kj_mol"])
+        assert matched["heated_sha256"] != matched["thermal_sha256"]

@@ -14,12 +14,13 @@ import prody
 import elastnetmt as enm
 from devtools import clustenm_reference as ref
 from elastnetmt import pyunitwizard as puw
-from elastnetmt._private.mechanics import mechanical_fingerprint
+from elastnetmt._private.mechanics import integration_endpoint, mechanical_fingerprint
 
 BASELINE = (
     Path(__file__).parents[1] / "devguide/validation/2026-12-31-hp35-heating.json"
 )
 SEEDS = (11, 12, 13)
+REPLICAS = BASELINE.with_name("2026-12-31-hp35-heating-replicates.json")
 
 
 def _xyz(system):
@@ -30,7 +31,35 @@ def _identity(positions):
     return sha256(positions.astype("<f8").tobytes()).hexdigest()
 
 
-def _run_one(model, source, baseline, seed, *, check_only=False):
+def _equal_time(context, simulation, heating, endpoint, nodes):
+    """Continue the existing direct trajectory, preserving its velocities and RNG."""
+    np.testing.assert_equal(context.getStepCount(), heating["production_steps"])
+    np.testing.assert_array_equal(_xyz(context), endpoint)
+    heated = _xyz(simulation.context)
+    np.testing.assert_allclose(
+        np.linalg.norm(heated[nodes] - endpoint[nodes]) / np.sqrt(len(nodes)),
+        heating["endpoint_nodal_rms_difference_nm"],
+        rtol=1e-12,
+    )
+    direct, _, energy, _ = integration_endpoint(context, heating["heating_steps"])
+    steps = heating["heating_steps"] + heating["production_steps"]
+    np.testing.assert_equal(
+        [context.getStepCount(), simulation.currentStep], [steps, steps]
+    )
+    np.testing.assert_equal(context.getTime(), simulation.context.getTime())
+    return dict(
+        total_steps=steps,
+        time_ps=steps * 0.002,
+        thermal_potential_energy_kj_mol=float(energy),
+        endpoint_nodal_rms_difference_nm=float(
+            np.linalg.norm(heated[nodes] - direct[nodes]) / np.sqrt(len(nodes))
+        ),
+        heated_sha256=_identity(heated),
+        thermal_sha256=_identity(direct),
+    )
+
+
+def _run_one(model, source, baseline, seed, *, check_only=False, previous=None):
     proposals = []
 
     def observe(system):
@@ -48,7 +77,7 @@ def _run_one(model, source, baseline, seed, *, check_only=False):
     def trace(context, **options):
         candidate = _xyz(context)
         result = minimize(context, **options)
-        captured.append((candidate, _xyz(context)))
+        captured.append((candidate, _xyz(context), context))
         return result
 
     options = {}
@@ -101,7 +130,7 @@ def _run_one(model, source, baseline, seed, *, check_only=False):
     )
     if check_only:
         return measure
-    [(candidate, minimized)] = captured
+    [(candidate, minimized, thermal)] = captured
     np.testing.assert_array_equal(candidate, proposals[first])
     [record] = sample.parameters["dynamics"]["records"]
     np.testing.assert_equal(
@@ -127,16 +156,28 @@ def _run_one(model, source, baseline, seed, *, check_only=False):
     )
     if seed == baseline["seed"]:
         np.testing.assert_equal(heating, baseline["heating_comparison"])
-    return dict(
+    result = dict(
         **measure,
         minimized_sha256=_identity(minimized),
         velocity_seed=record["velocity_seed"],
         minimization_converged=record["minimization_converged"],
         **heating,
     )
+    if previous is not None:
+        np.testing.assert_equal(result, previous)
+        result["equal_time"] = _equal_time(
+            thermal, simulation, heating, endpoint, nodes
+        )
+    return result
 
 
-def run(*, check_only=False):
+def run(*, check_only=False, matched_seed=None):
+    if matched_seed is not None and (check_only or matched_seed not in SEEDS):
+        raise ValueError("Equal times require one complete archived seed")
+    previous = {}
+    if matched_seed is not None:
+        replica_bytes = REPLICAS.read_bytes()
+        previous = {row["seed"]: row for row in json.loads(replica_bytes)["replicas"]}
     commit = ref._check_revision()
     raw = BASELINE.read_bytes()
     baseline = json.loads(raw)
@@ -151,8 +192,15 @@ def run(*, check_only=False):
     ):
         model = enm.AnisotropicNetworkModel(source, cutoff="8 angstrom", pbc=False)
         rows = [
-            _run_one(model, source, baseline, seed, check_only=check_only)
-            for seed in SEEDS
+            _run_one(
+                model,
+                source,
+                baseline,
+                seed,
+                check_only=check_only,
+                previous=previous[seed] if matched_seed is not None else None,
+            )
+            for seed in (SEEDS if matched_seed is None else (matched_seed,))
         ]
         ref._credit_prody(commit)
     if (
@@ -168,6 +216,8 @@ def run(*, check_only=False):
         replicas=rows,
         attribution=cap.attribution.to_dict(),
     )
+    if matched_seed is not None:
+        result["replicas_sha256"] = sha256(replica_bytes).hexdigest()
     if not check_only:
         result.update(
             system_sha256=baseline["dynamics"]["openmm_system_sha256"],
@@ -181,10 +231,13 @@ def run(*, check_only=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check-proposals-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check-proposals-only", action="store_true")
+    mode.add_argument("--matched-seed", type=int, choices=SEEDS)
+    args = parser.parse_args()
     print(
         json.dumps(
-            run(check_only=parser.parse_args().check_proposals_only),
+            run(check_only=args.check_proposals_only, matched_seed=args.matched_seed),
             indent=2,
             allow_nan=False,
         )
