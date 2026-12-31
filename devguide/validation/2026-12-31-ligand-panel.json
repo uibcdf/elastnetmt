@@ -1,0 +1,470 @@
+{
+  "structure_index": 0,
+  "assembly": "asymmetric unit",
+  "cutoff_angstrom": 7.5,
+  "pbc": false,
+  "n_modes": "all",
+  "spring": 1,
+  "receptor": "group_type==\"amino acid\" and atom_name==\"CA\"",
+  "units": "dimensionless",
+  "tolerance": 1e-10,
+  "node_limit": 1800,
+  "dense_memory_mib": 256,
+  "measured": 7,
+  "cases": {
+    "3O2M": {
+      "ligands": [
+        "46A"
+      ],
+      "sha256": "f4d423836c1fce9670edc78075172c149669e3b743179bdb866fc297d417154f",
+      "alternate_A_atoms": [],
+      "other_alternate_atoms": [],
+      "receptor_nodes": 736,
+      "ligand_nodes": 62,
+      "copies": {
+        "46A": 2
+      },
+      "components_without": 1,
+      "components_with": 1,
+      "status": "measured",
+      "maximum_control_error": 3.5083047578154947e-14,
+      "raw": {
+        "increased": 0,
+        "decreased": 736,
+        "neutral": 0,
+        "minimum": -0.24896886373658128,
+        "maximum": -0.03030005382360268,
+        "maximum_position": 258
+      },
+      "centered": {
+        "increased": 0,
+        "decreased": 736,
+        "neutral": 0,
+        "minimum": -0.24396377403783875,
+        "maximum": -0.0267753941462478,
+        "maximum_position": 258
+      },
+      "fraction_of_receptor_trace": {
+        "increased": 435,
+        "decreased": 301,
+        "neutral": 0,
+        "minimum": -0.0009496755474046146,
+        "maximum": 0.0006683067372068464,
+        "maximum_position": 368
+      }
+    },
+    "4JAF": {
+      "ligands": [
+        "NAI"
+      ],
+      "sha256": "22399f239794f815dc241a16b9a9863716ff5881bf5c92cf31e4fcb712be22d0",
+      "alternate_A_atoms": [],
+      "other_alternate_atoms": [],
+      "receptor_nodes": 852,
+      "ligand_nodes": 88,
+      "copies": {
+        "NAI": 2
+      },
+      "components_without": 1,
+      "components_with": 1,
+      "status": "measured",
+      "maximum_control_error": 5.495603971894525e-15,
+      "raw": {
+        "increased": 275,
+        "decreased": 577,
+        "neutral": 0,
+        "minimum": -0.1878202496235043,
+        "maximum": 0.002943445056841576,
+        "maximum_position": 437
+      },
+      "centered": {
+        "increased": 0,
+        "decreased": 852,
+        "neutral": 0,
+        "minimum": -0.1830670950120571,
+        "maximum": -0.00010030948259842631,
+        "maximum_position": 14
+      },
+      "fraction_of_receptor_trace": {
+        "increased": 668,
+        "decreased": 184,
+        "neutral": 0,
+        "minimum": -0.0009875132362989086,
+        "maximum": 0.00013954785907567286,
+        "maximum_position": 1
+      }
+    },
+    "2RDE": {
+      "ligands": [
+        "C2E"
+      ],
+      "sha256": "890c3e0e09d20a6bb6383b97ee1655a39a85646139399ed54cf5a16ad66ee247",
+      "alternate_A_atoms": [],
+      "other_alternate_atoms": [],
+      "receptor_nodes": 449,
+      "ligand_nodes": 92,
+      "copies": {
+        "C2E": 2
+      },
+      "components_without": 1,
+      "components_with": 1,
+      "status": "measured",
+      "maximum_control_error": 1.3100631690576847e-14,
+      "raw": {
+        "increased": 0,
+        "decreased": 449,
+        "neutral": 0,
+        "minimum": -0.1875946965158508,
+        "maximum": -0.012900893145359638,
+        "maximum_position": 301
+      },
+      "centered": {
+        "increased": 0,
+        "decreased": 449,
+        "neutral": 0,
+        "minimum": -0.18147660882996075,
+        "maximum": -0.008744874829810567,
+        "maximum_position": 301
+      },
+      "fraction_of_receptor_trace": {
+        "increased": 270,
+        "decreased": 179,
+        "neutral": 0,
+        "minimum": -0.0013120276930903394,
+        "maximum": 0.0007502727165055274,
+        "maximum_position": 251
+      }
+    },
+    "1M8P": {
+      "ligands": [
+        "PPS"
+      ],
+      "sha256": "a9284e88a18b72b987bc81b99b0ca04878ae4a60b3bd6b92602ae7c0b606e178",
+      "alternate_A_atoms": [],
+      "other_alternate_atoms": [],
+      "receptor_nodes": 1719,
+      "ligand_nodes": 93,
+      "copies": {
+        "PPS": 3
+      },
+      "status": "size_limit"
+    },
+    "3ETE": {
+      "ligands": [
+        "GTP"
+      ],
+      "sha256": "edde900160899abb78e2406006d2a553c45001cf050e73df97e54239c72b8a2b",
+      "alternate_A_atoms": [],
+      "other_alternate_atoms": [],
+      "receptor_nodes": 2976,
+      "ligand_nodes": 192,
+      "copies": {
+        "GTP": 6
+      },
+      "status": "size_limit"
+    },
+    "1W96": {
+      "ligands": [
+        "S1A"
+      ],
+      "sha256": "f8ce8a99bce1e6d237d13aa9fff8e61f9e7db6ab451f5761053876f617e8b10f",
+      "alternate_A_atoms": [],
+      "other_alternate_atoms": [],
+      "receptor_nodes": 1627,
+      "ligand_nodes": 111,
+      "copies": {
+        "S1A": 3
+      },
+      "components_without": 1,
+      "components_with": 1,
+      "status": "measured",
+      "maximum_control_error": 1.3566925360919413e-13,
+      "raw": {
+        "increased": 270,
+        "decreased": 1357,
+        "neutral": 0,
+        "minimum": -0.16101308639240172,
+        "maximum": 0.0005402474345205244,
+        "maximum_position": 1335
+      },
+      "centered": {
+        "increased": 0,
+        "decreased": 1627,
+        "neutral": 0,
+        "minimum": -0.16007381575055965,
+        "maximum": -0.0003500020121263714,
+        "maximum_position": 295
+      },
+      "fraction_of_receptor_trace": {
+        "increased": 1241,
+        "decreased": 386,
+        "neutral": 0,
+        "minimum": -0.0002851708209990176,
+        "maximum": 4.8831842394651045e-05,
+        "maximum_position": 549
+      }
+    },
+    "3EPS": {
+      "ligands": [
+        "ATP",
+        "AMP",
+        "MG"
+      ],
+      "sha256": "df0f0dffabeb909cde40b82d307519c3f902c83a8af6b25a7e07dac8fad69d4e",
+      "alternate_A_atoms": [],
+      "other_alternate_atoms": [],
+      "receptor_nodes": 1125,
+      "ligand_nodes": 110,
+      "copies": {
+        "ATP": 2,
+        "AMP": 2,
+        "MG": 2
+      },
+      "components_without": 1,
+      "components_with": 1,
+      "status": "measured",
+      "maximum_control_error": 3.4083846855992306e-14,
+      "raw": {
+        "increased": 0,
+        "decreased": 1125,
+        "neutral": 0,
+        "minimum": -0.3050211738006222,
+        "maximum": -0.0031139354712496625,
+        "maximum_position": 1109
+      },
+      "centered": {
+        "increased": 0,
+        "decreased": 1125,
+        "neutral": 0,
+        "minimum": -0.30316205980167277,
+        "maximum": -0.003463142979851841,
+        "maximum_position": 1109
+      },
+      "fraction_of_receptor_trace": {
+        "increased": 755,
+        "decreased": 370,
+        "neutral": 0,
+        "minimum": -0.0007938879026906918,
+        "maximum": 0.00035985230971222323,
+        "maximum_position": 494
+      }
+    },
+    "3H30": {
+      "ligands": [
+        "RFZ"
+      ],
+      "sha256": "83b17c685bee58b1e73d6cf091cc83686db4f63baa9bf1527d52a589bd88c4bd",
+      "alternate_A_atoms": [
+        957,
+        958,
+        959,
+        960,
+        961,
+        962,
+        963,
+        1231,
+        1232,
+        1233,
+        1234,
+        1235,
+        1236,
+        1237,
+        1238,
+        1833,
+        1834,
+        1835,
+        1836,
+        1837,
+        1838,
+        1839,
+        1840,
+        2972,
+        2973,
+        2974,
+        2975,
+        2976,
+        2977,
+        2978,
+        2979,
+        2980,
+        3796,
+        3797,
+        3798,
+        3799,
+        3800,
+        3801,
+        3802,
+        3803,
+        3804
+      ],
+      "other_alternate_atoms": [],
+      "receptor_nodes": 666,
+      "ligand_nodes": 60,
+      "copies": {
+        "RFZ": 3
+      },
+      "components_without": 1,
+      "components_with": 1,
+      "status": "measured",
+      "maximum_control_error": 8.382183835919932e-15,
+      "raw": {
+        "increased": 48,
+        "decreased": 618,
+        "neutral": 0,
+        "minimum": -0.2590739214709603,
+        "maximum": 0.0005483725684345409,
+        "maximum_position": 351
+      },
+      "centered": {
+        "increased": 0,
+        "decreased": 666,
+        "neutral": 0,
+        "minimum": -0.25244103347732255,
+        "maximum": -0.0005932018120291538,
+        "maximum_position": 352
+      },
+      "fraction_of_receptor_trace": {
+        "increased": 505,
+        "decreased": 161,
+        "neutral": 0,
+        "minimum": -0.0014872096376280335,
+        "maximum": 0.00036002844341439556,
+        "maximum_position": 333
+      }
+    },
+    "2LDB": {
+      "ligands": [
+        "FBP"
+      ],
+      "sha256": "f8ed91fc97b7524a8044d1fd0b4259abbb6a8feab5e2f71fa16922886dcba44e",
+      "alternate_A_atoms": [],
+      "other_alternate_atoms": [],
+      "receptor_nodes": 1204,
+      "ligand_nodes": 40,
+      "copies": {
+        "FBP": 2
+      },
+      "components_without": 1,
+      "components_with": 1,
+      "status": "measured",
+      "maximum_control_error": 6.494804694057166e-15,
+      "raw": {
+        "increased": 0,
+        "decreased": 1204,
+        "neutral": 0,
+        "minimum": -0.17952817150426037,
+        "maximum": -0.0008471379834819603,
+        "maximum_position": 907
+      },
+      "centered": {
+        "increased": 0,
+        "decreased": 1204,
+        "neutral": 0,
+        "minimum": -0.1785682949020985,
+        "maximum": -0.0010108486462205302,
+        "maximum_position": 907
+      },
+      "fraction_of_receptor_trace": {
+        "increased": 972,
+        "decreased": 232,
+        "neutral": 0,
+        "minimum": -0.0007152151345048894,
+        "maximum": 5.6372399945959877e-05,
+        "maximum_position": 302
+      }
+    }
+  },
+  "uncompressed_profile_sha256": "ccc845392f70fdf6912bb36a1736e6d9a751a563f27f513732b7248ea02facd1",
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.25.0+238.ga76597dd3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "ackredit": "0.12.2+24.gab80cbb"
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "GNM deletion panel from Table 1",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1016/S1359-0278(97)00024-2",
+        "type": "article",
+        "title": "Direct evaluation of thermal fluctuations in proteins using a single-parameter harmonic potential",
+        "year": 1997,
+        "doi": "10.1016/S1359-0278(97)00024-2",
+        "authors": [
+          "Bahar, Ivet",
+          "Atilgan, Ali Rana",
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "doi:10.3389/fmolb.2021.733148",
+        "type": "article",
+        "title": "Ligand Binding Introduces Significant Allosteric Shifts in the Locations of Protein Fluctuations",
+        "year": 2021,
+        "doi": "10.3389/fmolb.2021.733148",
+        "authors": [
+          "Kumar, Ambuj",
+          "Jernigan, Robert L."
+        ]
+      },
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "compare_partner_mobility",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.3389/fmolb.2021.733148",
+        "used_by": "compare_partner_mobility",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "GNM fluctuation changes on ligand addition",
+          "implementation": "adaptation",
+          "stage": "raw comparison"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "compare_partner_mobility",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      }
+    ],
+    "usage_tree": {
+      "compare_partner_mobility": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2",
+          "doi:10.3389/fmolb.2021.733148",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      }
+    }
+  }
+}

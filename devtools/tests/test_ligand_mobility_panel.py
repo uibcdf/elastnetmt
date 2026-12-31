@@ -1,0 +1,89 @@
+"""Replay the ligand panel arithmetic without fetching structures."""
+
+import gzip
+import json
+from hashlib import sha256
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from devtools import ligand_mobility_panel as panel
+
+ROOT = Path(__file__).parents[2] / "devguide" / "validation"
+
+
+def _read(name):
+    stem = f"2026-12-31-{name}"
+    receipt = json.loads((ROOT / f"{stem}.json").read_text())
+    data = gzip.decompress((ROOT / f"{stem}-profiles.json.gz").read_bytes())
+    assert sha256(data).hexdigest() == receipt["uncompressed_profile_sha256"]
+    profiles = json.loads(data)
+    cases = receipt["cases"]
+    assert len(profiles) == receipt["measured"]
+    assert set(profiles) == {k for k, c in cases.items() if c["status"] == "measured"}
+    assert receipt["cutoff_angstrom"] == panel.CUTOFF
+    assert receipt["n_modes"] == "all" and not receipt["pbc"]
+    assert receipt["spring"] == 1 and receipt["tolerance"] == panel.ATOL
+    uses = receipt["attribution"]["uses"]
+    assert any(
+        item["item_id"] == "doi:10.3389/fmolb.2021.733148"
+        and "scientific_background" in item["roles"]
+        and item["context"]["implementation"] == "adaptation"
+        for item in uses
+    )
+    for code, case in cases.items():
+        assert (case["ligands"], case["sha256"]) == panel.PANEL[code]
+        if case["status"] != "measured":
+            continue
+        row = profiles[code]
+        receptor = set(row["receptor_atoms"])
+        n = case["receptor_nodes"]
+        assert len(receptor) == len(row["receptor_atoms"]) == n
+        assert len(set(row["group_indices"])) == n
+        assert len(row["chain_id"]) == len(row["group_id"]) == n
+        assert receptor.isdisjoint(row["partner_atoms"])
+        assert len(set(row["partner_atoms"])) == case["ligand_nodes"]
+        assert case["components_without"] == case["components_with"] == 1
+        assert case["maximum_control_error"] <= panel.ATOL
+        assert case["centered"]["increased"] == 0
+        for key, result in panel._summarize(row).items():
+            assert result == pytest.approx(case[key], abs=1e-15, rel=0)
+            assert sum(result[s] for s in ("increased", "decreased", "neutral")) == n
+        # With no background in the deletion, both origins are identical.
+        np.testing.assert_allclose(
+            row["without_partner"],
+            row["centered_without_partner"],
+            rtol=0,
+            atol=panel.ATOL,
+        )
+    return cases
+
+
+def test_first_pass_keeps_the_entire_panel_and_the_original_size_budget():
+    cases = _read("ligand-panel")
+    assert set(cases) == set(panel.PANEL)
+    assert set(panel.DEFERRED) == {
+        k for k, v in cases.items() if v["status"] == "size_limit"
+    }
+    for code, case in cases.items():
+        assert (case["receptor_nodes"] + case["ligand_nodes"] > panel.LIMIT) == (
+            code in panel.DEFERRED
+        )
+    assert {
+        code for code, case in cases.items() if case.get("raw", {}).get("increased")
+    } == {"4JAF", "1W96", "3H30"}
+
+
+def test_raw_increase_and_trace_redistribution_can_disagree():
+    data = dict(
+        without_partner=[1.0, 1.0],
+        with_partner=[0.5, 0.9],
+        centered_without_partner=[1.0, 1.0],
+        centered_with_partner=[0.5, 0.5],
+    )
+    result = panel._summarize(data)
+    assert result["raw"]["increased"] == 0
+    assert result["fraction_of_receptor_trace"]["increased"] == 1
+    with pytest.raises(ValueError, match="passive"):
+        panel._summarize(dict(data, centered_with_partner=[1.5, 1.5]))

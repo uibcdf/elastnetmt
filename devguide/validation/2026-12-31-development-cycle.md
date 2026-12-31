@@ -75,6 +75,8 @@ diagonal by its receptor trace gives increases at 310 sites including
 11 of the 21 helix positions. This measures relative shares of the total.
 Recover the original preparations, mode selection and scaling before a
 quantitative claim. Ackredit records the paper as scientific background.
+The [nine-complex follow-up](2026-12-31-ligand-panel.md) tests the
+same raw and common-origin calculations across the published Table 1.
 
 For three or four positions `anchored_fluctuations` reports the normalized
 Gram determinant and its complement. [PDZ3](2026-12-31-anchored-pdz3.json)
