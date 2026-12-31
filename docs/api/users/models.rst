@@ -155,6 +155,8 @@ Models
 
 .. autofunction:: elastnetmt.summarize_sampled_access
 
+.. autofunction:: elastnetmt.compare_sampled_access
+
 .. autoclass:: elastnetmt.SampledConformations
    :members: minimization_summary, minimization_by_generation, save, load
 

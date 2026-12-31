@@ -1,0 +1,504 @@
+{
+  "fit_sha256": "1e7c8200a270eda49f4bedec90e7d4437c4d9e465c9397cc36820350293af26a",
+  "paired_ray_witnesses": [
+    {
+      "ring": "1",
+      "probe_angstrom": "1.0",
+      "first": [
+        "proposal",
+        "R"
+      ],
+      "second": [
+        "proposal",
+        "RF"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "1",
+      "probe_angstrom": "1.0",
+      "first": [
+        "relaxed",
+        "R"
+      ],
+      "second": [
+        "relaxed",
+        "RF"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "1",
+      "probe_angstrom": "1.0",
+      "first": [
+        "proposal",
+        "R"
+      ],
+      "second": [
+        "relaxed",
+        "R"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "1",
+      "probe_angstrom": "1.0",
+      "first": [
+        "proposal",
+        "RF"
+      ],
+      "second": [
+        "relaxed",
+        "RF"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "1",
+      "probe_angstrom": "1.4",
+      "first": [
+        "proposal",
+        "R"
+      ],
+      "second": [
+        "proposal",
+        "RF"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "1",
+      "probe_angstrom": "1.4",
+      "first": [
+        "relaxed",
+        "R"
+      ],
+      "second": [
+        "relaxed",
+        "RF"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "1",
+      "probe_angstrom": "1.4",
+      "first": [
+        "proposal",
+        "R"
+      ],
+      "second": [
+        "relaxed",
+        "R"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "1",
+      "probe_angstrom": "1.4",
+      "first": [
+        "proposal",
+        "RF"
+      ],
+      "second": [
+        "relaxed",
+        "RF"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "2",
+      "probe_angstrom": "1.0",
+      "first": [
+        "proposal",
+        "R"
+      ],
+      "second": [
+        "proposal",
+        "RF"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "2",
+      "probe_angstrom": "1.0",
+      "first": [
+        "relaxed",
+        "R"
+      ],
+      "second": [
+        "relaxed",
+        "RF"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "2",
+      "probe_angstrom": "1.0",
+      "first": [
+        "proposal",
+        "R"
+      ],
+      "second": [
+        "relaxed",
+        "R"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "2",
+      "probe_angstrom": "1.0",
+      "first": [
+        "proposal",
+        "RF"
+      ],
+      "second": [
+        "relaxed",
+        "RF"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "2",
+      "probe_angstrom": "1.4",
+      "first": [
+        "proposal",
+        "R"
+      ],
+      "second": [
+        "proposal",
+        "RF"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "2",
+      "probe_angstrom": "1.4",
+      "first": [
+        "relaxed",
+        "R"
+      ],
+      "second": [
+        "relaxed",
+        "RF"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "2",
+      "probe_angstrom": "1.4",
+      "first": [
+        "proposal",
+        "R"
+      ],
+      "second": [
+        "relaxed",
+        "R"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    },
+    {
+      "ring": "2",
+      "probe_angstrom": "1.4",
+      "first": [
+        "proposal",
+        "RF"
+      ],
+      "second": [
+        "relaxed",
+        "RF"
+      ],
+      "counts": {
+        "gained": 0,
+        "lost": 0,
+        "both_open": 2,
+        "both_closed": 0,
+        "unknown": 0
+      },
+      "persistence": {
+        "retained": 2,
+        "lost": 0,
+        "unresolved": 0
+      },
+      "difference_bounds": [
+        0.0,
+        0.0
+      ],
+      "paired_coverage": 1.0
+    }
+  ],
+  "localization": {
+    "seal_sha256": "a3f2e2b316ca7e2f3a0667390fd54f28f351c23a0a5906259b848279ad029ccb",
+    "score_sha256": "8ece7872d79176f9c2a6bdf3a5183aa5ecb33f329196eb6371ddb0cdeb71cd9e",
+    "targets": {
+      "1tvqA": {
+        "apo": {
+          "static": "hit",
+          "single": "hit",
+          "mixed": "hit"
+        },
+        "holo": {
+          "centroid_ranks": [
+            1
+          ],
+          "lining_ranks": [],
+          "qualified_ranks": []
+        }
+      },
+      "2fjyA": {
+        "apo": {
+          "static": "miss",
+          "single": "miss",
+          "mixed": "miss"
+        },
+        "holo": {
+          "centroid_ranks": [
+            1
+          ],
+          "lining_ranks": [],
+          "qualified_ranks": []
+        }
+      }
+    },
+    "all_holo_sites_recovered": false
+  }
+}

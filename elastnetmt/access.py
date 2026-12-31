@@ -46,6 +46,11 @@ def summarize_sampled_access(parents, observations, *, unresolved_edges=()):
         These describe sampling coverage. They have no time or population
         interpretation.
     """
+    summary, _ = _summarize(parents, observations, unresolved_edges)
+    return summary
+
+
+def _summarize(parents, observations, unresolved_edges):
     try:
         lineage = tuple(parents)
     except TypeError:
@@ -94,7 +99,7 @@ def summarize_sampled_access(parents, observations, *, unresolved_edges=()):
 
     total = len(edges)
     measured = total - counts["unknown"]
-    return {
+    summary = {
         "counts": counts,
         "coverage": measured / total if total else None,
         "conditional_open_fraction": counts["open"] / measured if measured else None,
@@ -106,3 +111,103 @@ def summarize_sampled_access(parents, observations, *, unresolved_edges=()):
         else None,
         "transitions": transitions,
     }
+    return summary, states
+
+
+@signal(tags=["enm", "sampling", "access"])
+@arg_digest()
+def compare_sampled_access(
+    parents,
+    observations,
+    other_observations,
+    *,
+    unresolved_edges=(),
+    other_unresolved_edges=(),
+):
+    """Compare two views of the same mapped site on one structure tree.
+
+    Parameters
+    ----------
+    parents : sequence of int
+        One common lineage, with the reference at index zero.
+    observations, other_observations : mapping or iterable of pairs
+        Structure indices and states ("open", "closed" or "unknown") for
+        the first and second views. Supply aligned structure indices and
+        a common probe and site definition. Missing indices stay unknown.
+    unresolved_edges, other_unresolved_edges : iterable of pairs, optional
+        Unreliable parent-to-child correspondences in each view. These
+        block transition calls within a view. If the site cannot be matched
+        across views, mark the relevant observation unknown as well.
+
+    Returns
+    -------
+    dict
+        Two single-view summaries and one paired row per non-reference
+        structure. Positive changes mean more openings in the second view.
+        The conditional difference uses only matched observations. Bounds
+        include every missing outcome. Persistence counts are restricted
+        to structures open in the first view. All fractions describe
+        coverage of the submitted sample.
+
+    Examples
+    --------
+    The missing observation could have remained closed or opened.
+
+    .. code-block:: python
+
+        pair = enm.compare_sampled_access(
+            [-1, 0, 0], {1: "open", 2: "closed"}, {1: "open"}
+        )
+        assert pair["difference_bounds"] == [0.0, 0.5]
+    """
+    try:
+        lineage = tuple(parents)
+    except TypeError:
+        invalid("parents", "a sequence of parent indices")
+    first, left = _summarize(lineage, observations, unresolved_edges)
+    second, right = _summarize(lineage, other_observations, other_unresolved_edges)
+    rows = []
+    counts = dict(gained=0, lost=0, both_open=0, both_closed=0, unknown=0)
+    persistence = dict(retained=0, lost=0, unresolved=0)
+    for index, parent in enumerate(lineage[1:], 1):
+        before, after = left.get(index, "unknown"), right.get(index, "unknown")
+        if before == "open":
+            persistence[
+                {"open": "retained", "closed": "lost", "unknown": "unresolved"}[after]
+            ] += 1
+        if "unknown" in (before, after):
+            change = "unknown"
+        elif before == after:
+            change = "both_" + before
+        else:
+            change = "gained" if after == "open" else "lost"
+        rows.append(
+            dict(
+                structure_index=index,
+                parent=int(parent),
+                first=before,
+                second=after,
+                change=change,
+            )
+        )
+        counts[change] += 1
+    total = len(rows)
+    matched = total - counts["unknown"]
+    net = second["counts"]["open"] - first["counts"]["open"]
+    return dict(
+        first=first,
+        second=second,
+        pairs=rows,
+        counts=counts,
+        persistence=persistence,
+        paired_coverage=matched / total if total else None,
+        conditional_difference=(counts["gained"] - counts["lost"]) / matched
+        if matched
+        else None,
+        difference_bounds=[
+            (net - first["counts"]["unknown"]) / total,
+            (net + second["counts"]["unknown"]) / total,
+        ]
+        if total
+        else None,
+    )

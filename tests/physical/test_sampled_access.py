@@ -3,10 +3,52 @@
 import numpy as np
 import pytest
 
-from elastnetmt import ArgumentError, summarize_sampled_access
+from elastnetmt import ArgumentError, compare_sampled_access, summarize_sampled_access
 
 PARENTS = np.array([-1, 0, 0, 2, 1])
 STATES = {0: "closed", 1: "open", 2: "closed", 3: "open", 4: "closed"}
+
+
+def test_view_differences_use_paired_structure_indices_and_whole_cohort_bounds():
+    missing = dict(STATES)
+    del missing[2]
+    pair = compare_sampled_access(
+        iter(PARENTS), STATES, reversed(list(missing.items()))
+    )
+    assert pair["paired_coverage"] == 0.75 and pair["conditional_difference"] == 0
+    assert pair["difference_bounds"] == [0, 0.25]
+    assert pair["persistence"] == {"retained": 2, "lost": 0, "unresolved": 0}
+    assert pair["pairs"][1] == dict(
+        structure_index=2, parent=0, first="closed", second="unknown", change="unknown"
+    )
+    reverse = compare_sampled_access(PARENTS, missing, STATES)
+    assert reverse["difference_bounds"] == [-0.25, 0]
+    other = compare_sampled_access(
+        PARENTS,
+        STATES,
+        {1: "closed", 2: "open", 4: "open"},
+        other_unresolved_edges=[(1, 4)],
+    )
+    assert other["persistence"] == {"retained": 0, "lost": 1, "unresolved": 1}
+    assert other["conditional_difference"] == pytest.approx(1 / 3)
+    assert other["counts"]["gained"] == 2
+    assert other["second"]["transitions"][-1]["event"] == "unknown"
+    assert other["first"]["transitions"][-1]["event"] == "closure"
+
+
+def test_no_paired_support_or_empty_cohort_and_duplicate_rows():
+    empty = compare_sampled_access([-1], {}, {})
+    assert (
+        empty["difference_bounds"]
+        is empty["conditional_difference"]
+        is empty["paired_coverage"]
+        is None
+    )
+    missing = compare_sampled_access(PARENTS, {}, {})
+    assert missing["difference_bounds"] == [-1, 1]
+    assert missing["conditional_difference"] is None
+    with pytest.raises(ArgumentError):
+        compare_sampled_access(PARENTS, STATES, [(1, "closed"), (1, "closed")])
 
 
 def test_parent_edges_and_unknown_endpoint_are_preserved():

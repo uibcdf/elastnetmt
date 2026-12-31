@@ -63,6 +63,68 @@ def _project(entries):
     )
 
 
+def _modal_projection(entries, matched):
+    """Fit the common atoms to 1OMP and project on its first ten ANM modes."""
+    root = entries["1OMP"]
+    positions = geometry.mapped_indices(root.ids, matched)
+    atoms = root.nodes["R"][positions]
+    model = enm.AnisotropicNetworkModel(
+        root.system,
+        selection=f"atom_index in {root.nodes['R'].tolist()}",
+        cutoff="12 angstrom",
+        pbc=False,
+    )
+    np.testing.assert_array_equal(model.atom_indices, root.nodes["R"])
+    reference = mb.coordinates(root.system)[0, atoms]
+    shifts = {}
+    for code, entry in entries.items():
+        if code == "1OMP":
+            shifts[code] = np.zeros_like(reference)
+            continue
+        mobile = entry.nodes["R"][geometry.mapped_indices(entry.ids, matched)]
+        aligned = msm.structure.least_rmsd_fit(
+            entry.system,
+            selection_fit=mobile.tolist(),
+            structure_indices=0,
+            reference_molecular_system=root.system,
+            reference_selection_fit=atoms.tolist(),
+            reference_structure_index=0,
+            in_place=False,
+            use_gpu=False,
+            num_threads=1,
+        )
+        shifts[code] = mb.coordinates(aligned)[0, mobile] - reference
+    codes = sorted(shifts)
+    matrix = np.stack([shifts[code] for code in codes])
+    projections = model.project_displacement(
+        enm.pyunitwizard.quantity(matrix, "angstrom"), nodes=positions, n_modes=10
+    )
+    np.testing.assert_array_equal(projections.atom_indices, atoms)
+    amplitudes = enm.pyunitwizard.get_value(projections.amplitudes, to_unit="angstrom")
+    basis = model.get_modes()[:10, positions].reshape(10, -1)
+    flat = matrix.reshape(len(codes), -1)
+    np.testing.assert_allclose(amplitudes, flat @ basis.T, rtol=1e-11, atol=1e-11)
+
+    def closure(features):
+        transition = features[codes.index("1ANF")]
+        scale = float(transition @ transition)
+        if scale <= 1e-12:
+            raise ValueError("No calibration signal for the closure coordinate")
+        return dict(zip(codes, (features @ transition / scale).tolist(), strict=True))
+
+    return dict(
+        model_source="1OMP",
+        cutoff_angstrom=12,
+        n_modes=10,
+        pbc=False,
+        matched_atoms=len(atoms),
+        calibration=["1OMP", "1ANF"],
+        modal_closure=closure(amplitudes),
+        cartesian_closure=closure(flat),
+        amplitudes_angstrom=dict(zip(codes, amplitudes.tolist(), strict=True)),
+    )
+
+
 def _model(entry, site, code, reference_atoms):
     selection = entry.nodes["R"]
     selection_query = f"atom_index in {selection.tolist()}"
@@ -131,12 +193,53 @@ def _model(entry, site, code, reference_atoms):
     )
 
 
+def _unresolved_control(equilibrium):
+    """Use an outside-basin sample of known weight with a distinct source ID."""
+    rows = [(10, 0.0, 3.0), (21, 1.0, 1.0), (37, 0.5, 2.0)]
+
+    def measure(records):
+        ids, values, weights = zip(*records, strict=True)
+        result = equilibrium.basin_populations(
+            list(values),
+            {"closed": (-0.1, 0.1), "open": (0.9, 1.1)},
+            kT=1.0,
+            weights=list(weights),
+            source_indices=list(ids),
+            reference_basin="closed",
+            weight_source="Prescribed analytic closed, open and unassigned weights 3, 1 and 2",
+            uncertainty=None,
+        )
+        np.testing.assert_array_equal(result.source_indices["closed"], [[0, 10]])
+        np.testing.assert_array_equal(result.source_indices["open"], [[0, 21]])
+        known = sum(result.populations.values())
+        low = result.populations["open"]
+        return dict(
+            populations=result.populations,
+            unassigned=result.unassigned_fraction,
+            open_given_assigned=low / known,
+            bounds=[low, low + result.unassigned_fraction],
+            open_minus_closed_kT=float(result.free_energy["open"]),
+            weight_source=result.metadata["weight_source"],
+            input_by_source={str(i): [value, weight] for i, value, weight in records},
+            source_indices={k: v.tolist() for k, v in result.source_indices.items()},
+        )
+
+    forward = measure(rows)
+    if forward != measure(rows[::-1]):
+        raise ValueError("The weighted control changed under row permutation")
+    np.testing.assert_allclose(forward["bounds"], [1 / 6, 3 / 6])
+    np.testing.assert_allclose(forward["open_given_assigned"], 1 / 4)
+    np.testing.assert_allclose(forward["open_minus_closed_kT"], np.log(3))
+    return forward
+
+
 def _weighted_control():
     import ackredit
     import landscapemt
     from landscapemt import equilibrium
 
     with landscapemt.attribution():
+        unresolved = _unresolved_control(equilibrium)
         assigned = equilibrium.basin_populations(
             [0.0, 1.0],
             {"open": (-0.1, 0.1), "closed": (0.9, 1.1)},
@@ -161,6 +264,7 @@ def _weighted_control():
     ackredit.track_item(software, roles=["equilibrium_basin_analysis"])
     return dict(
         populations=assigned.populations,
+        unresolved_control=unresolved,
         closed_minus_open_kT=float(assigned.free_energy["closed"]),
         source_indices={k: v.tolist() for k, v in assigned.source_indices.items()},
         weight_source=assigned.metadata["weight_source"],
@@ -249,6 +353,7 @@ def run(directory, xenon, with_fab):
                 for cfg in measurement.configurations
             }
         projection = _project(entries)
+        projection["anm"] = _modal_projection(entries, projection["matched_residues"])
         try:
             control = {"status": "measured", **_weighted_control()}
         except ImportError as exc:

@@ -75,7 +75,7 @@ from ._private.smonitor import (
     warn as warn,
 )
 from ._pyunitwizard import puw as pyunitwizard
-from .access import summarize_sampled_access
+from .access import compare_sampled_access, summarize_sampled_access
 from .anchored_fluctuations import AnchoredFluctuations, anchored_fluctuations
 from .archives import load_result
 from .chromatin import GenomicContactGNM, HiCAnalysis, hic_gnm, read_cooler_gnm
@@ -379,6 +379,7 @@ __all__ = [
     "family_signatures",
     "SampledConformations",
     "summarize_sampled_access",
+    "compare_sampled_access",
     "adaptive_anm",
     "compare_modes",
     "hinge_candidates",

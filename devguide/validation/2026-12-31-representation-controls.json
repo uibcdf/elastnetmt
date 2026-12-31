@@ -1,0 +1,489 @@
+{
+  "inputs": {
+    "2026-12-27-ligand-resolution.json": {
+      "sha256": "7973d9dccb90f1d59f8b3cbd5b2bb0810e09dd7c55d7db778c2369b6ab8f9071",
+      "attribution_field": "attribution"
+    },
+    "2026-12-27-pdz3-resolution.json": {
+      "sha256": "bbd9ec37572eabc77622f0b0939dd671cc971b2b1ed49de6cfada6b48b9aa9ed",
+      "attribution_field": "attribution"
+    },
+    "2026-12-27-1tcd-interface.json": {
+      "sha256": "4dcb3820cb005448f4715fd345416ad26d6acd9a5d5115e84af280219f954d1e",
+      "attribution_field": "attribution"
+    },
+    "2026-12-27-3pgf-antibody.json": {
+      "sha256": "dfd63aa15cfbf3585dec296e5a2f00357d14b247daacb3d21d2c69f1ff9cfef2",
+      "attribution_field": "attribution"
+    }
+  },
+  "matching": "relaxed effective stiffness",
+  "scope": "calibration against detailed model",
+  "rows": [
+    {
+      "case": "1ANF.RS",
+      "family": "MBP",
+      "law": "inverse_all",
+      "metric": "domain_load",
+      "units": "percentage points",
+      "errors": {
+        "carbon": 0.5017015021347113,
+        "footprint": 10.830284058512186
+      }
+    },
+    {
+      "case": "1AKE.RS",
+      "family": "AdK",
+      "law": "inverse_all",
+      "metric": "domain_load",
+      "units": "percentage points",
+      "errors": {
+        "carbon": 15.090926389649251,
+        "footprint": 14.494426243416857
+      }
+    },
+    {
+      "case": "1AKE.RB",
+      "family": "AdK",
+      "law": "inverse_all",
+      "metric": "domain_load",
+      "units": "percentage points",
+      "errors": {
+        "carbon": 12.846180893719161,
+        "footprint": 12.245910428615627
+      }
+    },
+    {
+      "case": "1ANF.RS",
+      "family": "MBP",
+      "law": "gaussian8",
+      "metric": "domain_load",
+      "units": "percentage points",
+      "errors": {
+        "carbon": 0.49766662495555103,
+        "footprint": 10.795200813075933
+      }
+    },
+    {
+      "case": "1AKE.RS",
+      "family": "AdK",
+      "law": "gaussian8",
+      "metric": "domain_load",
+      "units": "percentage points",
+      "errors": {
+        "carbon": 15.190672503924109,
+        "footprint": 14.629989563276537
+      }
+    },
+    {
+      "case": "1AKE.RB",
+      "family": "AdK",
+      "law": "gaussian8",
+      "metric": "domain_load",
+      "units": "percentage points",
+      "errors": {
+        "carbon": 12.925458529164878,
+        "footprint": 12.361000336359117
+      }
+    },
+    {
+      "case": "1ANF.RS",
+      "family": "MBP",
+      "law": "unit12",
+      "metric": "domain_load",
+      "units": "percentage points",
+      "errors": {
+        "carbon": 0.7657729645021263,
+        "footprint": 34.8555535563069
+      }
+    },
+    {
+      "case": "1AKE.RS",
+      "family": "AdK",
+      "law": "unit12",
+      "metric": "domain_load",
+      "units": "percentage points",
+      "errors": {
+        "carbon": 18.176866776541548,
+        "footprint": 17.833284145856734
+      }
+    },
+    {
+      "case": "1AKE.RB",
+      "family": "AdK",
+      "law": "unit12",
+      "metric": "domain_load",
+      "units": "percentage points",
+      "errors": {
+        "carbon": 15.130849013910307,
+        "footprint": 14.781813088857376
+      }
+    },
+    {
+      "case": "T-2F",
+      "family": "PDZ3",
+      "law": "ca",
+      "metric": "cycle_error",
+      "units": "inverse model spring units",
+      "errors": {
+        "backbone": 0.0016245729768660372,
+        "alpha": 0.0032601463684675813,
+        "footprint": 0.039264474298945584,
+        "all_pairs": 0.04344260089147002
+      }
+    },
+    {
+      "case": "T-2F",
+      "family": "PDZ3",
+      "law": "ca",
+      "metric": "max_variant_error",
+      "units": "inverse model spring units",
+      "errors": {
+        "backbone": 0.00817877043084643,
+        "alpha": 0.008091008883613929,
+        "footprint": 0.043041167046608916,
+        "all_pairs": 0.04787477455573953
+      }
+    },
+    {
+      "case": "T-2F",
+      "family": "PDZ3",
+      "law": "heavy_count",
+      "metric": "cycle_error",
+      "units": "inverse model spring units",
+      "errors": {
+        "backbone": 0.00013025054812711157,
+        "alpha": 0.0011635163884236438,
+        "footprint": 0.0016888853152800531,
+        "all_pairs": 0.0013946666517084122
+      }
+    },
+    {
+      "case": "T-2F",
+      "family": "PDZ3",
+      "law": "heavy_count",
+      "metric": "max_variant_error",
+      "units": "inverse model spring units",
+      "errors": {
+        "backbone": 0.0006104632011775836,
+        "alpha": 0.00183708977452985,
+        "footprint": 0.005618714830382211,
+        "all_pairs": 0.00254220938224798
+      }
+    },
+    {
+      "case": "T-2F",
+      "family": "PDZ3",
+      "law": "uniform75",
+      "metric": "cycle_error",
+      "units": "inverse model spring units",
+      "errors": {
+        "backbone": 0.004546628868751207,
+        "alpha": 0.010544972851738998,
+        "footprint": 0.037953378986344904,
+        "all_pairs": 0.03932187716251884
+      }
+    },
+    {
+      "case": "T-2F",
+      "family": "PDZ3",
+      "law": "uniform75",
+      "metric": "max_variant_error",
+      "units": "inverse model spring units",
+      "errors": {
+        "backbone": 0.006914442539336513,
+        "alpha": 0.01353683172683029,
+        "footprint": 0.04228750329590458,
+        "all_pairs": 0.04758195967294418
+      }
+    },
+    {
+      "case": "1TCD.A",
+      "family": "TcTIM",
+      "law": "anm12",
+      "metric": "gap_points",
+      "units": "percentage points",
+      "errors": {
+        "binary": 0.12195748887586848,
+        "ca": 3.5939512225802996,
+        "footprint": 17.17429470467462
+      }
+    },
+    {
+      "case": "1TCD.A",
+      "family": "TcTIM",
+      "law": "anm12",
+      "metric": "pair_rms_percent",
+      "units": "percent of isolated mean",
+      "errors": {
+        "binary": 3.3604164485782566,
+        "ca": 15.033281217330842,
+        "footprint": 48.03088081646331
+      }
+    },
+    {
+      "case": "1TCD.B",
+      "family": "TcTIM",
+      "law": "anm12",
+      "metric": "gap_points",
+      "units": "percentage points",
+      "errors": {
+        "binary": 0.5796655290584749,
+        "ca": 4.166907265899068,
+        "footprint": 16.38608887014382
+      }
+    },
+    {
+      "case": "1TCD.B",
+      "family": "TcTIM",
+      "law": "anm12",
+      "metric": "pair_rms_percent",
+      "units": "percent of isolated mean",
+      "errors": {
+        "binary": 3.3462242257240487,
+        "ca": 15.81822293505835,
+        "footprint": 46.30606650662321
+      }
+    },
+    {
+      "case": "1TCD.A",
+      "family": "TcTIM",
+      "law": "anm14",
+      "metric": "gap_points",
+      "units": "percentage points",
+      "errors": {
+        "binary": 0.08907844381883238,
+        "ca": 0.6263657099717465,
+        "footprint": 8.508251670422991
+      }
+    },
+    {
+      "case": "1TCD.A",
+      "family": "TcTIM",
+      "law": "anm14",
+      "metric": "pair_rms_percent",
+      "units": "percent of isolated mean",
+      "errors": {
+        "binary": 3.9322500955618045,
+        "ca": 9.872020343179987,
+        "footprint": 33.2981937387403
+      }
+    },
+    {
+      "case": "1TCD.B",
+      "family": "TcTIM",
+      "law": "anm14",
+      "metric": "gap_points",
+      "units": "percentage points",
+      "errors": {
+        "binary": 0.14677145827794802,
+        "ca": 1.1410196411003564,
+        "footprint": 8.061105646728384
+      }
+    },
+    {
+      "case": "1TCD.B",
+      "family": "TcTIM",
+      "law": "anm14",
+      "metric": "pair_rms_percent",
+      "units": "percent of isolated mean",
+      "errors": {
+        "binary": 3.6404942323713896,
+        "ca": 9.980380687534895,
+        "footprint": 32.786684167821605
+      }
+    },
+    {
+      "case": "1TCD.A",
+      "family": "TcTIM",
+      "law": "gnm75",
+      "metric": "gap_points",
+      "units": "percentage points",
+      "errors": {
+        "binary": 2.7534400012845235,
+        "ca": 4.183699450603268,
+        "footprint": 19.1554982360497
+      }
+    },
+    {
+      "case": "1TCD.A",
+      "family": "TcTIM",
+      "law": "gnm75",
+      "metric": "pair_rms_percent",
+      "units": "percent of isolated mean",
+      "errors": {
+        "binary": 5.574388383663348,
+        "ca": 9.788299193770516,
+        "footprint": 26.931852588138113
+      }
+    },
+    {
+      "case": "1TCD.B",
+      "family": "TcTIM",
+      "law": "gnm75",
+      "metric": "gap_points",
+      "units": "percentage points",
+      "errors": {
+        "binary": 3.265327947435445,
+        "ca": 3.6465249947492104,
+        "footprint": 18.6913299564855
+      }
+    },
+    {
+      "case": "1TCD.B",
+      "family": "TcTIM",
+      "law": "gnm75",
+      "metric": "pair_rms_percent",
+      "units": "percent of isolated mean",
+      "errors": {
+        "binary": 6.196247276220651,
+        "ca": 10.435210191264007,
+        "footprint": 26.423621009417104
+      }
+    },
+    {
+      "case": "1TCD.A",
+      "family": "TcTIM",
+      "law": "gnm10",
+      "metric": "gap_points",
+      "units": "percentage points",
+      "errors": {
+        "binary": 1.9086873721927078,
+        "ca": 1.2758523985528611,
+        "footprint": 5.978417706975662
+      }
+    },
+    {
+      "case": "1TCD.A",
+      "family": "TcTIM",
+      "law": "gnm10",
+      "metric": "pair_rms_percent",
+      "units": "percent of isolated mean",
+      "errors": {
+        "binary": 5.805582261313245,
+        "ca": 8.65218369710561,
+        "footprint": 16.215002984072456
+      }
+    },
+    {
+      "case": "1TCD.B",
+      "family": "TcTIM",
+      "law": "gnm10",
+      "metric": "gap_points",
+      "units": "percentage points",
+      "errors": {
+        "binary": 2.284294758055279,
+        "ca": 0.8577087031413408,
+        "footprint": 6.3730144869647285
+      }
+    },
+    {
+      "case": "1TCD.B",
+      "family": "TcTIM",
+      "law": "gnm10",
+      "metric": "pair_rms_percent",
+      "units": "percent of isolated mean",
+      "errors": {
+        "binary": 6.083403110782468,
+        "ca": 9.573077021740994,
+        "footprint": 16.548320319059858
+      }
+    },
+    {
+      "case": "3PGF",
+      "family": "MBP",
+      "law": "anm12",
+      "metric": "domains_with_maltose",
+      "units": "percentage points",
+      "errors": {
+        "binary": 0.069572414552723,
+        "ca": 0.09168001897151523,
+        "footprint": 0.47759781557791614
+      }
+    },
+    {
+      "case": "3PGF",
+      "family": "MBP",
+      "law": "anm12",
+      "metric": "domains_without_maltose",
+      "units": "percentage points",
+      "errors": {
+        "binary": 0.0021198762251084524,
+        "ca": 0.8772509478144017,
+        "footprint": 0.1941936280322587
+      }
+    },
+    {
+      "case": "3PGF",
+      "family": "MBP",
+      "law": "anm12",
+      "metric": "interface_with_maltose",
+      "units": "percentage points",
+      "errors": {
+        "binary": 1.8024855056622613,
+        "ca": 0.4445847078607166,
+        "footprint": 0.9256364614246237
+      }
+    },
+    {
+      "case": "3PGF",
+      "family": "MBP",
+      "law": "anm12",
+      "metric": "interface_without_maltose",
+      "units": "percentage points",
+      "errors": {
+        "binary": 1.7587376499931366,
+        "ca": 0.6888426989239065,
+        "footprint": 1.4538182935217776
+      }
+    },
+    {
+      "case": "3PGF",
+      "family": "MBP",
+      "law": "anm14",
+      "metric": "domains_with_maltose",
+      "units": "percentage points",
+      "errors": {
+        "binary": 0.006911751616015094,
+        "ca": 0.0626331636765931,
+        "footprint": 0.07000034090359164
+      }
+    },
+    {
+      "case": "3PGF",
+      "family": "MBP",
+      "law": "anm14",
+      "metric": "domains_without_maltose",
+      "units": "percentage points",
+      "errors": {
+        "binary": 0.0009115861075309484,
+        "ca": 0.38746041965075567,
+        "footprint": 0.07574676884047088
+      }
+    },
+    {
+      "case": "3PGF",
+      "family": "MBP",
+      "law": "anm14",
+      "metric": "interface_with_maltose",
+      "units": "percentage points",
+      "errors": {
+        "binary": 1.2128256215123105,
+        "ca": 1.5475087483479744,
+        "footprint": 3.549601974363773
+      }
+    },
+    {
+      "case": "3PGF",
+      "family": "MBP",
+      "law": "anm14",
+      "metric": "interface_without_maltose",
+      "units": "percentage points",
+      "errors": {
+        "binary": 1.1857990048334344,
+        "ca": 1.726744222290428,
+        "footprint": 3.4298330945634525
+      }
+    }
+  ]
+}

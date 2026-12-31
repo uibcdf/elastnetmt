@@ -679,6 +679,8 @@ ARGUMENT_DIGESTERS = {
     "max_parents": lambda value: integer(value, "max_parents", 1),
     "parents": lambda value: value,
     "observations": lambda value: value,
+    "other_observations": lambda value: value,
+    "other_unresolved_edges": lambda value: value,
     "unresolved_edges": lambda value: value,
     "seed": lambda value: integer(value, "seed"),
     "refine": lambda value: value,
