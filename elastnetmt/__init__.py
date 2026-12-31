@@ -159,7 +159,12 @@ from .partner_fluctuations import (
     PartnerFluctuationComparison,
     compare_partner_fluctuations,
 )
-from .partner_mobility import PartnerMobility, compare_partner_mobility
+from .partner_mobility import (
+    CartesianPartnerMobility,
+    PartnerMobility,
+    compare_partner_mobility,
+    match_reporter_controls,
+)
 from .partner_mutation_cycle import PartnerMutationCycle, compare_partner_mutation_cycle
 from .partner_representations import (
     PartnerRepresentationComparison,
@@ -312,7 +317,9 @@ __all__ = [
     "PartnerFluctuationComparison",
     "compare_partner_fluctuations",
     "PartnerMobility",
+    "CartesianPartnerMobility",
     "compare_partner_mobility",
+    "match_reporter_controls",
     "PartnerMutationCycle",
     "compare_partner_mutation_cycle",
     "CycleStiffness",

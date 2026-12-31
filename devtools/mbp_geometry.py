@@ -23,6 +23,7 @@ SOURCES = {
 }
 CONDITIONS = {"1OMP": ("R",), "1ANF": ("R", "RS"), "3PGF": mb.CONDITIONS}
 REPORTERS = ("domains", "wall")
+PROBE_RESIDUES = (278, 322)
 
 
 @dataclass
@@ -321,10 +322,25 @@ def contrasts(results):
     return rows
 
 
-def credit_sources(*, include_maltose_protocol=False):
+def credit_probe():
     import ackredit
 
-    mb.credit_sources()
+    doi = "10.1016/j.bpj.2024.01.033"
+    ackredit.register_item(
+        id=f"doi:{doi}",
+        type="article",
+        title="Measuring conformational equilibria in allosteric proteins with time-resolved tmFRET",
+        doi=doi,
+        year=2024,
+    )
+    ackredit.track_item(f"doi:{doi}", roles=["independent_probe_distance_experiment"])
+
+
+def credit_sources(*, include_maltose_protocol=False, include_assembly=True):
+    import ackredit
+
+    if include_assembly:
+        mb.credit_sources()
     for code, doi, title, authors, year in (
         (
             "1OMP",

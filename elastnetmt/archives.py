@@ -13,6 +13,7 @@ def load_result(path):
     """Read a saved ElastNetMT NPZ and validate its schema, axes and units."""
     from . import (
         AnchoredFluctuations,
+        CartesianPartnerMobility,
         ConfigurationalWork,
         ConformationalPath,
         ContactChangeComparison,
@@ -59,6 +60,7 @@ def load_result(path):
 
     readers = {
         AnchoredFluctuations._schema: AnchoredFluctuations,
+        CartesianPartnerMobility._schema: CartesianPartnerMobility,
         ContactChangeComparison._schema: ContactChangeComparison,
         PreparedMembrane._schema: PreparedMembrane,
         DensityRanking._schema: DensityRanking,

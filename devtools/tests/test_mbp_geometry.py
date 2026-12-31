@@ -193,3 +193,34 @@ def test_invalid_mbp_record(saved, field):
         del row["patches"]["control_3"]
     with pytest.raises(ValueError):
         study.verify(saved)
+
+
+def test_mobility_controls_are_eligible_in_both_receptors():
+    record = json.loads(
+        study.FOOTPRINT.with_name("2026-12-31-mbp-mobility.json").read_text()
+    )
+    assert record["sha256"] == {k: study.SOURCES[k] for k in ("1OMP", "1ANF")}
+    assert (record["receptor_count"], record["partner_count"]) == (370, 23)
+    for name, counts in (("GNM", [22, 14]), ("ANM", [9, 2])):
+        panel = record["panels"][name]
+        assert panel["maximum_internal_delta"] < 0
+        for i, reporter in enumerate(panel["reporters"]):
+            pools = []
+            for code in ("1OMP", "1ANF"):
+                row = panel["matched"][code][i]
+                assert row["residue"] == reporter["residue"] == study.PROBE_RESIDUES[i]
+                pools.append({m["residue"] for m in row["controls"]})
+                assert pools[-1].isdisjoint([*record["wall"], *study.PROBE_RESIDUES])
+                for m in row["controls"]:
+                    assert abs(m["distance_nm"] - row["distance_nm"]) <= 0.2 + 1e-12
+                    assert abs(m["degree"] - row["degree"]) <= 1
+            common = reporter["common_controls"]
+            assert len(common) == counts[i]
+            assert [r["residue"] for r in common] == sorted(pools[0] & pools[1])
+            for r in [reporter["profile"], *common]:
+                assert r["delta"] == pytest.approx(
+                    r["internal_delta"]
+                    + r.get("rotation_contribution", 0)
+                    + r["translation_cross_delta"]
+                    + panel["translation_variance_delta"]
+                )

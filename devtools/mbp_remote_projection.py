@@ -14,7 +14,7 @@ import elastnetmt as enm
 from devtools import mbp_geometry as geometry
 from devtools import mbp_partner as mb
 
-REPORTERS = (278, 322)
+REPORTERS = geometry.PROBE_RESIDUES
 XENON_SHA = "4a8869ee41735f0188f20d073bc9ce128e7dd14fd9076d51b5d49cc17c682fb2"
 
 
@@ -275,25 +275,16 @@ def _weighted_control():
 def _credit():
     import ackredit
 
-    sources = (
-        (
-            "10.1016/j.bpj.2024.01.033",
-            "Measuring conformational equilibria in allosteric proteins with time-resolved tmFRET",
-            2024,
-            "independent_probe_distance_experiment",
-        ),
-        (
-            "10.1016/S0022-2836(02)00739-8",
-            "Detection and characterization of xenon-binding sites in proteins by 129Xe NMR spectroscopy",
-            2002,
-            "experimental_structure",
-        ),
+    geometry.credit_probe()
+    doi = "10.1016/S0022-2836(02)00739-8"
+    ackredit.register_item(
+        id=f"doi:{doi}",
+        type="article",
+        title="Detection and characterization of xenon-binding sites in proteins by 129Xe NMR spectroscopy",
+        doi=doi,
+        year=2002,
     )
-    for doi, title, year, role in sources:
-        ackredit.register_item(
-            id=f"doi:{doi}", type="article", title=title, doi=doi, year=year
-        )
-        ackredit.track_item(f"doi:{doi}", roles=[role])
+    ackredit.track_item(f"doi:{doi}", roles=["experimental_structure"])
     mb.credit_sources()
 
 

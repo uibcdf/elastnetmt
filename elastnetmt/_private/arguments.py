@@ -592,6 +592,13 @@ ARGUMENT_DIGESTERS = {
     "bending_ratio": lambda value: area_ratio(value, "bending_ratio"),
     "twist_ratio": lambda value: area_ratio(value, "twist_ratio"),
     "nodes": digest_nodes,
+    "site_nodes": lambda value: component_nodes(value, "site_nodes"),
+    "reporter_nodes": lambda value: component_nodes(value, "reporter_nodes"),
+    "control_nodes": lambda value: (
+        None if value is None else component_nodes(value, "control_nodes")
+    ),
+    "distance_tolerance": lambda value: length(value, "distance_tolerance"),
+    "degree_tolerance": lambda value: integer(value, "degree_tolerance"),
     "receptor": lambda value, caller=None: digest_component(value, "receptor", caller),
     "partner": lambda value, caller=None: digest_component(value, "partner", caller),
     "single_a": lambda value: value,
