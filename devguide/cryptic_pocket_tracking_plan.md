@@ -98,6 +98,10 @@ the same lineage. The [worked example](../docs/contents/user/cookbook/pocket_acc
 retains an unknown partner in a pair. The [3PGF replay](validation/2026-12-31-development-cycle.md#7-paired-access)
 keeps ring, probe, view and stage separate. The analysis consumes matched
 observations. TopoMT determines geometric correspondence between sites.
+The [deposited check](validation/2026-12-31-mobility-followup.md#7-deposited-3pgf-access)
+identifies one shared opening for two ring points in each capture.
+Compare views by the transferred points. Local feature numbers cannot
+establish a match across captures.
 
 For a fixed site, view, probe and cohort, let O, Z and U be the counts of
 open, closed and unknown observations. Let N = O + Z + U. Report all three
@@ -202,6 +206,10 @@ The [sealed two-family pilot](validation/2026-12-31-development-cycle.md#10-blin
 failed the lining criterion on both ligand-deleted holo controls.
 Keep the frozen rankings. Use separate calibration positives and
 negatives to qualify the detector before extending the blind panel.
+The [independent chamber controls](validation/2026-12-31-mobility-followup.md#8-blind-detector-calibration)
+identified a neighboring candidate near a blocked target. Report
+localization and access to a specified point separately. Qualify both
+on independent biological controls before selecting a new threshold.
 
 1. **Known site.** The [181L calibration](anm_sampling_plan.md#experimental-calibration-of-the-181l-cavity)
    uses the benzene site. In the [probe check](anm_sampling_plan.md#fitted-mixtures-and-held-out-crystal-structures),

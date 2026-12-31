@@ -2,8 +2,9 @@
 
 **31 December 2026 · Linux x86_64 · Python 3.14**
 
-The [ten-milestone cycle](validation/2026-12-31-development-cycle.md)
-uses local source `95c0108`. Compare the checkout with
+The [mobility and access follow-up](validation/2026-12-31-mobility-followup.md)
+extends the [first ten-milestone cycle](validation/2026-12-31-development-cycle.md)
+at `95c0108`. Compare the checkout with
 [Forgejo main](https://git.uibcdf.org/MolI/elastnetmt/src/branch/main)
 before relying on the new APIs.
 The [ClustENMD control](validation/README.md#clustenmd-on-26-december-2026)
@@ -193,8 +194,10 @@ design, with negative controls.
    The cycle changed sign when the load excluded direct contacts.
    [Reopen the transfer](validation/README.md#3pgf-antibody-resolution-on-27-december-2026)
    before choosing weights. Reserve both 1TCD and MBP for calibration.
-   Keep global access pending [TopoMT #204](https://git.uibcdf.org/MolI/topomt/issues/204)
-   and verify chemical preparation before interpreting relaxed structures.
+   The [deposited access check](validation/2026-12-31-mobility-followup.md#7-deposited-3pgf-access)
+   agrees with TopoMT at both ring centers. Track physical walls and
+   transformed structures in [TopoMT #204](https://git.uibcdf.org/MolI/topomt/issues/204).
+   Verify chemical preparation before interpreting relaxed structures.
 4. **Experimental order parameters.** [NH-R1](validation/2026-12-27-amide-order.md)
    scored FKBP12 and HBP D24R, with lysozyme as a sensitivity check.
    The explicit ligand increased the primary error at both cutoffs.

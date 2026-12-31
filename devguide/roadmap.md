@@ -9,15 +9,16 @@ The development line after the `0.3.1` source tag includes MolSysMT
 dynamics and optimizer history, crystal copy provenance and the
 MolSysViewer `View` migration. Work currently targets Linux and Python 3.14.
 The [31 December review](validation/2026-12-31-development-cycle.md)
-connects the ten milestones with implementation evidence and open questions.
+and [second cycle](validation/2026-12-31-mobility-followup.md) connect
+the milestones with implementation evidence and open questions.
 
 1. **Verify ClustENMD convergence decisions.** Preserve the [short 181L replay](anm_sampling_plan.md#two-generations-with-dynamics-on-the-selected-representatives),
    the [HP35 seed comparison](anm_sampling_plan.md#hp35-convergence-and-seed-sensitivity)
    and the [cutoff controls](anm_sampling_plan.md#hp35-cutoff-diagnostics).
    The [opt-in stop](anm_sampling_plan.md#require-convergence-before-integration)
    and Studio generation table are implemented. Bounded restarts at 1 nm
-   left both gradients above tolerance. Repeat the [heating control](validation/2026-12-31-development-cycle.md#5-parent-modes-and-dynamics)
-   on matched converged structures across seeds.
+   left both gradients above tolerance. Use the [matched replica control](validation/2026-12-31-mobility-followup.md#9-hp35-initialization)
+   to separate differences in protocol from variation across seeds.
 2. **Protect the provider interfaces.** Keep crystal mappings and minimizer
    reports intact across saved results. Preserve the [MolSysMT group
    contact controls](molecular_reuse_audit.md#group-contact-receipt) on
@@ -39,13 +40,16 @@ now measures GNM contact inclusion, tree entropy and path probabilities.
 [Bounded searches and mapped comparisons](validation/README.md#bounded-path-searches-on-29-december-2026)
 cover F47G in 1VII and two receptor regions with and without a peptide
 in 1ATP. Preserve both the probability outside the search and any
-unmapped routes. Next, match site separation and contact degree across
-controls and test an independent functional reporter in AlloMT.
+unmapped routes. Use the [matched controls](validation/2026-12-31-mobility-followup.md#3-matched-mbp-reporters)
+for site separation and contact degree. Test an independent functional
+reporter in AlloMT.
 For atomistic ligands, qualify [RESPEC and uANM](binding_partner_effects_plan.md#residue-specific-and-unified-networks)
 against their respective experimental and numerical observables.
 The [nine-complex deletion panel](validation/2026-12-31-ligand-panel.md)
 finds raw increases in five complexes. Recentring on the same receptor
-removes them in every case. The [PDZ3 profiles](erman_mutation_binding_review.md#two-readings-of-figure-4)
+removes them in every case. The [origin decomposition](validation/2026-12-31-ligand-origin-terms.json)
+isolates the role of the covariance with the receptor mean.
+The [PDZ3 profiles](erman_mutation_binding_review.md#two-readings-of-figure-4)
 retain two published triad choices. Recover the original figure data
 before attributing a difference to a change in mechanism.
 The [1ATP and 3AKE controls](validation/README.md#mixed-resolution-atomic-distance-springs-on-30-december-2026)
@@ -74,8 +78,9 @@ before and after relaxation. The [robustness comparison](validation/README.md#mu
 keeps missing predictions separate from measured zeros. [Edit visibility
 and Cartesian cycles](validation/2026-12-31-development-cycle.md#3-mutation-visibility-and-cartesian-cycles)
 now identify insensitive contact laws and allow an ANM decomposition on
-shared geometry. Next, separate sequence changes from preparation effects
-on independent backbones. The [workflow inventory](integrated_research_plan.md#reusable-workflows)
+shared geometry. The [backbone comparison](validation/2026-12-31-mobility-followup.md#6-preparation-sensitivity-of-single-edits)
+preserves each failed preparation. Obtain a second complete independent
+quartet before interpreting sign stability. The [workflow inventory](integrated_research_plan.md#reusable-workflows)
 tracks which calculations still live in individual studies.
 
 The [research priorities](integrated_research_plan.md#start-here) run
@@ -86,11 +91,13 @@ adds matched-stiffness and common-edge controls. [1TCD-R1](validation/2026-12-27
 applies these to both sides of an interface. [3PGF-R1](validation/2026-12-27-3pgf-antibody.md)
 tests the antibody response at both sugar occupancies and transfers
 weights from 1TCD. The [paired MBP controls](validation/2026-12-31-development-cycle.md#7-paired-access)
-cover straight rays. Global paths still depend on TopoMT. The P3
+cover straight rays. [TopoMT captures](validation/2026-12-31-mobility-followup.md#7-deposited-3pgf-access)
+confirm deposited access. Transformed structures remain open. The P3
 [remote and projection controls](validation/2026-12-31-development-cycle.md#8-remote-observations)
 need an independent intervention and justified weights for physical inference.
 Before enlarging the [blind panel](validation/2026-12-31-development-cycle.md#10-blind-localization),
-qualify the detector on separate calibration cases. The [P4 amide
+keep [point access separate from localization](validation/2026-12-31-mobility-followup.md#8-blind-detector-calibration)
+and qualify both on independent biological controls. The [P4 amide
 order pilot](validation/2026-12-27-amide-order.md) found a higher error
 with explicit ligands. [Repeating the comparison](validation/2026-12-27-amide-repeatability.md)
 preserved that result across structures of both primary families.

@@ -6,6 +6,14 @@ Selections overlap across runs.
 For the 27 and 28 December manifests use the
 [historical attribution source](#replay-of-the-december-manifests).
 
+## Mobility and access follow-up on 31 December 2026
+
+The [second cycle](2026-12-31-mobility-followup.md) links the
+[fixed comparisons](2026-12-31-followup-protocol.md), receptor controls,
+PDZ3 preparation and anchored scans, TopoMT access evidence and the
+occupied-center negative. Its [replay commands](2026-12-31-mobility-followup.md#10-reproduce-the-controls)
+include the matched HP35 driver.
+
 ## Ten development milestones on 31 December 2026
 
 The [Linux qualification](2026-12-31-qualification.md) and
