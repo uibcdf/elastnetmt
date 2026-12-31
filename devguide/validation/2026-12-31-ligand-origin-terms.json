@@ -1,0 +1,140 @@
+{
+  "inputs": {
+    "ligand-panel": {
+      "receipt_sha256": "9d7a0b14dc9222da6d5cda10269287712ed5fda60fb2416269ffe021b3ab1a3d",
+      "profiles_sha256": "ccc845392f70fdf6912bb36a1736e6d9a751a563f27f513732b7248ea02facd1"
+    },
+    "ligand-panel-deferred": {
+      "receipt_sha256": "770f3a3e3744b94804731248fa1f8457a54958523064da4cd14c0a4fd03de0e1",
+      "profiles_sha256": "cbc13ee5afffcc6faf0ed24077e38fb779c058e8db7737e4326374f8cad4ab29"
+    }
+  },
+  "absolute_tolerance": 1e-10,
+  "cases": {
+    "3O2M": {
+      "counts": {
+        "receptor_nodes": 736,
+        "raw_positive": 0,
+        "internal_positive": 0,
+        "positive_without_cross_term": 0,
+        "positive_only_with_cross_term": 0,
+        "positive_only_without_cross_term": 0
+      },
+      "translation_variance_delta": 0.00022779424382175748,
+      "minimum_cross_delta": -0.00569933004231346,
+      "maximum_cross_delta": 0.0035909914449517165
+    },
+    "4JAF": {
+      "counts": {
+        "receptor_nodes": 852,
+        "raw_positive": 275,
+        "internal_positive": 0,
+        "positive_without_cross_term": 102,
+        "positive_only_with_cross_term": 173,
+        "positive_only_without_cross_term": 0
+      },
+      "translation_variance_delta": 0.00024838081498850944,
+      "minimum_cross_delta": -0.00515374379520683,
+      "maximum_cross_delta": 0.0027958377813227563
+    },
+    "2RDE": {
+      "counts": {
+        "receptor_nodes": 449,
+        "raw_positive": 0,
+        "internal_positive": 0,
+        "positive_without_cross_term": 0,
+        "positive_only_with_cross_term": 0,
+        "positive_only_without_cross_term": 0
+      },
+      "translation_variance_delta": 0.0006015414813883227,
+      "minimum_cross_delta": -0.006966534304257012,
+      "maximum_cross_delta": 0.008187726221368518
+    },
+    "1W96": {
+      "counts": {
+        "receptor_nodes": 1627,
+        "raw_positive": 270,
+        "internal_positive": 0,
+        "positive_without_cross_term": 0,
+        "positive_only_with_cross_term": 270,
+        "positive_only_without_cross_term": 0
+      },
+      "translation_variance_delta": 4.623439242092632e-05,
+      "minimum_cross_delta": -0.0017540412564452012,
+      "maximum_cross_delta": 0.0014651186653289827
+    },
+    "3EPS": {
+      "counts": {
+        "receptor_nodes": 1125,
+        "raw_positive": 0,
+        "internal_positive": 0,
+        "positive_without_cross_term": 0,
+        "positive_only_with_cross_term": 0,
+        "positive_only_without_cross_term": 0
+      },
+      "translation_variance_delta": 9.265238657102261e-05,
+      "minimum_cross_delta": -0.002910547154924391,
+      "maximum_cross_delta": 0.0028878073509341364
+    },
+    "3H30": {
+      "counts": {
+        "receptor_nodes": 666,
+        "raw_positive": 48,
+        "internal_positive": 0,
+        "positive_without_cross_term": 0,
+        "positive_only_with_cross_term": 48,
+        "positive_only_without_cross_term": 0
+      },
+      "translation_variance_delta": 0.00021356960077398624,
+      "minimum_cross_delta": -0.006909777696571227,
+      "maximum_cross_delta": 0.003951840704818712
+    },
+    "2LDB": {
+      "counts": {
+        "receptor_nodes": 1204,
+        "raw_positive": 0,
+        "internal_positive": 0,
+        "positive_without_cross_term": 0,
+        "positive_only_with_cross_term": 0,
+        "positive_only_without_cross_term": 0
+      },
+      "translation_variance_delta": 1.774611681544288e-05,
+      "minimum_cross_delta": -0.001001249072987873,
+      "maximum_cross_delta": 0.00029861658909440214
+    },
+    "1M8P": {
+      "counts": {
+        "receptor_nodes": 1719,
+        "raw_positive": 1158,
+        "internal_positive": 0,
+        "positive_without_cross_term": 5,
+        "positive_only_with_cross_term": 1158,
+        "positive_only_without_cross_term": 5
+      },
+      "translation_variance_delta": 0.00012875066680989253,
+      "minimum_cross_delta": -0.004974135889711125,
+      "maximum_cross_delta": 0.0025602719725814106
+    },
+    "3ETE": {
+      "counts": {
+        "receptor_nodes": 2976,
+        "raw_positive": 203,
+        "internal_positive": 0,
+        "positive_without_cross_term": 0,
+        "positive_only_with_cross_term": 203,
+        "positive_only_without_cross_term": 0
+      },
+      "translation_variance_delta": 4.30398400493057e-05,
+      "minimum_cross_delta": -0.0011336777043134158,
+      "maximum_cross_delta": 0.0004374308744739788
+    }
+  },
+  "totals": {
+    "receptor_nodes": 11354,
+    "raw_positive": 1954,
+    "internal_positive": 0,
+    "positive_without_cross_term": 107,
+    "positive_only_with_cross_term": 1852,
+    "positive_only_without_cross_term": 5
+  }
+}

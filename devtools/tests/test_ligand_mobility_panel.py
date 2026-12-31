@@ -116,3 +116,39 @@ def test_raw_increase_and_trace_redistribution_can_disagree():
     assert result["fraction_of_receptor_trace"]["increased"] == 1
     with pytest.raises(ValueError, match="passive"):
         panel._summarize(dict(data, centered_with_partner=[1.5, 1.5]))
+
+
+def test_origin_variance_and_cross_term_reproduce_all_positives():
+    from devtools import ligand_origin_terms
+
+    record = ligand_origin_terms.run()
+    stored = json.loads((ROOT / "2026-12-31-ligand-origin-terms.json").read_text())
+    assert record["inputs"] == stored["inputs"]
+    assert (
+        record["totals"]
+        == stored["totals"]
+        == dict(
+            receptor_nodes=11354,
+            raw_positive=1954,
+            internal_positive=0,
+            positive_without_cross_term=107,
+            positive_only_with_cross_term=1852,
+            positive_only_without_cross_term=5,
+        )
+    )
+    for code, row in record["cases"].items():
+        archived = stored["cases"][code]
+        for k in (
+            "translation_variance_delta",
+            "minimum_cross_delta",
+            "maximum_cross_delta",
+        ):
+            assert row[k] == pytest.approx(archived[k], abs=1e-14)
+        assert row["counts"] == archived["counts"]
+        n = row["counts"]
+        assert (
+            n["raw_positive"]
+            == n["positive_without_cross_term"]
+            + n["positive_only_with_cross_term"]
+            - n["positive_only_without_cross_term"]
+        )
