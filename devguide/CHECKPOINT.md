@@ -2,7 +2,12 @@
 
 **31 December 2026 · Linux x86_64 · Python 3.14**
 
-The latest [source controls](validation/2026-12-31-representation.md)
+The [fourth cycle](validation/2026-12-31-transfer.md) adds predictions
+without target B factors, paired errors, site derivatives and retained
+proposal coordinates. It records the failed reciprocal PDZ3 preparations
+and the ATP localization miss despite a clear ray after deletion. Start
+with the [two recipes](validation/2026-12-31-transfer.md#10-reproduce-the-evidence).
+The [previous controls](validation/2026-12-31-representation.md)
 add transferable B-factor fits, ANM frequency and interface measurements
 and separate pocket localization, clearance and access evidence. They
 include two PDZ3 templates and three equal-time HP35 pairs. Repeat full
@@ -66,6 +71,7 @@ selects a compatible MolSysMT and MolSysViewer together. The add-on uses
 | `890e340`–`95c0108` | Keep missing access observations, study inputs, [worked examples](examples.md) and the matched HP35 heating control together. |
 | `9fc0aa5`–`9b111fe` | [Matched controls, anchored scans, preparation sensitivity and access evidence](validation/2026-12-31-mobility-followup.md) with three matched HP35 replicas. |
 | `d48c3a6`–`6120b79` | [Measured B factors, ANM blocks, ligand occupancy, PDZ3 preparations and equal-time endpoints](validation/2026-12-31-representation.md). |
+| `de3e3f7`–`aff73bf` | [Frozen transfer, interface sensitivity, matched peptide edits, ATP access and motion before and after refinement](validation/2026-12-31-transfer.md). |
 
 ## Current controls
 
@@ -240,6 +246,14 @@ Review [the five MolSysMT proposals](molecular_reuse_audit.md#open-measurements)
 before extending any of those measurements.
 
 ## Outstanding checks
+
+Repeat the [1STP prediction](validation/2026-12-31-transfer.md#3-transfer-across-families)
+with the biological assembly on the same chain A sites. Test the 3PGF
+gap near A165 before interpreting the Fab ranking. Define a peptide
+preparation control before scoring any new Thr/Phe pose. Preserve the ATP
+miss when comparing ranking rules. Recheck the native TopoMT provider
+on an identified build. Fresh source, installed and documentation
+qualification are pending for this development line.
 
 The [9b111fe run](validation/2026-12-31-mobility-qualification.json)
 passed 981 source tests with two optional skips. Both passed on separate

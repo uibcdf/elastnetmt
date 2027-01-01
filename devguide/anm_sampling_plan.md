@@ -26,6 +26,14 @@ can correspond to the negative endpoint of a traversal. The
 checks the projections and all-atom outputs against the saved ensemble.
 Preserve older histories without inventing the missing signs.
 
+The [local motion API](../docs/contents/user/models/analysis_workflows.md#follow-retained-motion-through-refinement)
+can now retain pre-refinement coordinates. Archive version 2 is optional
+and independent of the history version. Compare both stages to the
+saved parent on the original atom map. The [HP35 check](validation/2026-12-31-transfer.md#9-follow-local-motion-through-refinement)
+preserves the first limiting bond after the identity changes. Both short
+relaxations missed convergence. Test a converged preparation and a
+consumer-defined projection before assigning a pocket state.
+
 Give users a sampling module for following a signed path, exploring an
 explicit mode subspace and reconstructing a mapped path between structures.
 Share reconstruction and refinement across them. Build on `trajectory_along_mode`,

@@ -1101,6 +1101,37 @@ $s=\sum_i x_i b_i/\sum_i x_i^2$. Predictions are $s x_i$ in Å².
 The fit leaves the input model unchanged. Positive rescaling preserves
 Pearson correlation and can change RMSE. Keep both measurements.
 
+To predict a target with **no measured B factors**, use
+`predict_b_factors(test_model, fit, nodes=receptor)`. A saved calibration
+path also works. The prediction inherits the observation, mode window,
+predictor and original fit digest and allows a single site. Save it
+with `.save(path)` and reopen with `enm.load_result(path)`.
+
+For a local control, set `predictor="inverse_degree"` and use the default
+`n_modes="all"`. This predictor uses the reciprocal sum of incident spring
+weights without solving the spectrum. Calibrate it separately. When
+these weights sum to the same value at every selected site, the local
+prediction has a defined RMSE and `correlation` returns `None`. The
+[packing analysis by Halle](https://doi.org/10.1073/pnas.032522499)
+provides scientific background for the control. Test both predictors on
+the same held-out sites. The [worked example](../cookbook/interface_sensitivity.ipynb)
+includes a split within one crystal.
+
+```python
+local_fit = enm.compare_b_factors(training_model, receptor, predictor="inverse_degree")
+local = enm.compare_b_factors(
+    test_model, receptor, predictor="inverse_degree", scale_from=local_fit
+)
+paired = enm.compare_b_factor_errors(local, test)
+print(paired["delta_rmse_angstrom2"], paired["improved"], paired["sites"])
+```
+
+The comparison matches source indices and atom labels, checks the
+structure index, observations and contributing atom counts, then
+restores reference order. It cannot verify the experimental origin of
+the structures. Use the same measurement for both. Negative RMSE change
+favors the second predictor. The site counts compare absolute errors.
+
 Second, does adding a mobile ligand raise frequencies at fixed rank?
 Pass a complex ANM with equal node masses and specify the partner to
 delete. All other nodes remain in the comparison.
@@ -1123,6 +1154,28 @@ The receptor, interface and partner curvatures sum to the selected
 complex eigenvalue sum. They describe motion of the complex. A causal
 attribution of a shift to one block would also require recomputing
 the modes under changes to that block.
+
+Use `scan_interface_stiffness` to vary only crossing springs while
+retaining the same deletion control. For example, compare half,
+nominal and double stiffness.
+
+```python
+import numpy as np
+
+scan = enm.scan_interface_stiffness(complex_anm, ligand, interface_scales=[0.5, 1, 2])
+for row in scan["rows"]:
+    print(row["interface_scale"], row["mean_log_frequency_ratio"],
+          row["log_scale_derivative"])
+    index = np.argmax(row["receptor_slopes"])
+    print("Most sensitive receptor atom", scan["receptor_atoms"][index])
+```
+
+The derivative measures how the mean log frequency ratio changes per
+unit change in log interface stiffness. Each site term describes
+rescaling just its incident crossing springs. Each side sums to the
+same derivative, so use one side at a time. Interpret these as local
+mechanical sensitivities. A large value alone cannot establish binding
+affinity or an allosteric pathway.
 
 ## Compare fluctuation origins and anchored sites
 
@@ -3139,6 +3192,42 @@ constraints, the RMS describes the objective gradient at the last optimizer
 observation. The table also shows the stopping reason, iterations and
 relative constraint errors before and after projection. Choose **Back to
 results** and **Show result** to open the structures.
+
+#### Follow retained motion through refinement
+
+Enable `retain_proposal_coordinates=True` in `sample_conformations` to
+save the original interpolated coordinates of each retained proposal.
+The archive then uses `sampled_conformations@2` with an extra coordinate
+array and digest. The default writer still produces version 1. Both
+versions can provide final measurements if the proposal history is
+available. Missing proposal coordinates yield `None` for the original
+measurements. This option also requires working memory for the original
+proposals that pass the filter during each generation.
+
+```python
+motion = enm.inspect_sampled_motion(
+    samples, projection_atoms=[donor_index, hydrogen_index],
+    projection_fit_atoms=samples.node_atom_indices,
+    projection_distance="3 angstrom", close_distance="1 angstrom"
+)
+for row in motion["rows"]:
+    print(row["draw"]["proposal_index"], row["draw"]["parent_structure_index"])
+    print(row["final"]["limiting_bond"], row["final"]["new_close_pairs"])
+```
+
+Use source atom indices for the ordered direction and optional alignment
+anchors. Include these atoms in the output when sampling. Both stages
+refer to the final saved parent, including in later generations. The
+node RMS uses the original Cartesian axes. Only the projected point
+uses the optional fit to structure zero. The limiting bond maximizes
+the absolute change in heavy bond length and keeps the signed difference.
+Each limiting bond reports lengths at both stages when available.
+A missing heavy bond map gives `None`. New heavy pairs include bonded
+pairs at or below the threshold that were outside it in the parent.
+Use the [HP35 example](../cookbook/sampled_motion.ipynb) for a complete
+replay with a short relaxation and its convergence flags.
+
+#### Choose the atomistic reconstruction
 
 Set `interpolation_scope="chain"` or `"component"` to use anchors from the
 same MolSysMT group as each destination atom. A group without anchors stays

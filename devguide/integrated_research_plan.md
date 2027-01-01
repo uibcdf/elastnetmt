@@ -1,6 +1,6 @@
 # Integrated research plan for mutations, binding and cryptic pockets
 
-**ElastNetMT · Revision 5 · 31 December 2026**
+**ElastNetMT · Revision 6 · 31 December 2026**
 
 How do mutations and binding alter receptor motion, pocket access and
 interfaces? Which changes help explain an independently measured response?
@@ -20,6 +20,9 @@ measurements. The [0.4.0 engineering priorities](roadmap.md#priorities-toward-04
 and [HP35 experiment](CHECKPOINT.md#hp35-restart-result) continue separately.
 The [31 December report](validation/2026-12-31-development-cycle.md)
 summarizes the ten milestones and lists replay commands.
+The [fourth cycle](validation/2026-12-31-transfer.md) records cross-family
+transfer, interface derivatives, peptide chemistry, a point reached by a
+probe despite a localization miss and pre-refinement proposal tracking.
 The [181L screen](modernization_plan.md#current-implementation-priority)
 remains deferred.
 
@@ -59,8 +62,8 @@ a scientific calculation or its correspondence rules.
 
 | User task | Available in the development tree | What is still specific to a study |
 | --- | --- | --- |
-| Transfer a crystal B-factor calibration and inspect changes in frequency | [Compare measured profiles, frequency ranks and spring curvature](../docs/contents/user/models/analysis_workflows.md#compare-measured-b-factors-and-frequency-shifts) on selected receptor sites and a mobile complex. | [3UUO](validation/2026-12-31-representation.md#5-transfer-between-3uuo-copies) shares a crystal. Reserve an independent family for prediction. |
-| Test whether a localized site admits a probe | [Localization and access](../docs/contents/user/models/analysis_workflows.md#measure-access-along-branches-of-a-sampled-ensemble) keep the joint rank criterion, point clearance and path state separate. | A measured path needs independent matching at a fixed probe and view. [Benzene retention](validation/2026-12-31-representation.md#6-test-known-sites-at-fixed-geometry) tests the point only. |
+| Transfer a crystal B-factor calibration and inspect changes in frequency | [Predict unmeasured profiles, compare paired errors and vary crossing springs](../docs/contents/user/models/analysis_workflows.md#compare-measured-b-factors-and-frequency-shifts) with per-site derivatives on both sides. | The [three-target comparison](validation/2026-12-31-transfer.md#3-transfer-across-families) used isolated chains. Repeat 1STP with its assembly and check the missing 3PGF segment before interpreting A165. |
+| Test whether a localized site admits a probe | [Localization and access](../docs/contents/user/models/analysis_workflows.md#measure-access-along-branches-of-a-sampled-ensemble) keep the joint rank criterion, point clearance and path state separate. | The [ATP control](validation/2026-12-31-transfer.md#8-separate-ranking-and-access-for-atp) proves access geometrically after deletion. Compare candidate and global site mappings before testing more blind families. |
 | Compare the same receptor with and without a partner | [Partner response](../docs/contents/user/models/analysis_workflows.md#remove-one-partner-at-fixed-geometry) removes just the selected nodes. [Subsystem response](../docs/contents/user/models/analysis_workflows.md#compare-a-subsystem-in-three-mechanical-contexts) also gives a statically relaxed control. [Paired PRS](../docs/contents/user/models/analysis_workflows.md#find-robust-receiver-changes-across-configurations) summarizes changes across settings. | Choosing structures, poses, alternative preparations and independent free-state controls. |
 | Compare partner resolution | [Partner representations](../docs/contents/user/models/analysis_workflows.md#compare-partner-representations) compares two mobile models and a local reinforcement with one deletion control, at prepared weights, equal interface weight or equal effective stiffness. | Choosing observables, transferring a calibrated weight without the full partner and testing predictive accuracy. |
 | Compare the partner effect across receptor variants | [Partner effects](../docs/contents/user/models/analysis_workflows.md#compare-partner-effects-across-receptor-variants) uses two saved or in-memory responses, original atom maps and finite observations shared across four conditions. | Reviewing the molecular correspondence and separating preparation, geometry and sequence effects. |
@@ -70,7 +73,7 @@ a scientific calculation or its correspondence rules.
 | Compare third and fourth sites across variants | [Anchored scans](../docs/contents/user/models/analysis_workflows.md#compare-anchored-scans) join original atom axes and rank shared sites with a fixed anchor. | Selection of independent functional reporters and resolution of the [PDZ3 figure readings](validation/2026-12-31-mobility-followup.md#5-mapped-scans-across-pdz3-variants). |
 | Test the additivity of two substitutions | The [mutation cycle](../docs/contents/user/models/analysis_workflows.md#measure-a-double-substitution-cycle) measures the eight graphs. The [GNM and Cartesian ANM decomposition](../docs/contents/user/models/analysis_workflows.md#separate-the-sources-of-a-mutation-cycle) tests additivity of springs, effective receptor stiffness and fluctuations. | Assessing sensitivity to preparation, contact law and common sites, then evaluating the response against independent data. |
 | Compare cycles across model settings | [Mutation cycle robustness](../docs/contents/user/models/analysis_workflows.md#check-mutation-cycles-across-model-settings) preserves eight measurements per pair, mapped sites and the support of each prediction. [Mutation sensitivity](#double-substitution-cycles) checks each edit in both backgrounds. | Choosing comparable scales and separating model sensitivity from uncertainty across independent structures. |
-| Sample motions and inspect local changes | [Mode sampling](../docs/contents/user/models/analysis_workflows.md#traverse-or-sample-selected-modes) returns structures, coefficients, atom maps and displacement diagnostics. [Explicit mixtures](validation/2026-12-31-development-cycle.md#5-parent-modes-and-dynamics) retain the parent mode signs and scale. | NH-R9's local rankings, inspection quotas and fit timings. The 5° threshold and 5% budget are pilot settings. |
+| Sample motions and inspect local changes | [Mode sampling](../docs/contents/user/models/analysis_workflows.md#traverse-or-sample-selected-modes) retains structures, coefficients and atom maps. [Local tracking](../docs/contents/user/models/analysis_workflows.md#follow-retained-motion-through-refinement) pairs the original and final bond, contact and projection measurements with the saved parent. | Choice of projection and fit anchors, convergence evidence, NH-R9 inspection quotas and fit timings. The 5° threshold and 5% budget are pilot settings. |
 | Associate motion with access to a site | [Site scoring](../docs/contents/user/models/analysis_workflows.md#compare-pocket-scores-from-essa-essa2-and-apop) and [access summaries](../docs/contents/user/models/analysis_workflows.md#measure-access-along-branches-of-a-sampled-ensemble) consume supplied regions or matched states. Paired comparisons report persistence, missing observations and bounds. | Matching TopoMT observations to sampled structures by site, probe, view and structure identity. |
 
 ### First reusable comparison

@@ -609,6 +609,15 @@ error with uniform springs. Test the published definitions separately
 against these frozen controls. The [independent curvature checks](../tests/physical/test_partner_frequencies.py)
 cover central springs, including finite differences for all three blocks.
 
+The [three-target transfer](validation/2026-12-31-transfer.md#3-transfer-across-families)
+now compares both laws with inverse weighted degree. Preserve both
+observations and the calibration digest. Test assembly context on 1STP
+before changing the fitted scale. The [dimer and Fab scans](validation/2026-12-31-transfer.md#6-compare-a-dimer-and-an-antibody-complex)
+locate frequency sensitivities on both sides. Test the segment missing
+after A165 in 3PGF. The [PDZ3 peptide edits](validation/2026-12-31-transfer.md#7-edit-the-peptide-on-each-pdz3-template)
+support a within-template comparison to Ala. The reciprocal edits
+require a new, independently specified preparation.
+
 The [atomic distance spring](validation/README.md#mixed-resolution-atomic-distance-springs-on-30-december-2026)
 now supplies a working baseline with virtual sites in each protein
 residue and atomistic ligand nodes. Its exponential kernel can be

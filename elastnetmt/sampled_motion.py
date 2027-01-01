@@ -117,18 +117,18 @@ def inspect_sampled_motion(
 
     Parameters
     ----------
-    samples : SampledConformations or path
+    samples : SampledConformations, str or ``os.PathLike``
         Ensemble with a proposal history. Enable
         ``retain_proposal_coordinates`` during sampling to measure both stages.
-    projection_atoms : sequence of two int, optional
+    projection_atoms : list of int, tuple or numpy.ndarray, optional
         Ordered original atom indices (origin, direction atom), e.g. N and H.
-    projection_distance : length, default='3 angstrom'
+    projection_distance : str or quantity, default='3 angstrom'
         Distance from the origin along the unit direction.
-    projection_fit_atoms : sequence of int, optional
+    projection_fit_atoms : list of int, tuple or numpy.ndarray, optional
         Source indices of at least three noncollinear anchors. MolSysMT fits
         each structure to structure zero for the projection only. Without
         anchors, vectors are in the saved Cartesian coordinate system.
-    close_distance : length, default='1 angstrom'
+    close_distance : str or quantity, default='1 angstrom'
         Inclusive threshold for heavy pairs, including bonded atoms.
 
     Returns

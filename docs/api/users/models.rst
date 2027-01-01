@@ -74,10 +74,19 @@ Models
 
 .. autofunction:: elastnetmt.compare_b_factors
 
+.. autofunction:: elastnetmt.predict_b_factors
+
+.. autofunction:: elastnetmt.compare_b_factor_errors
+
 .. autoclass:: elastnetmt.BFactorComparison
-   :members:
+   :members: predictor, structure_index, scale, predicted, correlation, rmse, rows, save, load
+
+.. autoclass:: elastnetmt.BFactorPrediction
+   :members: predictor, structure_index, scale, predicted, rows, save, load
 
 .. autofunction:: elastnetmt.compare_partner_frequencies
+
+.. autofunction:: elastnetmt.scan_interface_stiffness
 
 .. autofunction:: elastnetmt.compare_partner_mobility
 
@@ -172,6 +181,8 @@ Models
 
 .. autofunction:: elastnetmt.sample_conformations
 
+.. autofunction:: elastnetmt.inspect_sampled_motion
+
 .. autofunction:: elastnetmt.summarize_sampled_access
 
 .. autofunction:: elastnetmt.evaluate_pocket_localization
@@ -179,7 +190,7 @@ Models
 .. autofunction:: elastnetmt.compare_sampled_access
 
 .. autoclass:: elastnetmt.SampledConformations
-   :members: minimization_summary, minimization_by_generation, save, load
+   :members: structure_indices, node_atom_indices, proposal_history, minimization_summary, minimization_by_generation, save, load
 
 .. autofunction:: elastnetmt.family_signatures
 

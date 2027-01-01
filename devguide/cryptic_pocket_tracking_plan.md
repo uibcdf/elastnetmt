@@ -215,8 +215,12 @@ gave a rank-two hit after deleting benzene in both 181L and 1L83.
 Retention occluded the center in each structure. Both belong to one
 family. Use [separate observations](../docs/contents/user/models/analysis_workflows.md#measure-access-along-branches-of-a-sampled-ensemble)
 for the ranked site, probe margin and a mapped path. The latter remains
-unknown in all four views. Add an unrelated family with an independent
-path label before revisiting detector settings.
+unknown in all four views. In the [ATP control](validation/2026-12-31-transfer.md#8-separate-ranking-and-access-for-atp)
+the first three candidates missed the site after deletion, while a
+straight ray and the shared-face query both showed access. Retention
+excluded the probe center. Preserve 1HCK as a calibration family.
+Compare the ranked candidate and mapped global feature on the same
+atoms and probe. A failed ray search alone cannot exclude a curved path.
 
 1. **Known site.** The [181L calibration](anm_sampling_plan.md#experimental-calibration-of-the-181l-cavity)
    uses the benzene site. In the [probe check](anm_sampling_plan.md#fitted-mixtures-and-held-out-crystal-structures),

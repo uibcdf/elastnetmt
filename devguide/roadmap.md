@@ -9,8 +9,9 @@ The development line after the `0.3.1` source tag includes MolSysMT
 dynamics and optimizer history, crystal copy provenance and the
 MolSysViewer `View` migration. Work currently targets Linux and Python 3.14.
 The [31 December review](validation/2026-12-31-development-cycle.md),
-[second cycle](validation/2026-12-31-mobility-followup.md) and
-[third cycle](validation/2026-12-31-representation.md) connect
+[second cycle](validation/2026-12-31-mobility-followup.md),
+[third cycle](validation/2026-12-31-representation.md) and
+[fourth cycle](validation/2026-12-31-transfer.md) connect
 the milestones with implementation evidence and open questions.
 
 1. **Verify ClustENMD convergence decisions.** Preserve the [short 181L replay](anm_sampling_plan.md#two-generations-with-dynamics-on-the-selected-representatives),
@@ -49,13 +50,15 @@ reporter in AlloMT.
 For atomistic ligands, qualify [RESPEC and uANM](binding_partner_effects_plan.md#residue-specific-and-unified-networks)
 against their respective experimental and numerical observables.
 The [3UUO comparison](validation/2026-12-31-representation.md#5-transfer-between-3uuo-copies)
-provides a baseline for alternate laws. Test transfer to another crystal
-and family with the frozen scale. Preserve the two observables and
-report both RMSE and Pearson correlation.
-The [PDZ3 templates](validation/2026-12-31-representation.md#8-repeat-pdz3-edits-on-a-second-backbone)
-motivate a matched peptide substitution on an unchanged receptor.
-For pockets, extend [known-site controls](validation/2026-12-31-representation.md#6-test-known-sites-at-fixed-geometry)
-to an unrelated family with independent evidence of solvent access.
+provides a baseline for alternate laws. The [three-target transfer](validation/2026-12-31-transfer.md#3-transfer-across-families)
+favored inverse degree on two targets and the spectrum on one. Repeat
+1STP with its assembly, fixed scales and identical receptor sites.
+Use [site derivatives](validation/2026-12-31-transfer.md#6-compare-a-dimer-and-an-antibody-complex)
+to check how the A165 ranking depends on the 3PGF gap.
+Both [matched PDZ3 Ala edits](validation/2026-12-31-transfer.md#7-edit-the-peptide-on-each-pdz3-template)
+passed. Test reciprocal substitutions with a preparation rule independent
+of the measured response. For pockets, keep the [ATP miss and ray](validation/2026-12-31-transfer.md#8-separate-ranking-and-access-for-atp)
+as separate controls when comparing local and global rankings.
 The [nine-complex deletion panel](validation/2026-12-31-ligand-panel.md)
 finds raw increases in five complexes. Recentring on the same receptor
 removes them in every case. The [origin decomposition](validation/2026-12-31-ligand-origin-terms.json)

@@ -6,6 +6,14 @@ Selections overlap across runs.
 For the 27 and 28 December manifests use the
 [historical attribution source](#replay-of-the-december-manifests).
 
+## Cross-family and local controls on 31 December 2026
+
+The [fourth cycle](2026-12-31-transfer.md) applies the
+[fixed protocol](2026-12-31-transfer-protocol.md) to three ligand complexes,
+a dimer, a Fab complex, peptide edits, ATP access and retained HP35
+proposals. See the [replay instructions](2026-12-31-transfer.md#10-reproduce-the-evidence)
+and [offline checks](../../devtools/tests/test_ligand_transfer.py).
+
 ## Crystal and occupancy controls on 31 December 2026
 
 The [third cycle](2026-12-31-representation.md) compares the two 3UUO
