@@ -13,6 +13,7 @@ from ._ackredit import _without_tracking, record
 from ._private.archive import NumericResultArchive, atom_axis, numeric_digest
 from ._private.arguments import invalid
 from ._private.b_factors import (
+    _constant,
     _pearson,
     experimental_profile,
     fit_profiles,
@@ -199,8 +200,10 @@ class BFactorComparison(_Profile):
 
     @property
     def correlation(self):
-        """Pearson correlation of observed values and the unscaled site traces."""
+        """Return Pearson correlation or None for a constant local predictor."""
         x, y = self.observed_angstrom2, self.fluctuations
+        if _constant(y):
+            return None
         return _pearson(x / x.max(), y / y.max())
 
     @property
@@ -242,13 +245,26 @@ class BFactorComparison(_Profile):
             or (observation == "node" and (self.atom_counts != 1).any())
         ):
             invalid("path", "positive atom counts for the selected observable")
-        for profile in (self.observed_angstrom2, self.fluctuations):
-            if profile.shape != atoms.shape or profile.dtype.kind != "f":
-                invalid("path", "one B factor and fluctuation per selected node")
-            validate_profile(profile, n_nodes=len(atoms), argument="path")
+        if (
+            self.observed_angstrom2.shape != atoms.shape
+            or self.observed_angstrom2.dtype.kind != "f"
+        ):
+            invalid("path", "one observed B factor per selected node")
+        local = self.predictor == "inverse_degree"
+        validate_profile(self.observed_angstrom2, n_nodes=len(atoms), argument="path")
+        validate_profile(
+            self.fluctuations,
+            n_nodes=len(atoms),
+            argument="path",
+            allow_positive_constant=local,
+        )
         if self.parameters["scale_source_digest"] is None:
             scale = self.parameters["scale_angstrom2"]
-            reference, _ = fit_profiles(self.observed_angstrom2, self.fluctuations)
+            reference, _ = fit_profiles(
+                self.observed_angstrom2,
+                self.fluctuations,
+                allow_constant_predictor=local,
+            )
             if not np.isclose(scale, reference, rtol=1e-12, atol=0):
                 invalid(
                     "path", "a least-squares scale consistent with the fitted sites"
@@ -368,6 +384,7 @@ def compare_b_factors(
     predictor : {'spectral', 'inverse_degree'}, default='spectral'
         Site trace or reciprocal sum of incident spring weights. The
         latter is a local packing control and requires n_modes='all'.
+        A constant local prediction has a defined RMSE and correlation None.
     dense_memory_mib : float, default=256
         Memory budget for the complete dense solve in MiB.
 
@@ -400,11 +417,17 @@ def compare_b_factors(
         raw, parameters = _profile(
             model, axis, observation, n_modes, predictor, dense_memory_mib
         )
+        local = predictor == "inverse_degree"
         if scale_from is None:
-            scale, _ = fit_profiles(observed, raw)
+            scale, _ = fit_profiles(observed, raw, allow_constant_predictor=local)
             source = None
         else:
-            validate_profile(raw, n_nodes=len(axis), argument="theoretical_b_factors")
+            validate_profile(
+                raw,
+                n_nodes=len(axis),
+                argument="theoretical_b_factors",
+                allow_positive_constant=local,
+            )
             scale, source = _transfer(_comparison(scale_from, "scale_from"), parameters)
         parameters.update(scale_angstrom2=scale, scale_source_digest=source)
     return _finish(

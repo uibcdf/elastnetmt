@@ -14,8 +14,12 @@ from .arguments import invalid
 from .smonitor import ArgumentError, UndefinedCorrelationError
 
 
-def validate_profile(values, *, n_nodes, argument):
-    """Return a flat varying profile, rejecting missing or invalid observations."""
+def _constant(profile):
+    return np.ptp(profile) <= 64 * np.finfo(float).eps * np.max(profile)
+
+
+def validate_profile(values, *, n_nodes, argument, allow_positive_constant=False):
+    """Validate observations or a predictor, optionally allowing a flat baseline."""
     if values is None:
         invalid(argument, "an available experimental B-factor profile")
     profile = np.asarray(values, dtype=float)
@@ -31,8 +35,7 @@ def validate_profile(values, *, n_nodes, argument):
         or np.any(profile < 0)
     ):
         invalid(argument, f"{n_nodes} finite nonnegative values, one per node")
-    maximum = np.max(profile)
-    if np.ptp(profile) <= 64 * np.finfo(float).eps * maximum:
+    if _constant(profile) and not (allow_positive_constant and np.min(profile) > 0):
         raise UndefinedCorrelationError(extra={"argument": argument})
     return profile
 
@@ -52,13 +55,16 @@ def experimental_profile(quantity, *, n_nodes):
     return validate_profile(values, n_nodes=n_nodes, argument="b_factor")
 
 
-def fit_profiles(experimental, theoretical):
-    """Return finite scale and Pearson correlation without modifying either profile."""
+def fit_profiles(experimental, theoretical, *, allow_constant_predictor=False):
+    """Fit a scale, leaving Pearson undefined for an admitted constant baseline."""
     experimental = validate_profile(
         experimental, n_nodes=len(theoretical), argument="b_factor"
     )
     theoretical = validate_profile(
-        theoretical, n_nodes=len(experimental), argument="theoretical_b_factors"
+        theoretical,
+        n_nodes=len(experimental),
+        argument="theoretical_b_factors",
+        allow_positive_constant=allow_constant_predictor,
     )
     exp_max, theo_max = np.max(experimental), np.max(theoretical)
     exp_scaled, theo_scaled = experimental / exp_max, theoretical / theo_max
@@ -80,7 +86,7 @@ def fit_profiles(experimental, theoretical):
             )
         except ArgumentError as error:
             raise error from exc
-    return scale, _pearson(exp_scaled, theo_scaled)
+    return scale, None if _constant(theoretical) else _pearson(exp_scaled, theo_scaled)
 
 
 def _pearson(exp_scaled, theo_scaled):

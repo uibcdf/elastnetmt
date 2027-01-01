@@ -198,6 +198,24 @@ def test_weighted_degree_is_local_and_attributed(reference_pdb):
             enm.compare_b_factors(model, **settings)
 
 
+def test_constant_degree_retains_error_and_undefined_pearson(tmp_path):
+    model = _model()
+    local = enm.compare_b_factors(model, predictor="inverse_degree")
+    assert local.correlation is None
+    np.testing.assert_allclose(local.fluctuations, 1 / 8)
+    assert local.parameters["scale_angstrom2"] == pytest.approx(4000)
+    path = tmp_path / "constant.npz"
+    local.save(path)
+    transferred = enm.compare_b_factors(
+        model, [0, 8], predictor="inverse_degree", scale_from=path
+    )
+    assert transferred.correlation is None
+    assert puw.get_value(transferred.rmse, to_unit="angstrom**2") == pytest.approx(400)
+    paired = enm.compare_b_factor_errors(path, enm.compare_b_factors(model))
+    assert paired["reference"]["pearson"] is None
+    assert paired["reference"]["mae_angstrom2"] == pytest.approx(2000 / 9)
+
+
 def test_compare_errors_original_axes_and_guard_mismatches(tmp_path):
     model = _model()
     fit = enm.compare_b_factors(model)
