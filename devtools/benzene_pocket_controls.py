@@ -40,14 +40,14 @@ def _rank(system):
     return candidates, radii
 
 
-def _truth(system):
-    ligand = msm.select(system, selection=LIGAND)
+def _truth(system, selection=LIGAND, expected_atoms=6):
+    ligand = msm.select(system, selection=selection)
     if (
-        len(ligand) != 6
+        len(ligand) != expected_atoms
         or len(set(msm.get(system, element="atom", selection=ligand, group_index=True)))
         != 1
     ):
-        raise ValueError("Expected six benzene heavy atoms")
+        raise ValueError(f"Expected one ligand group with {expected_atoms} heavy atoms")
     center = msm.structure.get_center(system, selection=ligand, structure_indices=0)
     receptor = np.asarray(msm.select(system, selection=PROTEIN))
     distances = msm.structure.get_distances(

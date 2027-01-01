@@ -1,0 +1,1091 @@
+{
+  "training": {
+    "sha256": "f83dcd5d9fd07bb30c0456affc79d9e57cdb20681001e71d022e77347f365af3",
+    "ligand": "0CV",
+    "group_id": null,
+    "ligand_atoms": 23,
+    "selected_A": [],
+    "omitted": []
+  },
+  "training_receipt_sha256": "a58d2fe74362701c7ac82b7b4529febdb4e8e41dd9b69a12a68312931b9a4c7a",
+  "scales": {
+    "uniform/deleted/spectral/node": {
+      "scale_angstrom2": 49.01680726550885,
+      "digest": "78c12ee27e01a05c007eb4adf399c07a59847f7a27e95c824d1a90bd2ec08e11"
+    },
+    "uniform/deleted/spectral/group_heavy_mean": {
+      "scale_angstrom2": 55.28397415046041,
+      "digest": "dadc714e30913bb13f586e0b303c575dc64f2cfd5415b45bcc5a3f7f66c715ba"
+    },
+    "uniform/deleted/inverse_degree/node": {
+      "scale_angstrom2": 993.1163140799218,
+      "digest": "d71f9ea2075aef67feff2c8e371306e88b86140b39722735e00187f8422ec023"
+    },
+    "uniform/deleted/inverse_degree/group_heavy_mean": {
+      "scale_angstrom2": 1121.5289609865727,
+      "digest": "d834d6a1f82a2d63cfd61e28111fe073a12b8d2d7524cae5240b895f4e17e4af"
+    },
+    "uniform/retained/spectral/node": {
+      "scale_angstrom2": 51.24401846719434,
+      "digest": "992026454f3f83dfd1dffc727f1dfb5f568ea4c7dcc501f8a2415d28d4aa9c74"
+    },
+    "uniform/retained/spectral/group_heavy_mean": {
+      "scale_angstrom2": 57.84741614215526,
+      "digest": "2c5782857417dc7155406f68797bc0b3cd951261c3cc11bfe4c76d50ad3c681c"
+    },
+    "uniform/retained/inverse_degree/node": {
+      "scale_angstrom2": 1019.250010894797,
+      "digest": "dafcbd233d63a39b29e3cf0054650ebd6075ff1d521c40eab63808404e90986b"
+    },
+    "uniform/retained/inverse_degree/group_heavy_mean": {
+      "scale_angstrom2": 1151.9261324170686,
+      "digest": "783aa36041854e8804e2a2e8200f16f862a05b333b3672e3240f9a38ed138251"
+    },
+    "atomic_distance/deleted/spectral/node": {
+      "scale_angstrom2": 95.94030991838167,
+      "digest": "96edfa3780bb95d6ff54f4f79f0885b7802abb351c516c6abab3d3d863148219"
+    },
+    "atomic_distance/deleted/spectral/group_heavy_mean": {
+      "scale_angstrom2": 108.10039655786011,
+      "digest": "c4c8437eb8d1bca74382d4dff09c83eeca2b0f99693c0833a0222cc1d9584408"
+    },
+    "atomic_distance/deleted/inverse_degree/node": {
+      "scale_angstrom2": 3290.5872374170203,
+      "digest": "59c02c7e352a67c5ed464c1f19645faf40ffbccb09d1bc0ae9eeb653703cc52c"
+    },
+    "atomic_distance/deleted/inverse_degree/group_heavy_mean": {
+      "scale_angstrom2": 3705.0154328963854,
+      "digest": "f95c0e7a2fbd034818b304a4e7f9ef3f89e386700678d1bdbd7742c3cd4de346"
+    },
+    "atomic_distance/retained/spectral/node": {
+      "scale_angstrom2": 98.55841852774122,
+      "digest": "9358b14d92357730f9a8b8f9994f15d20837a5a096f3f7f104c9899f70df4f9d"
+    },
+    "atomic_distance/retained/spectral/group_heavy_mean": {
+      "scale_angstrom2": 111.0778687280954,
+      "digest": "40a24eb23de13baee884ad1a2bf9d47b14437078cf65a4b10d1452b6ab820467"
+    },
+    "atomic_distance/retained/inverse_degree/node": {
+      "scale_angstrom2": 3300.712049671145,
+      "digest": "de5f062a657c605d40abb03d65af27f3da5506099dea7a38b95da911277925d1"
+    },
+    "atomic_distance/retained/inverse_degree/group_heavy_mean": {
+      "scale_angstrom2": 3716.7754251478564,
+      "digest": "d88a16adec3df0a06e34494bb398d4782fbd3ea1e4ef61a3cb7f1b1638a4406d"
+    }
+  },
+  "systems": {
+    "1HCK": {
+      "sha256": "69f780603cd713311a23b744ea79b3af207d8eecd782d7a5b4bcf76ae6a979cc",
+      "ligand": "ATP",
+      "group_id": 400,
+      "ligand_atoms": 31,
+      "selected_A": [
+        1021,
+        1022,
+        1023,
+        1024
+      ],
+      "omitted": [],
+      "scores": {
+        "uniform/deleted/spectral/node": {
+          "pearson": 0.5645722101107078,
+          "rmse_angstrom2": 19.360143292902873,
+          "bias_angstrom2": -3.814128960885898,
+          "scale_source_digest": "78c12ee27e01a05c007eb4adf399c07a59847f7a27e95c824d1a90bd2ec08e11"
+        },
+        "uniform/deleted/spectral/group_heavy_mean": {
+          "pearson": 0.5563075391384374,
+          "rmse_angstrom2": 21.288946739717918,
+          "bias_angstrom2": -2.542219369855382,
+          "scale_source_digest": "dadc714e30913bb13f586e0b303c575dc64f2cfd5415b45bcc5a3f7f66c715ba"
+        },
+        "uniform/deleted/inverse_degree/node": {
+          "pearson": 0.5792287211735316,
+          "rmse_angstrom2": 16.505045504941435,
+          "bias_angstrom2": 5.954799067448093,
+          "scale_source_digest": "d71f9ea2075aef67feff2c8e371306e88b86140b39722735e00187f8422ec023"
+        },
+        "uniform/deleted/inverse_degree/group_heavy_mean": {
+          "pearson": 0.5859107866475781,
+          "rmse_angstrom2": 18.34623307533421,
+          "bias_angstrom2": 8.534136413729357,
+          "scale_source_digest": "d834d6a1f82a2d63cfd61e28111fe073a12b8d2d7524cae5240b895f4e17e4af"
+        },
+        "uniform/retained/spectral/node": {
+          "pearson": 0.48327004217823616,
+          "rmse_angstrom2": 21.57806541701158,
+          "bias_angstrom2": -5.548943712286464,
+          "scale_source_digest": "992026454f3f83dfd1dffc727f1dfb5f568ea4c7dcc501f8a2415d28d4aa9c74"
+        },
+        "uniform/retained/spectral/group_heavy_mean": {
+          "pearson": 0.4757162383627853,
+          "rmse_angstrom2": 23.564513930288882,
+          "bias_angstrom2": -4.469815208338312,
+          "scale_source_digest": "2c5782857417dc7155406f68797bc0b3cd951261c3cc11bfe4c76d50ad3c681c"
+        },
+        "uniform/retained/inverse_degree/node": {
+          "pearson": 0.4461218496241004,
+          "rmse_angstrom2": 18.934378614458563,
+          "bias_angstrom2": 4.10764960490502,
+          "scale_source_digest": "dafcbd233d63a39b29e3cf0054650ebd6075ff1d521c40eab63808404e90986b"
+        },
+        "uniform/retained/inverse_degree/group_heavy_mean": {
+          "pearson": 0.45204065882241,
+          "rmse_angstrom2": 20.853140834024575,
+          "bias_angstrom2": 6.481600624105267,
+          "scale_source_digest": "783aa36041854e8804e2a2e8200f16f862a05b333b3672e3240f9a38ed138251"
+        },
+        "atomic_distance/deleted/spectral/node": {
+          "pearson": 0.5823208998372092,
+          "rmse_angstrom2": 34.57189522453408,
+          "bias_angstrom2": 7.537851499510511,
+          "scale_source_digest": "96edfa3780bb95d6ff54f4f79f0885b7802abb351c516c6abab3d3d863148219"
+        },
+        "atomic_distance/deleted/spectral/group_heavy_mean": {
+          "pearson": 0.5674283213278736,
+          "rmse_angstrom2": 40.019071144696404,
+          "bias_angstrom2": 10.21454046680958,
+          "scale_source_digest": "c4c8437eb8d1bca74382d4dff09c83eeca2b0f99693c0833a0222cc1d9584408"
+        },
+        "atomic_distance/deleted/inverse_degree/node": {
+          "pearson": 0.44399140593553676,
+          "rmse_angstrom2": 19.280491325476774,
+          "bias_angstrom2": 8.024699255200275,
+          "scale_source_digest": "59c02c7e352a67c5ed464c1f19645faf40ffbccb09d1bc0ae9eeb653703cc52c"
+        },
+        "atomic_distance/deleted/inverse_degree/group_heavy_mean": {
+          "pearson": 0.43400114831185876,
+          "rmse_angstrom2": 21.662984430269407,
+          "bias_angstrom2": 10.72899224402856,
+          "scale_source_digest": "f95c0e7a2fbd034818b304a4e7f9ef3f89e386700678d1bdbd7742c3cd4de346"
+        },
+        "atomic_distance/retained/spectral/node": {
+          "pearson": 0.5437972809677137,
+          "rmse_angstrom2": 35.25783508972667,
+          "bias_angstrom2": 5.830173148719597,
+          "scale_source_digest": "9358b14d92357730f9a8b8f9994f15d20837a5a096f3f7f104c9899f70df4f9d"
+        },
+        "atomic_distance/retained/spectral/group_heavy_mean": {
+          "pearson": 0.529452102361549,
+          "rmse_angstrom2": 40.62190048215686,
+          "bias_angstrom2": 8.301671121916863,
+          "scale_source_digest": "40a24eb23de13baee884ad1a2bf9d47b14437078cf65a4b10d1452b6ab820467"
+        },
+        "atomic_distance/retained/inverse_degree/node": {
+          "pearson": 0.4418150982954312,
+          "rmse_angstrom2": 19.248028165730513,
+          "bias_angstrom2": 7.784606860327717,
+          "scale_source_digest": "de5f062a657c605d40abb03d65af27f3da5506099dea7a38b95da911277925d1"
+        },
+        "atomic_distance/retained/inverse_degree/group_heavy_mean": {
+          "pearson": 0.43181434685185904,
+          "rmse_angstrom2": 21.610109691580547,
+          "bias_angstrom2": 10.4632687504412,
+          "scale_source_digest": "d88a16adec3df0a06e34494bb398d4782fbd3ea1e4ef61a3cb7f1b1638a4406d"
+        }
+      },
+      "contrasts": {
+        "replace_degree/uniform/deleted/node": {
+          "delta_rmse_angstrom2": 2.855097787961437,
+          "sites": 294,
+          "improved": 159,
+          "tied": 0,
+          "worsened": 135
+        },
+        "replace_degree/uniform/deleted/group_heavy_mean": {
+          "delta_rmse_angstrom2": 2.9427136643837066,
+          "sites": 294,
+          "improved": 170,
+          "tied": 0,
+          "worsened": 124
+        },
+        "add_ligand/uniform/spectral/node": {
+          "delta_rmse_angstrom2": 2.217922124108707,
+          "sites": 294,
+          "improved": 111,
+          "tied": 0,
+          "worsened": 183
+        },
+        "replace_degree/uniform/retained/node": {
+          "delta_rmse_angstrom2": 2.6436868025530167,
+          "sites": 294,
+          "improved": 148,
+          "tied": 0,
+          "worsened": 146
+        },
+        "add_ligand/uniform/spectral/group_heavy_mean": {
+          "delta_rmse_angstrom2": 2.275567190570964,
+          "sites": 294,
+          "improved": 100,
+          "tied": 0,
+          "worsened": 194
+        },
+        "replace_degree/uniform/retained/group_heavy_mean": {
+          "delta_rmse_angstrom2": 2.711373096264307,
+          "sites": 294,
+          "improved": 154,
+          "tied": 0,
+          "worsened": 140
+        },
+        "add_ligand/uniform/inverse_degree/node": {
+          "delta_rmse_angstrom2": 2.4293331095171276,
+          "sites": 294,
+          "improved": 61,
+          "tied": 0,
+          "worsened": 233
+        },
+        "add_ligand/uniform/inverse_degree/group_heavy_mean": {
+          "delta_rmse_angstrom2": 2.506907758690364,
+          "sites": 294,
+          "improved": 60,
+          "tied": 0,
+          "worsened": 234
+        },
+        "replace_degree/atomic_distance/deleted/node": {
+          "delta_rmse_angstrom2": 15.291403899057308,
+          "sites": 294,
+          "improved": 189,
+          "tied": 0,
+          "worsened": 105
+        },
+        "replace_degree/atomic_distance/deleted/group_heavy_mean": {
+          "delta_rmse_angstrom2": 18.356086714426997,
+          "sites": 294,
+          "improved": 193,
+          "tied": 0,
+          "worsened": 101
+        },
+        "add_ligand/atomic_distance/spectral/node": {
+          "delta_rmse_angstrom2": 0.6859398651925872,
+          "sites": 294,
+          "improved": 105,
+          "tied": 0,
+          "worsened": 189
+        },
+        "replace_degree/atomic_distance/retained/node": {
+          "delta_rmse_angstrom2": 16.009806923996155,
+          "sites": 294,
+          "improved": 183,
+          "tied": 0,
+          "worsened": 111
+        },
+        "add_ligand/atomic_distance/spectral/group_heavy_mean": {
+          "delta_rmse_angstrom2": 0.6028293374604559,
+          "sites": 294,
+          "improved": 106,
+          "tied": 0,
+          "worsened": 188
+        },
+        "replace_degree/atomic_distance/retained/group_heavy_mean": {
+          "delta_rmse_angstrom2": 19.011790790576313,
+          "sites": 294,
+          "improved": 186,
+          "tied": 0,
+          "worsened": 108
+        },
+        "add_ligand/atomic_distance/inverse_degree/node": {
+          "delta_rmse_angstrom2": -0.03246315974626057,
+          "sites": 294,
+          "improved": 88,
+          "tied": 0,
+          "worsened": 206
+        },
+        "add_ligand/atomic_distance/inverse_degree/group_heavy_mean": {
+          "delta_rmse_angstrom2": -0.05287473868886039,
+          "sites": 294,
+          "improved": 90,
+          "tied": 0,
+          "worsened": 204
+        }
+      }
+    },
+    "1STP": {
+      "sha256": "39c5922d3c24c9b9110fde936915d1904e51d5d929d561035a28f94b626c97a3",
+      "ligand": "BTN",
+      "group_id": 300,
+      "ligand_atoms": 16,
+      "selected_A": [],
+      "omitted": [],
+      "scores": {
+        "uniform/deleted/spectral/node": {
+          "pearson": 0.12842102473072317,
+          "rmse_angstrom2": 81.38560212273931,
+          "bias_angstrom2": 34.082542035368235,
+          "scale_source_digest": "78c12ee27e01a05c007eb4adf399c07a59847f7a27e95c824d1a90bd2ec08e11"
+        },
+        "uniform/deleted/spectral/group_heavy_mean": {
+          "pearson": 0.15787514254302207,
+          "rmse_angstrom2": 92.77582088734272,
+          "bias_angstrom2": 41.13143898328749,
+          "scale_source_digest": "dadc714e30913bb13f586e0b303c575dc64f2cfd5415b45bcc5a3f7f66c715ba"
+        },
+        "uniform/deleted/inverse_degree/node": {
+          "pearson": 0.3754238953906248,
+          "rmse_angstrom2": 29.285559334232914,
+          "bias_angstrom2": 23.18842120029319,
+          "scale_source_digest": "d71f9ea2075aef67feff2c8e371306e88b86140b39722735e00187f8422ec023"
+        },
+        "uniform/deleted/inverse_degree/group_heavy_mean": {
+          "pearson": 0.39997476448332614,
+          "rmse_angstrom2": 35.17024596672024,
+          "bias_angstrom2": 28.91094799561851,
+          "scale_source_digest": "d834d6a1f82a2d63cfd61e28111fe073a12b8d2d7524cae5240b895f4e17e4af"
+        },
+        "uniform/retained/spectral/node": {
+          "pearson": 0.2425290699327207,
+          "rmse_angstrom2": 70.27282440771171,
+          "bias_angstrom2": 22.128888767133592,
+          "scale_source_digest": "992026454f3f83dfd1dffc727f1dfb5f568ea4c7dcc501f8a2415d28d4aa9c74"
+        },
+        "uniform/retained/spectral/group_heavy_mean": {
+          "pearson": 0.2679285861404142,
+          "rmse_angstrom2": 80.11000979912093,
+          "bias_angstrom2": 27.694587030890407,
+          "scale_source_digest": "2c5782857417dc7155406f68797bc0b3cd951261c3cc11bfe4c76d50ad3c681c"
+        },
+        "uniform/retained/inverse_degree/node": {
+          "pearson": 0.520316065756208,
+          "rmse_angstrom2": 26.560587708599165,
+          "bias_angstrom2": 18.680739895739528,
+          "scale_source_digest": "dafcbd233d63a39b29e3cf0054650ebd6075ff1d521c40eab63808404e90986b"
+        },
+        "uniform/retained/inverse_degree/group_heavy_mean": {
+          "pearson": 0.5391816781682963,
+          "rmse_angstrom2": 31.976204273691234,
+          "bias_angstrom2": 23.85643758293785,
+          "scale_source_digest": "783aa36041854e8804e2a2e8200f16f862a05b333b3672e3240f9a38ed138251"
+        },
+        "atomic_distance/deleted/spectral/node": {
+          "pearson": 0.24273524908278954,
+          "rmse_angstrom2": 232.315912070027,
+          "bias_angstrom2": 103.79321423349336,
+          "scale_source_digest": "96edfa3780bb95d6ff54f4f79f0885b7802abb351c516c6abab3d3d863148219"
+        },
+        "atomic_distance/deleted/spectral/group_heavy_mean": {
+          "pearson": 0.26599018196935514,
+          "rmse_angstrom2": 262.89130048910164,
+          "bias_angstrom2": 119.61443475491474,
+          "scale_source_digest": "c4c8437eb8d1bca74382d4dff09c83eeca2b0f99693c0833a0222cc1d9584408"
+        },
+        "atomic_distance/deleted/inverse_degree/node": {
+          "pearson": 0.46156742710472765,
+          "rmse_angstrom2": 33.93062634848677,
+          "bias_angstrom2": 28.665224704685343,
+          "scale_source_digest": "59c02c7e352a67c5ed464c1f19645faf40ffbccb09d1bc0ae9eeb653703cc52c"
+        },
+        "atomic_distance/deleted/inverse_degree/group_heavy_mean": {
+          "pearson": 0.47314938870095574,
+          "rmse_angstrom2": 40.450450535398026,
+          "bias_angstrom2": 34.92289216497527,
+          "scale_source_digest": "f95c0e7a2fbd034818b304a4e7f9ef3f89e386700678d1bdbd7742c3cd4de346"
+        },
+        "atomic_distance/retained/spectral/node": {
+          "pearson": 0.2648999639063136,
+          "rmse_angstrom2": 235.2945464554364,
+          "bias_angstrom2": 95.89236391836349,
+          "scale_source_digest": "9358b14d92357730f9a8b8f9994f15d20837a5a096f3f7f104c9899f70df4f9d"
+        },
+        "atomic_distance/retained/spectral/group_heavy_mean": {
+          "pearson": 0.2869437178207335,
+          "rmse_angstrom2": 266.2269788433501,
+          "bias_angstrom2": 110.74534350241605,
+          "scale_source_digest": "40a24eb23de13baee884ad1a2bf9d47b14437078cf65a4b10d1452b6ab820467"
+        },
+        "atomic_distance/retained/inverse_degree/node": {
+          "pearson": 0.4848030744873625,
+          "rmse_angstrom2": 33.27156175675093,
+          "bias_angstrom2": 28.094622556641863,
+          "scale_source_digest": "de5f062a657c605d40abb03d65af27f3da5506099dea7a38b95da911277925d1"
+        },
+        "atomic_distance/retained/inverse_degree/group_heavy_mean": {
+          "pearson": 0.4973766274723364,
+          "rmse_angstrom2": 39.714174419624285,
+          "bias_angstrom2": 34.28598235814933,
+          "scale_source_digest": "d88a16adec3df0a06e34494bb398d4782fbd3ea1e4ef61a3cb7f1b1638a4406d"
+        }
+      },
+      "contrasts": {
+        "replace_degree/uniform/deleted/node": {
+          "delta_rmse_angstrom2": 52.1000427885064,
+          "sites": 121,
+          "improved": 78,
+          "tied": 0,
+          "worsened": 43
+        },
+        "replace_degree/uniform/deleted/group_heavy_mean": {
+          "delta_rmse_angstrom2": 57.60557492062248,
+          "sites": 121,
+          "improved": 82,
+          "tied": 0,
+          "worsened": 39
+        },
+        "add_ligand/uniform/spectral/node": {
+          "delta_rmse_angstrom2": -11.112777715027605,
+          "sites": 121,
+          "improved": 92,
+          "tied": 0,
+          "worsened": 29
+        },
+        "replace_degree/uniform/retained/node": {
+          "delta_rmse_angstrom2": 43.712236699112545,
+          "sites": 121,
+          "improved": 87,
+          "tied": 0,
+          "worsened": 34
+        },
+        "add_ligand/uniform/spectral/group_heavy_mean": {
+          "delta_rmse_angstrom2": -12.665811088221787,
+          "sites": 121,
+          "improved": 100,
+          "tied": 0,
+          "worsened": 21
+        },
+        "replace_degree/uniform/retained/group_heavy_mean": {
+          "delta_rmse_angstrom2": 48.13380552542969,
+          "sites": 121,
+          "improved": 100,
+          "tied": 0,
+          "worsened": 21
+        },
+        "add_ligand/uniform/inverse_degree/node": {
+          "delta_rmse_angstrom2": -2.7249716256337493,
+          "sites": 121,
+          "improved": 63,
+          "tied": 0,
+          "worsened": 58
+        },
+        "add_ligand/uniform/inverse_degree/group_heavy_mean": {
+          "delta_rmse_angstrom2": -3.1940416930290034,
+          "sites": 121,
+          "improved": 63,
+          "tied": 0,
+          "worsened": 58
+        },
+        "replace_degree/atomic_distance/deleted/node": {
+          "delta_rmse_angstrom2": 198.38528572154024,
+          "sites": 121,
+          "improved": 42,
+          "tied": 0,
+          "worsened": 79
+        },
+        "replace_degree/atomic_distance/deleted/group_heavy_mean": {
+          "delta_rmse_angstrom2": 222.4408499537036,
+          "sites": 121,
+          "improved": 43,
+          "tied": 0,
+          "worsened": 78
+        },
+        "add_ligand/atomic_distance/spectral/node": {
+          "delta_rmse_angstrom2": 2.978634385409407,
+          "sites": 121,
+          "improved": 88,
+          "tied": 0,
+          "worsened": 33
+        },
+        "replace_degree/atomic_distance/retained/node": {
+          "delta_rmse_angstrom2": 202.0229846986855,
+          "sites": 121,
+          "improved": 54,
+          "tied": 0,
+          "worsened": 67
+        },
+        "add_ligand/atomic_distance/spectral/group_heavy_mean": {
+          "delta_rmse_angstrom2": 3.3356783542484436,
+          "sites": 121,
+          "improved": 93,
+          "tied": 0,
+          "worsened": 28
+        },
+        "replace_degree/atomic_distance/retained/group_heavy_mean": {
+          "delta_rmse_angstrom2": 226.5128044237258,
+          "sites": 121,
+          "improved": 59,
+          "tied": 0,
+          "worsened": 62
+        },
+        "add_ligand/atomic_distance/inverse_degree/node": {
+          "delta_rmse_angstrom2": -0.6590645917358415,
+          "sites": 121,
+          "improved": 38,
+          "tied": 0,
+          "worsened": 83
+        },
+        "add_ligand/atomic_distance/inverse_degree/group_heavy_mean": {
+          "delta_rmse_angstrom2": -0.736276115773741,
+          "sites": 121,
+          "improved": 37,
+          "tied": 0,
+          "worsened": 84
+        }
+      }
+    },
+    "3HS4": {
+      "sha256": "318c38f8cac9a06b3a42f9f9b1017421668f895621300b8d20abb3cdb254b6bb",
+      "ligand": "AZM",
+      "group_id": 701,
+      "ligand_atoms": 13,
+      "selected_A": [
+        165,
+        167,
+        180,
+        181,
+        256,
+        257,
+        258,
+        870,
+        871,
+        872,
+        873,
+        874,
+        1039,
+        1040,
+        1041,
+        1042,
+        1043,
+        1176,
+        1177,
+        1278,
+        1279,
+        1439,
+        1440,
+        1441,
+        1442,
+        1443,
+        1683,
+        1684,
+        1854,
+        1855,
+        1856,
+        1857,
+        1858,
+        1859,
+        1860,
+        1861,
+        1862
+      ],
+      "omitted": [],
+      "scores": {
+        "uniform/deleted/spectral/node": {
+          "pearson": 0.7338475588436169,
+          "rmse_angstrom2": 17.67854134084592,
+          "bias_angstrom2": 13.688632392198217,
+          "scale_source_digest": "78c12ee27e01a05c007eb4adf399c07a59847f7a27e95c824d1a90bd2ec08e11"
+        },
+        "uniform/deleted/spectral/group_heavy_mean": {
+          "pearson": 0.6332705574594858,
+          "rmse_angstrom2": 19.26860146008428,
+          "bias_angstrom2": 14.335721783643256,
+          "scale_source_digest": "dadc714e30913bb13f586e0b303c575dc64f2cfd5415b45bcc5a3f7f66c715ba"
+        },
+        "uniform/deleted/inverse_degree/node": {
+          "pearson": 0.7675766164700629,
+          "rmse_angstrom2": 27.512933932319598,
+          "bias_angstrom2": 25.967905862237252,
+          "scale_source_digest": "d71f9ea2075aef67feff2c8e371306e88b86140b39722735e00187f8422ec023"
+        },
+        "uniform/deleted/inverse_degree/group_heavy_mean": {
+          "pearson": 0.7033682187137285,
+          "rmse_angstrom2": 30.050070852280438,
+          "bias_angstrom2": 28.23663418324107,
+          "scale_source_digest": "d834d6a1f82a2d63cfd61e28111fe073a12b8d2d7524cae5240b895f4e17e4af"
+        },
+        "uniform/retained/spectral/node": {
+          "pearson": 0.7642640765391091,
+          "rmse_angstrom2": 17.527121110747203,
+          "bias_angstrom2": 13.06882257164784,
+          "scale_source_digest": "992026454f3f83dfd1dffc727f1dfb5f568ea4c7dcc501f8a2415d28d4aa9c74"
+        },
+        "uniform/retained/spectral/group_heavy_mean": {
+          "pearson": 0.6658501686978959,
+          "rmse_angstrom2": 19.110749543822855,
+          "bias_angstrom2": 13.659596826736232,
+          "scale_source_digest": "2c5782857417dc7155406f68797bc0b3cd951261c3cc11bfe4c76d50ad3c681c"
+        },
+        "uniform/retained/inverse_degree/node": {
+          "pearson": 0.7820403856745377,
+          "rmse_angstrom2": 27.632696608820552,
+          "bias_angstrom2": 25.676215330657005,
+          "scale_source_digest": "dafcbd233d63a39b29e3cf0054650ebd6075ff1d521c40eab63808404e90986b"
+        },
+        "uniform/retained/inverse_degree/group_heavy_mean": {
+          "pearson": 0.7217771846905319,
+          "rmse_angstrom2": 30.193903600730025,
+          "bias_angstrom2": 27.93797647465341,
+          "scale_source_digest": "783aa36041854e8804e2a2e8200f16f862a05b333b3672e3240f9a38ed138251"
+        },
+        "atomic_distance/deleted/spectral/node": {
+          "pearson": 0.7462745348962794,
+          "rmse_angstrom2": 30.777426719053395,
+          "bias_angstrom2": 20.89196555288214,
+          "scale_source_digest": "96edfa3780bb95d6ff54f4f79f0885b7802abb351c516c6abab3d3d863148219"
+        },
+        "atomic_distance/deleted/spectral/group_heavy_mean": {
+          "pearson": 0.6693158154735694,
+          "rmse_angstrom2": 33.82147460018561,
+          "bias_angstrom2": 22.42599137411197,
+          "scale_source_digest": "c4c8437eb8d1bca74382d4dff09c83eeca2b0f99693c0833a0222cc1d9584408"
+        },
+        "atomic_distance/deleted/inverse_degree/node": {
+          "pearson": 0.658262106580259,
+          "rmse_angstrom2": 33.974224211009904,
+          "bias_angstrom2": 31.39095069215068,
+          "scale_source_digest": "59c02c7e352a67c5ed464c1f19645faf40ffbccb09d1bc0ae9eeb653703cc52c"
+        },
+        "atomic_distance/deleted/inverse_degree/group_heavy_mean": {
+          "pearson": 0.6038582200742451,
+          "rmse_angstrom2": 37.20324661777794,
+          "bias_angstrom2": 34.22264332401752,
+          "scale_source_digest": "f95c0e7a2fbd034818b304a4e7f9ef3f89e386700678d1bdbd7742c3cd4de346"
+        },
+        "atomic_distance/retained/spectral/node": {
+          "pearson": 0.7538733744217571,
+          "rmse_angstrom2": 31.397633918510365,
+          "bias_angstrom2": 21.079550099869813,
+          "scale_source_digest": "9358b14d92357730f9a8b8f9994f15d20837a5a096f3f7f104c9899f70df4f9d"
+        },
+        "atomic_distance/retained/spectral/group_heavy_mean": {
+          "pearson": 0.6767439723364121,
+          "rmse_angstrom2": 34.5277892542533,
+          "bias_angstrom2": 22.6459665574389,
+          "scale_source_digest": "40a24eb23de13baee884ad1a2bf9d47b14437078cf65a4b10d1452b6ab820467"
+        },
+        "atomic_distance/retained/inverse_degree/node": {
+          "pearson": 0.661700099380518,
+          "rmse_angstrom2": 34.01968032322608,
+          "bias_angstrom2": 31.39607010318981,
+          "scale_source_digest": "de5f062a657c605d40abb03d65af27f3da5506099dea7a38b95da911277925d1"
+        },
+        "atomic_distance/retained/inverse_degree/group_heavy_mean": {
+          "pearson": 0.6072741632189843,
+          "rmse_angstrom2": 37.25724135629826,
+          "bias_angstrom2": 34.23289712269993,
+          "scale_source_digest": "d88a16adec3df0a06e34494bb398d4782fbd3ea1e4ef61a3cb7f1b1638a4406d"
+        }
+      },
+      "contrasts": {
+        "replace_degree/uniform/deleted/node": {
+          "delta_rmse_angstrom2": -9.834392591473677,
+          "sites": 257,
+          "improved": 254,
+          "tied": 0,
+          "worsened": 3
+        },
+        "replace_degree/uniform/deleted/group_heavy_mean": {
+          "delta_rmse_angstrom2": -10.781469392196158,
+          "sites": 257,
+          "improved": 254,
+          "tied": 0,
+          "worsened": 3
+        },
+        "add_ligand/uniform/spectral/node": {
+          "delta_rmse_angstrom2": -0.15142023009871863,
+          "sites": 257,
+          "improved": 112,
+          "tied": 0,
+          "worsened": 145
+        },
+        "replace_degree/uniform/retained/node": {
+          "delta_rmse_angstrom2": -10.10557549807335,
+          "sites": 257,
+          "improved": 254,
+          "tied": 0,
+          "worsened": 3
+        },
+        "add_ligand/uniform/spectral/group_heavy_mean": {
+          "delta_rmse_angstrom2": -0.15785191626142492,
+          "sites": 257,
+          "improved": 110,
+          "tied": 0,
+          "worsened": 147
+        },
+        "replace_degree/uniform/retained/group_heavy_mean": {
+          "delta_rmse_angstrom2": -11.08315405690717,
+          "sites": 257,
+          "improved": 254,
+          "tied": 0,
+          "worsened": 3
+        },
+        "add_ligand/uniform/inverse_degree/node": {
+          "delta_rmse_angstrom2": 0.11976267650095451,
+          "sites": 257,
+          "improved": 64,
+          "tied": 0,
+          "worsened": 193
+        },
+        "add_ligand/uniform/inverse_degree/group_heavy_mean": {
+          "delta_rmse_angstrom2": 0.1438327484495865,
+          "sites": 257,
+          "improved": 64,
+          "tied": 0,
+          "worsened": 193
+        },
+        "replace_degree/atomic_distance/deleted/node": {
+          "delta_rmse_angstrom2": -3.1967974919565094,
+          "sites": 257,
+          "improved": 234,
+          "tied": 0,
+          "worsened": 23
+        },
+        "replace_degree/atomic_distance/deleted/group_heavy_mean": {
+          "delta_rmse_angstrom2": -3.3817720175923327,
+          "sites": 257,
+          "improved": 234,
+          "tied": 0,
+          "worsened": 23
+        },
+        "add_ligand/atomic_distance/spectral/node": {
+          "delta_rmse_angstrom2": 0.6202071994569707,
+          "sites": 257,
+          "improved": 62,
+          "tied": 0,
+          "worsened": 195
+        },
+        "replace_degree/atomic_distance/retained/node": {
+          "delta_rmse_angstrom2": -2.622046404715718,
+          "sites": 257,
+          "improved": 238,
+          "tied": 0,
+          "worsened": 19
+        },
+        "add_ligand/atomic_distance/spectral/group_heavy_mean": {
+          "delta_rmse_angstrom2": 0.7063146540676897,
+          "sites": 257,
+          "improved": 62,
+          "tied": 0,
+          "worsened": 195
+        },
+        "replace_degree/atomic_distance/retained/group_heavy_mean": {
+          "delta_rmse_angstrom2": -2.7294521020449594,
+          "sites": 257,
+          "improved": 238,
+          "tied": 0,
+          "worsened": 19
+        },
+        "add_ligand/atomic_distance/inverse_degree/node": {
+          "delta_rmse_angstrom2": 0.04545611221617918,
+          "sites": 257,
+          "improved": 27,
+          "tied": 0,
+          "worsened": 230
+        },
+        "add_ligand/atomic_distance/inverse_degree/group_heavy_mean": {
+          "delta_rmse_angstrom2": 0.05399473852031633,
+          "sites": 257,
+          "improved": 26,
+          "tied": 0,
+          "worsened": 231
+        }
+      }
+    }
+  },
+  "profiles_sha256": "4a578e5b81a7071ebbb94a5c292dd87d48f0dbc0c14366e922f599804616421f",
+  "versions": {
+    "molsysmt": "0.25.0+238.ga76597dd3",
+    "elastnetmt": "0.3.1",
+    "ackredit": "0.12.2+24.gab80cbb",
+    "numpy": "2.5.5"
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "3UUO ligand transfer",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.2210/pdb3UUO/pdb",
+        "doi": "10.2210/pdb3UUO/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 3UUO"
+      },
+      {
+        "id": "doi:10.1016/S0006-3495(01)76033-X",
+        "type": "article",
+        "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+        "year": 2001,
+        "doi": "10.1016/S0006-3495(01)76033-X",
+        "authors": [
+          "Atilgan, Ali Rana",
+          "Durell, Stewart R.",
+          "Jernigan, Robert L.",
+          "Demirel, Melik C.",
+          "Keskin, Ozlem",
+          "Bahar, Ivet"
+        ]
+      },
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      },
+      {
+        "id": "doi:10.1073/pnas.032522499",
+        "type": "article",
+        "title": "Flexibility and packing in proteins",
+        "year": 2002,
+        "doi": "10.1073/pnas.032522499",
+        "authors": [
+          "Halle, Bertil"
+        ]
+      },
+      {
+        "id": "doi:10.1021/acs.jpcb.7b10325",
+        "type": "article",
+        "title": "RESPEC Incorporates Residue Specificity and the Ligand Effect into the Elastic Network Model",
+        "year": 2018,
+        "doi": "10.1021/acs.jpcb.7b10325",
+        "authors": [
+          "Kaynak, Burak T.",
+          "Findik, Doga",
+          "Doruker, Pemra"
+        ]
+      },
+      {
+        "id": "doi:10.1063/1.4936132",
+        "type": "article",
+        "title": "Multiscale Gaussian network model (mGNM) and multiscale anisotropic network model (mANM)",
+        "year": 2015,
+        "doi": "10.1063/1.4936132",
+        "authors": [
+          "Xia, Kelin",
+          "Opron, Kristopher",
+          "Wei, Guo-Wei"
+        ]
+      },
+      {
+        "id": "doi:10.2210/pdb1HCK/pdb",
+        "doi": "10.2210/pdb1HCK/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 1HCK"
+      },
+      {
+        "id": "doi:10.2210/pdb1STP/pdb",
+        "doi": "10.2210/pdb1STP/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 1STP"
+      },
+      {
+        "id": "doi:10.2210/pdb3HS4/pdb",
+        "doi": "10.2210/pdb3HS4/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 3HS4"
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.2210/pdb3UUO/pdb",
+        "used_by": "Deposited experimental structure",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "3UUO",
+          "structure_index": 0
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "solve",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "compare_b_factors",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "compare_b_factors",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "doi:10.1073/pnas.032522499",
+        "used_by": "compare_b_factors",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "inverse local contact density",
+          "implementation": "reciprocal sum of incident ENM spring weights"
+        }
+      },
+      {
+        "item_id": "doi:10.1021/acs.jpcb.7b10325",
+        "used_by": "solve",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "atomic contributions to reduced spring weights",
+          "implementation": "exponential atomic distance spring"
+        }
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "solve",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1021/acs.jpcb.7b10325",
+        "used_by": "compare_b_factors",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "atomic contributions to reduced spring weights",
+          "implementation": "exponential atomic distance spring"
+        }
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "compare_b_factors",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.2210/pdb1HCK/pdb",
+        "used_by": "Deposited experimental structure",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "1HCK",
+          "structure_index": 0
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "predict_b_factors",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "predict_b_factors",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "doi:10.1073/pnas.032522499",
+        "used_by": "predict_b_factors",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "inverse local contact density",
+          "implementation": "reciprocal sum of incident ENM spring weights"
+        }
+      },
+      {
+        "item_id": "doi:10.1021/acs.jpcb.7b10325",
+        "used_by": "predict_b_factors",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "atomic contributions to reduced spring weights",
+          "implementation": "exponential atomic distance spring"
+        }
+      },
+      {
+        "item_id": "doi:10.1063/1.4936132",
+        "used_by": "predict_b_factors",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.2210/pdb1STP/pdb",
+        "used_by": "Deposited experimental structure",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "1STP",
+          "structure_index": 0
+        }
+      },
+      {
+        "item_id": "doi:10.2210/pdb3HS4/pdb",
+        "used_by": "Deposited experimental structure",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "3HS4",
+          "structure_index": 0
+        }
+      }
+    ],
+    "usage_tree": {
+      "Deposited experimental structure": {
+        "items": [
+          "doi:10.2210/pdb1HCK/pdb",
+          "doi:10.2210/pdb1STP/pdb",
+          "doi:10.2210/pdb3HS4/pdb",
+          "doi:10.2210/pdb3UUO/pdb"
+        ],
+        "children": []
+      },
+      "solve": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1021/acs.jpcb.7b10325",
+          "doi:10.1063/1.4936132"
+        ],
+        "children": []
+      },
+      "compare_b_factors": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1021/acs.jpcb.7b10325",
+          "doi:10.1063/1.4936132",
+          "doi:10.1073/pnas.032522499",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      },
+      "predict_b_factors": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1021/acs.jpcb.7b10325",
+          "doi:10.1063/1.4936132",
+          "doi:10.1073/pnas.032522499",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      }
+    }
+  }
+}

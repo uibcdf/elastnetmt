@@ -1,0 +1,4885 @@
+{
+  "pdb": "3PGF",
+  "sha256": "6ceaf66481bccd5d820f14ea74146532b4f3329843df43cdf84e525b0e3ffa80",
+  "cases": {
+    "RF": {
+      "status": "measured",
+      "receptor_nodes": 358,
+      "partner_nodes": 436,
+      "deletion": [
+        0.112547672647386,
+        0.12247211029564363,
+        0.31900623381331833,
+        0.4463822288212501,
+        0.4876416687441302,
+        0.5038718972969818,
+        0.5657908190890306,
+        0.6816998655693739,
+        0.7294305709474932,
+        0.78309773251867
+      ],
+      "rows": [
+        {
+          "interface_scale": 0.5,
+          "eigenvalues_with_partner": [
+            0.007266719843850472,
+            0.017330230736097005,
+            0.026136736605274196,
+            0.048495082483175495,
+            0.08775713569235911,
+            0.09708984476262253,
+            0.10670949003140057,
+            0.13166757679388613,
+            0.16069006687483428,
+            0.20110078644788978
+          ],
+          "log_frequency_ratios": [
+            -1.3700359448446562,
+            -0.9777154575553015,
+            -1.2509343934381958,
+            -1.1098565997914933,
+            -0.8575038366509835,
+            -0.8233426396277139,
+            -0.8340571683542154,
+            -0.822154546300935,
+            -0.7563933653642974,
+            -0.6797256493658984
+          ],
+          "subspace_overlap": 0.16013835487784922,
+          "spring_blocks": {
+            "receptor": {
+              "edges": 5503,
+              "weight_sum": 5503.0,
+              "curvature": 0.27386837727332125
+            },
+            "interface": {
+              "edges": 319,
+              "weight_sum": 159.5,
+              "curvature": 0.14963069269315374
+            },
+            "partner": {
+              "edges": 6568,
+              "weight_sum": 6568.0,
+              "curvature": 0.4607446003049367
+            }
+          },
+          "mean_log_frequency_ratio": -0.9481719601293692,
+          "log_scale_derivative": 0.10383920840138558,
+          "graph_digest": "40e7a404676efdef383d23cbc862da1dcfb1e29643540f6a5ca143230bfdbb04",
+          "receptor": [
+            {
+              "atom_index": 1308,
+              "chain": "A",
+              "group": "165",
+              "atom": "CA",
+              "slope": 0.007008172477207565
+            },
+            {
+              "atom_index": 2456,
+              "chain": "A",
+              "group": "326",
+              "atom": "CA",
+              "slope": 0.005215668381836484
+            },
+            {
+              "atom_index": 2469,
+              "chain": "A",
+              "group": "328",
+              "atom": "CA",
+              "slope": 0.004849616661931854
+            },
+            {
+              "atom_index": 1373,
+              "chain": "A",
+              "group": "182",
+              "atom": "CA",
+              "slope": 0.004361015001689968
+            },
+            {
+              "atom_index": 2326,
+              "chain": "A",
+              "group": "309",
+              "atom": "CA",
+              "slope": 0.0042972178493160635
+            },
+            {
+              "atom_index": 2425,
+              "chain": "A",
+              "group": "322",
+              "atom": "CA",
+              "slope": 0.0039848718126485
+            },
+            {
+              "atom_index": 2447,
+              "chain": "A",
+              "group": "325",
+              "atom": "CA",
+              "slope": 0.0038470071083434943
+            },
+            {
+              "atom_index": 2417,
+              "chain": "A",
+              "group": "321",
+              "atom": "CA",
+              "slope": 0.003753546475285818
+            },
+            {
+              "atom_index": 2465,
+              "chain": "A",
+              "group": "327",
+              "atom": "CA",
+              "slope": 0.003561008807746695
+            },
+            {
+              "atom_index": 2400,
+              "chain": "A",
+              "group": "318",
+              "atom": "CA",
+              "slope": 0.0033747607413320245
+            },
+            {
+              "atom_index": 672,
+              "chain": "A",
+              "group": "87",
+              "atom": "CA",
+              "slope": 0.003336255556114641
+            },
+            {
+              "atom_index": 2352,
+              "chain": "A",
+              "group": "312",
+              "atom": "CA",
+              "slope": 0.003322142455643681
+            },
+            {
+              "atom_index": 680,
+              "chain": "A",
+              "group": "88",
+              "atom": "CA",
+              "slope": 0.002991552287991286
+            },
+            {
+              "atom_index": 2494,
+              "chain": "A",
+              "group": "331",
+              "atom": "CA",
+              "slope": 0.002711161364838844
+            },
+            {
+              "atom_index": 2299,
+              "chain": "A",
+              "group": "306",
+              "atom": "CA",
+              "slope": 0.0024373115727328518
+            },
+            {
+              "atom_index": 709,
+              "chain": "A",
+              "group": "91",
+              "atom": "CA",
+              "slope": 0.0022894092363750997
+            },
+            {
+              "atom_index": 2290,
+              "chain": "A",
+              "group": "305",
+              "atom": "CA",
+              "slope": 0.002112380650803925
+            },
+            {
+              "atom_index": 799,
+              "chain": "A",
+              "group": "101",
+              "atom": "CA",
+              "slope": 0.0020336298250916473
+            },
+            {
+              "atom_index": 2478,
+              "chain": "A",
+              "group": "329",
+              "atom": "CA",
+              "slope": 0.00203231213631622
+            },
+            {
+              "atom_index": 1366,
+              "chain": "A",
+              "group": "181",
+              "atom": "CA",
+              "slope": 0.001797781518268865
+            },
+            {
+              "atom_index": 2357,
+              "chain": "A",
+              "group": "313",
+              "atom": "CA",
+              "slope": 0.0017744691440814734
+            },
+            {
+              "atom_index": 768,
+              "chain": "A",
+              "group": "98",
+              "atom": "CA",
+              "slope": 0.001758500595087474
+            },
+            {
+              "atom_index": 748,
+              "chain": "A",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.0017360541138146525
+            },
+            {
+              "atom_index": 2442,
+              "chain": "A",
+              "group": "324",
+              "atom": "CA",
+              "slope": 0.0016303485684008637
+            },
+            {
+              "atom_index": 779,
+              "chain": "A",
+              "group": "99",
+              "atom": "CA",
+              "slope": 0.0015562124923287832
+            },
+            {
+              "atom_index": 689,
+              "chain": "A",
+              "group": "89",
+              "atom": "CA",
+              "slope": 0.0015541825771615214
+            },
+            {
+              "atom_index": 716,
+              "chain": "A",
+              "group": "92",
+              "atom": "CA",
+              "slope": 0.0015343385898374136
+            },
+            {
+              "atom_index": 2486,
+              "chain": "A",
+              "group": "330",
+              "atom": "CA",
+              "slope": 0.0014853298239376224
+            },
+            {
+              "atom_index": 756,
+              "chain": "A",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.0014253770124485015
+            },
+            {
+              "atom_index": 697,
+              "chain": "A",
+              "group": "90",
+              "atom": "CA",
+              "slope": 0.0013271223944494853
+            },
+            {
+              "atom_index": 663,
+              "chain": "A",
+              "group": "86",
+              "atom": "CA",
+              "slope": 0.001325501135809185
+            },
+            {
+              "atom_index": 803,
+              "chain": "A",
+              "group": "102",
+              "atom": "CA",
+              "slope": 0.0013073069038374698
+            },
+            {
+              "atom_index": 791,
+              "chain": "A",
+              "group": "100",
+              "atom": "CA",
+              "slope": 0.0012990377999073756
+            },
+            {
+              "atom_index": 2501,
+              "chain": "A",
+              "group": "332",
+              "atom": "CA",
+              "slope": 0.0012504242121454073
+            },
+            {
+              "atom_index": 2317,
+              "chain": "A",
+              "group": "308",
+              "atom": "CA",
+              "slope": 0.0012478200967127333
+            },
+            {
+              "atom_index": 2509,
+              "chain": "A",
+              "group": "333",
+              "atom": "CA",
+              "slope": 0.0010949654691242933
+            },
+            {
+              "atom_index": 638,
+              "chain": "A",
+              "group": "83",
+              "atom": "CA",
+              "slope": 0.0010549431605723389
+            },
+            {
+              "atom_index": 2335,
+              "chain": "A",
+              "group": "310",
+              "atom": "CA",
+              "slope": 0.0009734779460053145
+            },
+            {
+              "atom_index": 812,
+              "chain": "A",
+              "group": "103",
+              "atom": "CA",
+              "slope": 0.000927369774947941
+            },
+            {
+              "atom_index": 2305,
+              "chain": "A",
+              "group": "307",
+              "atom": "CA",
+              "slope": 0.0008743697684075972
+            },
+            {
+              "atom_index": 734,
+              "chain": "A",
+              "group": "94",
+              "atom": "CA",
+              "slope": 0.0008307468772492471
+            },
+            {
+              "atom_index": 761,
+              "chain": "A",
+              "group": "97",
+              "atom": "CA",
+              "slope": 0.000735023001998346
+            },
+            {
+              "atom_index": 647,
+              "chain": "A",
+              "group": "84",
+              "atom": "CA",
+              "slope": 0.0007244390768465787
+            },
+            {
+              "atom_index": 2277,
+              "chain": "A",
+              "group": "303",
+              "atom": "CA",
+              "slope": 0.0005221706948045964
+            },
+            {
+              "atom_index": 727,
+              "chain": "A",
+              "group": "93",
+              "atom": "CA",
+              "slope": 0.0005172474367593601
+            },
+            {
+              "atom_index": 2282,
+              "chain": "A",
+              "group": "304",
+              "atom": "CA",
+              "slope": 0.0005137947952435944
+            },
+            {
+              "atom_index": 1954,
+              "chain": "A",
+              "group": "259",
+              "atom": "CA",
+              "slope": 0.0005127057211797579
+            },
+            {
+              "atom_index": 865,
+              "chain": "A",
+              "group": "110",
+              "atom": "CA",
+              "slope": 0.00045154802717165275
+            },
+            {
+              "atom_index": 2265,
+              "chain": "A",
+              "group": "301",
+              "atom": "CA",
+              "slope": 0.00038238826256847125
+            },
+            {
+              "atom_index": 2344,
+              "chain": "A",
+              "group": "311",
+              "atom": "CA",
+              "slope": 0.0003473064457420176
+            },
+            {
+              "atom_index": 534,
+              "chain": "A",
+              "group": "68",
+              "atom": "CA",
+              "slope": 0.0003170845192937258
+            },
+            {
+              "atom_index": 1965,
+              "chain": "A",
+              "group": "261",
+              "atom": "CA",
+              "slope": 0.00028355535371321795
+            },
+            {
+              "atom_index": 2270,
+              "chain": "A",
+              "group": "302",
+              "atom": "CA",
+              "slope": 0.0002280964073336343
+            },
+            {
+              "atom_index": 1961,
+              "chain": "A",
+              "group": "260",
+              "atom": "CA",
+              "slope": 0.00022120447419162614
+            },
+            {
+              "atom_index": 2410,
+              "chain": "A",
+              "group": "320",
+              "atom": "CA",
+              "slope": 0.00019494047277289099
+            },
+            {
+              "atom_index": 1943,
+              "chain": "A",
+              "group": "258",
+              "atom": "CA",
+              "slope": 0.00017817235369938243
+            },
+            {
+              "atom_index": 2434,
+              "chain": "A",
+              "group": "323",
+              "atom": "CA",
+              "slope": 0.00015094456034924045
+            },
+            {
+              "atom_index": 860,
+              "chain": "A",
+              "group": "109",
+              "atom": "CA",
+              "slope": 0.0001257010038244106
+            },
+            {
+              "atom_index": 872,
+              "chain": "A",
+              "group": "111",
+              "atom": "CA",
+              "slope": 7.605114592365549e-05
+            },
+            {
+              "atom_index": 881,
+              "chain": "A",
+              "group": "112",
+              "atom": "CA",
+              "slope": 7.211427018719588e-05
+            }
+          ],
+          "partner": [
+            {
+              "atom_index": 4827,
+              "chain": "C",
+              "group": "53",
+              "atom": "CA",
+              "slope": 0.006287312475057833
+            },
+            {
+              "atom_index": 2951,
+              "chain": "B",
+              "group": "28",
+              "atom": "CA",
+              "slope": 0.00573982513924835
+            },
+            {
+              "atom_index": 2970,
+              "chain": "B",
+              "group": "30",
+              "atom": "CA",
+              "slope": 0.005674249929299721
+            },
+            {
+              "atom_index": 2940,
+              "chain": "B",
+              "group": "27",
+              "atom": "CA",
+              "slope": 0.005658607013779069
+            },
+            {
+              "atom_index": 2936,
+              "chain": "B",
+              "group": "26",
+              "atom": "CA",
+              "slope": 0.004385859151441673
+            },
+            {
+              "atom_index": 3163,
+              "chain": "B",
+              "group": "53",
+              "atom": "CA",
+              "slope": 0.004155469108787838
+            },
+            {
+              "atom_index": 3570,
+              "chain": "B",
+              "group": "100",
+              "atom": "CA",
+              "slope": 0.00399808239380063
+            },
+            {
+              "atom_index": 4657,
+              "chain": "C",
+              "group": "31",
+              "atom": "CA",
+              "slope": 0.003994437447978545
+            },
+            {
+              "atom_index": 3185,
+              "chain": "B",
+              "group": "56",
+              "atom": "CA",
+              "slope": 0.0039388989430510744
+            },
+            {
+              "atom_index": 4651,
+              "chain": "C",
+              "group": "30",
+              "atom": "CA",
+              "slope": 0.003805864697859886
+            },
+            {
+              "atom_index": 3175,
+              "chain": "B",
+              "group": "54",
+              "atom": "CA",
+              "slope": 0.0035969671527961485
+            },
+            {
+              "atom_index": 3544,
+              "chain": "B",
+              "group": "98",
+              "atom": "CA",
+              "slope": 0.00346415383341259
+            },
+            {
+              "atom_index": 4810,
+              "chain": "C",
+              "group": "50",
+              "atom": "CA",
+              "slope": 0.003324709356466317
+            },
+            {
+              "atom_index": 2976,
+              "chain": "B",
+              "group": "31",
+              "atom": "CA",
+              "slope": 0.0031717507505849033
+            },
+            {
+              "atom_index": 3584,
+              "chain": "B",
+              "group": "100A",
+              "atom": "CA",
+              "slope": 0.0031314474410529558
+            },
+            {
+              "atom_index": 4638,
+              "chain": "C",
+              "group": "28",
+              "atom": "CA",
+              "slope": 0.003056630216846214
+            },
+            {
+              "atom_index": 5146,
+              "chain": "C",
+              "group": "94",
+              "atom": "CA",
+              "slope": 0.002983308736883615
+            },
+            {
+              "atom_index": 4644,
+              "chain": "C",
+              "group": "29",
+              "atom": "CA",
+              "slope": 0.002731224285610756
+            },
+            {
+              "atom_index": 3530,
+              "chain": "B",
+              "group": "97",
+              "atom": "CA",
+              "slope": 0.0027112464714860703
+            },
+            {
+              "atom_index": 3523,
+              "chain": "B",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.0026175515036277715
+            },
+            {
+              "atom_index": 5134,
+              "chain": "C",
+              "group": "93",
+              "atom": "CA",
+              "slope": 0.002533348647124569
+            },
+            {
+              "atom_index": 3181,
+              "chain": "B",
+              "group": "55",
+              "atom": "CA",
+              "slope": 0.0023151494538932345
+            },
+            {
+              "atom_index": 5128,
+              "chain": "C",
+              "group": "92",
+              "atom": "CA",
+              "slope": 0.0020944618465276923
+            },
+            {
+              "atom_index": 4821,
+              "chain": "C",
+              "group": "52",
+              "atom": "CA",
+              "slope": 0.0018842225061062522
+            },
+            {
+              "atom_index": 3558,
+              "chain": "B",
+              "group": "99",
+              "atom": "CA",
+              "slope": 0.00182859444939256
+            },
+            {
+              "atom_index": 3197,
+              "chain": "B",
+              "group": "57",
+              "atom": "CA",
+              "slope": 0.0016374791099509288
+            },
+            {
+              "atom_index": 4663,
+              "chain": "C",
+              "group": "32",
+              "atom": "CA",
+              "slope": 0.0015920896108956655
+            },
+            {
+              "atom_index": 3157,
+              "chain": "B",
+              "group": "52A",
+              "atom": "CA",
+              "slope": 0.0015107498245248235
+            },
+            {
+              "atom_index": 4816,
+              "chain": "C",
+              "group": "51",
+              "atom": "CA",
+              "slope": 0.0011294622562283392
+            },
+            {
+              "atom_index": 4938,
+              "chain": "C",
+              "group": "68",
+              "atom": "CA",
+              "slope": 0.0009218642699584734
+            },
+            {
+              "atom_index": 3590,
+              "chain": "B",
+              "group": "100B",
+              "atom": "CA",
+              "slope": 0.00088148348846716
+            },
+            {
+              "atom_index": 3151,
+              "chain": "B",
+              "group": "52",
+              "atom": "CA",
+              "slope": 0.0008321975716675251
+            },
+            {
+              "atom_index": 2982,
+              "chain": "B",
+              "group": "32",
+              "atom": "CA",
+              "slope": 0.000784767237547282
+            },
+            {
+              "atom_index": 5154,
+              "chain": "C",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.000728499439565069
+            },
+            {
+              "atom_index": 3516,
+              "chain": "B",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.0007031077853215317
+            },
+            {
+              "atom_index": 2959,
+              "chain": "B",
+              "group": "29",
+              "atom": "CA",
+              "slope": 0.0006956639820791517
+            },
+            {
+              "atom_index": 4921,
+              "chain": "C",
+              "group": "66",
+              "atom": "CA",
+              "slope": 0.0006059864656797713
+            },
+            {
+              "atom_index": 5122,
+              "chain": "C",
+              "group": "91",
+              "atom": "CA",
+              "slope": 0.0005799921570502245
+            },
+            {
+              "atom_index": 4443,
+              "chain": "C",
+              "group": "1",
+              "atom": "CA",
+              "slope": 0.0004898692888738421
+            },
+            {
+              "atom_index": 3204,
+              "chain": "B",
+              "group": "58",
+              "atom": "CA",
+              "slope": 0.00039279301348380777
+            },
+            {
+              "atom_index": 3131,
+              "chain": "B",
+              "group": "50",
+              "atom": "CA",
+              "slope": 0.0003020935318223776
+            },
+            {
+              "atom_index": 3143,
+              "chain": "B",
+              "group": "51",
+              "atom": "CA",
+              "slope": 0.0003000820418708151
+            },
+            {
+              "atom_index": 2988,
+              "chain": "B",
+              "group": "33",
+              "atom": "CA",
+              "slope": 0.0002521557742592177
+            },
+            {
+              "atom_index": 5161,
+              "chain": "C",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.0002082495542967761
+            },
+            {
+              "atom_index": 5113,
+              "chain": "C",
+              "group": "90",
+              "atom": "CA",
+              "slope": 0.00020724904572652202
+            }
+          ]
+        },
+        {
+          "interface_scale": 1.0,
+          "eigenvalues_with_partner": [
+            0.007929056229387126,
+            0.02115768850238467,
+            0.03223624418455955,
+            0.057206242610452596,
+            0.09811616724118169,
+            0.1088029692933282,
+            0.11606536972276699,
+            0.14458786576529437,
+            0.16668568106187176,
+            0.22786732604334128
+          ],
+          "log_frequency_ratios": [
+            -1.3264214364369928,
+            -0.8779399855012386,
+            -1.1460596144961466,
+            -1.0272562856546283,
+            -0.8017143470493839,
+            -0.7663917191929859,
+            -0.792035433918369,
+            -0.7753510454177117,
+            -0.7380771501685903,
+            -0.617246974984435
+          ],
+          "subspace_overlap": 0.16310189841096118,
+          "spring_blocks": {
+            "receptor": {
+              "edges": 5503,
+              "weight_sum": 5503.0,
+              "curvature": 0.31363378298666034
+            },
+            "interface": {
+              "edges": 319,
+              "weight_sum": 319.0,
+              "curvature": 0.1281185480629426
+            },
+            "partner": {
+              "edges": 6568,
+              "weight_sum": 6568.0,
+              "curvature": 0.5389022796049754
+            }
+          },
+          "mean_log_frequency_ratio": -0.8868493992820481,
+          "log_scale_derivative": 0.07446049768609006,
+          "graph_digest": "59a1d095b57dea4c1d74c5a85ad305b64f7b2172ca1f67f7d4f3b0fc79a963ca",
+          "receptor": [
+            {
+              "atom_index": 1308,
+              "chain": "A",
+              "group": "165",
+              "atom": "CA",
+              "slope": 0.006593107938498329
+            },
+            {
+              "atom_index": 2456,
+              "chain": "A",
+              "group": "326",
+              "atom": "CA",
+              "slope": 0.004076801974910492
+            },
+            {
+              "atom_index": 1373,
+              "chain": "A",
+              "group": "182",
+              "atom": "CA",
+              "slope": 0.00403344567202603
+            },
+            {
+              "atom_index": 2425,
+              "chain": "A",
+              "group": "322",
+              "atom": "CA",
+              "slope": 0.003520385490097885
+            },
+            {
+              "atom_index": 2469,
+              "chain": "A",
+              "group": "328",
+              "atom": "CA",
+              "slope": 0.0031173511148572296
+            },
+            {
+              "atom_index": 2417,
+              "chain": "A",
+              "group": "321",
+              "atom": "CA",
+              "slope": 0.0029628647387099586
+            },
+            {
+              "atom_index": 2326,
+              "chain": "A",
+              "group": "309",
+              "atom": "CA",
+              "slope": 0.002908259217458781
+            },
+            {
+              "atom_index": 2400,
+              "chain": "A",
+              "group": "318",
+              "atom": "CA",
+              "slope": 0.002873445995217725
+            },
+            {
+              "atom_index": 2447,
+              "chain": "A",
+              "group": "325",
+              "atom": "CA",
+              "slope": 0.0027884549174962848
+            },
+            {
+              "atom_index": 2352,
+              "chain": "A",
+              "group": "312",
+              "atom": "CA",
+              "slope": 0.002480393147323719
+            },
+            {
+              "atom_index": 2465,
+              "chain": "A",
+              "group": "327",
+              "atom": "CA",
+              "slope": 0.002477787463259145
+            },
+            {
+              "atom_index": 680,
+              "chain": "A",
+              "group": "88",
+              "atom": "CA",
+              "slope": 0.002137747283682019
+            },
+            {
+              "atom_index": 672,
+              "chain": "A",
+              "group": "87",
+              "atom": "CA",
+              "slope": 0.0019514693418614306
+            },
+            {
+              "atom_index": 1366,
+              "chain": "A",
+              "group": "181",
+              "atom": "CA",
+              "slope": 0.001792963614109412
+            },
+            {
+              "atom_index": 2494,
+              "chain": "A",
+              "group": "331",
+              "atom": "CA",
+              "slope": 0.0017655029490237922
+            },
+            {
+              "atom_index": 709,
+              "chain": "A",
+              "group": "91",
+              "atom": "CA",
+              "slope": 0.0016546003696238177
+            },
+            {
+              "atom_index": 2299,
+              "chain": "A",
+              "group": "306",
+              "atom": "CA",
+              "slope": 0.0016050784762968629
+            },
+            {
+              "atom_index": 2357,
+              "chain": "A",
+              "group": "313",
+              "atom": "CA",
+              "slope": 0.0013182530319290286
+            },
+            {
+              "atom_index": 799,
+              "chain": "A",
+              "group": "101",
+              "atom": "CA",
+              "slope": 0.0012409561193612022
+            },
+            {
+              "atom_index": 2290,
+              "chain": "A",
+              "group": "305",
+              "atom": "CA",
+              "slope": 0.0011986294281433742
+            },
+            {
+              "atom_index": 716,
+              "chain": "A",
+              "group": "92",
+              "atom": "CA",
+              "slope": 0.0011527711530102851
+            },
+            {
+              "atom_index": 2478,
+              "chain": "A",
+              "group": "329",
+              "atom": "CA",
+              "slope": 0.0011268545637182048
+            },
+            {
+              "atom_index": 2442,
+              "chain": "A",
+              "group": "324",
+              "atom": "CA",
+              "slope": 0.0010615844328973453
+            },
+            {
+              "atom_index": 768,
+              "chain": "A",
+              "group": "98",
+              "atom": "CA",
+              "slope": 0.0010441176301443388
+            },
+            {
+              "atom_index": 748,
+              "chain": "A",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.0010246367579204523
+            },
+            {
+              "atom_index": 779,
+              "chain": "A",
+              "group": "99",
+              "atom": "CA",
+              "slope": 0.0009720504166774331
+            },
+            {
+              "atom_index": 663,
+              "chain": "A",
+              "group": "86",
+              "atom": "CA",
+              "slope": 0.0009585740805229815
+            },
+            {
+              "atom_index": 689,
+              "chain": "A",
+              "group": "89",
+              "atom": "CA",
+              "slope": 0.0009324951134431132
+            },
+            {
+              "atom_index": 2486,
+              "chain": "A",
+              "group": "330",
+              "atom": "CA",
+              "slope": 0.0008814291599350209
+            },
+            {
+              "atom_index": 803,
+              "chain": "A",
+              "group": "102",
+              "atom": "CA",
+              "slope": 0.0008419590113034191
+            },
+            {
+              "atom_index": 2509,
+              "chain": "A",
+              "group": "333",
+              "atom": "CA",
+              "slope": 0.0008136105844471085
+            },
+            {
+              "atom_index": 2501,
+              "chain": "A",
+              "group": "332",
+              "atom": "CA",
+              "slope": 0.000802336383429036
+            },
+            {
+              "atom_index": 791,
+              "chain": "A",
+              "group": "100",
+              "atom": "CA",
+              "slope": 0.000799138714635972
+            },
+            {
+              "atom_index": 2317,
+              "chain": "A",
+              "group": "308",
+              "atom": "CA",
+              "slope": 0.0007740202860042244
+            },
+            {
+              "atom_index": 756,
+              "chain": "A",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.000772188102427924
+            },
+            {
+              "atom_index": 638,
+              "chain": "A",
+              "group": "83",
+              "atom": "CA",
+              "slope": 0.0007274502540362668
+            },
+            {
+              "atom_index": 697,
+              "chain": "A",
+              "group": "90",
+              "atom": "CA",
+              "slope": 0.0007259632004341836
+            },
+            {
+              "atom_index": 2305,
+              "chain": "A",
+              "group": "307",
+              "atom": "CA",
+              "slope": 0.0007024706092496297
+            },
+            {
+              "atom_index": 812,
+              "chain": "A",
+              "group": "103",
+              "atom": "CA",
+              "slope": 0.0006943133735086602
+            },
+            {
+              "atom_index": 2335,
+              "chain": "A",
+              "group": "310",
+              "atom": "CA",
+              "slope": 0.0006148733873832762
+            },
+            {
+              "atom_index": 734,
+              "chain": "A",
+              "group": "94",
+              "atom": "CA",
+              "slope": 0.0004991925288238945
+            },
+            {
+              "atom_index": 761,
+              "chain": "A",
+              "group": "97",
+              "atom": "CA",
+              "slope": 0.0004555196513686689
+            },
+            {
+              "atom_index": 647,
+              "chain": "A",
+              "group": "84",
+              "atom": "CA",
+              "slope": 0.00043875464050895823
+            },
+            {
+              "atom_index": 2282,
+              "chain": "A",
+              "group": "304",
+              "atom": "CA",
+              "slope": 0.0003453379578591974
+            },
+            {
+              "atom_index": 1954,
+              "chain": "A",
+              "group": "259",
+              "atom": "CA",
+              "slope": 0.00029845197387737537
+            },
+            {
+              "atom_index": 727,
+              "chain": "A",
+              "group": "93",
+              "atom": "CA",
+              "slope": 0.0002934745045718778
+            },
+            {
+              "atom_index": 2277,
+              "chain": "A",
+              "group": "303",
+              "atom": "CA",
+              "slope": 0.0002839714823777442
+            },
+            {
+              "atom_index": 865,
+              "chain": "A",
+              "group": "110",
+              "atom": "CA",
+              "slope": 0.00027450798722003283
+            },
+            {
+              "atom_index": 2265,
+              "chain": "A",
+              "group": "301",
+              "atom": "CA",
+              "slope": 0.0002471980316112103
+            },
+            {
+              "atom_index": 2344,
+              "chain": "A",
+              "group": "311",
+              "atom": "CA",
+              "slope": 0.00023841839651439554
+            },
+            {
+              "atom_index": 534,
+              "chain": "A",
+              "group": "68",
+              "atom": "CA",
+              "slope": 0.00018450514326640708
+            },
+            {
+              "atom_index": 1965,
+              "chain": "A",
+              "group": "261",
+              "atom": "CA",
+              "slope": 0.00016257225106193512
+            },
+            {
+              "atom_index": 2410,
+              "chain": "A",
+              "group": "320",
+              "atom": "CA",
+              "slope": 0.00014286985669383464
+            },
+            {
+              "atom_index": 2434,
+              "chain": "A",
+              "group": "323",
+              "atom": "CA",
+              "slope": 0.00013806962605157692
+            },
+            {
+              "atom_index": 2270,
+              "chain": "A",
+              "group": "302",
+              "atom": "CA",
+              "slope": 0.00013749532007427065
+            },
+            {
+              "atom_index": 1943,
+              "chain": "A",
+              "group": "258",
+              "atom": "CA",
+              "slope": 0.00012867185547796263
+            },
+            {
+              "atom_index": 1961,
+              "chain": "A",
+              "group": "260",
+              "atom": "CA",
+              "slope": 0.0001282721400171518
+            },
+            {
+              "atom_index": 860,
+              "chain": "A",
+              "group": "109",
+              "atom": "CA",
+              "slope": 6.735012044248263e-05
+            },
+            {
+              "atom_index": 872,
+              "chain": "A",
+              "group": "111",
+              "atom": "CA",
+              "slope": 3.9485754992650144e-05
+            },
+            {
+              "atom_index": 881,
+              "chain": "A",
+              "group": "112",
+              "atom": "CA",
+              "slope": 3.6042964263031515e-05
+            }
+          ],
+          "partner": [
+            {
+              "atom_index": 4827,
+              "chain": "C",
+              "group": "53",
+              "atom": "CA",
+              "slope": 0.0056344273408411695
+            },
+            {
+              "atom_index": 2970,
+              "chain": "B",
+              "group": "30",
+              "atom": "CA",
+              "slope": 0.004885925814141146
+            },
+            {
+              "atom_index": 2940,
+              "chain": "B",
+              "group": "27",
+              "atom": "CA",
+              "slope": 0.004568488563284028
+            },
+            {
+              "atom_index": 2951,
+              "chain": "B",
+              "group": "28",
+              "atom": "CA",
+              "slope": 0.004541744604569485
+            },
+            {
+              "atom_index": 2936,
+              "chain": "B",
+              "group": "26",
+              "atom": "CA",
+              "slope": 0.004294506561177587
+            },
+            {
+              "atom_index": 4657,
+              "chain": "C",
+              "group": "31",
+              "atom": "CA",
+              "slope": 0.002841214645966103
+            },
+            {
+              "atom_index": 3570,
+              "chain": "B",
+              "group": "100",
+              "atom": "CA",
+              "slope": 0.0026575579948241927
+            },
+            {
+              "atom_index": 4810,
+              "chain": "C",
+              "group": "50",
+              "atom": "CA",
+              "slope": 0.002636650775286827
+            },
+            {
+              "atom_index": 3185,
+              "chain": "B",
+              "group": "56",
+              "atom": "CA",
+              "slope": 0.002544445945509619
+            },
+            {
+              "atom_index": 3163,
+              "chain": "B",
+              "group": "53",
+              "atom": "CA",
+              "slope": 0.002406105276607184
+            },
+            {
+              "atom_index": 3584,
+              "chain": "B",
+              "group": "100A",
+              "atom": "CA",
+              "slope": 0.002321961136993753
+            },
+            {
+              "atom_index": 3544,
+              "chain": "B",
+              "group": "98",
+              "atom": "CA",
+              "slope": 0.0022578174711914848
+            },
+            {
+              "atom_index": 4638,
+              "chain": "C",
+              "group": "28",
+              "atom": "CA",
+              "slope": 0.0022039873065453175
+            },
+            {
+              "atom_index": 4651,
+              "chain": "C",
+              "group": "30",
+              "atom": "CA",
+              "slope": 0.0021501946734351846
+            },
+            {
+              "atom_index": 3175,
+              "chain": "B",
+              "group": "54",
+              "atom": "CA",
+              "slope": 0.00198211962979697
+            },
+            {
+              "atom_index": 2976,
+              "chain": "B",
+              "group": "31",
+              "atom": "CA",
+              "slope": 0.0019513573610194937
+            },
+            {
+              "atom_index": 5146,
+              "chain": "C",
+              "group": "94",
+              "atom": "CA",
+              "slope": 0.0019384886211313028
+            },
+            {
+              "atom_index": 4644,
+              "chain": "C",
+              "group": "29",
+              "atom": "CA",
+              "slope": 0.0018559700082039416
+            },
+            {
+              "atom_index": 3523,
+              "chain": "B",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.0017516306444099927
+            },
+            {
+              "atom_index": 3530,
+              "chain": "B",
+              "group": "97",
+              "atom": "CA",
+              "slope": 0.0016501154446369904
+            },
+            {
+              "atom_index": 5134,
+              "chain": "C",
+              "group": "93",
+              "atom": "CA",
+              "slope": 0.0016400206460155586
+            },
+            {
+              "atom_index": 3181,
+              "chain": "B",
+              "group": "55",
+              "atom": "CA",
+              "slope": 0.0014574999346753958
+            },
+            {
+              "atom_index": 4821,
+              "chain": "C",
+              "group": "52",
+              "atom": "CA",
+              "slope": 0.001455381856753449
+            },
+            {
+              "atom_index": 3197,
+              "chain": "B",
+              "group": "57",
+              "atom": "CA",
+              "slope": 0.0013109079193874523
+            },
+            {
+              "atom_index": 5128,
+              "chain": "C",
+              "group": "92",
+              "atom": "CA",
+              "slope": 0.0011838599729185337
+            },
+            {
+              "atom_index": 3157,
+              "chain": "B",
+              "group": "52A",
+              "atom": "CA",
+              "slope": 0.0010786395168544316
+            },
+            {
+              "atom_index": 3558,
+              "chain": "B",
+              "group": "99",
+              "atom": "CA",
+              "slope": 0.0010652758218504383
+            },
+            {
+              "atom_index": 4663,
+              "chain": "C",
+              "group": "32",
+              "atom": "CA",
+              "slope": 0.0009619236917481315
+            },
+            {
+              "atom_index": 4816,
+              "chain": "C",
+              "group": "51",
+              "atom": "CA",
+              "slope": 0.0008421948904943366
+            },
+            {
+              "atom_index": 3590,
+              "chain": "B",
+              "group": "100B",
+              "atom": "CA",
+              "slope": 0.0007502258228192502
+            },
+            {
+              "atom_index": 3516,
+              "chain": "B",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.000572522963186287
+            },
+            {
+              "atom_index": 2959,
+              "chain": "B",
+              "group": "29",
+              "atom": "CA",
+              "slope": 0.0005547528575381413
+            },
+            {
+              "atom_index": 4938,
+              "chain": "C",
+              "group": "68",
+              "atom": "CA",
+              "slope": 0.0005508596122080102
+            },
+            {
+              "atom_index": 5154,
+              "chain": "C",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.0005397030166787381
+            },
+            {
+              "atom_index": 2982,
+              "chain": "B",
+              "group": "32",
+              "atom": "CA",
+              "slope": 0.0005033938696527807
+            },
+            {
+              "atom_index": 4921,
+              "chain": "C",
+              "group": "66",
+              "atom": "CA",
+              "slope": 0.0004978343692820436
+            },
+            {
+              "atom_index": 3151,
+              "chain": "B",
+              "group": "52",
+              "atom": "CA",
+              "slope": 0.0004957539161550939
+            },
+            {
+              "atom_index": 3204,
+              "chain": "B",
+              "group": "58",
+              "atom": "CA",
+              "slope": 0.0003794050407175912
+            },
+            {
+              "atom_index": 4443,
+              "chain": "C",
+              "group": "1",
+              "atom": "CA",
+              "slope": 0.000335425875705455
+            },
+            {
+              "atom_index": 5122,
+              "chain": "C",
+              "group": "91",
+              "atom": "CA",
+              "slope": 0.00031387897987107465
+            },
+            {
+              "atom_index": 3131,
+              "chain": "B",
+              "group": "50",
+              "atom": "CA",
+              "slope": 0.0002300210002690888
+            },
+            {
+              "atom_index": 3143,
+              "chain": "B",
+              "group": "51",
+              "atom": "CA",
+              "slope": 0.0002297102418556252
+            },
+            {
+              "atom_index": 2988,
+              "chain": "B",
+              "group": "33",
+              "atom": "CA",
+              "slope": 0.0001589500007611179
+            },
+            {
+              "atom_index": 5113,
+              "chain": "C",
+              "group": "90",
+              "atom": "CA",
+              "slope": 0.00014723682174735584
+            },
+            {
+              "atom_index": 5161,
+              "chain": "C",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.00013040922737290073
+            }
+          ]
+        },
+        {
+          "interface_scale": 2.0,
+          "eigenvalues_with_partner": [
+            0.008319638881152749,
+            0.02406380034760166,
+            0.037430452863972334,
+            0.06376588142433215,
+            0.10611319175059786,
+            0.11973808485809241,
+            0.12355762445298622,
+            0.15510775396183252,
+            0.1725710461900215,
+            0.25057001388854566
+          ],
+          "log_frequency_ratios": [
+            -1.3023790192834988,
+            -0.8135873410000702,
+            -1.0713630117639932,
+            -0.9729786634457684,
+            -0.7625372398500645,
+            -0.7185076662675096,
+            -0.760758395151886,
+            -0.7402347094651438,
+            -0.7207275881522227,
+            -0.5697595640995476
+          ],
+          "subspace_overlap": 0.16606209769001468,
+          "spring_blocks": {
+            "receptor": {
+              "edges": 5503,
+              "weight_sum": 5503.0,
+              "curvature": 0.35776679777187576
+            },
+            "interface": {
+              "edges": 319,
+              "weight_sum": 638.0,
+              "curvature": 0.10409451828097224
+            },
+            "partner": {
+              "edges": 6568,
+              "weight_sum": 6568.0,
+              "curvature": 0.5993761725662782
+            }
+          },
+          "mean_log_frequency_ratio": -0.8432833198479706,
+          "log_scale_derivative": 0.05233334989250553,
+          "graph_digest": "794cda29ba26804d5a97e7c4246ccae67b55a900eb20b4cf572933c33d1ce4fb",
+          "receptor": [
+            {
+              "atom_index": 1308,
+              "chain": "A",
+              "group": "165",
+              "atom": "CA",
+              "slope": 0.005305398835830648
+            },
+            {
+              "atom_index": 1373,
+              "chain": "A",
+              "group": "182",
+              "atom": "CA",
+              "slope": 0.0032267156602360566
+            },
+            {
+              "atom_index": 2456,
+              "chain": "A",
+              "group": "326",
+              "atom": "CA",
+              "slope": 0.0029295546185007736
+            },
+            {
+              "atom_index": 2425,
+              "chain": "A",
+              "group": "322",
+              "atom": "CA",
+              "slope": 0.0029200623847382146
+            },
+            {
+              "atom_index": 2400,
+              "chain": "A",
+              "group": "318",
+              "atom": "CA",
+              "slope": 0.002212398840901059
+            },
+            {
+              "atom_index": 2417,
+              "chain": "A",
+              "group": "321",
+              "atom": "CA",
+              "slope": 0.0021302131528561437
+            },
+            {
+              "atom_index": 2447,
+              "chain": "A",
+              "group": "325",
+              "atom": "CA",
+              "slope": 0.0019298634090747662
+            },
+            {
+              "atom_index": 2326,
+              "chain": "A",
+              "group": "309",
+              "atom": "CA",
+              "slope": 0.0019147074148431291
+            },
+            {
+              "atom_index": 2352,
+              "chain": "A",
+              "group": "312",
+              "atom": "CA",
+              "slope": 0.001869561734816958
+            },
+            {
+              "atom_index": 2469,
+              "chain": "A",
+              "group": "328",
+              "atom": "CA",
+              "slope": 0.0018654427031829827
+            },
+            {
+              "atom_index": 1366,
+              "chain": "A",
+              "group": "181",
+              "atom": "CA",
+              "slope": 0.001610961062135254
+            },
+            {
+              "atom_index": 2465,
+              "chain": "A",
+              "group": "327",
+              "atom": "CA",
+              "slope": 0.0015497147313352768
+            },
+            {
+              "atom_index": 680,
+              "chain": "A",
+              "group": "88",
+              "atom": "CA",
+              "slope": 0.0014532724186702652
+            },
+            {
+              "atom_index": 709,
+              "chain": "A",
+              "group": "91",
+              "atom": "CA",
+              "slope": 0.001371476231609876
+            },
+            {
+              "atom_index": 672,
+              "chain": "A",
+              "group": "87",
+              "atom": "CA",
+              "slope": 0.0011599764299261854
+            },
+            {
+              "atom_index": 2494,
+              "chain": "A",
+              "group": "331",
+              "atom": "CA",
+              "slope": 0.001155474853839558
+            },
+            {
+              "atom_index": 2357,
+              "chain": "A",
+              "group": "313",
+              "atom": "CA",
+              "slope": 0.0010100631426547522
+            },
+            {
+              "atom_index": 716,
+              "chain": "A",
+              "group": "92",
+              "atom": "CA",
+              "slope": 0.0009979123422422507
+            },
+            {
+              "atom_index": 2299,
+              "chain": "A",
+              "group": "306",
+              "atom": "CA",
+              "slope": 0.0009789094308465382
+            },
+            {
+              "atom_index": 799,
+              "chain": "A",
+              "group": "101",
+              "atom": "CA",
+              "slope": 0.0008344043521466274
+            },
+            {
+              "atom_index": 2442,
+              "chain": "A",
+              "group": "324",
+              "atom": "CA",
+              "slope": 0.0006708601954822724
+            },
+            {
+              "atom_index": 663,
+              "chain": "A",
+              "group": "86",
+              "atom": "CA",
+              "slope": 0.000668297597211988
+            },
+            {
+              "atom_index": 748,
+              "chain": "A",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.0006647489129290298
+            },
+            {
+              "atom_index": 2290,
+              "chain": "A",
+              "group": "305",
+              "atom": "CA",
+              "slope": 0.0006551943592350875
+            },
+            {
+              "atom_index": 2509,
+              "chain": "A",
+              "group": "333",
+              "atom": "CA",
+              "slope": 0.0006029996547762752
+            },
+            {
+              "atom_index": 779,
+              "chain": "A",
+              "group": "99",
+              "atom": "CA",
+              "slope": 0.000602411246785459
+            },
+            {
+              "atom_index": 2478,
+              "chain": "A",
+              "group": "329",
+              "atom": "CA",
+              "slope": 0.0005979318984785184
+            },
+            {
+              "atom_index": 768,
+              "chain": "A",
+              "group": "98",
+              "atom": "CA",
+              "slope": 0.000597504279615879
+            },
+            {
+              "atom_index": 2305,
+              "chain": "A",
+              "group": "307",
+              "atom": "CA",
+              "slope": 0.0005608059659837407
+            },
+            {
+              "atom_index": 689,
+              "chain": "A",
+              "group": "89",
+              "atom": "CA",
+              "slope": 0.000560775515298453
+            },
+            {
+              "atom_index": 812,
+              "chain": "A",
+              "group": "103",
+              "atom": "CA",
+              "slope": 0.0005441451244120514
+            },
+            {
+              "atom_index": 803,
+              "chain": "A",
+              "group": "102",
+              "atom": "CA",
+              "slope": 0.0005293320609208082
+            },
+            {
+              "atom_index": 791,
+              "chain": "A",
+              "group": "100",
+              "atom": "CA",
+              "slope": 0.0004996908083015875
+            },
+            {
+              "atom_index": 2486,
+              "chain": "A",
+              "group": "330",
+              "atom": "CA",
+              "slope": 0.0004948802491200014
+            },
+            {
+              "atom_index": 2501,
+              "chain": "A",
+              "group": "332",
+              "atom": "CA",
+              "slope": 0.0004943115606295589
+            },
+            {
+              "atom_index": 2317,
+              "chain": "A",
+              "group": "308",
+              "atom": "CA",
+              "slope": 0.0004718814111742594
+            },
+            {
+              "atom_index": 638,
+              "chain": "A",
+              "group": "83",
+              "atom": "CA",
+              "slope": 0.00046613388116081985
+            },
+            {
+              "atom_index": 697,
+              "chain": "A",
+              "group": "90",
+              "atom": "CA",
+              "slope": 0.00044509188052639713
+            },
+            {
+              "atom_index": 2335,
+              "chain": "A",
+              "group": "310",
+              "atom": "CA",
+              "slope": 0.0004278671266801933
+            },
+            {
+              "atom_index": 756,
+              "chain": "A",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.0004241485874350722
+            },
+            {
+              "atom_index": 734,
+              "chain": "A",
+              "group": "94",
+              "atom": "CA",
+              "slope": 0.0003202817263133266
+            },
+            {
+              "atom_index": 761,
+              "chain": "A",
+              "group": "97",
+              "atom": "CA",
+              "slope": 0.00028876724269843524
+            },
+            {
+              "atom_index": 647,
+              "chain": "A",
+              "group": "84",
+              "atom": "CA",
+              "slope": 0.0002529297746791321
+            },
+            {
+              "atom_index": 2282,
+              "chain": "A",
+              "group": "304",
+              "atom": "CA",
+              "slope": 0.0002469702024999205
+            },
+            {
+              "atom_index": 727,
+              "chain": "A",
+              "group": "93",
+              "atom": "CA",
+              "slope": 0.0001839924100482854
+            },
+            {
+              "atom_index": 1954,
+              "chain": "A",
+              "group": "259",
+              "atom": "CA",
+              "slope": 0.0001723793204373311
+            },
+            {
+              "atom_index": 2344,
+              "chain": "A",
+              "group": "311",
+              "atom": "CA",
+              "slope": 0.00017124697388936518
+            },
+            {
+              "atom_index": 2277,
+              "chain": "A",
+              "group": "303",
+              "atom": "CA",
+              "slope": 0.00016589317364023546
+            },
+            {
+              "atom_index": 2265,
+              "chain": "A",
+              "group": "301",
+              "atom": "CA",
+              "slope": 0.00016260034841107353
+            },
+            {
+              "atom_index": 865,
+              "chain": "A",
+              "group": "110",
+              "atom": "CA",
+              "slope": 0.00015887779858565082
+            },
+            {
+              "atom_index": 2434,
+              "chain": "A",
+              "group": "323",
+              "atom": "CA",
+              "slope": 0.00013850387275864156
+            },
+            {
+              "atom_index": 534,
+              "chain": "A",
+              "group": "68",
+              "atom": "CA",
+              "slope": 0.00011062197750418403
+            },
+            {
+              "atom_index": 1943,
+              "chain": "A",
+              "group": "258",
+              "atom": "CA",
+              "slope": 0.000110332840513773
+            },
+            {
+              "atom_index": 2410,
+              "chain": "A",
+              "group": "320",
+              "atom": "CA",
+              "slope": 0.00010767756829734783
+            },
+            {
+              "atom_index": 1965,
+              "chain": "A",
+              "group": "261",
+              "atom": "CA",
+              "slope": 9.477781692360175e-05
+            },
+            {
+              "atom_index": 2270,
+              "chain": "A",
+              "group": "302",
+              "atom": "CA",
+              "slope": 8.141352068007893e-05
+            },
+            {
+              "atom_index": 1961,
+              "chain": "A",
+              "group": "260",
+              "atom": "CA",
+              "slope": 7.86380720997013e-05
+            },
+            {
+              "atom_index": 860,
+              "chain": "A",
+              "group": "109",
+              "atom": "CA",
+              "slope": 3.8787229477635414e-05
+            },
+            {
+              "atom_index": 872,
+              "chain": "A",
+              "group": "111",
+              "atom": "CA",
+              "slope": 2.401310445417802e-05
+            },
+            {
+              "atom_index": 881,
+              "chain": "A",
+              "group": "112",
+              "atom": "CA",
+              "slope": 1.9548852048860466e-05
+            }
+          ],
+          "partner": [
+            {
+              "atom_index": 4827,
+              "chain": "C",
+              "group": "53",
+              "atom": "CA",
+              "slope": 0.004518876844386361
+            },
+            {
+              "atom_index": 2970,
+              "chain": "B",
+              "group": "30",
+              "atom": "CA",
+              "slope": 0.0038778348340732884
+            },
+            {
+              "atom_index": 2936,
+              "chain": "B",
+              "group": "26",
+              "atom": "CA",
+              "slope": 0.0036755556127276933
+            },
+            {
+              "atom_index": 2951,
+              "chain": "B",
+              "group": "28",
+              "atom": "CA",
+              "slope": 0.0032115665509289907
+            },
+            {
+              "atom_index": 2940,
+              "chain": "B",
+              "group": "27",
+              "atom": "CA",
+              "slope": 0.00319446247550737
+            },
+            {
+              "atom_index": 4810,
+              "chain": "C",
+              "group": "50",
+              "atom": "CA",
+              "slope": 0.0020198887169110566
+            },
+            {
+              "atom_index": 4657,
+              "chain": "C",
+              "group": "31",
+              "atom": "CA",
+              "slope": 0.0020126045861947536
+            },
+            {
+              "atom_index": 3570,
+              "chain": "B",
+              "group": "100",
+              "atom": "CA",
+              "slope": 0.0017635396713486457
+            },
+            {
+              "atom_index": 3584,
+              "chain": "B",
+              "group": "100A",
+              "atom": "CA",
+              "slope": 0.0017438289795039625
+            },
+            {
+              "atom_index": 3185,
+              "chain": "B",
+              "group": "56",
+              "atom": "CA",
+              "slope": 0.0016392411968801266
+            },
+            {
+              "atom_index": 4638,
+              "chain": "C",
+              "group": "28",
+              "atom": "CA",
+              "slope": 0.0015227116363565783
+            },
+            {
+              "atom_index": 3544,
+              "chain": "B",
+              "group": "98",
+              "atom": "CA",
+              "slope": 0.0014542994791856992
+            },
+            {
+              "atom_index": 3163,
+              "chain": "B",
+              "group": "53",
+              "atom": "CA",
+              "slope": 0.0013953077236640936
+            },
+            {
+              "atom_index": 5146,
+              "chain": "C",
+              "group": "94",
+              "atom": "CA",
+              "slope": 0.0012216581028031582
+            },
+            {
+              "atom_index": 4644,
+              "chain": "C",
+              "group": "29",
+              "atom": "CA",
+              "slope": 0.0012185138692450029
+            },
+            {
+              "atom_index": 4651,
+              "chain": "C",
+              "group": "30",
+              "atom": "CA",
+              "slope": 0.0012018919601960757
+            },
+            {
+              "atom_index": 3175,
+              "chain": "B",
+              "group": "54",
+              "atom": "CA",
+              "slope": 0.001122039784394462
+            },
+            {
+              "atom_index": 2976,
+              "chain": "B",
+              "group": "31",
+              "atom": "CA",
+              "slope": 0.0011000574450821113
+            },
+            {
+              "atom_index": 5134,
+              "chain": "C",
+              "group": "93",
+              "atom": "CA",
+              "slope": 0.0010931872036626543
+            },
+            {
+              "atom_index": 3523,
+              "chain": "B",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.0010916666578699168
+            },
+            {
+              "atom_index": 4821,
+              "chain": "C",
+              "group": "52",
+              "atom": "CA",
+              "slope": 0.001062032356140737
+            },
+            {
+              "atom_index": 3197,
+              "chain": "B",
+              "group": "57",
+              "atom": "CA",
+              "slope": 0.0010516619013003672
+            },
+            {
+              "atom_index": 3530,
+              "chain": "B",
+              "group": "97",
+              "atom": "CA",
+              "slope": 0.0010136358413605172
+            },
+            {
+              "atom_index": 3181,
+              "chain": "B",
+              "group": "55",
+              "atom": "CA",
+              "slope": 0.0009286367149465185
+            },
+            {
+              "atom_index": 3157,
+              "chain": "B",
+              "group": "52A",
+              "atom": "CA",
+              "slope": 0.0008117300467434354
+            },
+            {
+              "atom_index": 5128,
+              "chain": "C",
+              "group": "92",
+              "atom": "CA",
+              "slope": 0.0006650582979124625
+            },
+            {
+              "atom_index": 3558,
+              "chain": "B",
+              "group": "99",
+              "atom": "CA",
+              "slope": 0.0006524505104878903
+            },
+            {
+              "atom_index": 3590,
+              "chain": "B",
+              "group": "100B",
+              "atom": "CA",
+              "slope": 0.000616494240791457
+            },
+            {
+              "atom_index": 4816,
+              "chain": "C",
+              "group": "51",
+              "atom": "CA",
+              "slope": 0.0006146236478995553
+            },
+            {
+              "atom_index": 4663,
+              "chain": "C",
+              "group": "32",
+              "atom": "CA",
+              "slope": 0.0005813351959658834
+            },
+            {
+              "atom_index": 3516,
+              "chain": "B",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.00046748926533061037
+            },
+            {
+              "atom_index": 2959,
+              "chain": "B",
+              "group": "29",
+              "atom": "CA",
+              "slope": 0.0004517970292999284
+            },
+            {
+              "atom_index": 5154,
+              "chain": "C",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.0004269636562032233
+            },
+            {
+              "atom_index": 4921,
+              "chain": "C",
+              "group": "66",
+              "atom": "CA",
+              "slope": 0.00041328879382195835
+            },
+            {
+              "atom_index": 3204,
+              "chain": "B",
+              "group": "58",
+              "atom": "CA",
+              "slope": 0.00039713634411292265
+            },
+            {
+              "atom_index": 2982,
+              "chain": "B",
+              "group": "32",
+              "atom": "CA",
+              "slope": 0.00033099243415527716
+            },
+            {
+              "atom_index": 4938,
+              "chain": "C",
+              "group": "68",
+              "atom": "CA",
+              "slope": 0.00032739345925158304
+            },
+            {
+              "atom_index": 3151,
+              "chain": "B",
+              "group": "52",
+              "atom": "CA",
+              "slope": 0.0003256398198794703
+            },
+            {
+              "atom_index": 4443,
+              "chain": "C",
+              "group": "1",
+              "atom": "CA",
+              "slope": 0.00023673887827648036
+            },
+            {
+              "atom_index": 5122,
+              "chain": "C",
+              "group": "91",
+              "atom": "CA",
+              "slope": 0.0001871609811716338
+            },
+            {
+              "atom_index": 3143,
+              "chain": "B",
+              "group": "51",
+              "atom": "CA",
+              "slope": 0.00018589482106107412
+            },
+            {
+              "atom_index": 3131,
+              "chain": "B",
+              "group": "50",
+              "atom": "CA",
+              "slope": 0.00018302163780139677
+            },
+            {
+              "atom_index": 5113,
+              "chain": "C",
+              "group": "90",
+              "atom": "CA",
+              "slope": 0.00012492661040391616
+            },
+            {
+              "atom_index": 2988,
+              "chain": "B",
+              "group": "33",
+              "atom": "CA",
+              "slope": 0.00010809106019900493
+            },
+            {
+              "atom_index": 5161,
+              "chain": "C",
+              "group": "96",
+              "atom": "CA",
+              "slope": 9.042301706622044e-05
+            }
+          ]
+        }
+      ]
+    },
+    "RSF": {
+      "status": "measured",
+      "receptor_nodes": 381,
+      "partner_nodes": 436,
+      "deletion": [
+        0.1688835385514139,
+        0.17797935165312798,
+        0.3517443286251546,
+        0.5146084599588389,
+        0.5268919725579174,
+        0.6472115303058622,
+        0.6734260114343129,
+        0.7596092172772397,
+        0.8143274609809625,
+        0.8309401650087146
+      ],
+      "rows": [
+        {
+          "interface_scale": 0.5,
+          "eigenvalues_with_partner": [
+            0.007273790621764485,
+            0.017406642105136805,
+            0.026577957040572076,
+            0.050710999855214135,
+            0.09004664359319371,
+            0.09807204057563548,
+            0.11441007524998432,
+            0.15496574761793025,
+            0.17511254019301295,
+            0.2524280380816023
+          ],
+          "log_frequency_ratios": [
+            -1.5724658973460452,
+            -1.1624078390271442,
+            -1.291411191498928,
+            -1.1586317464260878,
+            -0.8833338718224557,
+            -0.9434854323681982,
+            -0.8862944937824127,
+            -0.7948000019293205,
+            -0.7684668586377603,
+            -0.5957157891321073
+          ],
+          "subspace_overlap": 0.1260619470944469,
+          "spring_blocks": {
+            "receptor": {
+              "edges": 6622,
+              "weight_sum": 6622.0,
+              "curvature": 0.3077136975717082
+            },
+            "interface": {
+              "edges": 319,
+              "weight_sum": 159.5,
+              "curvature": 0.1684758253117951
+            },
+            "partner": {
+              "edges": 6568,
+              "weight_sum": 6568.0,
+              "curvature": 0.5108149520505438
+            }
+          },
+          "mean_log_frequency_ratio": -1.005701312197046,
+          "log_scale_derivative": 0.10730837081402109,
+          "graph_digest": "3611596cfe4280c92080c2447abdbfa9ecb706fa7f9539309abb7c5e3700deb8",
+          "receptor": [
+            {
+              "atom_index": 1308,
+              "chain": "A",
+              "group": "165",
+              "atom": "CA",
+              "slope": 0.006530244736438153
+            },
+            {
+              "atom_index": 2456,
+              "chain": "A",
+              "group": "326",
+              "atom": "CA",
+              "slope": 0.005336535174941811
+            },
+            {
+              "atom_index": 2469,
+              "chain": "A",
+              "group": "328",
+              "atom": "CA",
+              "slope": 0.0050361366395853865
+            },
+            {
+              "atom_index": 2326,
+              "chain": "A",
+              "group": "309",
+              "atom": "CA",
+              "slope": 0.004347943194352113
+            },
+            {
+              "atom_index": 1373,
+              "chain": "A",
+              "group": "182",
+              "atom": "CA",
+              "slope": 0.004086508988162631
+            },
+            {
+              "atom_index": 2425,
+              "chain": "A",
+              "group": "322",
+              "atom": "CA",
+              "slope": 0.003978908074606615
+            },
+            {
+              "atom_index": 2447,
+              "chain": "A",
+              "group": "325",
+              "atom": "CA",
+              "slope": 0.003942841881137746
+            },
+            {
+              "atom_index": 2417,
+              "chain": "A",
+              "group": "321",
+              "atom": "CA",
+              "slope": 0.0038406413627795257
+            },
+            {
+              "atom_index": 2465,
+              "chain": "A",
+              "group": "327",
+              "atom": "CA",
+              "slope": 0.0036668843254394714
+            },
+            {
+              "atom_index": 672,
+              "chain": "A",
+              "group": "87",
+              "atom": "CA",
+              "slope": 0.003429379256069272
+            },
+            {
+              "atom_index": 2352,
+              "chain": "A",
+              "group": "312",
+              "atom": "CA",
+              "slope": 0.003372400874366185
+            },
+            {
+              "atom_index": 2400,
+              "chain": "A",
+              "group": "318",
+              "atom": "CA",
+              "slope": 0.0033705461927541476
+            },
+            {
+              "atom_index": 2494,
+              "chain": "A",
+              "group": "331",
+              "atom": "CA",
+              "slope": 0.0033098180735270178
+            },
+            {
+              "atom_index": 680,
+              "chain": "A",
+              "group": "88",
+              "atom": "CA",
+              "slope": 0.003137247417065838
+            },
+            {
+              "atom_index": 2299,
+              "chain": "A",
+              "group": "306",
+              "atom": "CA",
+              "slope": 0.0025509772717537704
+            },
+            {
+              "atom_index": 2478,
+              "chain": "A",
+              "group": "329",
+              "atom": "CA",
+              "slope": 0.002549706735351339
+            },
+            {
+              "atom_index": 709,
+              "chain": "A",
+              "group": "91",
+              "atom": "CA",
+              "slope": 0.0025276610972708603
+            },
+            {
+              "atom_index": 2290,
+              "chain": "A",
+              "group": "305",
+              "atom": "CA",
+              "slope": 0.0022172414527824157
+            },
+            {
+              "atom_index": 799,
+              "chain": "A",
+              "group": "101",
+              "atom": "CA",
+              "slope": 0.002042042017414976
+            },
+            {
+              "atom_index": 2486,
+              "chain": "A",
+              "group": "330",
+              "atom": "CA",
+              "slope": 0.0020346076029743305
+            },
+            {
+              "atom_index": 748,
+              "chain": "A",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.0017886639866311123
+            },
+            {
+              "atom_index": 2357,
+              "chain": "A",
+              "group": "313",
+              "atom": "CA",
+              "slope": 0.001785481591999618
+            },
+            {
+              "atom_index": 768,
+              "chain": "A",
+              "group": "98",
+              "atom": "CA",
+              "slope": 0.001726397356501251
+            },
+            {
+              "atom_index": 2442,
+              "chain": "A",
+              "group": "324",
+              "atom": "CA",
+              "slope": 0.00172081996075121
+            },
+            {
+              "atom_index": 716,
+              "chain": "A",
+              "group": "92",
+              "atom": "CA",
+              "slope": 0.0017099758981401216
+            },
+            {
+              "atom_index": 1366,
+              "chain": "A",
+              "group": "181",
+              "atom": "CA",
+              "slope": 0.0016586091032983717
+            },
+            {
+              "atom_index": 689,
+              "chain": "A",
+              "group": "89",
+              "atom": "CA",
+              "slope": 0.0016495643212757166
+            },
+            {
+              "atom_index": 779,
+              "chain": "A",
+              "group": "99",
+              "atom": "CA",
+              "slope": 0.0015653295360176255
+            },
+            {
+              "atom_index": 756,
+              "chain": "A",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.001464463479509255
+            },
+            {
+              "atom_index": 697,
+              "chain": "A",
+              "group": "90",
+              "atom": "CA",
+              "slope": 0.0014298423856531288
+            },
+            {
+              "atom_index": 2501,
+              "chain": "A",
+              "group": "332",
+              "atom": "CA",
+              "slope": 0.0013917974328246188
+            },
+            {
+              "atom_index": 663,
+              "chain": "A",
+              "group": "86",
+              "atom": "CA",
+              "slope": 0.0013619963184329864
+            },
+            {
+              "atom_index": 2317,
+              "chain": "A",
+              "group": "308",
+              "atom": "CA",
+              "slope": 0.0012963078202273273
+            },
+            {
+              "atom_index": 791,
+              "chain": "A",
+              "group": "100",
+              "atom": "CA",
+              "slope": 0.0012866218193577125
+            },
+            {
+              "atom_index": 803,
+              "chain": "A",
+              "group": "102",
+              "atom": "CA",
+              "slope": 0.001249073570617986
+            },
+            {
+              "atom_index": 638,
+              "chain": "A",
+              "group": "83",
+              "atom": "CA",
+              "slope": 0.0010787674881058739
+            },
+            {
+              "atom_index": 2509,
+              "chain": "A",
+              "group": "333",
+              "atom": "CA",
+              "slope": 0.001029655211740272
+            },
+            {
+              "atom_index": 2335,
+              "chain": "A",
+              "group": "310",
+              "atom": "CA",
+              "slope": 0.0009886573328090121
+            },
+            {
+              "atom_index": 2305,
+              "chain": "A",
+              "group": "307",
+              "atom": "CA",
+              "slope": 0.0009170699181071111
+            },
+            {
+              "atom_index": 812,
+              "chain": "A",
+              "group": "103",
+              "atom": "CA",
+              "slope": 0.0008985838057105442
+            },
+            {
+              "atom_index": 734,
+              "chain": "A",
+              "group": "94",
+              "atom": "CA",
+              "slope": 0.0008799009608040427
+            },
+            {
+              "atom_index": 647,
+              "chain": "A",
+              "group": "84",
+              "atom": "CA",
+              "slope": 0.0007756152109158101
+            },
+            {
+              "atom_index": 761,
+              "chain": "A",
+              "group": "97",
+              "atom": "CA",
+              "slope": 0.0007348238761706934
+            },
+            {
+              "atom_index": 1954,
+              "chain": "A",
+              "group": "259",
+              "atom": "CA",
+              "slope": 0.0006386285510115718
+            },
+            {
+              "atom_index": 727,
+              "chain": "A",
+              "group": "93",
+              "atom": "CA",
+              "slope": 0.0005641739310750328
+            },
+            {
+              "atom_index": 2282,
+              "chain": "A",
+              "group": "304",
+              "atom": "CA",
+              "slope": 0.0005583655190171528
+            },
+            {
+              "atom_index": 2277,
+              "chain": "A",
+              "group": "303",
+              "atom": "CA",
+              "slope": 0.0005546776577688026
+            },
+            {
+              "atom_index": 865,
+              "chain": "A",
+              "group": "110",
+              "atom": "CA",
+              "slope": 0.0005228096606384859
+            },
+            {
+              "atom_index": 2265,
+              "chain": "A",
+              "group": "301",
+              "atom": "CA",
+              "slope": 0.0004175868490959397
+            },
+            {
+              "atom_index": 2344,
+              "chain": "A",
+              "group": "311",
+              "atom": "CA",
+              "slope": 0.0003439797521143508
+            },
+            {
+              "atom_index": 534,
+              "chain": "A",
+              "group": "68",
+              "atom": "CA",
+              "slope": 0.0003398981588328406
+            },
+            {
+              "atom_index": 1965,
+              "chain": "A",
+              "group": "261",
+              "atom": "CA",
+              "slope": 0.00030104093921600464
+            },
+            {
+              "atom_index": 1961,
+              "chain": "A",
+              "group": "260",
+              "atom": "CA",
+              "slope": 0.00028329515662725113
+            },
+            {
+              "atom_index": 2270,
+              "chain": "A",
+              "group": "302",
+              "atom": "CA",
+              "slope": 0.00023463366482868816
+            },
+            {
+              "atom_index": 2410,
+              "chain": "A",
+              "group": "320",
+              "atom": "CA",
+              "slope": 0.00022569347438439652
+            },
+            {
+              "atom_index": 1943,
+              "chain": "A",
+              "group": "258",
+              "atom": "CA",
+              "slope": 0.00016928601398388815
+            },
+            {
+              "atom_index": 2434,
+              "chain": "A",
+              "group": "323",
+              "atom": "CA",
+              "slope": 0.00015859261055108253
+            },
+            {
+              "atom_index": 860,
+              "chain": "A",
+              "group": "109",
+              "atom": "CA",
+              "slope": 0.00012816422959628396
+            },
+            {
+              "atom_index": 872,
+              "chain": "A",
+              "group": "111",
+              "atom": "CA",
+              "slope": 9.195235473974908e-05
+            },
+            {
+              "atom_index": 881,
+              "chain": "A",
+              "group": "112",
+              "atom": "CA",
+              "slope": 7.930153616456128e-05
+            }
+          ],
+          "partner": [
+            {
+              "atom_index": 4827,
+              "chain": "C",
+              "group": "53",
+              "atom": "CA",
+              "slope": 0.006315166349474927
+            },
+            {
+              "atom_index": 2951,
+              "chain": "B",
+              "group": "28",
+              "atom": "CA",
+              "slope": 0.005830093930803719
+            },
+            {
+              "atom_index": 2970,
+              "chain": "B",
+              "group": "30",
+              "atom": "CA",
+              "slope": 0.00570552130230515
+            },
+            {
+              "atom_index": 2940,
+              "chain": "B",
+              "group": "27",
+              "atom": "CA",
+              "slope": 0.005664759292450145
+            },
+            {
+              "atom_index": 3163,
+              "chain": "B",
+              "group": "53",
+              "atom": "CA",
+              "slope": 0.004421339357755218
+            },
+            {
+              "atom_index": 3570,
+              "chain": "B",
+              "group": "100",
+              "atom": "CA",
+              "slope": 0.004114676414188484
+            },
+            {
+              "atom_index": 4657,
+              "chain": "C",
+              "group": "31",
+              "atom": "CA",
+              "slope": 0.004055076642254337
+            },
+            {
+              "atom_index": 2936,
+              "chain": "B",
+              "group": "26",
+              "atom": "CA",
+              "slope": 0.004053257704485859
+            },
+            {
+              "atom_index": 3185,
+              "chain": "B",
+              "group": "56",
+              "atom": "CA",
+              "slope": 0.004005510134809008
+            },
+            {
+              "atom_index": 4651,
+              "chain": "C",
+              "group": "30",
+              "atom": "CA",
+              "slope": 0.0039434387159434
+            },
+            {
+              "atom_index": 3544,
+              "chain": "B",
+              "group": "98",
+              "atom": "CA",
+              "slope": 0.0039030665454380686
+            },
+            {
+              "atom_index": 3175,
+              "chain": "B",
+              "group": "54",
+              "atom": "CA",
+              "slope": 0.0037059688915820313
+            },
+            {
+              "atom_index": 2976,
+              "chain": "B",
+              "group": "31",
+              "atom": "CA",
+              "slope": 0.003507292070423459
+            },
+            {
+              "atom_index": 4810,
+              "chain": "C",
+              "group": "50",
+              "atom": "CA",
+              "slope": 0.003349365050673557
+            },
+            {
+              "atom_index": 4638,
+              "chain": "C",
+              "group": "28",
+              "atom": "CA",
+              "slope": 0.0031639199828520067
+            },
+            {
+              "atom_index": 5146,
+              "chain": "C",
+              "group": "94",
+              "atom": "CA",
+              "slope": 0.0031373271315193255
+            },
+            {
+              "atom_index": 3584,
+              "chain": "B",
+              "group": "100A",
+              "atom": "CA",
+              "slope": 0.0031349868665511886
+            },
+            {
+              "atom_index": 3530,
+              "chain": "B",
+              "group": "97",
+              "atom": "CA",
+              "slope": 0.0030391450781453626
+            },
+            {
+              "atom_index": 4644,
+              "chain": "C",
+              "group": "29",
+              "atom": "CA",
+              "slope": 0.002876457412965047
+            },
+            {
+              "atom_index": 3523,
+              "chain": "B",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.0027482104338515546
+            },
+            {
+              "atom_index": 5134,
+              "chain": "C",
+              "group": "93",
+              "atom": "CA",
+              "slope": 0.0026568044913266773
+            },
+            {
+              "atom_index": 3181,
+              "chain": "B",
+              "group": "55",
+              "atom": "CA",
+              "slope": 0.002302736180763576
+            },
+            {
+              "atom_index": 5128,
+              "chain": "C",
+              "group": "92",
+              "atom": "CA",
+              "slope": 0.0022452781823716203
+            },
+            {
+              "atom_index": 3558,
+              "chain": "B",
+              "group": "99",
+              "atom": "CA",
+              "slope": 0.0020181424561060025
+            },
+            {
+              "atom_index": 4821,
+              "chain": "C",
+              "group": "52",
+              "atom": "CA",
+              "slope": 0.0018885264258276181
+            },
+            {
+              "atom_index": 3197,
+              "chain": "B",
+              "group": "57",
+              "atom": "CA",
+              "slope": 0.001707904714317716
+            },
+            {
+              "atom_index": 4663,
+              "chain": "C",
+              "group": "32",
+              "atom": "CA",
+              "slope": 0.001685907803880651
+            },
+            {
+              "atom_index": 3157,
+              "chain": "B",
+              "group": "52A",
+              "atom": "CA",
+              "slope": 0.001684447292584932
+            },
+            {
+              "atom_index": 4816,
+              "chain": "C",
+              "group": "51",
+              "atom": "CA",
+              "slope": 0.001135613363208456
+            },
+            {
+              "atom_index": 4938,
+              "chain": "C",
+              "group": "68",
+              "atom": "CA",
+              "slope": 0.0009421795970584975
+            },
+            {
+              "atom_index": 3590,
+              "chain": "B",
+              "group": "100B",
+              "atom": "CA",
+              "slope": 0.0008749903258137263
+            },
+            {
+              "atom_index": 2982,
+              "chain": "B",
+              "group": "32",
+              "atom": "CA",
+              "slope": 0.0008717842650512109
+            },
+            {
+              "atom_index": 3151,
+              "chain": "B",
+              "group": "52",
+              "atom": "CA",
+              "slope": 0.0008555685143067278
+            },
+            {
+              "atom_index": 5154,
+              "chain": "C",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.0007538655403326153
+            },
+            {
+              "atom_index": 2959,
+              "chain": "B",
+              "group": "29",
+              "atom": "CA",
+              "slope": 0.0007279905346777979
+            },
+            {
+              "atom_index": 3516,
+              "chain": "B",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.000715671802670981
+            },
+            {
+              "atom_index": 5122,
+              "chain": "C",
+              "group": "91",
+              "atom": "CA",
+              "slope": 0.000642798990228504
+            },
+            {
+              "atom_index": 4921,
+              "chain": "C",
+              "group": "66",
+              "atom": "CA",
+              "slope": 0.0006232581865063064
+            },
+            {
+              "atom_index": 4443,
+              "chain": "C",
+              "group": "1",
+              "atom": "CA",
+              "slope": 0.0005141086195694725
+            },
+            {
+              "atom_index": 3204,
+              "chain": "B",
+              "group": "58",
+              "atom": "CA",
+              "slope": 0.0004028538131322563
+            },
+            {
+              "atom_index": 3131,
+              "chain": "B",
+              "group": "50",
+              "atom": "CA",
+              "slope": 0.00032726847028652595
+            },
+            {
+              "atom_index": 3143,
+              "chain": "B",
+              "group": "51",
+              "atom": "CA",
+              "slope": 0.0003203458986656228
+            },
+            {
+              "atom_index": 2988,
+              "chain": "B",
+              "group": "33",
+              "atom": "CA",
+              "slope": 0.00026983175926658114
+            },
+            {
+              "atom_index": 5113,
+              "chain": "C",
+              "group": "90",
+              "atom": "CA",
+              "slope": 0.00023565513881273087
+            },
+            {
+              "atom_index": 5161,
+              "chain": "C",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.00023025913878243364
+            }
+          ]
+        },
+        {
+          "interface_scale": 1.0,
+          "eigenvalues_with_partner": [
+            0.007931107381398515,
+            0.021277524006033482,
+            0.03297210527899945,
+            0.05965976195196557,
+            0.1010480206707843,
+            0.10979854178565317,
+            0.1262891113685873,
+            0.1768854847527708,
+            0.18564193084030436,
+            0.27519027476430286
+          ],
+          "log_frequency_ratios": [
+            -1.5292083429551941,
+            -1.0620081185053265,
+            -1.183621331562577,
+            -1.0773742752924622,
+            -0.8256998429173321,
+            -0.8870129664577865,
+            -0.8369021599007591,
+            -0.7286507844262843,
+            -0.7392714280064215,
+            -0.5525475110105943
+          ],
+          "subspace_overlap": 0.13376783185275323,
+          "spring_blocks": {
+            "receptor": {
+              "edges": 6622,
+              "weight_sum": 6622.0,
+              "curvature": 0.36672775291716087
+            },
+            "interface": {
+              "edges": 319,
+              "weight_sum": 319.0,
+              "curvature": 0.14701163255310426
+            },
+            "partner": {
+              "edges": 6568,
+              "weight_sum": 6568.0,
+              "curvature": 0.5829544773305382
+            }
+          },
+          "mean_log_frequency_ratio": -0.9422296761034739,
+          "log_scale_derivative": 0.07716454913575206,
+          "graph_digest": "a345bc53f39ffcc90e94680604174ae1bcad996aa723cd9ccd1285765d90e01d",
+          "receptor": [
+            {
+              "atom_index": 1308,
+              "chain": "A",
+              "group": "165",
+              "atom": "CA",
+              "slope": 0.006133401441157631
+            },
+            {
+              "atom_index": 2456,
+              "chain": "A",
+              "group": "326",
+              "atom": "CA",
+              "slope": 0.00421768460754091
+            },
+            {
+              "atom_index": 1373,
+              "chain": "A",
+              "group": "182",
+              "atom": "CA",
+              "slope": 0.003741780069738382
+            },
+            {
+              "atom_index": 2425,
+              "chain": "A",
+              "group": "322",
+              "atom": "CA",
+              "slope": 0.0035435968808728785
+            },
+            {
+              "atom_index": 2469,
+              "chain": "A",
+              "group": "328",
+              "atom": "CA",
+              "slope": 0.00329414276247822
+            },
+            {
+              "atom_index": 2417,
+              "chain": "A",
+              "group": "321",
+              "atom": "CA",
+              "slope": 0.0030837063370955813
+            },
+            {
+              "atom_index": 2326,
+              "chain": "A",
+              "group": "309",
+              "atom": "CA",
+              "slope": 0.002952751551628381
+            },
+            {
+              "atom_index": 2447,
+              "chain": "A",
+              "group": "325",
+              "atom": "CA",
+              "slope": 0.002930245097023937
+            },
+            {
+              "atom_index": 2400,
+              "chain": "A",
+              "group": "318",
+              "atom": "CA",
+              "slope": 0.002894125033472438
+            },
+            {
+              "atom_index": 2465,
+              "chain": "A",
+              "group": "327",
+              "atom": "CA",
+              "slope": 0.0026069107229185554
+            },
+            {
+              "atom_index": 2352,
+              "chain": "A",
+              "group": "312",
+              "atom": "CA",
+              "slope": 0.002527537303522245
+            },
+            {
+              "atom_index": 2494,
+              "chain": "A",
+              "group": "331",
+              "atom": "CA",
+              "slope": 0.0022779136221465655
+            },
+            {
+              "atom_index": 680,
+              "chain": "A",
+              "group": "88",
+              "atom": "CA",
+              "slope": 0.0022323243303500637
+            },
+            {
+              "atom_index": 672,
+              "chain": "A",
+              "group": "87",
+              "atom": "CA",
+              "slope": 0.0020073723519877028
+            },
+            {
+              "atom_index": 709,
+              "chain": "A",
+              "group": "91",
+              "atom": "CA",
+              "slope": 0.0018041117488370513
+            },
+            {
+              "atom_index": 2299,
+              "chain": "A",
+              "group": "306",
+              "atom": "CA",
+              "slope": 0.0016889211338522111
+            },
+            {
+              "atom_index": 1366,
+              "chain": "A",
+              "group": "181",
+              "atom": "CA",
+              "slope": 0.0016016060844668799
+            },
+            {
+              "atom_index": 2478,
+              "chain": "A",
+              "group": "329",
+              "atom": "CA",
+              "slope": 0.001465581635135038
+            },
+            {
+              "atom_index": 2486,
+              "chain": "A",
+              "group": "330",
+              "atom": "CA",
+              "slope": 0.0013775380212310334
+            },
+            {
+              "atom_index": 2357,
+              "chain": "A",
+              "group": "313",
+              "atom": "CA",
+              "slope": 0.0013214518340325886
+            },
+            {
+              "atom_index": 716,
+              "chain": "A",
+              "group": "92",
+              "atom": "CA",
+              "slope": 0.001277122754877186
+            },
+            {
+              "atom_index": 2290,
+              "chain": "A",
+              "group": "305",
+              "atom": "CA",
+              "slope": 0.0012726206191438186
+            },
+            {
+              "atom_index": 799,
+              "chain": "A",
+              "group": "101",
+              "atom": "CA",
+              "slope": 0.00126268782026484
+            },
+            {
+              "atom_index": 2442,
+              "chain": "A",
+              "group": "324",
+              "atom": "CA",
+              "slope": 0.0011719674872564664
+            },
+            {
+              "atom_index": 748,
+              "chain": "A",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.0010847592851584132
+            },
+            {
+              "atom_index": 768,
+              "chain": "A",
+              "group": "98",
+              "atom": "CA",
+              "slope": 0.0010505909911828868
+            },
+            {
+              "atom_index": 689,
+              "chain": "A",
+              "group": "89",
+              "atom": "CA",
+              "slope": 0.0009956981165906798
+            },
+            {
+              "atom_index": 663,
+              "chain": "A",
+              "group": "86",
+              "atom": "CA",
+              "slope": 0.0009805203038576948
+            },
+            {
+              "atom_index": 779,
+              "chain": "A",
+              "group": "99",
+              "atom": "CA",
+              "slope": 0.0009777475456583503
+            },
+            {
+              "atom_index": 2501,
+              "chain": "A",
+              "group": "332",
+              "atom": "CA",
+              "slope": 0.0008926088065752784
+            },
+            {
+              "atom_index": 2317,
+              "chain": "A",
+              "group": "308",
+              "atom": "CA",
+              "slope": 0.0008178864653867896
+            },
+            {
+              "atom_index": 803,
+              "chain": "A",
+              "group": "102",
+              "atom": "CA",
+              "slope": 0.000812320553000314
+            },
+            {
+              "atom_index": 697,
+              "chain": "A",
+              "group": "90",
+              "atom": "CA",
+              "slope": 0.0007925340830668442
+            },
+            {
+              "atom_index": 756,
+              "chain": "A",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.0007915475245677169
+            },
+            {
+              "atom_index": 791,
+              "chain": "A",
+              "group": "100",
+              "atom": "CA",
+              "slope": 0.0007913754092700967
+            },
+            {
+              "atom_index": 638,
+              "chain": "A",
+              "group": "83",
+              "atom": "CA",
+              "slope": 0.0007430332011306177
+            },
+            {
+              "atom_index": 2305,
+              "chain": "A",
+              "group": "307",
+              "atom": "CA",
+              "slope": 0.0007418930549731413
+            },
+            {
+              "atom_index": 812,
+              "chain": "A",
+              "group": "103",
+              "atom": "CA",
+              "slope": 0.0006845321689607122
+            },
+            {
+              "atom_index": 2509,
+              "chain": "A",
+              "group": "333",
+              "atom": "CA",
+              "slope": 0.0006779102343189216
+            },
+            {
+              "atom_index": 2335,
+              "chain": "A",
+              "group": "310",
+              "atom": "CA",
+              "slope": 0.0006333000427294093
+            },
+            {
+              "atom_index": 734,
+              "chain": "A",
+              "group": "94",
+              "atom": "CA",
+              "slope": 0.0005432552886543877
+            },
+            {
+              "atom_index": 647,
+              "chain": "A",
+              "group": "84",
+              "atom": "CA",
+              "slope": 0.0004640424023734576
+            },
+            {
+              "atom_index": 761,
+              "chain": "A",
+              "group": "97",
+              "atom": "CA",
+              "slope": 0.0004624791479760355
+            },
+            {
+              "atom_index": 1954,
+              "chain": "A",
+              "group": "259",
+              "atom": "CA",
+              "slope": 0.0003968275078862279
+            },
+            {
+              "atom_index": 2282,
+              "chain": "A",
+              "group": "304",
+              "atom": "CA",
+              "slope": 0.00038187357523067366
+            },
+            {
+              "atom_index": 865,
+              "chain": "A",
+              "group": "110",
+              "atom": "CA",
+              "slope": 0.0003385791569283364
+            },
+            {
+              "atom_index": 727,
+              "chain": "A",
+              "group": "93",
+              "atom": "CA",
+              "slope": 0.0003220315801378289
+            },
+            {
+              "atom_index": 2277,
+              "chain": "A",
+              "group": "303",
+              "atom": "CA",
+              "slope": 0.0003098857055807479
+            },
+            {
+              "atom_index": 2265,
+              "chain": "A",
+              "group": "301",
+              "atom": "CA",
+              "slope": 0.0002678529813711536
+            },
+            {
+              "atom_index": 2344,
+              "chain": "A",
+              "group": "311",
+              "atom": "CA",
+              "slope": 0.00024211677052300386
+            },
+            {
+              "atom_index": 534,
+              "chain": "A",
+              "group": "68",
+              "atom": "CA",
+              "slope": 0.00019037771076469215
+            },
+            {
+              "atom_index": 2410,
+              "chain": "A",
+              "group": "320",
+              "atom": "CA",
+              "slope": 0.00017569810083761268
+            },
+            {
+              "atom_index": 1961,
+              "chain": "A",
+              "group": "260",
+              "atom": "CA",
+              "slope": 0.00017010657433714436
+            },
+            {
+              "atom_index": 1965,
+              "chain": "A",
+              "group": "261",
+              "atom": "CA",
+              "slope": 0.00016361859222742962
+            },
+            {
+              "atom_index": 2434,
+              "chain": "A",
+              "group": "323",
+              "atom": "CA",
+              "slope": 0.00015400644839868232
+            },
+            {
+              "atom_index": 2270,
+              "chain": "A",
+              "group": "302",
+              "atom": "CA",
+              "slope": 0.00013960217472910308
+            },
+            {
+              "atom_index": 1943,
+              "chain": "A",
+              "group": "258",
+              "atom": "CA",
+              "slope": 0.00011928671773308759
+            },
+            {
+              "atom_index": 860,
+              "chain": "A",
+              "group": "109",
+              "atom": "CA",
+              "slope": 6.702198208295807e-05
+            },
+            {
+              "atom_index": 872,
+              "chain": "A",
+              "group": "111",
+              "atom": "CA",
+              "slope": 5.497724701167397e-05
+            },
+            {
+              "atom_index": 881,
+              "chain": "A",
+              "group": "112",
+              "atom": "CA",
+              "slope": 4.555043350934937e-05
+            }
+          ],
+          "partner": [
+            {
+              "atom_index": 4827,
+              "chain": "C",
+              "group": "53",
+              "atom": "CA",
+              "slope": 0.005692346482508576
+            },
+            {
+              "atom_index": 2970,
+              "chain": "B",
+              "group": "30",
+              "atom": "CA",
+              "slope": 0.004787767202601394
+            },
+            {
+              "atom_index": 2940,
+              "chain": "B",
+              "group": "27",
+              "atom": "CA",
+              "slope": 0.004589919718111965
+            },
+            {
+              "atom_index": 2951,
+              "chain": "B",
+              "group": "28",
+              "atom": "CA",
+              "slope": 0.004574209970753607
+            },
+            {
+              "atom_index": 2936,
+              "chain": "B",
+              "group": "26",
+              "atom": "CA",
+              "slope": 0.003940803787366891
+            },
+            {
+              "atom_index": 4657,
+              "chain": "C",
+              "group": "31",
+              "atom": "CA",
+              "slope": 0.0028897485122861316
+            },
+            {
+              "atom_index": 3570,
+              "chain": "B",
+              "group": "100",
+              "atom": "CA",
+              "slope": 0.002768168131514744
+            },
+            {
+              "atom_index": 4810,
+              "chain": "C",
+              "group": "50",
+              "atom": "CA",
+              "slope": 0.002674099612082216
+            },
+            {
+              "atom_index": 3544,
+              "chain": "B",
+              "group": "98",
+              "atom": "CA",
+              "slope": 0.002659803070315975
+            },
+            {
+              "atom_index": 3163,
+              "chain": "B",
+              "group": "53",
+              "atom": "CA",
+              "slope": 0.002626992042084279
+            },
+            {
+              "atom_index": 3185,
+              "chain": "B",
+              "group": "56",
+              "atom": "CA",
+              "slope": 0.0025783480552707978
+            },
+            {
+              "atom_index": 3584,
+              "chain": "B",
+              "group": "100A",
+              "atom": "CA",
+              "slope": 0.002368673029935967
+            },
+            {
+              "atom_index": 4638,
+              "chain": "C",
+              "group": "28",
+              "atom": "CA",
+              "slope": 0.0022926680323196967
+            },
+            {
+              "atom_index": 4651,
+              "chain": "C",
+              "group": "30",
+              "atom": "CA",
+              "slope": 0.0022375182030485814
+            },
+            {
+              "atom_index": 2976,
+              "chain": "B",
+              "group": "31",
+              "atom": "CA",
+              "slope": 0.0022081790610069102
+            },
+            {
+              "atom_index": 5146,
+              "chain": "C",
+              "group": "94",
+              "atom": "CA",
+              "slope": 0.002051110003874568
+            },
+            {
+              "atom_index": 3175,
+              "chain": "B",
+              "group": "54",
+              "atom": "CA",
+              "slope": 0.002036177649130676
+            },
+            {
+              "atom_index": 4644,
+              "chain": "C",
+              "group": "29",
+              "atom": "CA",
+              "slope": 0.001954144538488447
+            },
+            {
+              "atom_index": 3530,
+              "chain": "B",
+              "group": "97",
+              "atom": "CA",
+              "slope": 0.0019375556220350722
+            },
+            {
+              "atom_index": 3523,
+              "chain": "B",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.0018868326180343294
+            },
+            {
+              "atom_index": 5134,
+              "chain": "C",
+              "group": "93",
+              "atom": "CA",
+              "slope": 0.0017206401373654368
+            },
+            {
+              "atom_index": 3181,
+              "chain": "B",
+              "group": "55",
+              "atom": "CA",
+              "slope": 0.001463889370121281
+            },
+            {
+              "atom_index": 4821,
+              "chain": "C",
+              "group": "52",
+              "atom": "CA",
+              "slope": 0.0014569949169188161
+            },
+            {
+              "atom_index": 3197,
+              "chain": "B",
+              "group": "57",
+              "atom": "CA",
+              "slope": 0.0013692913665898354
+            },
+            {
+              "atom_index": 3157,
+              "chain": "B",
+              "group": "52A",
+              "atom": "CA",
+              "slope": 0.0012800715698494517
+            },
+            {
+              "atom_index": 5128,
+              "chain": "C",
+              "group": "92",
+              "atom": "CA",
+              "slope": 0.0012768755659740877
+            },
+            {
+              "atom_index": 3558,
+              "chain": "B",
+              "group": "99",
+              "atom": "CA",
+              "slope": 0.0012168995054730517
+            },
+            {
+              "atom_index": 4663,
+              "chain": "C",
+              "group": "32",
+              "atom": "CA",
+              "slope": 0.0010218257271783946
+            },
+            {
+              "atom_index": 4816,
+              "chain": "C",
+              "group": "51",
+              "atom": "CA",
+              "slope": 0.0008488535883575389
+            },
+            {
+              "atom_index": 3590,
+              "chain": "B",
+              "group": "100B",
+              "atom": "CA",
+              "slope": 0.0007584903527288513
+            },
+            {
+              "atom_index": 3516,
+              "chain": "B",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.0006009035480686758
+            },
+            {
+              "atom_index": 2959,
+              "chain": "B",
+              "group": "29",
+              "atom": "CA",
+              "slope": 0.0005781643669146031
+            },
+            {
+              "atom_index": 2982,
+              "chain": "B",
+              "group": "32",
+              "atom": "CA",
+              "slope": 0.0005761633501152019
+            },
+            {
+              "atom_index": 4938,
+              "chain": "C",
+              "group": "68",
+              "atom": "CA",
+              "slope": 0.0005735041733310575
+            },
+            {
+              "atom_index": 5154,
+              "chain": "C",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.0005634586308158419
+            },
+            {
+              "atom_index": 4921,
+              "chain": "C",
+              "group": "66",
+              "atom": "CA",
+              "slope": 0.0005099154038064697
+            },
+            {
+              "atom_index": 3151,
+              "chain": "B",
+              "group": "52",
+              "atom": "CA",
+              "slope": 0.0005080226681011065
+            },
+            {
+              "atom_index": 3204,
+              "chain": "B",
+              "group": "58",
+              "atom": "CA",
+              "slope": 0.0003949059965728246
+            },
+            {
+              "atom_index": 5122,
+              "chain": "C",
+              "group": "91",
+              "atom": "CA",
+              "slope": 0.00035478872099381026
+            },
+            {
+              "atom_index": 4443,
+              "chain": "C",
+              "group": "1",
+              "atom": "CA",
+              "slope": 0.00035466213752342803
+            },
+            {
+              "atom_index": 3131,
+              "chain": "B",
+              "group": "50",
+              "atom": "CA",
+              "slope": 0.0002554901390925315
+            },
+            {
+              "atom_index": 3143,
+              "chain": "B",
+              "group": "51",
+              "atom": "CA",
+              "slope": 0.0002492487978648681
+            },
+            {
+              "atom_index": 2988,
+              "chain": "B",
+              "group": "33",
+              "atom": "CA",
+              "slope": 0.00016772230211419405
+            },
+            {
+              "atom_index": 5113,
+              "chain": "C",
+              "group": "90",
+              "atom": "CA",
+              "slope": 0.00016628870864404539
+            },
+            {
+              "atom_index": 5161,
+              "chain": "C",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.00014241274846582772
+            }
+          ]
+        },
+        {
+          "interface_scale": 2.0,
+          "eigenvalues_with_partner": [
+            0.008316599376119706,
+            0.024212513897609693,
+            0.03846259128222193,
+            0.06610665256268417,
+            0.10855795464382793,
+            0.12124362315629011,
+            0.13602094856617558,
+            0.18924882172255603,
+            0.20333109536169933,
+            0.29414314150356136
+          ],
+          "log_frequency_ratios": [
+            -1.505477956961776,
+            -0.9973989694483788,
+            -1.1066092293145813,
+            -1.0260684769394883,
+            -0.7898556836556476,
+            -0.8374356226765093,
+            -0.7997846127753161,
+            -0.6948707234929554,
+            -0.6937634546518647,
+            -0.5192456319739518
+          ],
+          "subspace_overlap": 0.1388524781695058,
+          "spring_blocks": {
+            "receptor": {
+              "edges": 6622,
+              "weight_sum": 6622.0,
+              "curvature": 0.4267381889884187
+            },
+            "interface": {
+              "edges": 319,
+              "weight_sum": 638.0,
+              "curvature": 0.12066132220577362
+            },
+            "partner": {
+              "edges": 6568,
+              "weight_sum": 6568.0,
+              "curvature": 0.642244430878554
+            }
+          },
+          "mean_log_frequency_ratio": -0.8970510361890469,
+          "log_scale_derivative": 0.05431479132755501,
+          "graph_digest": "aa8b7d30bb6ef3af1c2d918563cdbc6df431c4460d9781100aa59e455672b45f",
+          "receptor": [
+            {
+              "atom_index": 1308,
+              "chain": "A",
+              "group": "165",
+              "atom": "CA",
+              "slope": 0.004936727215251881
+            },
+            {
+              "atom_index": 2456,
+              "chain": "A",
+              "group": "326",
+              "atom": "CA",
+              "slope": 0.0030494247316674226
+            },
+            {
+              "atom_index": 1373,
+              "chain": "A",
+              "group": "182",
+              "atom": "CA",
+              "slope": 0.002987706895095129
+            },
+            {
+              "atom_index": 2425,
+              "chain": "A",
+              "group": "322",
+              "atom": "CA",
+              "slope": 0.0029592132845133825
+            },
+            {
+              "atom_index": 2417,
+              "chain": "A",
+              "group": "321",
+              "atom": "CA",
+              "slope": 0.002250137969027806
+            },
+            {
+              "atom_index": 2400,
+              "chain": "A",
+              "group": "318",
+              "atom": "CA",
+              "slope": 0.002234261495913973
+            },
+            {
+              "atom_index": 2447,
+              "chain": "A",
+              "group": "325",
+              "atom": "CA",
+              "slope": 0.0020734064199284057
+            },
+            {
+              "atom_index": 2469,
+              "chain": "A",
+              "group": "328",
+              "atom": "CA",
+              "slope": 0.00202443140173555
+            },
+            {
+              "atom_index": 2326,
+              "chain": "A",
+              "group": "309",
+              "atom": "CA",
+              "slope": 0.0019470726371081533
+            },
+            {
+              "atom_index": 2352,
+              "chain": "A",
+              "group": "312",
+              "atom": "CA",
+              "slope": 0.001906552106114025
+            },
+            {
+              "atom_index": 2465,
+              "chain": "A",
+              "group": "327",
+              "atom": "CA",
+              "slope": 0.0016851728956861565
+            },
+            {
+              "atom_index": 2494,
+              "chain": "A",
+              "group": "331",
+              "atom": "CA",
+              "slope": 0.001508869533211985
+            },
+            {
+              "atom_index": 680,
+              "chain": "A",
+              "group": "88",
+              "atom": "CA",
+              "slope": 0.0015044797906283022
+            },
+            {
+              "atom_index": 709,
+              "chain": "A",
+              "group": "91",
+              "atom": "CA",
+              "slope": 0.0014858561916547496
+            },
+            {
+              "atom_index": 1366,
+              "chain": "A",
+              "group": "181",
+              "atom": "CA",
+              "slope": 0.001399769014347187
+            },
+            {
+              "atom_index": 672,
+              "chain": "A",
+              "group": "87",
+              "atom": "CA",
+              "slope": 0.0011928680054257685
+            },
+            {
+              "atom_index": 716,
+              "chain": "A",
+              "group": "92",
+              "atom": "CA",
+              "slope": 0.001125329572019889
+            },
+            {
+              "atom_index": 2299,
+              "chain": "A",
+              "group": "306",
+              "atom": "CA",
+              "slope": 0.0010284273519936776
+            },
+            {
+              "atom_index": 2357,
+              "chain": "A",
+              "group": "313",
+              "atom": "CA",
+              "slope": 0.0010082510310945245
+            },
+            {
+              "atom_index": 2486,
+              "chain": "A",
+              "group": "330",
+              "atom": "CA",
+              "slope": 0.0008831421110201316
+            },
+            {
+              "atom_index": 799,
+              "chain": "A",
+              "group": "101",
+              "atom": "CA",
+              "slope": 0.0008581501047981711
+            },
+            {
+              "atom_index": 2478,
+              "chain": "A",
+              "group": "329",
+              "atom": "CA",
+              "slope": 0.0007822045369891515
+            },
+            {
+              "atom_index": 2442,
+              "chain": "A",
+              "group": "324",
+              "atom": "CA",
+              "slope": 0.0007752225087082046
+            },
+            {
+              "atom_index": 748,
+              "chain": "A",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.0007247907758495272
+            },
+            {
+              "atom_index": 2290,
+              "chain": "A",
+              "group": "305",
+              "atom": "CA",
+              "slope": 0.0007031139348980972
+            },
+            {
+              "atom_index": 663,
+              "chain": "A",
+              "group": "86",
+              "atom": "CA",
+              "slope": 0.0006767779799713332
+            },
+            {
+              "atom_index": 768,
+              "chain": "A",
+              "group": "98",
+              "atom": "CA",
+              "slope": 0.0006182961582562013
+            },
+            {
+              "atom_index": 779,
+              "chain": "A",
+              "group": "99",
+              "atom": "CA",
+              "slope": 0.0006053930268380452
+            },
+            {
+              "atom_index": 689,
+              "chain": "A",
+              "group": "89",
+              "atom": "CA",
+              "slope": 0.0006021280559456606
+            },
+            {
+              "atom_index": 2305,
+              "chain": "A",
+              "group": "307",
+              "atom": "CA",
+              "slope": 0.0005909882111408244
+            },
+            {
+              "atom_index": 2501,
+              "chain": "A",
+              "group": "332",
+              "atom": "CA",
+              "slope": 0.000546214211959132
+            },
+            {
+              "atom_index": 812,
+              "chain": "A",
+              "group": "103",
+              "atom": "CA",
+              "slope": 0.0005407372049595113
+            },
+            {
+              "atom_index": 2317,
+              "chain": "A",
+              "group": "308",
+              "atom": "CA",
+              "slope": 0.0005098094219147533
+            },
+            {
+              "atom_index": 803,
+              "chain": "A",
+              "group": "102",
+              "atom": "CA",
+              "slope": 0.0005081276123411659
+            },
+            {
+              "atom_index": 791,
+              "chain": "A",
+              "group": "100",
+              "atom": "CA",
+              "slope": 0.0004965204059266342
+            },
+            {
+              "atom_index": 697,
+              "chain": "A",
+              "group": "90",
+              "atom": "CA",
+              "slope": 0.0004923493262295902
+            },
+            {
+              "atom_index": 638,
+              "chain": "A",
+              "group": "83",
+              "atom": "CA",
+              "slope": 0.00047087565027660827
+            },
+            {
+              "atom_index": 756,
+              "chain": "A",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.0004441418845343276
+            },
+            {
+              "atom_index": 2335,
+              "chain": "A",
+              "group": "310",
+              "atom": "CA",
+              "slope": 0.00044307163031534675
+            },
+            {
+              "atom_index": 2509,
+              "chain": "A",
+              "group": "333",
+              "atom": "CA",
+              "slope": 0.0004321687161427892
+            },
+            {
+              "atom_index": 734,
+              "chain": "A",
+              "group": "94",
+              "atom": "CA",
+              "slope": 0.00036117854061642736
+            },
+            {
+              "atom_index": 761,
+              "chain": "A",
+              "group": "97",
+              "atom": "CA",
+              "slope": 0.00029989581303531914
+            },
+            {
+              "atom_index": 2282,
+              "chain": "A",
+              "group": "304",
+              "atom": "CA",
+              "slope": 0.0002778460277344939
+            },
+            {
+              "atom_index": 647,
+              "chain": "A",
+              "group": "84",
+              "atom": "CA",
+              "slope": 0.000260323606739304
+            },
+            {
+              "atom_index": 1954,
+              "chain": "A",
+              "group": "259",
+              "atom": "CA",
+              "slope": 0.00024287335334042086
+            },
+            {
+              "atom_index": 865,
+              "chain": "A",
+              "group": "110",
+              "atom": "CA",
+              "slope": 0.0002154887524519857
+            },
+            {
+              "atom_index": 727,
+              "chain": "A",
+              "group": "93",
+              "atom": "CA",
+              "slope": 0.00020905748996025
+            },
+            {
+              "atom_index": 2277,
+              "chain": "A",
+              "group": "303",
+              "atom": "CA",
+              "slope": 0.00019384423978373224
+            },
+            {
+              "atom_index": 2265,
+              "chain": "A",
+              "group": "301",
+              "atom": "CA",
+              "slope": 0.0001739952002417258
+            },
+            {
+              "atom_index": 2344,
+              "chain": "A",
+              "group": "311",
+              "atom": "CA",
+              "slope": 0.00017260318692741779
+            },
+            {
+              "atom_index": 2434,
+              "chain": "A",
+              "group": "323",
+              "atom": "CA",
+              "slope": 0.00016109463112698704
+            },
+            {
+              "atom_index": 2410,
+              "chain": "A",
+              "group": "320",
+              "atom": "CA",
+              "slope": 0.00013990721581637398
+            },
+            {
+              "atom_index": 1961,
+              "chain": "A",
+              "group": "260",
+              "atom": "CA",
+              "slope": 0.00010930953563181755
+            },
+            {
+              "atom_index": 534,
+              "chain": "A",
+              "group": "68",
+              "atom": "CA",
+              "slope": 0.00010287896160184087
+            },
+            {
+              "atom_index": 1943,
+              "chain": "A",
+              "group": "258",
+              "atom": "CA",
+              "slope": 0.00010218750681809874
+            },
+            {
+              "atom_index": 1965,
+              "chain": "A",
+              "group": "261",
+              "atom": "CA",
+              "slope": 9.044863488956753e-05
+            },
+            {
+              "atom_index": 2270,
+              "chain": "A",
+              "group": "302",
+              "atom": "CA",
+              "slope": 8.21270013287968e-05
+            },
+            {
+              "atom_index": 860,
+              "chain": "A",
+              "group": "109",
+              "atom": "CA",
+              "slope": 3.9664681067767584e-05
+            },
+            {
+              "atom_index": 872,
+              "chain": "A",
+              "group": "111",
+              "atom": "CA",
+              "slope": 3.891097507719437e-05
+            },
+            {
+              "atom_index": 881,
+              "chain": "A",
+              "group": "112",
+              "atom": "CA",
+              "slope": 2.8974961932310042e-05
+            }
+          ],
+          "partner": [
+            {
+              "atom_index": 4827,
+              "chain": "C",
+              "group": "53",
+              "atom": "CA",
+              "slope": 0.004594916675990796
+            },
+            {
+              "atom_index": 2970,
+              "chain": "B",
+              "group": "30",
+              "atom": "CA",
+              "slope": 0.003679740918643069
+            },
+            {
+              "atom_index": 2936,
+              "chain": "B",
+              "group": "26",
+              "atom": "CA",
+              "slope": 0.0033580763265434075
+            },
+            {
+              "atom_index": 2940,
+              "chain": "B",
+              "group": "27",
+              "atom": "CA",
+              "slope": 0.0032349896907017273
+            },
+            {
+              "atom_index": 2951,
+              "chain": "B",
+              "group": "28",
+              "atom": "CA",
+              "slope": 0.003203354697176183
+            },
+            {
+              "atom_index": 4810,
+              "chain": "C",
+              "group": "50",
+              "atom": "CA",
+              "slope": 0.0020652298058953466
+            },
+            {
+              "atom_index": 4657,
+              "chain": "C",
+              "group": "31",
+              "atom": "CA",
+              "slope": 0.0020420700027841713
+            },
+            {
+              "atom_index": 3570,
+              "chain": "B",
+              "group": "100",
+              "atom": "CA",
+              "slope": 0.0018660531482568308
+            },
+            {
+              "atom_index": 3544,
+              "chain": "B",
+              "group": "98",
+              "atom": "CA",
+              "slope": 0.0018148177799428872
+            },
+            {
+              "atom_index": 3584,
+              "chain": "B",
+              "group": "100A",
+              "atom": "CA",
+              "slope": 0.0018012713022922608
+            },
+            {
+              "atom_index": 3185,
+              "chain": "B",
+              "group": "56",
+              "atom": "CA",
+              "slope": 0.0016598856560343272
+            },
+            {
+              "atom_index": 4638,
+              "chain": "C",
+              "group": "28",
+              "atom": "CA",
+              "slope": 0.001582251484966314
+            },
+            {
+              "atom_index": 3163,
+              "chain": "B",
+              "group": "53",
+              "atom": "CA",
+              "slope": 0.0015768604417448783
+            },
+            {
+              "atom_index": 5146,
+              "chain": "C",
+              "group": "94",
+              "atom": "CA",
+              "slope": 0.0012871463774902282
+            },
+            {
+              "atom_index": 4644,
+              "chain": "C",
+              "group": "29",
+              "atom": "CA",
+              "slope": 0.0012787226271955116
+            },
+            {
+              "atom_index": 2976,
+              "chain": "B",
+              "group": "31",
+              "atom": "CA",
+              "slope": 0.001272553600559916
+            },
+            {
+              "atom_index": 3530,
+              "chain": "B",
+              "group": "97",
+              "atom": "CA",
+              "slope": 0.0012486092555325458
+            },
+            {
+              "atom_index": 4651,
+              "chain": "C",
+              "group": "30",
+              "atom": "CA",
+              "slope": 0.0012485683813059777
+            },
+            {
+              "atom_index": 3523,
+              "chain": "B",
+              "group": "96",
+              "atom": "CA",
+              "slope": 0.0011984781012373854
+            },
+            {
+              "atom_index": 5134,
+              "chain": "C",
+              "group": "93",
+              "atom": "CA",
+              "slope": 0.0011389231178057116
+            },
+            {
+              "atom_index": 3175,
+              "chain": "B",
+              "group": "54",
+              "atom": "CA",
+              "slope": 0.001114675729079855
+            },
+            {
+              "atom_index": 3197,
+              "chain": "B",
+              "group": "57",
+              "atom": "CA",
+              "slope": 0.0011016554307041139
+            },
+            {
+              "atom_index": 4821,
+              "chain": "C",
+              "group": "52",
+              "atom": "CA",
+              "slope": 0.0010628595488146385
+            },
+            {
+              "atom_index": 3157,
+              "chain": "B",
+              "group": "52A",
+              "atom": "CA",
+              "slope": 0.0010118627644881992
+            },
+            {
+              "atom_index": 3181,
+              "chain": "B",
+              "group": "55",
+              "atom": "CA",
+              "slope": 0.0009388172334778499
+            },
+            {
+              "atom_index": 3558,
+              "chain": "B",
+              "group": "99",
+              "atom": "CA",
+              "slope": 0.0007860327401633895
+            },
+            {
+              "atom_index": 5128,
+              "chain": "C",
+              "group": "92",
+              "atom": "CA",
+              "slope": 0.0007162399538194955
+            },
+            {
+              "atom_index": 3590,
+              "chain": "B",
+              "group": "100B",
+              "atom": "CA",
+              "slope": 0.0006376849272711396
+            },
+            {
+              "atom_index": 4816,
+              "chain": "C",
+              "group": "51",
+              "atom": "CA",
+              "slope": 0.0006218104386623328
+            },
+            {
+              "atom_index": 4663,
+              "chain": "C",
+              "group": "32",
+              "atom": "CA",
+              "slope": 0.0006195305932971016
+            },
+            {
+              "atom_index": 3516,
+              "chain": "B",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.0005019018256726038
+            },
+            {
+              "atom_index": 2959,
+              "chain": "B",
+              "group": "29",
+              "atom": "CA",
+              "slope": 0.00046833793651170714
+            },
+            {
+              "atom_index": 5154,
+              "chain": "C",
+              "group": "95",
+              "atom": "CA",
+              "slope": 0.00044712687011194967
+            },
+            {
+              "atom_index": 4921,
+              "chain": "C",
+              "group": "66",
+              "atom": "CA",
+              "slope": 0.0004221085183034851
+            },
+            {
+              "atom_index": 3204,
+              "chain": "B",
+              "group": "58",
+              "atom": "CA",
+              "slope": 0.0004168179036047559
+            },
+            {
+              "atom_index": 2982,
+              "chain": "B",
+              "group": "32",
+              "atom": "CA",
+              "slope": 0.000384682843872503
+            },
+            {
+              "atom_index": 4938,
+              "chain": "C",
+              "group": "68",
+              "atom": "CA",
+              "slope": 0.0003458802272882168
+            },
+            {
+              "atom_index": 3151,
+              "chain": "B",
+              "group": "52",
+              "atom": "CA",
+              "slope": 0.0003352287062555884
+            },
+            {
+              "atom_index": 4443,
+              "chain": "C",
+              "group": "1",
+              "atom": "CA",
+              "slope": 0.0002505780469932667
+            },
+            {
+              "atom_index": 5122,
+              "chain": "C",
+              "group": "91",
+              "atom": "CA",
+              "slope": 0.00021618659882930775
+            },
+            {
+              "atom_index": 3131,
+              "chain": "B",
+              "group": "50",
+              "atom": "CA",
+              "slope": 0.00020813805731573006
+            },
+            {
+              "atom_index": 3143,
+              "chain": "B",
+              "group": "51",
+              "atom": "CA",
+              "slope": 0.00020576609373649455
+            },
+            {
+              "atom_index": 5113,
+              "chain": "C",
+              "group": "90",
+              "atom": "CA",
+              "slope": 0.0001398224285890338
+            },
+            {
+              "atom_index": 2988,
+              "chain": "B",
+              "group": "33",
+              "atom": "CA",
+              "slope": 0.00011078870812870041
+            },
+            {
+              "atom_index": 5161,
+              "chain": "C",
+              "group": "96",
+              "atom": "CA",
+              "slope": 9.773781046407021e-05
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "cutoff_angstrom": 12,
+  "n_modes": 10,
+  "versions": {
+    "molsysmt": "0.25.0+238.ga76597dd3",
+    "numpy": "2.5.5",
+    "elastnetmt": "0.3.1",
+    "ackredit": "0.12.2+24.gab80cbb"
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "Interface stiffness and frequency sensitivities",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.2210/pdb3PGF/pdb",
+        "doi": "10.2210/pdb3PGF/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 3PGF"
+      },
+      {
+        "id": "doi:10.1016/S0006-3495(01)76033-X",
+        "type": "article",
+        "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+        "year": 2001,
+        "doi": "10.1016/S0006-3495(01)76033-X",
+        "authors": [
+          "Atilgan, Ali Rana",
+          "Durell, Stewart R.",
+          "Jernigan, Robert L.",
+          "Demirel, Melik C.",
+          "Keskin, Ozlem",
+          "Bahar, Ivet"
+        ]
+      },
+      {
+        "id": "doi:10.1021/acs.jcim.2c00138",
+        "type": "article",
+        "title": "Quantitative Analysis of Dynamic Allostery",
+        "year": 2022,
+        "doi": "10.1021/acs.jcim.2c00138",
+        "authors": [
+          "Huang, Qiaojing",
+          "Lai, Luhua",
+          "Liu, Zhirong"
+        ]
+      },
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.2210/pdb3PGF/pdb",
+        "used_by": "Deposited experimental structure",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "3PGF",
+          "structure_index": 0
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "scan_interface_stiffness",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1021/acs.jcim.2c00138",
+        "used_by": "scan_interface_stiffness",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "ordered log frequency shifts on ligand binding",
+          "implementation": "equal-mass central ANM comparison"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "scan_interface_stiffness",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      }
+    ],
+    "usage_tree": {
+      "Deposited experimental structure": {
+        "items": [
+          "doi:10.2210/pdb3PGF/pdb"
+        ],
+        "children": []
+      },
+      "scan_interface_stiffness": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1021/acs.jcim.2c00138",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      }
+    }
+  }
+}

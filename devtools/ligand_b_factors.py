@@ -20,7 +20,7 @@ LAWS = ("uniform", "atomic_distance")
 OBSERVATIONS = ("node", "group_heavy_mean")
 
 
-def _model(system, law, bound):
+def _model(system, law, bound, ligand=LIGAND):
     options = dict(cutoff="12 angstrom")
     if law == "atomic_distance":
         options = dict(
@@ -28,10 +28,10 @@ def _model(system, law, bound):
             spring=enm.AtomicDistanceSpring(
                 cutoff="10 angstrom",
                 decay_length="4 angstrom",
-                atomistic_selection=LIGAND if bound else None,
+                atomistic_selection=ligand if bound else None,
             ),
         )
-    selection = f"({CA}) or ({LIGAND})" if bound else CA
+    selection = f"({CA}) or ({ligand})" if bound else CA
     model = enm.AnisotropicNetworkModel(
         system, selection=selection, pbc=False, **options
     )

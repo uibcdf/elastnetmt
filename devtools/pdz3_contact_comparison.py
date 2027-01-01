@@ -223,26 +223,8 @@ def _label_control(source, mapping):
         )
 
 
-def _prepare(source, mapping, template, code):
-    """Build one of the deposited identities on a fixed experimental backbone."""
-    keep = np.setdiff1d(
-        msm.select(source, selection=f"({_HEAVY}) or ({reference._PEPTIDE})"),
-        mapping["skipped_atom_indices"],
-    )
-    original = msm.extract(source, selection=keep)
-    residues, groups = msm.get(
-        original,
-        element="atom",
-        selection=reference._RECEPTOR,
-        group_id=True,
-        group_index=True,
-    )
-    group = dict(zip(map(int, residues), map(int, groups), strict=True))
-    edits = {
-        group[number]: reference._PANEL[code][i]
-        for i, number in enumerate((330, 372))
-        if reference._PANEL[code][i] != reference._PANEL[template][i]
-    }
+def _mutate(original, keep, edits, required_axes):
+    """Screen generated atoms and preserve the required original atom axes."""
     result = msm.build.mutate(original, mutations=edits, return_report=True)
     model, report = result["molecular_system"], result["report"]
     receipt = {
@@ -285,19 +267,46 @@ def _prepare(source, mapping, template, code):
         if screen["n_pairs_unassessed"] or screen["n_overlaps"]:
             return None, receipt
     axes = []
-    for atoms in mapping["shared"]:
+    for atoms in required_axes:
         positions = np.searchsorted(keep, atoms)
         np.testing.assert_array_equal(keep[positions], atoms)
         if not retained[positions].all():
             raise ValueError("Lost a backbone or peptide node during preparation")
         axes.append(link[positions].tolist())
+    receipt["shared"] = axes
+    return model, receipt
+
+
+def _prepare(source, mapping, template, code):
+    """Build one of the deposited identities on a fixed experimental backbone."""
+    keep = np.setdiff1d(
+        msm.select(source, selection=f"({_HEAVY}) or ({reference._PEPTIDE})"),
+        mapping["skipped_atom_indices"],
+    )
+    original = msm.extract(source, selection=keep)
+    residues, groups = msm.get(
+        original,
+        element="atom",
+        selection=reference._RECEPTOR,
+        group_id=True,
+        group_index=True,
+    )
+    group = dict(zip(map(int, residues), map(int, groups), strict=True))
+    edits = {
+        group[number]: reference._PANEL[code][i]
+        for i, number in enumerate((330, 372))
+        if reference._PANEL[code][i] != reference._PANEL[template][i]
+    }
+    model, receipt = _mutate(original, keep, edits, mapping["shared"])
+    if model is None:
+        return None, receipt
+    axes = receipt["shared"]
     labels, names = msm.get(
         model, element="atom", selection=axes[0], group_id=True, group_name=True
     )
     by_id = dict(zip(map(int, labels), names, strict=True))
     if (by_id[330], by_id[372]) != reference._PANEL[code][:2]:
         raise ValueError("Unexpected prepared residue identity")
-    receipt["shared"] = axes
     return model, receipt
 
 
