@@ -140,3 +140,82 @@ def test_missing_b_factors_are_not_zero_filled():
     )
     with pytest.raises(enm.ArgumentError):
         enm.compare_b_factors(model)
+
+
+def test_single_prediction_needs_no_target_b_factors_and_keeps_training_source(
+    tmp_path,
+):
+    fit = enm.compare_b_factors(_model(), n_modes=3)
+    path = tmp_path / "fit.npz"
+    fit.save(path)
+    source = msm.convert(
+        puw.quantity(np.random.default_rng(14).normal(size=(1, 10, 3)), "nm"),
+        to_form="molsysmt.MolSys",
+    )
+    model = enm.AnisotropicNetworkModel(
+        source, selection="all", cutoff="all", pbc=False
+    )
+    predicted = enm.predict_b_factors(model, path, nodes=[4])
+    assert model._eigenvalues is None and predicted.parameters["n_modes"] == 3
+    values, vectors = np.linalg.eigh(model.get_force_constant_matrix())
+    trace = np.sum(vectors[12:15, 6:9] ** 2 / values[6:9])
+    np.testing.assert_allclose(predicted.fluctuations, [trace])
+    assert predicted.parameters["scale_source_digest"] == fit.parameters["digest"]
+    out = tmp_path / "target.npz"
+    predicted.save(out)
+    assert list(enm.load_result(out).rows()) == list(predicted.rows())
+    with pytest.raises(enm.ArgumentError):
+        enm.predict_b_factors(model, predicted)
+    predicted.fluctuations[0] += 1
+    with pytest.raises(enm.ArgumentError):
+        predicted.save(tmp_path / "damaged.npz")
+
+
+def test_weighted_degree_is_local_and_attributed(reference_pdb):
+    model = enm.GaussianNetworkModel(
+        reference_pdb, pbc=False, cutoff="8 angstrom", spring=2.0
+    )
+    fit = enm.compare_b_factors(model, predictor="inverse_degree")
+    assert (
+        model._eigenvalues is None and fit.parameters["model"]["spectrum"] == "unused"
+    )
+    np.testing.assert_allclose(
+        fit.fluctuations, 1 / model.get_force_constant_matrix().diagonal()
+    )
+    assert any(
+        r["item_id"] == "doi:10.1073/pnas.032522499"
+        and r["roles"] == ["scientific_background"]
+        for r in fit.attribution["uses"]
+    )
+    pred = enm.predict_b_factors(model, fit, nodes=[1, 3])
+    np.testing.assert_array_equal(pred.fluctuations, fit.fluctuations[[1, 3]])
+    for settings in (
+        dict(predictor="inverse_degree", n_modes=2),
+        dict(scale_from=fit),
+        dict(predictor="unknown"),
+    ):
+        with pytest.raises(enm.ArgumentError):
+            enm.compare_b_factors(model, **settings)
+
+
+def test_compare_errors_original_axes_and_guard_mismatches(tmp_path):
+    model = _model()
+    fit = enm.compare_b_factors(model)
+    other = enm.compare_b_factors(model, nodes=list(range(8, -1, -1)), n_modes=5)
+    path = tmp_path / "other.npz"
+    other.save(path)
+    diff = enm.compare_b_factor_errors(fit, path)
+    ref = puw.get_value(fit.predicted, to_unit="angstrom**2") - fit.observed_angstrom2
+    alt = (
+        puw.get_value(other.predicted, to_unit="angstrom**2")[::-1]
+        - fit.observed_angstrom2
+    )
+    np.testing.assert_allclose(diff["variant_errors_angstrom2"], alt)
+    np.testing.assert_allclose(diff["reference"]["bias_angstrom2"], ref.mean())
+    np.testing.assert_allclose(diff["variant"]["mae_angstrom2"], abs(alt).mean())
+    assert diff["improved"] == np.sum(abs(alt) < abs(ref))
+    assert enm.compare_b_factor_errors(fit, fit)["tied"] == 9
+    with pytest.raises(enm.ArgumentError):
+        enm.compare_b_factor_errors(fit, enm.compare_b_factors(_model(multiplier=2)))
+    with pytest.raises(enm.ArgumentError):
+        enm.compare_b_factor_errors(fit, enm.compare_b_factors(model, nodes=[1, 2]))

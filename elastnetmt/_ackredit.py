@@ -205,6 +205,13 @@ _REFERENCES = {
         ["Kumar, Ambuj", "Jernigan, Robert L."],
         2021,
     ),
+    "packing_background": (
+        "doi:10.1073/pnas.032522499",
+        "Flexibility and packing in proteins",
+        "10.1073/pnas.032522499",
+        ["Halle, Bertil"],
+        2002,
+    ),
     "uanm_background": (
         "doi:10.1021/acs.jcim.2c00138",
         "Quantitative Analysis of Dynamic Allostery",
@@ -756,6 +763,11 @@ def _usage(key, item):
             "implementation": "adaptation",
             "stage": "raw comparison",
         }
+    if key == "packing_background":
+        return "scientific_background", {
+            "method": "inverse local contact density",
+            "implementation": "reciprocal sum of incident ENM spring weights",
+        }
     if key == "uanm_background":
         return "scientific_background", {
             "method": "ordered log frequency shifts on ligand binding",
@@ -843,7 +855,9 @@ def record(operation, methods):
         "anchored_fluctuations",
         "compare_partner_mobility",
         "compare_b_factors",
+        "predict_b_factors",
         "compare_partner_frequencies",
+        "scan_interface_stiffness",
         "sample_conformations",
         "spanning_tree_statistics",
         "find_spanning_tree_paths",

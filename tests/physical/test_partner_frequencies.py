@@ -116,3 +116,79 @@ def test_curvature_from_finite_changes_in_spring_lengths():
         ],
         rtol=1e-7,
     )
+
+
+def test_interface_scan_matches_independent_global_and_local_derivatives():
+    xyz = np.random.default_rng(408).normal(size=(10, 3))
+    source = msm.convert(
+        enm.pyunitwizard.quantity(xyz[None], "nm"), to_form="molsysmt.MolSys"
+    )
+    model = enm.AnisotropicNetworkModel(
+        source,
+        selection="all",
+        cutoff="all",
+        pbc=False,
+        spring=lambda distances, pairs: 1.3 + 0.12 * pairs[:, 0],
+    )
+    partner = [8, 2, 9]
+    model.solve_modes("all")
+    original = model.get_force_constant_matrix()
+    scan = enm.scan_interface_stiffness(
+        model, partner, n_modes=5, interface_scales=[2.0, 0.5, 1.0]
+    )
+    np.testing.assert_array_equal(model.get_force_constant_matrix(), original)
+    json.dumps(scan, allow_nan=False)
+    assert [r["interface_scale"] for r in scan["rows"]] == [2.0, 0.5, 1.0]
+    assert scan["partner_atoms"] == partner
+    base = enm.compare_partner_frequencies(model, partner, n_modes=5)
+    assert scan["rows"][-1]["graph_digest"] == base["parameters"]["graph_digest"]
+    for name in ("subspace_overlap", "log_frequency_ratios", "spring_blocks"):
+        assert scan["rows"][-1][name] == base[name]
+    # Recover each crossing spring from the off-diagonal blocks only.
+    by_site = np.zeros((10, 30, 30))
+    for atom in partner:
+        for i in scan["receptor_atoms"]:
+            left = slice(3 * atom, 3 * atom + 3)
+            right = slice(3 * i, 3 * i + 3)
+            spring = -original[left, right]
+            for j in (atom, i):
+                by_site[j, left, left] += spring
+                by_site[j, right, right] += spring
+                by_site[j, left, right] -= spring
+                by_site[j, right, left] -= spring
+    cross = by_site[partner].sum(axis=0)
+
+    def log_mean(operator):
+        return 0.5 * np.log(np.linalg.eigvalsh(operator)[6:11]).mean()
+
+    step = 1.0e-4
+    for row in scan["rows"]:
+        scale = row["interface_scale"]
+        matrix = original + (scale - 1.0) * cross
+
+        def derivative(block):
+            return (
+                log_mean(matrix + scale * np.expm1(step) * block)
+                - log_mean(matrix + scale * np.expm1(-step) * block)
+            ) / (2 * step)
+
+        slope = row["log_scale_derivative"]
+        assert 0 < slope < 0.5
+        assert slope == pytest.approx(derivative(cross), abs=1.0e-8)
+        for role in ("receptor", "partner"):
+            terms = row[role + "_slopes"]
+            assert sum(terms) == pytest.approx(slope)
+            np.testing.assert_allclose(
+                terms,
+                [derivative(by_site[j]) for j in scan[role + "_atoms"]],
+                atol=1.0e-8,
+            )
+
+
+@pytest.mark.parametrize(
+    "scales", [[], [1.0, 1.0], [0.0], [-0.1], [True], [float("inf")], "all", None]
+)
+def test_interface_scale_guards(scales):
+    model = _model(np.random.default_rng(7).normal(size=(8, 3)))
+    with pytest.raises(enm.ArgumentError):
+        enm.scan_interface_stiffness(model, [7], interface_scales=scales, n_modes=4)

@@ -518,7 +518,8 @@ def digest_reference(value, caller=None):
     from argdigest.core.caller import caller_matches
 
     if (
-        caller_matches(caller, ".compare_contact_changes")
+        caller_matches(caller, ".compare_b_factor_errors")
+        or caller_matches(caller, ".compare_contact_changes")
         or caller_matches(caller, ".compare_anchored_scans")
         or caller_matches(caller, ".compare_configurational_work")
         or caller_matches(caller, ".compare_spanning_tree_paths")
@@ -535,7 +536,8 @@ def digest_variant(value, caller=None):
     from argdigest.core.caller import caller_matches
 
     if (
-        caller_matches(caller, ".compare_contact_changes")
+        caller_matches(caller, ".compare_b_factor_errors")
+        or caller_matches(caller, ".compare_contact_changes")
         or caller_matches(caller, ".compare_anchored_scans")
         or caller_matches(caller, ".compare_configurational_work")
         or caller_matches(caller, ".compare_spanning_tree_paths")
@@ -718,6 +720,8 @@ ARGUMENT_DIGESTERS = {
     "pca_vectors": lambda value: value,
     "observation": lambda value: None if value is None else text(value, "observation"),
     "scale_from": lambda value: value,
+    "interface_scales": lambda value: value,
+    "predictor": lambda value: text(value, "predictor"),
     "center_margin": lambda value: length(
         value, "center_margin", allow_none=True, minimum=-np.inf
     ),

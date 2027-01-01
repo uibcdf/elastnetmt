@@ -88,7 +88,13 @@ from .anchored_fluctuations import (
     scan_anchored_fluctuations,
 )
 from .archives import load_result
-from .b_factor_comparison import BFactorComparison, compare_b_factors
+from .b_factor_comparison import (
+    BFactorComparison,
+    BFactorPrediction,
+    compare_b_factor_errors,
+    compare_b_factors,
+    predict_b_factors,
+)
 from .chromatin import GenomicContactGNM, HiCAnalysis, hic_gnm, read_cooler_gnm
 from .communication import (
     EntropyTransfer,
@@ -170,7 +176,7 @@ from .partner_fluctuations import (
     PartnerFluctuationComparison,
     compare_partner_fluctuations,
 )
-from .partner_frequencies import compare_partner_frequencies
+from .partner_frequencies import compare_partner_frequencies, scan_interface_stiffness
 from .partner_mobility import (
     CartesianPartnerMobility,
     PartnerMobility,
@@ -282,6 +288,9 @@ __all__ = [
     "AnchoredFluctuations",
     "anchored_fluctuations",
     "BFactorComparison",
+    "BFactorPrediction",
+    "predict_b_factors",
+    "compare_b_factor_errors",
     "compare_b_factors",
     "AnchoredFluctuationScan",
     "scan_anchored_fluctuations",
@@ -337,6 +346,7 @@ __all__ = [
     "CartesianPartnerMobility",
     "compare_partner_mobility",
     "compare_partner_frequencies",
+    "scan_interface_stiffness",
     "match_reporter_controls",
     "PartnerMutationCycle",
     "compare_partner_mutation_cycle",
