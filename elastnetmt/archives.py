@@ -102,6 +102,7 @@ def load_result(path):
         "elastnetmt.force_response_rtb@1": ForceResponseSamples,
         "elastnetmt.mode_shift_scan@1": ModeShiftScan,
         "elastnetmt.sampled_conformations@1": SampledConformations,
+        "elastnetmt.sampled_conformations@2": SampledConformations,
         "elastnetmt.conformational_path@1": ConformationalPath,
         "elastnetmt.conformational_path@2": ConformationalPath,
         "elastnetmt.refined_mode_path@1": RefinedModePath,

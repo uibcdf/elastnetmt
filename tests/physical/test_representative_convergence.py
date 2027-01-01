@@ -35,7 +35,7 @@ def _sample(model, **options):
     )
 
 
-def test_ensemble_credit_separates_minimization_and_dynamics(model):
+def test_ensemble_credit_separates_minimization_and_dynamics(model, tmp_path):
     ackredit = pytest.importorskip("ackredit")
     with ackredit.session("physical sampling"), enm.attribution():
         minimized = enm.sample_conformations(
@@ -46,8 +46,18 @@ def test_ensemble_credit_separates_minimization_and_dynamics(model):
             amplitude="0.01 angstrom",
             refine="molsysmt",
             refinement_platform="Reference",
+            retain_proposal_coordinates=True,
         )
-        integrated = _sample(model, generations=1)
+        integrated = _sample(model, generations=1, retain_proposal_coordinates=True)
+    for name, result in (("minimized", minimized), ("integrated", integrated)):
+        path = tmp_path / f"{name}.npz"
+        result.save(path)
+        report = enm.inspect_sampled_motion(path)
+        assert report["representative_dynamics"] == (name == "integrated")
+        [row] = report["rows"]
+        assert row["proposal"]["node_rms_nm"] == pytest.approx(0.001)
+        assert row["final"]["node_rms_nm"] != pytest.approx(0.001)
+        assert row["proposal"]["limiting_bond"]["final_nm"] > 0
     for result in (minimized, integrated):
         uses = {use["item_id"]: use for use in result.attribution["ackredit"]["uses"]}
         for name in ("molsysmt", "openmm"):

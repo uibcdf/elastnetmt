@@ -1,0 +1,152 @@
+"""Witnesses on the same saved parent and retained proposal before and after a callback."""
+
+import json
+
+import molsysmt as msm
+import numpy as np
+import pytest
+
+import elastnetmt as enm
+from elastnetmt import pyunitwizard as puw
+
+
+def _sample(**kwargs):
+    file = msm.systems["chicken villin HP35"]["chicken_villin_HP35.h5msm"]
+    model = enm.AnisotropicNetworkModel(file, cutoff="12 angstrom", pbc=False)
+    return enm.sample_conformations(
+        model,
+        mode_indices=[0, 2],
+        relative_coefficients=[[-1, 0], [1, 1]],
+        amplitude="0.2 angstrom",
+        max_parents=2,
+        cluster_radius="0.001 angstrom",
+        clustering="average",
+        interpolation_scope="component",
+        **kwargs,
+    )
+
+
+def _xyz(system):
+    return puw.get_value(msm.get(system, coordinates=True), to_unit="nm").copy()
+
+
+def _tip(x):
+    direction = x[7] - x[6]
+    return x[6] + 0.3 * direction / np.linalg.norm(direction)
+
+
+def test_saved_proposals_follow_actual_retained_draw_and_final_parent(tmp_path):
+    inputs = []
+
+    def displace(candidate):
+        x = _xyz(candidate)
+        inputs.append(x[0].copy())
+        x += [0.15, 0, -0.02]
+        x[0, 1] = x[0, 0] + [0.05, 0, 0]
+        msm.set(candidate, coordinates=puw.quantity(x, "nm"))
+        return candidate
+
+    path = tmp_path / "motion.npz"
+    result = _sample(
+        generations=2,
+        output_selection="all",
+        refine=displace,
+        retain_proposal_coordinates=True,
+    )
+    result.save(path)
+    saved = enm.load_result(path)
+    xyz = _xyz(saved.molecular_system)
+    assert len(inputs) > len(xyz) - 1 == 4
+    assert saved.parents[3] != 0
+    report = enm.inspect_sampled_motion(path, [6, 7], projection_distance="0.3 nm")
+    aligned = enm.inspect_sampled_motion(
+        saved, [6, 7], projection_fit_atoms=saved.node_atom_indices
+    )
+    json.dumps(report, allow_nan=False)
+    assert report["projection_atoms"] == [6, 7]
+    assert report["heavy_atoms"] == 299
+    assert report["heavy_bonds"] > 290
+    assert report["attribution"]["uses"]
+    assert report["mode_indices"] == [0, 2]
+    assert (
+        report["proposal_coordinates_digest"]
+        == saved.parameters["proposal_coordinates_digest"]
+    )
+    assert report["refinement"].endswith("displace")
+    assert not report["representative_dynamics"]
+    report["mode_indices"][0] = 99
+    assert saved.parameters["mode_indices"] == [0, 2]
+    bonds = np.array(
+        msm.get(saved.molecular_system, element="bond", bonded_atom_pairs=True)
+    )
+    heavy = msm.select(saved.molecular_system, selection='atom_type!="H"')
+    bonds = bonds[np.isin(bonds, heavy).all(axis=1)]
+
+    def lengths(x):
+        return np.linalg.norm(x[bonds[:, 0]] - x[bonds[:, 1]], axis=1)
+
+    for i, row in enumerate(report["rows"], start=1):
+        draw = row["draw"]
+        assert draw["structure_index"] == i
+        parent = xyz[draw["parent_structure_index"]]
+        raw = inputs[draw["proposal_index"]]
+        np.testing.assert_array_equal(saved.proposal_coordinates_nm[i], raw)
+        for stage, x in (("proposal", raw), ("final", xyz[i])):
+            obs = row[stage]
+            worst = obs["limiting_bond"]
+            changes = lengths(x) - lengths(parent)
+            j = np.argmax(abs(changes))
+            assert worst["atom_indices"] == bonds[j].tolist()
+            assert worst["change_nm"] == pytest.approx(changes[j])
+            assert worst["proposal_nm"] == pytest.approx(lengths(raw)[j])
+            assert worst["final_nm"] == pytest.approx(lengths(xyz[i])[j])
+            np.testing.assert_allclose(
+                obs["projection"]["displacement_nm"], _tip(x) - _tip(parent), atol=1e-14
+            )
+        assert row["proposal"]["node_rms_nm"] == pytest.approx(draw["node_rms_nm"])
+        assert row["final"]["node_rms_nm"] == pytest.approx(draw["refined_node_rms_nm"])
+        if i < 3:
+            assert [0, 1] in row["final"]["new_close_pairs"]
+            assert [0, 1] not in row["proposal"]["new_close_pairs"]
+            assert row["final"]["limiting_bond"]["atom_indices"] == [0, 1]
+        else:
+            assert [0, 1] not in row["final"]["new_close_pairs"]
+        fitted = aligned["rows"][i - 1]
+        np.testing.assert_allclose(
+            fitted["final"]["projection"]["displacement_nm"],
+            fitted["proposal"]["projection"]["displacement_nm"],
+            atol=1e-12,
+        )
+    np.testing.assert_array_equal(xyz, _xyz(saved.molecular_system))
+    # A modified non-node passes a node-only RMS check.
+    with np.load(path, allow_pickle=False) as archive:
+        fields = dict(archive)
+    fields["proposal_coordinates_nm"][1, 0, 0] += 0.0001
+    np.savez(tmp_path / "changed.npz", **fields)
+    with pytest.raises(enm.ArgumentError, match="unchanged original proposals"):
+        enm.load_result(tmp_path / "changed.npz")
+
+
+def test_node_only_ensemble_reports_missing_coverage_and_uses_source_indices(tmp_path):
+    samples = _sample(generations=1)
+    path = tmp_path / "nodes.npz"
+    samples.save(path)
+    assert enm.load_result(path).proposal_coordinates_nm is None
+    a, b = samples.node_atom_indices[:2]
+    report = enm.inspect_sampled_motion(samples, [b, a])
+    assert report["projection_atoms"] == [b, a]
+    assert report["heavy_bonds"] == 0
+    row = report["rows"][0]
+    assert row["proposal"] is None
+    assert row["final"]["limiting_bond"] is None
+    x = _xyz(samples.molecular_system)[0]
+    tip = x[1] + 0.3 * (x[0] - x[1]) / np.linalg.norm(x[0] - x[1])
+    np.testing.assert_allclose(row["final"]["projection"]["parent_nm"], tip)
+    for pair in ([0, 1], [a, a], [a], [True, b], [a, float(b)]):
+        with pytest.raises(enm.ArgumentError):
+            enm.inspect_sampled_motion(samples, pair)
+    with pytest.raises(enm.ArgumentError):
+        enm.inspect_sampled_motion(samples, [b, a], projection_fit_atoms=[a, b])
+    with pytest.raises(enm.ArgumentError):
+        enm.inspect_sampled_motion(samples, close_distance="0 nm")
+    assert enm.inspect_sampled_motion(samples)["rows"][0]["final"]["projection"] is None

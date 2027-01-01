@@ -1025,12 +1025,16 @@ def test_proposal_history_counts_only_evaluated_density_replacements(
         density_map=grid,
         minimum_density_score=0,
         density_replacements=3,
+        retain_proposal_coordinates=True,
     )
     path = tmp_path / "filtered.npz"
     result.save(path)
     restored = enm.load_result(path)
     assert "proposals" not in restored.parameters
     assert restored.parameters["proposals_per_generation"] == [2, 0]
+    np.testing.assert_array_equal(
+        restored.proposal_coordinates_nm, coordinates(restored.molecular_system)
+    )
     rows = restored.proposal_history
     assert rows == restored.parameters["density_selection"]["proposals"]
     assert [r["parent_structure_index"] for r in rows] == [0] * 4 + [1] * 5

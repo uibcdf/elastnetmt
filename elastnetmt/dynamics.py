@@ -20,6 +20,7 @@ from ._private.archive import (
     atom_axis,
     check_crystal_mapping,
     check_rigid_block_axes,
+    numeric_digest,
     read_numeric_archive,
     read_snapshot_archive,
     write_snapshot_archive,
@@ -67,7 +68,12 @@ _LOCAL_ANM_TYPES = (
     ImplicitMembraneANM,
 )
 _ENSEMBLE_SCHEMA = "elastnetmt.sampled_conformations@1"
+_PROPOSAL_SCHEMA = "elastnetmt.sampled_conformations@2"
 _ENSEMBLE_AXES = ("atom_indices", "generations", "parents")
+_ENSEMBLE_FIELDS = {
+    _ENSEMBLE_SCHEMA: _ENSEMBLE_AXES,
+    _PROPOSAL_SCHEMA: (*_ENSEMBLE_AXES, "proposal_coordinates_nm"),
+}
 _PATH_SCHEMA = "elastnetmt.conformational_path@1"
 _BIDIRECTIONAL_PATH_SCHEMA = "elastnetmt.conformational_path@2"
 _PATH_AXES = ("source_atoms", "target_atoms")
@@ -458,6 +464,9 @@ class SampledConformations:
 
     atom_indices maps the output atoms to the source. Parameters record the
     source structure index and the positions of the modeled nodes on the output axis.
+    When requested, proposal_coordinates_nm has the same structure and atom
+    axes as the output. Row zero is the reference. Every other row contains
+    the original proposal of that representative before refinement or dynamics.
     """
 
     molecular_system: object
@@ -467,6 +476,7 @@ class SampledConformations:
     atom_indices: np.ndarray
     parameters: dict
     attribution: dict
+    proposal_coordinates_nm: np.ndarray | None = None
 
     @property
     def structure_indices(self):
@@ -538,24 +548,27 @@ class SampledConformations:
     def save(self, path):
         """Write a new NPZ archive with structures, lineage and attribution."""
         _check_ensemble_archive(self)
+        schema = (
+            _ENSEMBLE_SCHEMA
+            if self.proposal_coordinates_nm is None
+            else _PROPOSAL_SCHEMA
+        )
         write_snapshot_archive(
             path,
             self.molecular_system,
             {
-                "schema": _ENSEMBLE_SCHEMA,
+                "schema": schema,
                 "seed": self.seed,
                 "parameters": self.parameters,
                 "attribution": self.attribution,
             },
-            **{name: getattr(self, name) for name in _ENSEMBLE_AXES},
+            **{name: getattr(self, name) for name in _ENSEMBLE_FIELDS[schema]},
         )
 
     @classmethod
     def load(cls, path):
         """Reopen a mapped ensemble and its recorded lineage from an archive."""
-        system, axes, metadata = read_snapshot_archive(
-            path, _ENSEMBLE_SCHEMA, _ENSEMBLE_AXES
-        )
+        system, axes, metadata = read_snapshot_archive(path, _ENSEMBLE_FIELDS)
         result = cls(
             system,
             **axes,
@@ -590,6 +603,17 @@ def _minimization_counts(records, *, generation=None):
     if generation is not None:
         counts.update(generation=generation, early_returns=early if has_stops else None)
     return counts
+
+
+def _proposal_digest(coordinates, atoms, parents, records):
+    retained = sorted(
+        (row["structure_index"], row["proposal_index"], row["draw_index"])
+        for row in records
+        if row["status"] == "retained"
+    )
+    return numeric_digest(
+        retained, dict(coordinates_nm=coordinates, atom_indices=atoms, parents=parents)
+    )
 
 
 def _check_ensemble_archive(result):
@@ -736,11 +760,27 @@ def _check_ensemble_archive(result):
         invalid("path", "the recorded chemical state for every sampled structure")
     if "dynamics" in params:
         _check_representative_dynamics(params["dynamics"], count, result.seed)
+    raw = result.proposal_coordinates_nm
+    if raw is not None and (
+        not isinstance(raw, np.ndarray)
+        or raw.dtype.kind != "f"
+        or raw.shape != xyz.shape
+        or not np.isfinite(raw).all()
+        or not np.array_equal(raw[0], xyz[0])
+        or "proposal_history_version" not in params
+    ):
+        invalid("path", "original proposal coordinates on the same reference and axes")
     if "proposal_history_version" in params or "proposals" in params:
-        _check_proposals(params, parents, generations, xyz, nodes)
+        _check_proposals(params, parents, generations, xyz, nodes, raw)
+    if (raw is None and "proposal_coordinates_digest" in params) or (
+        raw is not None
+        and params.get("proposal_coordinates_digest")
+        != _proposal_digest(raw, atoms, parents, result.proposal_history)
+    ):
+        invalid("path", "unchanged original proposals and retained draw identities")
 
 
-def _check_proposals(params, parents, generations, xyz, nodes):
+def _check_proposals(params, parents, generations, xyz, nodes, original_coordinates):
     """Check the draw, density filter and retained structure axes together."""
 
     def require(condition):
@@ -881,6 +921,15 @@ def _check_proposals(params, parents, generations, xyz, nodes):
                 require(type(child) is int and 0 < child < len(parents))
                 require(cluster == child - start)
                 require(child not in retained and parents[child] == parent)
+                if original_coordinates is not None:
+                    distance = _rms(
+                        original_coordinates[child, nodes] - xyz[parent, nodes]
+                    )
+                    require(
+                        np.isclose(distance, row["node_rms_nm"], rtol=1e-10, atol=1e-12)
+                    )
+                    if "dynamics" not in params and params.get("refinement") is None:
+                        require(np.array_equal(original_coordinates[child], xyz[child]))
                 if "dynamics" not in params:
                     saved_rms = _rms(xyz[child, nodes] - xyz[parent, nodes])
                     measured = row.get("refined_node_rms_nm", row["node_rms_nm"])
@@ -1840,6 +1889,7 @@ def sample_conformations(
     representative=None,
     seed=0,
     refine=None,
+    retain_proposal_coordinates=False,
     dynamics_steps=0,
     temperature="300 kelvin",
     friction="1/ps",
@@ -1938,7 +1988,10 @@ def sample_conformations(
     The result records the reference score and the fate of each scored proposal.
     With or without density selection, ``proposal_history`` records the scaled
     coefficients, parent, node displacement and outcome of each evaluated
-    proposal. Only the final representatives carry saved coordinates.
+    proposal. Set ``retain_proposal_coordinates=True`` to also save the
+    coordinates before refinement and dynamics for each retained draw.
+    This costs one extra output-sized coordinate array in the archive.
+    Rejected or clustered-out proposals keep only their ledger entries.
     """
     from .density import DensityMap, _score_threshold
 
@@ -2099,6 +2152,9 @@ def sample_conformations(
             copy=True,
         )
     ]
+    originals = (
+        [structures[0][output_positions]] if retain_proposal_coordinates else None
+    )
     resolved_engine = None
     parent_ids = [0]
     lineage = [-1]
@@ -2114,6 +2170,7 @@ def sample_conformations(
     for generation in range(1, generations + 1):
         batch = []
         passing_records = []
+        passing_coordinates = []
         for parent in parent_ids:
             parent_structure = structures[parent]
             coordinates = parent_structure[node_positions]
@@ -2198,6 +2255,8 @@ def sample_conformations(
                         ).tolist(),
                     )
                 proposal_records.append(ledger)
+                if originals is not None:
+                    original = candidate[output_positions].copy()
                 if refine is not None:
                     candidate = _refine_frame(
                         target, candidate, refine, refinement_platform
@@ -2218,6 +2277,8 @@ def sample_conformations(
                     admitted += 1
                 ledger["cluster_index"] = None
                 passing_records.append(ledger)
+                if originals is not None:
+                    passing_coordinates.append(original)
                 batch.append((parent, candidate))
         proposals_per_generation.append(len(batch))
         representatives = (
@@ -2263,6 +2324,8 @@ def sample_conformations(
             )
             parent_ids.append(len(structures))
             structures.append(candidate)
+            if originals is not None:
+                originals.append(passing_coordinates[index])
             lineage.append(parent)
             generation_ids.append(generation)
         if not parent_ids:
@@ -2307,6 +2370,11 @@ def sample_conformations(
         )
         if version.split(".", 1)[0] == "8":
             sampling_methods.append("openmm8")
+    raw = None if originals is None else np.asarray(originals)
+    if raw is not None:
+        provenance["proposal_coordinates_digest"] = _proposal_digest(
+            raw, output_indices, np.asarray(lineage), proposal_records
+        )
     return SampledConformations(
         _trajectory(output, [structure[output_positions] for structure in structures]),
         np.asarray(generation_ids),
@@ -2384,4 +2452,5 @@ def sample_conformations(
             *interpolation_references(resolved_engine),
             *(density_map._citations() if density_map is not None else []),
         ),
+        proposal_coordinates_nm=raw,
     )

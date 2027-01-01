@@ -859,6 +859,7 @@ def record(operation, methods):
         "compare_partner_frequencies",
         "scan_interface_stiffness",
         "sample_conformations",
+        "inspect_sampled_motion",
         "spanning_tree_statistics",
         "find_spanning_tree_paths",
         "compare_configurational_work",

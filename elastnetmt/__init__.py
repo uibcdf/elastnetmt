@@ -194,6 +194,7 @@ from .refinement import RefinedModePath, refine_mode_path
 from .robustness import PRSRobustness as PRSRobustness
 from .robustness import summarize_prs_robustness as summarize_prs_robustness
 from .rotamers import scan_essa2
+from .sampled_motion import inspect_sampled_motion
 from .sampling import ModeSamples, fit_mode_samples, sample_modes, traverse_modes
 from .scalar_sampling import (
     ScalarField,
@@ -420,6 +421,7 @@ __all__ = [
     "compare_modes",
     "hinge_candidates",
     "sample_conformations",
+    "inspect_sampled_motion",
     "arg_digest",
     "dep_digest",
     "ArgumentError",

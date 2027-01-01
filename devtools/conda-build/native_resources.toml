@@ -74,6 +74,7 @@ required_paths = [
   "site-packages/elastnetmt/refinement.py",
   "site-packages/elastnetmt/robustness.py",
   "site-packages/elastnetmt/rotamers.py",
+  "site-packages/elastnetmt/sampled_motion.py",
   "site-packages/elastnetmt/sampling.py",
   "site-packages/elastnetmt/scalar_sampling.py",
   "site-packages/elastnetmt/scans.py",

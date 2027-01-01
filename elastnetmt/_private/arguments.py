@@ -821,6 +821,13 @@ ARGUMENT_DIGESTERS = {
     "steps_per_direction": lambda value: integer(value, "steps_per_direction", 1),
     "reconstruction": digest_reconstruction,
     "samples": lambda value: value,
+    "retain_proposal_coordinates": lambda value: boolean(
+        value, "retain_proposal_coordinates"
+    ),
+    "projection_atoms": lambda value: value,
+    "projection_fit_atoms": lambda value: value,
+    "projection_distance": lambda value: length(value, "projection_distance"),
+    "close_distance": lambda value: length(value, "close_distance"),
     "prepared_system": lambda value: value,
     "initialization": digest_initialization,
     "independent": lambda value: boolean(value, "independent"),

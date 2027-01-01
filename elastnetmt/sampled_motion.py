@@ -1,0 +1,258 @@
+"""Parent-relative geometric diagnostics for retained ENM proposals."""
+
+from copy import deepcopy
+from numbers import Integral
+from os import PathLike
+
+import molsysmt as msm
+import numpy as np
+from argdigest import arg_digest
+from smonitor import signal
+
+from ._ackredit import record
+from ._private.archive import _coordinates_nm
+from ._private.arguments import invalid
+from ._pyunitwizard import puw
+from .dynamics import (
+    SampledConformations,
+    _check_ensemble_archive,
+    _positive_length,
+    _rms,
+)
+
+
+def _positions(atoms, ids, name):
+    if ids is None:
+        return None
+    if (
+        not isinstance(ids, (list, tuple, np.ndarray))
+        or (isinstance(ids, np.ndarray) and ids.ndim != 1)
+        or any(isinstance(i, bool) or not isinstance(i, Integral) for i in ids)
+        or len(set(ids)) != len(ids)
+    ):
+        invalid(name, "distinct source atom indices")
+    mapping = {atom: i for i, atom in enumerate(atoms)}
+    if not all(i in mapping for i in ids):
+        invalid(name, "source atoms present in the sampled output")
+    return [mapping[i] for i in ids]
+
+
+def _vectors(system, pairs):
+    return msm.structure.get_vectors(
+        system,
+        selection=pairs,
+        pairs=True,
+        pbc=False,
+        parallel=False,
+        output_type="dictionary",
+    )
+
+
+def _tips(system, reference, pair, anchors, length):
+    if pair is None:
+        return None
+    if anchors is not None:
+        anchor_xyz = puw.get_value(
+            msm.get(system, selection=anchors, coordinates=True), to_unit="nm"
+        )
+        if (
+            np.linalg.matrix_rank(anchor_xyz - anchor_xyz.mean(axis=1, keepdims=True))
+            < 2
+        ).any():
+            invalid("projection_fit_atoms", "noncollinear anchors in every structure")
+        system = msm.structure.least_rmsd_fit(
+            system,
+            selection_fit=anchors,
+            reference_molecular_system=reference,
+            reference_selection_fit=anchors,
+            reference_structure_index=0,
+            parallel=False,
+            in_place=False,
+        )
+    vectors = _vectors(system, [pair])
+    directions = vectors["directions"][:, 0]
+    if (
+        puw.get_value(vectors["distances"], to_unit="nm") <= 0
+    ).any() or not np.isfinite(directions).all():
+        invalid("projection_atoms", "a nonzero projection direction in every structure")
+    origin = msm.get(system, selection=[pair[0]], coordinates=True)
+    return puw.get_value(origin, to_unit="nm")[:, 0] + length * directions
+
+
+def _geometry(system, heavy, bonds, threshold):
+    lengths = None
+    if len(bonds):
+        lengths = puw.get_value(_vectors(system, bonds)["distances"], to_unit="nm")
+    pairs = (
+        msm.structure.get_contacts(
+            system,
+            selection=heavy,
+            threshold=threshold,
+            pbc=False,
+            parallel=False,
+            use_gpu=False,
+            output_type="pairs",
+            output_indices="atom",
+        )
+        if len(heavy) > 1
+        else [[] for _ in range(msm.get(system, n_structures=True))]
+    )
+    contacts = [
+        {tuple(sorted((int(i), int(j)))) for i, j in group if i != j} for group in pairs
+    ]
+    return lengths, contacts
+
+
+@signal(tags=["enm", "sampling"])
+@arg_digest()
+def inspect_sampled_motion(
+    samples,
+    projection_atoms=None,
+    *,
+    projection_distance="3 angstrom",
+    projection_fit_atoms=None,
+    close_distance="1 angstrom",
+):
+    """Track local geometry and an optional projected point for each retained draw.
+
+    Parameters
+    ----------
+    samples : SampledConformations or path
+        Ensemble with a proposal history. Enable
+        ``retain_proposal_coordinates`` during sampling to measure both stages.
+    projection_atoms : sequence of two int, optional
+        Ordered original atom indices (origin, direction atom), e.g. N and H.
+    projection_distance : length, default='3 angstrom'
+        Distance from the origin along the unit direction.
+    projection_fit_atoms : sequence of int, optional
+        Source indices of at least three noncollinear anchors. MolSysMT fits
+        each structure to structure zero for the projection only. Without
+        anchors, vectors are in the saved Cartesian coordinate system.
+    close_distance : length, default='1 angstrom'
+        Inclusive threshold for heavy pairs, including bonded atoms.
+
+    Returns
+    -------
+    dict
+        Rows in structure order with retained draw, node RMS, new close
+        pairs, largest absolute mapped heavy bond change, and optional
+        projected displacement. Each limiting bond includes lengths at both
+        stages when recorded. Distances and vectors are in nm. Atom indices
+        are on the source axis. A missing original stage or missing bond
+        coverage is reported as None.
+
+    Notes
+    -----
+    Compare both stages to the same saved parent. Final structures include
+    any representative dynamics. Only atoms and bonds in the output are
+    tested, without periodic wrapping or chemical quality thresholds.
+    """
+    if isinstance(samples, (str, PathLike)):
+        samples = SampledConformations.load(samples)
+    elif isinstance(samples, SampledConformations):
+        _check_ensemble_archive(samples)
+    else:
+        invalid("samples", "a sampled ensemble or its archive")
+    history = samples.proposal_history
+    if history is None or "proposal_history_version" not in samples.parameters:
+        invalid("samples", "a recorded proposal history")
+    draws = {
+        row["structure_index"]: row for row in history if row["status"] == "retained"
+    }
+    atoms = samples.atom_indices
+    nodes = samples.parameters["node_indices_on_output"]
+    pair = _positions(atoms, projection_atoms, "projection_atoms")
+    anchors = _positions(atoms, projection_fit_atoms, "projection_fit_atoms")
+    if pair is not None and len(pair) != 2:
+        invalid("projection_atoms", "an ordered pair of original atom indices")
+    if anchors is not None and (pair is None or len(anchors) < 3):
+        invalid("projection_fit_atoms", "at least three anchors and a projection")
+    length = _positive_length(projection_distance, "projection_distance")
+    cutoff = _positive_length(close_distance, "close_distance")
+    system = samples.molecular_system
+    elements = msm.get(system, element="atom", atom_type=True)
+    if elements is None or any(
+        not isinstance(e, str) or not e.strip() for e in elements
+    ):
+        invalid("samples", "known atom types to identify heavy atoms")
+    heavy = np.asarray(
+        msm.select(system, selection='atom_type not in ["H", "D", "T"]'), dtype=int
+    )
+    edges = msm.get(system, element="bond", bonded_atom_pairs=True)
+    bonds = np.asarray([] if edges is None else edges, dtype=int).reshape(-1, 2)
+    bonds = bonds[np.isin(bonds, heavy).all(axis=1)]
+    xyz = _coordinates_nm(system)
+    raw = samples.proposal_coordinates_nm
+    final_lengths, final_contacts = _geometry(system, heavy, bonds, close_distance)
+    final_tips = _tips(system, system, pair, anchors, length)
+    raw_lengths = None
+    if raw is not None:
+        original = msm.copy(system)
+        msm.set(original, coordinates=puw.quantity(raw, "nm"))
+        raw_lengths, raw_contacts = _geometry(original, heavy, bonds, close_distance)
+        raw_tips = _tips(original, system, pair, anchors, length)
+
+    def measure(child, coords, distances, contacts, tips):
+        parent = int(samples.parents[child])
+        limiting = None
+        if distances is not None:
+            differences = distances[child] - final_lengths[parent]
+            index = int(np.argmax(np.abs(differences)))
+            limiting = dict(
+                atom_indices=atoms[bonds[index]].tolist(),
+                parent_nm=float(final_lengths[parent, index]),
+                proposal_nm=None
+                if raw_lengths is None
+                else float(raw_lengths[child, index]),
+                final_nm=float(final_lengths[child, index]),
+                change_nm=float(differences[index]),
+            )
+        projected = None
+        if tips is not None:
+            shift = tips[child] - final_tips[parent]
+            projected = dict(
+                parent_nm=final_tips[parent].tolist(),
+                child_nm=tips[child].tolist(),
+                displacement_nm=shift.tolist(),
+                distance_nm=float(np.linalg.norm(shift)),
+            )
+        return dict(
+            node_rms_nm=_rms(coords[child, nodes] - xyz[parent, nodes]),
+            limiting_bond=limiting,
+            new_close_pairs=[
+                atoms[list(p)].tolist()
+                for p in sorted(contacts[child] - final_contacts[parent])
+            ],
+            projection=projected,
+        )
+
+    rows = [
+        dict(
+            draw=draws[i],
+            proposal=None
+            if raw is None
+            else measure(i, raw, raw_lengths, raw_contacts, raw_tips),
+            final=measure(i, xyz, final_lengths, final_contacts, final_tips),
+        )
+        for i in range(1, len(samples.parents))
+    ]
+    return dict(
+        source_structure_index=samples.parameters["source_structure_index"],
+        seed=samples.seed,
+        amplitude=deepcopy(samples.parameters["amplitude"]),
+        refinement=samples.parameters.get("refinement"),
+        representative_dynamics="dynamics" in samples.parameters,
+        proposal_coordinates_digest=samples.parameters.get(
+            "proposal_coordinates_digest"
+        ),
+        output_atom_indices=atoms.tolist(),
+        heavy_atoms=len(heavy),
+        heavy_bonds=len(bonds),
+        close_distance_nm=cutoff,
+        projection_atoms=None if pair is None else atoms[pair].tolist(),
+        projection_distance_nm=None if pair is None else length,
+        projection_fit_atoms=None if anchors is None else atoms[anchors].tolist(),
+        mode_indices=deepcopy(samples.parameters.get("mode_indices")),
+        rows=rows,
+        attribution=record("inspect_sampled_motion", [f"molsysmt:{msm.__version__}"]),
+    )
