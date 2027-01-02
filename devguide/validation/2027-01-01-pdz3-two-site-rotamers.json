@@ -1,0 +1,1717 @@
+{
+  "max_attempts": 64,
+  "cases": {
+    "5HF1": {
+      "source_sha256": "075409b888b4ca538f4d22bc519fe782e6f375e0c948e17535b6b186c41b5e19",
+      "native": "PHE",
+      "target": "THR",
+      "build": {
+        "steric_screen": {
+          "n_pairs_evaluated": 2808,
+          "n_pairs_unassessed": 0,
+          "n_overlaps": 1,
+          "length_unit": "nm",
+          "max_overlap_nm": 0.04676099802563932,
+          "overlap_threshold_nm": 0.04,
+          "exclude_bonded_within": 3
+        }
+      },
+      "search": {
+        "software": {
+          "molsysmt": "0.25.0+238.ga76597dd3"
+        },
+        "schema": "molsysmt.side_chain_rotamers/1",
+        "group_indices": [
+          121,
+          73
+        ],
+        "method": "top8000_fixed_backbone",
+        "radius_definition": "vdw",
+        "ranking": [
+          "n_overlaps",
+          "peak_among_hits_nm",
+          "attempt"
+        ],
+        "max_attempts": 64,
+        "search_size": 35,
+        "attempts": 35,
+        "budget_exhausted": false,
+        "search_complete": true,
+        "stop_reason": "search_complete",
+        "mobile_atom_indices_by_group": {
+          "121": [
+            927,
+            928
+          ],
+          "73": [
+            549,
+            550,
+            551,
+            552,
+            553
+          ]
+        },
+        "rejected": {
+          "unchanged": 1
+        },
+        "rotamer_reference_sha256": "e135199d1dc5784c9e2a685784f11c49d5748f866b30fb4166261942a63b9d8e",
+        "references": [
+          {
+            "id": "dataset:molsysmt-peptide-builder:afb6989a938d118ac6360dbb86548d45e9d6a30b8f02d009e42e1320febe5e79",
+            "type": "dataset",
+            "title": "Bundled MolSysMT peptide construction data derived from AmberClassic LEaP libraries",
+            "url": "https://github.com/uibcdf/molsysmt/blob/main/molsysmt/data/databases/peptide_builder/amber14sb.json.gz",
+            "roles": [
+              "chemical_reference_data"
+            ]
+          },
+          {
+            "id": "doi:10.1002/prot.25039",
+            "type": "article",
+            "doi": "10.1002/prot.25039",
+            "title": "MolProbity's ultimate rotamer-library distributions for model validation",
+            "authors": [
+              "Hintze, Bradley J.",
+              "Lewis, Steven M.",
+              "Richardson, Jane S.",
+              "Richardson, David C."
+            ],
+            "year": 2016,
+            "journal": "Proteins",
+            "volume": "84",
+            "pages": "1177-1189",
+            "url": "https://doi.org/10.1002/prot.25039",
+            "roles": [
+              "rotamer_reference"
+            ]
+          },
+          {
+            "id": "dataset:molsysmt-top8000:e135199d1dc5784c9e2a685784f11c49d5748f866b30fb4166261942a63b9d8e",
+            "type": "dataset",
+            "title": "Top8000 side-chain rotamer centers from the Richardson Lab at Duke University",
+            "url": "https://github.com/rlabduke/reference_data/tree/7b0c33dd2885380f44c49ede639d84d5e87abad9/Top8000/Top8000_rotamer_central_values",
+            "version": "7b0c33dd2885380f44c49ede639d84d5e87abad9",
+            "roles": [
+              "rotamer_frequencies_and_chi_angles"
+            ]
+          }
+        ]
+      },
+      "chosen_rank": 1,
+      "status": "measured",
+      "native_fluctuation": 0.06374927646445702,
+      "deletion": 0.18703872049689643,
+      "backbone": 0.0890691170824748,
+      "placements": [
+        {
+          "rank": 1,
+          "attempt": 5,
+          "screen": {
+            "n_pairs_evaluated": 2808,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 0,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.023506840581146327,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": true,
+          "relative": 0.06728215529653955,
+          "delta_from_native": 0.003532878832082531
+        },
+        {
+          "rank": 2,
+          "attempt": 31,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 0,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.03111679696778974,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": true,
+          "relative": 0.06728215529653955,
+          "delta_from_native": 0.003532878832082531
+        },
+        {
+          "rank": 3,
+          "attempt": 22,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 1,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.04676099802563932,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 4,
+          "attempt": 27,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 1,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.04676099802563932,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 5,
+          "attempt": 28,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 1,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.050240447183085346,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 6,
+          "attempt": 9,
+          "screen": {
+            "n_pairs_evaluated": 2808,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 1,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.07027037315642193,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 7,
+          "attempt": 34,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 1,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.07027037315642193,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 8,
+          "attempt": 18,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 2,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.050240447183085346,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 9,
+          "attempt": 23,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 2,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.050240447183085346,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 10,
+          "attempt": 32,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 2,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.07027037315642193,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 11,
+          "attempt": 12,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 5,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.06853405642405724,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 12,
+          "attempt": 17,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 5,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.07027037315642193,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 13,
+          "attempt": 25,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 6,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.07147525240076369,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 14,
+          "attempt": 20,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 6,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.0878333508034719,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 15,
+          "attempt": 3,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 7,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.07740575567937832,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 16,
+          "attempt": 7,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 7,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.07740575567937863,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 17,
+          "attempt": 10,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 8,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.11008918022240885,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 18,
+          "attempt": 15,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 8,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.11008918022240916,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 19,
+          "attempt": 33,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 9,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.1088919619677543,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 20,
+          "attempt": 26,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 10,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.1088919619677543,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 21,
+          "attempt": 30,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 10,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.1088919619677543,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 22,
+          "attempt": 35,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 10,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.1088919619677543,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 23,
+          "attempt": 24,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 22,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2533701262300385,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 24,
+          "attempt": 14,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 23,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2533701262300385,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 25,
+          "attempt": 19,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 23,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2533701262300385,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 26,
+          "attempt": 29,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 23,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2533701262300385,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 27,
+          "attempt": 8,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 25,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2922125569098122,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 28,
+          "attempt": 16,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 26,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2883282461236999,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 29,
+          "attempt": 1,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 26,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2922125569098122,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 30,
+          "attempt": 4,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 26,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2922125569098122,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 31,
+          "attempt": 13,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 26,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2922125569098122,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 32,
+          "attempt": 6,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 27,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2883282461236999,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 33,
+          "attempt": 11,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 27,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2883282461236999,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 34,
+          "attempt": 21,
+          "screen": {
+            "n_pairs_evaluated": 7473,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 27,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2883282461236999,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        }
+      ]
+    },
+    "5HEY": {
+      "source_sha256": "134c4f0ce0e652a31921256ba0f191acdfdb82d27d6e7dd61753ba57995542a2",
+      "native": "THR",
+      "target": "PHE",
+      "build": {
+        "steric_screen": {
+          "n_pairs_evaluated": 6696,
+          "n_pairs_unassessed": 0,
+          "n_overlaps": 6,
+          "length_unit": "nm",
+          "max_overlap_nm": 0.09075939818618764,
+          "overlap_threshold_nm": 0.04,
+          "exclude_bonded_within": 3
+        }
+      },
+      "search": {
+        "software": {
+          "molsysmt": "0.25.0+238.ga76597dd3"
+        },
+        "schema": "molsysmt.side_chain_rotamers/1",
+        "group_indices": [
+          123,
+          74
+        ],
+        "method": "top8000_fixed_backbone",
+        "radius_definition": "vdw",
+        "ranking": [
+          "n_overlaps",
+          "peak_among_hits_nm",
+          "attempt"
+        ],
+        "max_attempts": 64,
+        "search_size": 44,
+        "attempts": 44,
+        "budget_exhausted": false,
+        "search_complete": true,
+        "stop_reason": "search_complete",
+        "mobile_atom_indices_by_group": {
+          "123": [
+            945,
+            946,
+            947,
+            948,
+            949,
+            950
+          ],
+          "74": [
+            555,
+            556,
+            557,
+            558,
+            559
+          ]
+        },
+        "rejected": {
+          "unchanged": 1
+        },
+        "rotamer_reference_sha256": "e135199d1dc5784c9e2a685784f11c49d5748f866b30fb4166261942a63b9d8e",
+        "references": [
+          {
+            "id": "dataset:molsysmt-peptide-builder:afb6989a938d118ac6360dbb86548d45e9d6a30b8f02d009e42e1320febe5e79",
+            "type": "dataset",
+            "title": "Bundled MolSysMT peptide construction data derived from AmberClassic LEaP libraries",
+            "url": "https://github.com/uibcdf/molsysmt/blob/main/molsysmt/data/databases/peptide_builder/amber14sb.json.gz",
+            "roles": [
+              "chemical_reference_data"
+            ]
+          },
+          {
+            "id": "doi:10.1002/prot.25039",
+            "type": "article",
+            "doi": "10.1002/prot.25039",
+            "title": "MolProbity's ultimate rotamer-library distributions for model validation",
+            "authors": [
+              "Hintze, Bradley J.",
+              "Lewis, Steven M.",
+              "Richardson, Jane S.",
+              "Richardson, David C."
+            ],
+            "year": 2016,
+            "journal": "Proteins",
+            "volume": "84",
+            "pages": "1177-1189",
+            "url": "https://doi.org/10.1002/prot.25039",
+            "roles": [
+              "rotamer_reference"
+            ]
+          },
+          {
+            "id": "dataset:molsysmt-top8000:e135199d1dc5784c9e2a685784f11c49d5748f866b30fb4166261942a63b9d8e",
+            "type": "dataset",
+            "title": "Top8000 side-chain rotamer centers from the Richardson Lab at Duke University",
+            "url": "https://github.com/rlabduke/reference_data/tree/7b0c33dd2885380f44c49ede639d84d5e87abad9/Top8000/Top8000_rotamer_central_values",
+            "version": "7b0c33dd2885380f44c49ede639d84d5e87abad9",
+            "roles": [
+              "rotamer_frequencies_and_chi_angles"
+            ]
+          }
+        ]
+      },
+      "chosen_rank": null,
+      "status": "no_candidate_passed",
+      "native_fluctuation": 0.07036766589316909,
+      "deletion": 0.2225575739997715,
+      "backbone": 0.10859525583324653,
+      "placements": [
+        {
+          "rank": 1,
+          "attempt": 30,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 3,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.09075939818618764,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 2,
+          "attempt": 44,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 3,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.09075939818618789,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 3,
+          "attempt": 35,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 5,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.12351539611944018,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 4,
+          "attempt": 3,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 6,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.09075939818618764,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 5,
+          "attempt": 24,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 6,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.09075939818618789,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 6,
+          "attempt": 31,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 6,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.11227838980663574,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 7,
+          "attempt": 2,
+          "screen": {
+            "n_pairs_evaluated": 6696,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 6,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.16448527371796084,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 8,
+          "attempt": 7,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 6,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.17991342968208981,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 9,
+          "attempt": 16,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 6,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.20007088575735896,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 10,
+          "attempt": 10,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 7,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.09695335274717318,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 11,
+          "attempt": 34,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 7,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.09695335274717384,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 12,
+          "attempt": 26,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 7,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.11125265667600553,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 13,
+          "attempt": 5,
+          "screen": {
+            "n_pairs_evaluated": 6696,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 7,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.17065669042246143,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 14,
+          "attempt": 12,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 7,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.17065669042246143,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 15,
+          "attempt": 22,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 7,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.17065669042246143,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 16,
+          "attempt": 25,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 8,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.11227838980663574,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 17,
+          "attempt": 43,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 8,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.11227838980663574,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 18,
+          "attempt": 39,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 8,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.17065669042246143,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 19,
+          "attempt": 20,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 9,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.11125265667600553,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 20,
+          "attempt": 41,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 9,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.11125265667600553,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 21,
+          "attempt": 36,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 13,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.17065669042246143,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 22,
+          "attempt": 32,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 14,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.17065669042246143,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 23,
+          "attempt": 21,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 16,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2922641191001389,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 24,
+          "attempt": 9,
+          "screen": {
+            "n_pairs_evaluated": 6696,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 17,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2850367856783757,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 25,
+          "attempt": 18,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 17,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2850367856783757,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 26,
+          "attempt": 28,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 17,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2850367856783757,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 27,
+          "attempt": 15,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 18,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2922641191001389,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 28,
+          "attempt": 38,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 18,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2922641191001389,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 29,
+          "attempt": 11,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 19,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.23298305931030316,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 30,
+          "attempt": 4,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 19,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.23995282769286902,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 31,
+          "attempt": 40,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 20,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2850367856783757,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 32,
+          "attempt": 42,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 20,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2850367856783757,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 33,
+          "attempt": 6,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 21,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.23298305931030316,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 34,
+          "attempt": 29,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 21,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.23298305931030316,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 35,
+          "attempt": 1,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 21,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.23995282769286902,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 36,
+          "attempt": 19,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 21,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.23995282769286902,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 37,
+          "attempt": 37,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 21,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2850367856783757,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 38,
+          "attempt": 27,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 23,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2922641191001389,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 39,
+          "attempt": 17,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 26,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.23298305931030316,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 40,
+          "attempt": 8,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 26,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.23995282769286902,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 41,
+          "attempt": 33,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 30,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2922641191001389,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 42,
+          "attempt": 13,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 33,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2850367856783757,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        },
+        {
+          "rank": 43,
+          "attempt": 23,
+          "screen": {
+            "n_pairs_evaluated": 11451,
+            "n_pairs_unassessed": 0,
+            "n_overlaps": 33,
+            "length_unit": "nm",
+            "max_overlap_nm": 0.2850367856783757,
+            "overlap_threshold_nm": 0.04,
+            "exclude_bonded_within": 3
+          },
+          "accepted": false
+        }
+      ]
+    }
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "PDZ3 peptide steric placements",
+    "context": {},
+    "items": [
+      {
+        "id": "dataset:molsysmt-amino-acid-catalogue:af7fe3345252a7a95733275fb3a8b499b68c2f243f402cdcc70cd67628011062",
+        "type": "dataset",
+        "title": "Historical MolSysMT amino-acid atom/bond catalogue",
+        "url": "https://github.com/uibcdf/molsysmt/blob/main/molsysmt/data/databases/amino_acids/T.pkl.gz"
+      },
+      {
+        "id": "dataset:molsysmt-peptide-builder:afb6989a938d118ac6360dbb86548d45e9d6a30b8f02d009e42e1320febe5e79",
+        "type": "dataset",
+        "title": "Bundled MolSysMT peptide construction data derived from AmberClassic LEaP libraries",
+        "url": "https://github.com/uibcdf/molsysmt/blob/main/molsysmt/data/databases/peptide_builder/amber14sb.json.gz"
+      },
+      {
+        "id": "doi:10.1002/prot.25039",
+        "type": "article",
+        "doi": "10.1002/prot.25039",
+        "title": "MolProbity's ultimate rotamer-library distributions for model validation",
+        "authors": [
+          "Hintze, Bradley J.",
+          "Lewis, Steven M.",
+          "Richardson, Jane S.",
+          "Richardson, David C."
+        ],
+        "year": 2016,
+        "journal": "Proteins",
+        "volume": "84",
+        "pages": "1177-1189",
+        "url": "https://doi.org/10.1002/prot.25039"
+      },
+      {
+        "id": "dataset:molsysmt-top8000:e135199d1dc5784c9e2a685784f11c49d5748f866b30fb4166261942a63b9d8e",
+        "type": "dataset",
+        "title": "Top8000 side-chain rotamer centers from the Richardson Lab at Duke University",
+        "url": "https://github.com/rlabduke/reference_data/tree/7b0c33dd2885380f44c49ede639d84d5e87abad9/Top8000/Top8000_rotamer_central_values",
+        "version": "7b0c33dd2885380f44c49ede639d84d5e87abad9"
+      },
+      {
+        "id": "doi:10.1364/JOSAA.4.000629",
+        "type": "article",
+        "doi": "10.1364/JOSAA.4.000629",
+        "title": "Closed-form solution of absolute orientation using unit quaternions",
+        "authors": [
+          "Horn, B. K. P."
+        ],
+        "year": 1987,
+        "journal": "Journal of the Optical Society of America A",
+        "volume": "4",
+        "pages": "629-642",
+        "url": "https://doi.org/10.1364/JOSAA.4.000629"
+      },
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ],
+        "doi": "10.5281/zenodo.1298752",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3"
+      },
+      {
+        "id": "doi:10.1016/S1359-0278(97)00024-2",
+        "type": "article",
+        "title": "Direct evaluation of thermal fluctuations in proteins using a single-parameter harmonic potential",
+        "year": 1997,
+        "doi": "10.1016/S1359-0278(97)00024-2",
+        "authors": [
+          "Bahar, Ivet",
+          "Atilgan, Ali Rana",
+          "Erman, Burak"
+        ]
+      },
+      {
+        "id": "dataset:molsysmt-amino-acid-catalogue:fa048959b58373521b4f124b79147789f8d460d479a3dfd656cb717615d7e22a",
+        "type": "dataset",
+        "title": "Historical MolSysMT amino-acid atom/bond catalogue",
+        "url": "https://github.com/uibcdf/molsysmt/blob/main/molsysmt/data/databases/amino_acids/P.pkl.gz"
+      },
+      {
+        "id": "doi:10.2210/pdb5HF1/pdb",
+        "doi": "10.2210/pdb5HF1/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 5HF1"
+      },
+      {
+        "id": "doi:10.2210/pdb5HEY/pdb",
+        "doi": "10.2210/pdb5HEY/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 5HEY"
+      },
+      {
+        "id": "doi:10.1002/prot.70188",
+        "type": "article",
+        "title": "The Geometry of Allostery: Quantifying Pathway Organization in Protein Networks",
+        "doi": "10.1002/prot.70188",
+        "authors": [
+          "Senguler Ciftci, Fatma",
+          "Erman, Burak"
+        ],
+        "year": 2026
+      },
+      {
+        "id": "doi:10.1016/j.cell.2016.05.047",
+        "type": "article",
+        "title": "Origins of Allostery and Evolvability in Proteins: A Case Study",
+        "doi": "10.1016/j.cell.2016.05.047",
+        "authors": [
+          "Raman, A. S.",
+          "White, K. I.",
+          "Ranganathan, R."
+        ],
+        "year": 2016
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "dataset:molsysmt-amino-acid-catalogue:af7fe3345252a7a95733275fb3a8b499b68c2f243f402cdcc70cd67628011062",
+        "used_by": "molsysmt.element.group.amino_acid.get_expected_heavy_atoms",
+        "roles": [
+          "chemical_reference_data"
+        ],
+        "context": {
+          "relationship": [
+            "chemical_reference_data"
+          ],
+          "version": null
+        }
+      },
+      {
+        "item_id": "dataset:molsysmt-peptide-builder:afb6989a938d118ac6360dbb86548d45e9d6a30b8f02d009e42e1320febe5e79",
+        "used_by": "molsysmt.build.add_missing_heavy_atoms",
+        "roles": [
+          "chemical_reference_data"
+        ],
+        "context": {
+          "relationship": [
+            "chemical_reference_data"
+          ],
+          "version": null,
+          "method": "native_heavy_atom_completion",
+          "report_schema": "molsysmt.heavy_atom_completion@1"
+        }
+      },
+      {
+        "item_id": "doi:10.1002/prot.25039",
+        "used_by": "molsysmt.build.add_missing_heavy_atoms",
+        "roles": [
+          "rotamer_reference"
+        ],
+        "context": {
+          "relationship": [
+            "rotamer_reference"
+          ],
+          "version": null,
+          "method": "native_heavy_atom_completion",
+          "report_schema": "molsysmt.heavy_atom_completion@1"
+        }
+      },
+      {
+        "item_id": "dataset:molsysmt-top8000:e135199d1dc5784c9e2a685784f11c49d5748f866b30fb4166261942a63b9d8e",
+        "used_by": "molsysmt.build.add_missing_heavy_atoms",
+        "roles": [
+          "rotamer_frequencies_and_chi_angles"
+        ],
+        "context": {
+          "relationship": [
+            "rotamer_frequencies_and_chi_angles"
+          ],
+          "version": "7b0c33dd2885380f44c49ede639d84d5e87abad9",
+          "method": "native_heavy_atom_completion",
+          "report_schema": "molsysmt.heavy_atom_completion@1"
+        }
+      },
+      {
+        "item_id": "doi:10.1364/JOSAA.4.000629",
+        "used_by": "molsysmt.build.add_missing_heavy_atoms",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "relationship": [
+            "scientific_criterion"
+          ],
+          "version": null,
+          "method": "native_heavy_atom_completion",
+          "report_schema": "molsysmt.heavy_atom_completion@1"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "molsysmt.build.add_missing_heavy_atoms",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "relationship": [
+            "executed_software"
+          ],
+          "version": "0.25.0+238.ga76597dd3",
+          "method": "native_heavy_atom_completion",
+          "report_schema": "molsysmt.heavy_atom_completion@1"
+        }
+      },
+      {
+        "item_id": "dataset:molsysmt-peptide-builder:afb6989a938d118ac6360dbb86548d45e9d6a30b8f02d009e42e1320febe5e79",
+        "used_by": "molsysmt.build.sample_side_chain_rotamers",
+        "roles": [
+          "chemical_reference_data"
+        ],
+        "context": {
+          "relationship": [
+            "chemical_reference_data"
+          ],
+          "version": null
+        }
+      },
+      {
+        "item_id": "doi:10.1002/prot.25039",
+        "used_by": "molsysmt.build.sample_side_chain_rotamers",
+        "roles": [
+          "rotamer_reference"
+        ],
+        "context": {
+          "relationship": [
+            "rotamer_reference"
+          ],
+          "version": null
+        }
+      },
+      {
+        "item_id": "dataset:molsysmt-top8000:e135199d1dc5784c9e2a685784f11c49d5748f866b30fb4166261942a63b9d8e",
+        "used_by": "molsysmt.build.sample_side_chain_rotamers",
+        "roles": [
+          "rotamer_frequencies_and_chi_angles"
+        ],
+        "context": {
+          "relationship": [
+            "rotamer_frequencies_and_chi_angles"
+          ],
+          "version": "7b0c33dd2885380f44c49ede639d84d5e87abad9"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "molsysmt.build.sample_side_chain_rotamers",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "relationship": [
+            "executed_software"
+          ],
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "solve",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "get_relative_fluctuations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "dataset:molsysmt-amino-acid-catalogue:fa048959b58373521b4f124b79147789f8d460d479a3dfd656cb717615d7e22a",
+        "used_by": "molsysmt.element.group.amino_acid.get_expected_heavy_atoms",
+        "roles": [
+          "chemical_reference_data"
+        ],
+        "context": {
+          "relationship": [
+            "chemical_reference_data"
+          ],
+          "version": null
+        }
+      },
+      {
+        "item_id": "doi:10.2210/pdb5HF1/pdb",
+        "used_by": "Deposited experimental structure",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "5HF1",
+          "structure_index": 0
+        }
+      },
+      {
+        "item_id": "doi:10.2210/pdb5HEY/pdb",
+        "used_by": "Deposited experimental structure",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "5HEY",
+          "structure_index": 0
+        }
+      },
+      {
+        "item_id": "doi:10.1002/prot.70188",
+        "used_by": "PDZ3 preparation comparison",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "panel": "PSD-95 PDZ3",
+          "pdb": [
+            "5HF1",
+            "5HEY"
+          ],
+          "implementation": "adaptation",
+          "observable": "R(330,372)"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/j.cell.2016.05.047",
+        "used_by": "PDZ3 preparation comparison",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "panel": "PSD-95 PDZ3",
+          "pdb": [
+            "5HF1",
+            "5HEY"
+          ]
+        }
+      }
+    ],
+    "usage_tree": {
+      "molsysmt.element.group.amino_acid.get_expected_heavy_atoms": {
+        "items": [
+          "dataset:molsysmt-amino-acid-catalogue:af7fe3345252a7a95733275fb3a8b499b68c2f243f402cdcc70cd67628011062",
+          "dataset:molsysmt-amino-acid-catalogue:fa048959b58373521b4f124b79147789f8d460d479a3dfd656cb717615d7e22a"
+        ],
+        "children": []
+      },
+      "molsysmt.build.add_missing_heavy_atoms": {
+        "items": [
+          "dataset:molsysmt-peptide-builder:afb6989a938d118ac6360dbb86548d45e9d6a30b8f02d009e42e1320febe5e79",
+          "dataset:molsysmt-top8000:e135199d1dc5784c9e2a685784f11c49d5748f866b30fb4166261942a63b9d8e",
+          "doi:10.1002/prot.25039",
+          "doi:10.1364/JOSAA.4.000629",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      },
+      "molsysmt.build.sample_side_chain_rotamers": {
+        "items": [
+          "dataset:molsysmt-peptide-builder:afb6989a938d118ac6360dbb86548d45e9d6a30b8f02d009e42e1320febe5e79",
+          "dataset:molsysmt-top8000:e135199d1dc5784c9e2a685784f11c49d5748f866b30fb4166261942a63b9d8e",
+          "doi:10.1002/prot.25039",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      },
+      "solve": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2"
+        ],
+        "children": []
+      },
+      "get_relative_fluctuations": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2"
+        ],
+        "children": []
+      },
+      "get_force_constant_matrix": {
+        "items": [
+          "doi:10.1016/S1359-0278(97)00024-2"
+        ],
+        "children": []
+      },
+      "Deposited experimental structure": {
+        "items": [
+          "doi:10.2210/pdb5HEY/pdb",
+          "doi:10.2210/pdb5HF1/pdb"
+        ],
+        "children": []
+      },
+      "PDZ3 preparation comparison": {
+        "items": [
+          "doi:10.1002/prot.70188",
+          "doi:10.1016/j.cell.2016.05.047"
+        ],
+        "children": []
+      }
+    }
+  },
+  "movable_residues": [
+    "B:7",
+    "A:372"
+  ],
+  "complete_local_record_sha256": "ad5264cbaccf29ef1616da397f9082410d412d58a26962a799fc0bcfdfc56a3e"
+}

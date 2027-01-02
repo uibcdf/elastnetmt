@@ -1,0 +1,116 @@
+{
+  "figure": "https://doi.org/10.1371/journal.pcbi.1004771.g002",
+  "measurement": "Kd in \u00b5M (mean, standard deviation)",
+  "preference": "ln(Kd_CRIPT / Kd_T-2F)",
+  "interval": "Endpoint bounds from mean \u00b1 one published SD, without assuming independent errors",
+  "neutral_window": [
+    -0.6931471805599453,
+    0.6931471805599453
+  ],
+  "backgrounds": {
+    "WT": {
+      "kd_micromolar": {
+        "CRIPT": [
+          0.8,
+          0.09
+        ],
+        "T-2F": [
+          36.0,
+          2.1
+        ]
+      },
+      "status": "CRIPT",
+      "log_ratio": -3.8066624897703196,
+      "interval": [
+        -3.982704591079431,
+        -3.639948830642356
+      ]
+    },
+    "G330T": {
+      "kd_micromolar": {
+        "CRIPT": [
+          2.2,
+          0.33
+        ],
+        "T-2F": [
+          1.8,
+          0.33
+        ]
+      },
+      "status": "within_twofold",
+      "log_ratio": 0.20067069546215124,
+      "interval": [
+        -0.13018354885483835,
+        0.542956901948784
+      ]
+    },
+    "H372A": {
+      "kd_micromolar": {
+        "CRIPT": [
+          26.9,
+          6.3
+        ],
+        "T-2F": [
+          1.9,
+          0.3
+        ]
+      },
+      "status": "T-2F",
+      "log_ratio": 2.650272400435399,
+      "interval": [
+        2.236833715431265,
+        3.0325462466767075
+      ]
+    },
+    "G330T/H372A": {
+      "kd_micromolar": {
+        "CRIPT": [
+          22.1,
+          2.6
+        ],
+        "T-2F": [
+          0.5,
+          0.05
+        ]
+      },
+      "status": "T-2F",
+      "log_ratio": 3.7887247890836524,
+      "interval": [
+        3.5682514663253215,
+        4.005310939851703
+      ]
+    }
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "PDZ3 equilibrium binding reference",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1371/journal.pcbi.1004771",
+        "type": "article",
+        "title": "The Context-Dependence of Mutations: A Linkage of Formalisms",
+        "doi": "10.1371/journal.pcbi.1004771",
+        "authors": [
+          "Poelwijk, Frank J.",
+          "Krishna, Vinod",
+          "Ranganathan, Rama"
+        ],
+        "year": 2016
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1371/journal.pcbi.1004771",
+        "used_by": null,
+        "roles": [
+          "experimental_data"
+        ],
+        "context": {
+          "figure": "2B"
+        }
+      }
+    ],
+    "usage_tree": {}
+  }
+}

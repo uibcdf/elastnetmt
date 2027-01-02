@@ -6,6 +6,12 @@ Selections overlap across runs.
 For the 27 and 28 December manifests use the
 [historical attribution source](#replay-of-the-december-manifests).
 
+## Archive portability and receiving controls on 1 January 2027
+
+The [sixth cycle](2027-01-01-receiving-cycle.md) covers cross-unit
+archives, Studio receiving, strict pocket-point controls, two-site PDZ3
+placements and a reference based on measured peptide affinities.
+
 ## Assembly and refinement controls on 1 January 2027
 
 The [fifth cycle](2027-01-01-assembly-and-refinement.md) measures

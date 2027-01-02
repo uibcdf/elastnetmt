@@ -13,6 +13,7 @@ from devtools import pdz3_peptide_edit as prior
 from elastnetmt import pyunitwizard as puw
 
 MAX_ATTEMPTS = 32
+TWO_SITE_ATTEMPTS = 64
 
 
 def _coords(system):
@@ -25,7 +26,7 @@ def _clean(screen):
     )
 
 
-def _contest(source, mapping, code):
+def _contest(source, mapping, *, move_his372=False):
     contacts, ref = prior.contacts, prior.PRIOR
     keep = np.setdiff1d(
         msm.select(source, selection=f"({contacts._HEAVY}) or ({ref._PEPTIDE})"),
@@ -55,12 +56,29 @@ def _contest(source, mapping, code):
         unchanged_receptor, msm.select(built, selection=contacts._HEAVY)
     )
     [output_group] = set(msm.get(built, selection=site, group_index=True))
+    groups = [output_group]
+    movable_receptor = np.empty(0, dtype=int)
+    if move_his372:
+        his = f'({contacts._HEAVY}) and group_id=="372"'
+        [his_group] = set(msm.get(built, selection=his, group_index=True))
+        if set(msm.get(built, selection=his, group_name=True)) != {"HIS"}:
+            raise ValueError("Expected His372 in the prepared receptor")
+        groups.append(his_group)
+        movable_receptor = msm.select(
+            built, selection=f"({his}) and not ({contacts._BACKBONE})"
+        )
+    fixed_receptor = np.setdiff1d(unchanged_receptor, movable_receptor)
+    movable_peptide = msm.select(
+        built, selection=f"({site}) and not ({contacts._BACKBONE})"
+    )
+    movable = np.union1d(movable_peptide, movable_receptor)
+    max_attempts = TWO_SITE_ATTEMPTS if move_his372 else MAX_ATTEMPTS
     prepared = msm.build.sample_side_chain_rotamers(
         built,
-        [output_group],
+        groups,
         move_existing=True,
-        max_attempts=MAX_ATTEMPTS,
-        max_candidates=MAX_ATTEMPTS,
+        max_attempts=max_attempts,
+        max_candidates=max_attempts,
         overlap_threshold="0.04 nm",
     )
     report = prepared["report"]
@@ -74,8 +92,11 @@ def _contest(source, mapping, code):
         np.testing.assert_array_equal(
             _coords(candidate)[stationary], _coords(built)[stationary]
         )
-        if np.intersect1d(changed, [*anchors, *unchanged_receptor]).size:
-            raise ValueError("A rotamer moved the fixed backbone or receptor")
+        if (
+            np.setdiff1d(changed, movable).size
+            or np.intersect1d(changed, [*anchors, *fixed_receptor]).size
+        ):
+            raise ValueError("A rotamer moved atoms outside the selected side chains")
         screen = contacts._generated_screen(candidate, np.union1d(changed, generated))
         good = _clean(screen)
         candidates.append(
@@ -125,22 +146,32 @@ def _contest(source, mapping, code):
     )
 
 
-def run(directory):
+def run(directory, *, move_his372=False):
     with ackredit.capture("PDZ3 peptide steric placements") as cap, enm.attribution():
         baseline = json.loads(prior.contacts._BASELINE.read_text())
         systems, maps = prior.contacts._load(directory, baseline, codes=prior.TEMPLATES)
         cases = {
-            code: _contest(systems[code], maps[code], code) for code in prior.TEMPLATES
+            code: _contest(systems[code], maps[code], move_his372=move_his372)
+            for code in prior.TEMPLATES
         }
         for code in prior.TEMPLATES:
             prior.credit_structure(code)
         prior.credit_panel(prior.TEMPLATES)
-    return dict(
+    record = dict(
         max_attempts=MAX_ATTEMPTS, cases=cases, attribution=cap.attribution.to_dict()
     )
+    if move_his372:
+        record.update(max_attempts=TWO_SITE_ATTEMPTS, movable_residues=["B:7", "A:372"])
+    return record
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    print(json.dumps(run(parser.parse_args().directory), indent=2, allow_nan=False))
+    parser.add_argument("--move-his372", action="store_true")
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            run(args.directory, move_his372=args.move_his372), indent=2, allow_nan=False
+        )
+    )

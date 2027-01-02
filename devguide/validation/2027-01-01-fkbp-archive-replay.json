@@ -1,0 +1,81 @@
+{
+  "file": "0.04-relaxed.zip",
+  "sha256": "e918076c4e9e2d164a568d60736bdd0b099753c1b3fb74e448b941400f3251c0",
+  "atom_count": 1665,
+  "parents": [
+    -1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "generations": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "policies": {
+    "nm": {
+      "proposal_coordinates_digest": "a2c7f3ec650dde05923942c55727451e93eb2276fa87d22abe42b344edfe3609",
+      "proposal_readback_error_nm": 0.0,
+      "final_readback_error_nm": 0.0,
+      "max_stage_displacement_nm": 0.18199448126373743,
+      "moved_structures": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    "angstrom": {
+      "proposal_coordinates_digest": "a2c7f3ec650dde05923942c55727451e93eb2276fa87d22abe42b344edfe3609",
+      "proposal_readback_error_nm": 4.440892098500626e-16,
+      "final_readback_error_nm": 4.440892098500626e-16,
+      "max_stage_displacement_nm": 0.18199448126373785,
+      "moved_structures": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    }
+  }
+}
