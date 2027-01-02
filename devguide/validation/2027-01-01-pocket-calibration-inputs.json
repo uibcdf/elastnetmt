@@ -1,0 +1,22 @@
+{
+  "1tvqA": {
+    "prediction": {
+      "file": "2026-12-31-pocket-prediction-1tvqA.json",
+      "sha256": "91053fdc8f1752b5112dcabf2f395d1fc1423ff123e9534bb423a40611d7e7cd"
+    },
+    "reference": {
+      "file": "2026-12-31-pocket-reference-1tvqA.json",
+      "sha256": "646fed944cc781ab4bea93b50d5e48d6a3db16bb9c11f79ac974ac338df1a941"
+    }
+  },
+  "2fjyA": {
+    "prediction": {
+      "file": "2026-12-31-pocket-prediction-2fjyA.json",
+      "sha256": "6502549faf23ee3e5caa3dd8b5104418cafa071aff96228cc9587cdd1d1a9517"
+    },
+    "reference": {
+      "file": "2026-12-31-pocket-reference-2fjyA.json",
+      "sha256": "bccbb0e759793e55cfcb0daef582cec4b5bf81ba44a4e085d836df1f98829762"
+    }
+  }
+}

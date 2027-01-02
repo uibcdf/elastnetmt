@@ -1,0 +1,926 @@
+{
+  "4.5": {
+    "max_absolute_reporter_difference": 0.0,
+    "compared_numeric_fields": 48,
+    "full_replay_sha256": "e85a326a82c086e11ff4586579aaec05910a62251dc248065b3a75d47fe697e5",
+    "templates": {
+      "5HF1": {
+        "sha256": "075409b888b4ca538f4d22bc519fe782e6f375e0c948e17535b6b186c41b5e19",
+        "peptide": "PHE7",
+        "shared_receptor_ca": 117,
+        "changes": {
+          "binary": {
+            "330_on_reference": {
+              "B": -0.019743250998269124,
+              "C": -0.0019065947410812217,
+              "C_minus_B": 0.017836656257187902
+            },
+            "330_on_mutated_372": {
+              "B": -0.02111643810630978,
+              "C": -0.001912039767609841,
+              "C_minus_B": 0.01920439833869994
+            },
+            "372_on_reference": {
+              "B": 0.018670768564043455,
+              "C": 0.0012139809383106687,
+              "C_minus_B": -0.017456787625732786
+            },
+            "372_on_mutated_330": {
+              "B": 0.017297581456002797,
+              "C": 0.0012085359117820493,
+              "C_minus_B": -0.016089045544220748
+            }
+          },
+          "count": {
+            "330_on_reference": {
+              "B": -0.0032282339510921985,
+              "C": -0.0021261518768413146,
+              "C_minus_B": 0.001102082074250884
+            },
+            "330_on_mutated_372": {
+              "B": -0.0066426757937800285,
+              "C": -0.0034975818791259626,
+              "C_minus_B": 0.003145093914654066
+            },
+            "372_on_reference": {
+              "B": 0.0223305927220102,
+              "C": 0.010955496862741144,
+              "C_minus_B": -0.011375095859269057
+            },
+            "372_on_mutated_330": {
+              "B": 0.01891615087932237,
+              "C": 0.009584066860456496,
+              "C_minus_B": -0.009332084018865875
+            }
+          }
+        }
+      },
+      "5HEY": {
+        "sha256": "134c4f0ce0e652a31921256ba0f191acdfdb82d27d6e7dd61753ba57995542a2",
+        "peptide": "THR7",
+        "shared_receptor_ca": 117,
+        "changes": {
+          "binary": {
+            "330_on_reference": {
+              "B": 0.0,
+              "C": 0.0,
+              "C_minus_B": 0.0
+            },
+            "330_on_mutated_372": {
+              "B": 0.0,
+              "C": 0.0,
+              "C_minus_B": 0.0
+            },
+            "372_on_reference": {
+              "B": 0.0173517074503437,
+              "C": 0.0024097569231270183,
+              "C_minus_B": -0.014941950527216682
+            },
+            "372_on_mutated_330": {
+              "B": 0.0173517074503437,
+              "C": 0.0024097569231270183,
+              "C_minus_B": -0.014941950527216682
+            }
+          },
+          "count": {
+            "330_on_reference": {
+              "B": -0.012382727161924276,
+              "C": -0.0034757475307763824,
+              "C_minus_B": 0.008906979631147893
+            },
+            "330_on_mutated_372": {
+              "B": -0.012856141255965223,
+              "C": -0.0034502162458513314,
+              "C_minus_B": 0.009405925010113891
+            },
+            "372_on_reference": {
+              "B": 0.015478334164307203,
+              "C": 0.006685818571630774,
+              "C_minus_B": -0.00879251559267643
+            },
+            "372_on_mutated_330": {
+              "B": 0.015004920070266256,
+              "C": 0.006711349856555825,
+              "C_minus_B": -0.008293570213710431
+            }
+          }
+        }
+      }
+    },
+    "reporter": [
+      330,
+      372
+    ],
+    "versions": {
+      "molsysmt": "0.25.0+238.ga76597dd3",
+      "elastnetmt": "0.3.1",
+      "ackredit": "0.12.2+24.gab80cbb"
+    },
+    "attribution": {
+      "schema": "ackredit.attribution@1",
+      "name": "Two PDZ3 backbones with native peptides",
+      "context": {},
+      "items": [
+        {
+          "id": "doi:10.2210/pdb5HF1/pdb",
+          "doi": "10.2210/pdb5HF1/pdb",
+          "type": "dataset",
+          "title": "Protein Data Bank entry 5HF1"
+        },
+        {
+          "id": "dataset:molsysmt-amino-acid-catalogue:54c2859112acb48591de715228eb9187b329522a706eb250dc63e6f60da5a2f3",
+          "type": "dataset",
+          "title": "Historical MolSysMT amino-acid atom/bond catalogue",
+          "url": "https://github.com/uibcdf/molsysmt/blob/main/molsysmt/data/databases/amino_acids/G.pkl.gz"
+        },
+        {
+          "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "type": "software",
+          "title": "MolSysMT",
+          "authors": [
+            "Prada-Gracia, Diego",
+            "Moreno-Vargas, Liliana M."
+          ],
+          "doi": "10.5281/zenodo.1298752",
+          "url": "https://github.com/uibcdf/molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        },
+        {
+          "id": "dataset:molsysmt-amino-acid-catalogue:fec36f6dee898839c5b3532018e437321d60613fb8acef101c883f9110ed4b11",
+          "type": "dataset",
+          "title": "Historical MolSysMT amino-acid atom/bond catalogue",
+          "url": "https://github.com/uibcdf/molsysmt/blob/main/molsysmt/data/databases/amino_acids/A.pkl.gz"
+        },
+        {
+          "id": "doi:10.1364/JOSAA.4.000629",
+          "type": "article",
+          "doi": "10.1364/JOSAA.4.000629",
+          "title": "Closed-form solution of absolute orientation using unit quaternions",
+          "authors": [
+            "Horn, B. K. P."
+          ],
+          "year": 1987,
+          "journal": "Journal of the Optical Society of America A",
+          "volume": "4",
+          "pages": "629-642",
+          "url": "https://doi.org/10.1364/JOSAA.4.000629"
+        },
+        {
+          "id": "doi:10.1016/S1359-0278(97)00024-2",
+          "type": "article",
+          "title": "Direct evaluation of thermal fluctuations in proteins using a single-parameter harmonic potential",
+          "year": 1997,
+          "doi": "10.1016/S1359-0278(97)00024-2",
+          "authors": [
+            "Bahar, Ivet",
+            "Atilgan, Ali Rana",
+            "Erman, Burak"
+          ]
+        },
+        {
+          "id": "doi:10.1088/1478-3975/ac50ba",
+          "type": "article",
+          "title": "Gaussian network model revisited: effects of mutation and ligand binding on protein behavior",
+          "year": 2022,
+          "doi": "10.1088/1478-3975/ac50ba",
+          "authors": [
+            "Erman, Burak"
+          ]
+        },
+        {
+          "id": "doi:10.1063/1.3013558",
+          "type": "article",
+          "title": "Vibrational subsystem analysis: A method for probing free energies and correlations in the harmonic limit",
+          "year": 2008,
+          "doi": "10.1063/1.3013558",
+          "authors": [
+            "Woodcock, H. Lee",
+            "Zheng, Wenjun",
+            "Ghysels, An",
+            "Shao, Yihan",
+            "Kong, Jing",
+            "Brooks, Bernard R."
+          ]
+        },
+        {
+          "id": "doi:10.2210/pdb5HEY/pdb",
+          "doi": "10.2210/pdb5HEY/pdb",
+          "type": "dataset",
+          "title": "Protein Data Bank entry 5HEY"
+        },
+        {
+          "id": "doi:10.1002/prot.70188",
+          "type": "article",
+          "title": "The Geometry of Allostery: Quantifying Pathway Organization in Protein Networks",
+          "doi": "10.1002/prot.70188",
+          "authors": [
+            "Senguler Ciftci, Fatma",
+            "Erman, Burak"
+          ],
+          "year": 2026
+        },
+        {
+          "id": "doi:10.1016/j.cell.2016.05.047",
+          "type": "article",
+          "title": "Origins of Allostery and Evolvability in Proteins: A Case Study",
+          "doi": "10.1016/j.cell.2016.05.047",
+          "authors": [
+            "Raman, A. S.",
+            "White, K. I.",
+            "Ranganathan, R."
+          ],
+          "year": 2016
+        }
+      ],
+      "uses": [
+        {
+          "item_id": "doi:10.2210/pdb5HF1/pdb",
+          "used_by": "Deposited experimental structure",
+          "roles": [
+            "experimental_structures"
+          ],
+          "context": {
+            "pdb": "5HF1",
+            "structure_index": 0
+          }
+        },
+        {
+          "item_id": "dataset:molsysmt-amino-acid-catalogue:54c2859112acb48591de715228eb9187b329522a706eb250dc63e6f60da5a2f3",
+          "used_by": "molsysmt.element.group.amino_acid.get_expected_heavy_atoms",
+          "roles": [
+            "chemical_reference_data"
+          ],
+          "context": {
+            "relationship": [
+              "chemical_reference_data"
+            ],
+            "version": null
+          }
+        },
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "molsysmt.build.add_missing_heavy_atoms",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "relationship": [
+              "executed_software"
+            ],
+            "version": "0.25.0+238.ga76597dd3",
+            "method": "native_heavy_atom_completion",
+            "report_schema": "molsysmt.heavy_atom_completion@1"
+          }
+        },
+        {
+          "item_id": "dataset:molsysmt-amino-acid-catalogue:fec36f6dee898839c5b3532018e437321d60613fb8acef101c883f9110ed4b11",
+          "used_by": "molsysmt.element.group.amino_acid.get_expected_heavy_atoms",
+          "roles": [
+            "chemical_reference_data"
+          ],
+          "context": {
+            "relationship": [
+              "chemical_reference_data"
+            ],
+            "version": null
+          }
+        },
+        {
+          "item_id": "doi:10.1364/JOSAA.4.000629",
+          "used_by": "molsysmt.build.add_missing_heavy_atoms",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {
+            "relationship": [
+              "scientific_criterion"
+            ],
+            "version": null,
+            "method": "native_heavy_atom_completion",
+            "report_schema": "molsysmt.heavy_atom_completion@1"
+          }
+        },
+        {
+          "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+          "used_by": "get_force_constant_matrix",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1088/1478-3975/ac50ba",
+          "used_by": "get_force_constant_matrix",
+          "roles": [
+            "scientific_background"
+          ],
+          "context": {
+            "method": "atomic contact projection",
+            "implementation": "adaptation"
+          }
+        },
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "get_force_constant_matrix",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "molsysmt",
+            "version": "0.25.0+238.ga76597dd3"
+          }
+        },
+        {
+          "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+          "used_by": "compare_partner_mutation_cycle",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "compare_partner_mutation_cycle",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "molsysmt",
+            "version": "0.25.0+238.ga76597dd3"
+          }
+        },
+        {
+          "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+          "used_by": "decompose_mutation_cycle",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1063/1.3013558",
+          "used_by": "decompose_mutation_cycle",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.2210/pdb5HEY/pdb",
+          "used_by": "Deposited experimental structure",
+          "roles": [
+            "experimental_structures"
+          ],
+          "context": {
+            "pdb": "5HEY",
+            "structure_index": 0
+          }
+        },
+        {
+          "item_id": "doi:10.1002/prot.70188",
+          "used_by": "PDZ3 preparation comparison",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {
+            "panel": "PSD-95 PDZ3",
+            "pdb": [
+              "5HF1",
+              "5HEY"
+            ],
+            "implementation": "adaptation",
+            "observable": "R(330,372)"
+          }
+        },
+        {
+          "item_id": "doi:10.1016/j.cell.2016.05.047",
+          "used_by": "PDZ3 preparation comparison",
+          "roles": [
+            "experimental_structures"
+          ],
+          "context": {
+            "panel": "PSD-95 PDZ3",
+            "pdb": [
+              "5HF1",
+              "5HEY"
+            ]
+          }
+        }
+      ],
+      "usage_tree": {
+        "Deposited experimental structure": {
+          "items": [
+            "doi:10.2210/pdb5HEY/pdb",
+            "doi:10.2210/pdb5HF1/pdb"
+          ],
+          "children": []
+        },
+        "molsysmt.element.group.amino_acid.get_expected_heavy_atoms": {
+          "items": [
+            "dataset:molsysmt-amino-acid-catalogue:54c2859112acb48591de715228eb9187b329522a706eb250dc63e6f60da5a2f3",
+            "dataset:molsysmt-amino-acid-catalogue:fec36f6dee898839c5b3532018e437321d60613fb8acef101c883f9110ed4b11"
+          ],
+          "children": []
+        },
+        "molsysmt.build.add_missing_heavy_atoms": {
+          "items": [
+            "doi:10.1364/JOSAA.4.000629",
+            "software:molsysmt:0.25.0+238.ga76597dd3"
+          ],
+          "children": []
+        },
+        "get_force_constant_matrix": {
+          "items": [
+            "doi:10.1016/S1359-0278(97)00024-2",
+            "doi:10.1088/1478-3975/ac50ba",
+            "software:molsysmt:0.25.0+238.ga76597dd3"
+          ],
+          "children": []
+        },
+        "compare_partner_mutation_cycle": {
+          "items": [
+            "doi:10.1016/S1359-0278(97)00024-2",
+            "software:molsysmt:0.25.0+238.ga76597dd3"
+          ],
+          "children": []
+        },
+        "decompose_mutation_cycle": {
+          "items": [
+            "doi:10.1016/S1359-0278(97)00024-2",
+            "doi:10.1063/1.3013558"
+          ],
+          "children": []
+        },
+        "PDZ3 preparation comparison": {
+          "items": [
+            "doi:10.1002/prot.70188",
+            "doi:10.1016/j.cell.2016.05.047"
+          ],
+          "children": []
+        }
+      }
+    }
+  },
+  "5.0": {
+    "max_absolute_reporter_difference": 0.0,
+    "compared_numeric_fields": 48,
+    "full_replay_sha256": "b49b5c8fb74e762301f6612fea205ec95ce1a580d09369a00d2603fee3fe5e08",
+    "templates": {
+      "5HF1": {
+        "sha256": "075409b888b4ca538f4d22bc519fe782e6f375e0c948e17535b6b186c41b5e19",
+        "peptide": "PHE7",
+        "shared_receptor_ca": 117,
+        "changes": {
+          "binary": {
+            "330_on_reference": {
+              "B": -0.01233041454997974,
+              "C": -0.001639038035409504,
+              "C_minus_B": 0.010691376514570236
+            },
+            "330_on_mutated_372": {
+              "B": -0.01233041454997974,
+              "C": -0.001639038035409504,
+              "C_minus_B": 0.010691376514570236
+            },
+            "372_on_reference": {
+              "B": 0.0,
+              "C": 0.0,
+              "C_minus_B": 0.0
+            },
+            "372_on_mutated_330": {
+              "B": 0.0,
+              "C": 0.0,
+              "C_minus_B": 0.0
+            }
+          },
+          "count": {
+            "330_on_reference": {
+              "B": -0.0026640954200985462,
+              "C": -0.0019612269594177986,
+              "C_minus_B": 0.0007028684606807476
+            },
+            "330_on_mutated_372": {
+              "B": -0.003928257638257309,
+              "C": -0.00262962595676609,
+              "C_minus_B": 0.001298631681491219
+            },
+            "372_on_reference": {
+              "B": 0.01039063166420185,
+              "C": 0.006683784873710463,
+              "C_minus_B": -0.0037068467904913874
+            },
+            "372_on_mutated_330": {
+              "B": 0.009126469446043088,
+              "C": 0.006015385876362172,
+              "C_minus_B": -0.003111083569680916
+            }
+          }
+        }
+      },
+      "5HEY": {
+        "sha256": "134c4f0ce0e652a31921256ba0f191acdfdb82d27d6e7dd61753ba57995542a2",
+        "peptide": "THR7",
+        "shared_receptor_ca": 117,
+        "changes": {
+          "binary": {
+            "330_on_reference": {
+              "B": 0.0,
+              "C": 0.0,
+              "C_minus_B": 0.0
+            },
+            "330_on_mutated_372": {
+              "B": 0.0,
+              "C": 0.0,
+              "C_minus_B": 0.0
+            },
+            "372_on_reference": {
+              "B": 0.012435851251184238,
+              "C": 0.0021174567333767103,
+              "C_minus_B": -0.010318394517807528
+            },
+            "372_on_mutated_330": {
+              "B": 0.012435851251184238,
+              "C": 0.0021174567333767103,
+              "C_minus_B": -0.010318394517807528
+            }
+          },
+          "count": {
+            "330_on_reference": {
+              "B": -0.010786432651074509,
+              "C": -0.004361354328088034,
+              "C_minus_B": 0.006425078322986475
+            },
+            "330_on_mutated_372": {
+              "B": -0.010625949131575003,
+              "C": -0.004232042546604687,
+              "C_minus_B": 0.0063939065849703165
+            },
+            "372_on_reference": {
+              "B": 0.008631704673670026,
+              "C": 0.0052737781226370115,
+              "C_minus_B": -0.003357926551033015
+            },
+            "372_on_mutated_330": {
+              "B": 0.008792188193169532,
+              "C": 0.005403089904120358,
+              "C_minus_B": -0.0033890982890491736
+            }
+          }
+        }
+      }
+    },
+    "reporter": [
+      330,
+      372
+    ],
+    "versions": {
+      "molsysmt": "0.25.0+238.ga76597dd3",
+      "elastnetmt": "0.3.1",
+      "ackredit": "0.12.2+24.gab80cbb"
+    },
+    "attribution": {
+      "schema": "ackredit.attribution@1",
+      "name": "Two PDZ3 backbones with native peptides",
+      "context": {},
+      "items": [
+        {
+          "id": "doi:10.2210/pdb5HF1/pdb",
+          "doi": "10.2210/pdb5HF1/pdb",
+          "type": "dataset",
+          "title": "Protein Data Bank entry 5HF1"
+        },
+        {
+          "id": "dataset:molsysmt-amino-acid-catalogue:54c2859112acb48591de715228eb9187b329522a706eb250dc63e6f60da5a2f3",
+          "type": "dataset",
+          "title": "Historical MolSysMT amino-acid atom/bond catalogue",
+          "url": "https://github.com/uibcdf/molsysmt/blob/main/molsysmt/data/databases/amino_acids/G.pkl.gz"
+        },
+        {
+          "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "type": "software",
+          "title": "MolSysMT",
+          "authors": [
+            "Prada-Gracia, Diego",
+            "Moreno-Vargas, Liliana M."
+          ],
+          "doi": "10.5281/zenodo.1298752",
+          "url": "https://github.com/uibcdf/molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        },
+        {
+          "id": "dataset:molsysmt-amino-acid-catalogue:fec36f6dee898839c5b3532018e437321d60613fb8acef101c883f9110ed4b11",
+          "type": "dataset",
+          "title": "Historical MolSysMT amino-acid atom/bond catalogue",
+          "url": "https://github.com/uibcdf/molsysmt/blob/main/molsysmt/data/databases/amino_acids/A.pkl.gz"
+        },
+        {
+          "id": "doi:10.1364/JOSAA.4.000629",
+          "type": "article",
+          "doi": "10.1364/JOSAA.4.000629",
+          "title": "Closed-form solution of absolute orientation using unit quaternions",
+          "authors": [
+            "Horn, B. K. P."
+          ],
+          "year": 1987,
+          "journal": "Journal of the Optical Society of America A",
+          "volume": "4",
+          "pages": "629-642",
+          "url": "https://doi.org/10.1364/JOSAA.4.000629"
+        },
+        {
+          "id": "doi:10.1016/S1359-0278(97)00024-2",
+          "type": "article",
+          "title": "Direct evaluation of thermal fluctuations in proteins using a single-parameter harmonic potential",
+          "year": 1997,
+          "doi": "10.1016/S1359-0278(97)00024-2",
+          "authors": [
+            "Bahar, Ivet",
+            "Atilgan, Ali Rana",
+            "Erman, Burak"
+          ]
+        },
+        {
+          "id": "doi:10.1088/1478-3975/ac50ba",
+          "type": "article",
+          "title": "Gaussian network model revisited: effects of mutation and ligand binding on protein behavior",
+          "year": 2022,
+          "doi": "10.1088/1478-3975/ac50ba",
+          "authors": [
+            "Erman, Burak"
+          ]
+        },
+        {
+          "id": "doi:10.1063/1.3013558",
+          "type": "article",
+          "title": "Vibrational subsystem analysis: A method for probing free energies and correlations in the harmonic limit",
+          "year": 2008,
+          "doi": "10.1063/1.3013558",
+          "authors": [
+            "Woodcock, H. Lee",
+            "Zheng, Wenjun",
+            "Ghysels, An",
+            "Shao, Yihan",
+            "Kong, Jing",
+            "Brooks, Bernard R."
+          ]
+        },
+        {
+          "id": "doi:10.2210/pdb5HEY/pdb",
+          "doi": "10.2210/pdb5HEY/pdb",
+          "type": "dataset",
+          "title": "Protein Data Bank entry 5HEY"
+        },
+        {
+          "id": "doi:10.1002/prot.70188",
+          "type": "article",
+          "title": "The Geometry of Allostery: Quantifying Pathway Organization in Protein Networks",
+          "doi": "10.1002/prot.70188",
+          "authors": [
+            "Senguler Ciftci, Fatma",
+            "Erman, Burak"
+          ],
+          "year": 2026
+        },
+        {
+          "id": "doi:10.1016/j.cell.2016.05.047",
+          "type": "article",
+          "title": "Origins of Allostery and Evolvability in Proteins: A Case Study",
+          "doi": "10.1016/j.cell.2016.05.047",
+          "authors": [
+            "Raman, A. S.",
+            "White, K. I.",
+            "Ranganathan, R."
+          ],
+          "year": 2016
+        }
+      ],
+      "uses": [
+        {
+          "item_id": "doi:10.2210/pdb5HF1/pdb",
+          "used_by": "Deposited experimental structure",
+          "roles": [
+            "experimental_structures"
+          ],
+          "context": {
+            "pdb": "5HF1",
+            "structure_index": 0
+          }
+        },
+        {
+          "item_id": "dataset:molsysmt-amino-acid-catalogue:54c2859112acb48591de715228eb9187b329522a706eb250dc63e6f60da5a2f3",
+          "used_by": "molsysmt.element.group.amino_acid.get_expected_heavy_atoms",
+          "roles": [
+            "chemical_reference_data"
+          ],
+          "context": {
+            "relationship": [
+              "chemical_reference_data"
+            ],
+            "version": null
+          }
+        },
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "molsysmt.build.add_missing_heavy_atoms",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "relationship": [
+              "executed_software"
+            ],
+            "version": "0.25.0+238.ga76597dd3",
+            "method": "native_heavy_atom_completion",
+            "report_schema": "molsysmt.heavy_atom_completion@1"
+          }
+        },
+        {
+          "item_id": "dataset:molsysmt-amino-acid-catalogue:fec36f6dee898839c5b3532018e437321d60613fb8acef101c883f9110ed4b11",
+          "used_by": "molsysmt.element.group.amino_acid.get_expected_heavy_atoms",
+          "roles": [
+            "chemical_reference_data"
+          ],
+          "context": {
+            "relationship": [
+              "chemical_reference_data"
+            ],
+            "version": null
+          }
+        },
+        {
+          "item_id": "doi:10.1364/JOSAA.4.000629",
+          "used_by": "molsysmt.build.add_missing_heavy_atoms",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {
+            "relationship": [
+              "scientific_criterion"
+            ],
+            "version": null,
+            "method": "native_heavy_atom_completion",
+            "report_schema": "molsysmt.heavy_atom_completion@1"
+          }
+        },
+        {
+          "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+          "used_by": "get_force_constant_matrix",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1088/1478-3975/ac50ba",
+          "used_by": "get_force_constant_matrix",
+          "roles": [
+            "scientific_background"
+          ],
+          "context": {
+            "method": "atomic contact projection",
+            "implementation": "adaptation"
+          }
+        },
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "get_force_constant_matrix",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "molsysmt",
+            "version": "0.25.0+238.ga76597dd3"
+          }
+        },
+        {
+          "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+          "used_by": "compare_partner_mutation_cycle",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "compare_partner_mutation_cycle",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "molsysmt",
+            "version": "0.25.0+238.ga76597dd3"
+          }
+        },
+        {
+          "item_id": "doi:10.1016/S1359-0278(97)00024-2",
+          "used_by": "decompose_mutation_cycle",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.1063/1.3013558",
+          "used_by": "decompose_mutation_cycle",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {}
+        },
+        {
+          "item_id": "doi:10.2210/pdb5HEY/pdb",
+          "used_by": "Deposited experimental structure",
+          "roles": [
+            "experimental_structures"
+          ],
+          "context": {
+            "pdb": "5HEY",
+            "structure_index": 0
+          }
+        },
+        {
+          "item_id": "doi:10.1002/prot.70188",
+          "used_by": "PDZ3 preparation comparison",
+          "roles": [
+            "scientific_criterion"
+          ],
+          "context": {
+            "panel": "PSD-95 PDZ3",
+            "pdb": [
+              "5HF1",
+              "5HEY"
+            ],
+            "implementation": "adaptation",
+            "observable": "R(330,372)"
+          }
+        },
+        {
+          "item_id": "doi:10.1016/j.cell.2016.05.047",
+          "used_by": "PDZ3 preparation comparison",
+          "roles": [
+            "experimental_structures"
+          ],
+          "context": {
+            "panel": "PSD-95 PDZ3",
+            "pdb": [
+              "5HF1",
+              "5HEY"
+            ]
+          }
+        }
+      ],
+      "usage_tree": {
+        "Deposited experimental structure": {
+          "items": [
+            "doi:10.2210/pdb5HEY/pdb",
+            "doi:10.2210/pdb5HF1/pdb"
+          ],
+          "children": []
+        },
+        "molsysmt.element.group.amino_acid.get_expected_heavy_atoms": {
+          "items": [
+            "dataset:molsysmt-amino-acid-catalogue:54c2859112acb48591de715228eb9187b329522a706eb250dc63e6f60da5a2f3",
+            "dataset:molsysmt-amino-acid-catalogue:fec36f6dee898839c5b3532018e437321d60613fb8acef101c883f9110ed4b11"
+          ],
+          "children": []
+        },
+        "molsysmt.build.add_missing_heavy_atoms": {
+          "items": [
+            "doi:10.1364/JOSAA.4.000629",
+            "software:molsysmt:0.25.0+238.ga76597dd3"
+          ],
+          "children": []
+        },
+        "get_force_constant_matrix": {
+          "items": [
+            "doi:10.1016/S1359-0278(97)00024-2",
+            "doi:10.1088/1478-3975/ac50ba",
+            "software:molsysmt:0.25.0+238.ga76597dd3"
+          ],
+          "children": []
+        },
+        "compare_partner_mutation_cycle": {
+          "items": [
+            "doi:10.1016/S1359-0278(97)00024-2",
+            "software:molsysmt:0.25.0+238.ga76597dd3"
+          ],
+          "children": []
+        },
+        "decompose_mutation_cycle": {
+          "items": [
+            "doi:10.1016/S1359-0278(97)00024-2",
+            "doi:10.1063/1.3013558"
+          ],
+          "children": []
+        },
+        "PDZ3 preparation comparison": {
+          "items": [
+            "doi:10.1002/prot.70188",
+            "doi:10.1016/j.cell.2016.05.047"
+          ],
+          "children": []
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "case": "1stp",
+  "receipt_sha256": "4af50f62f5151d909e46f0055bb9bb185f94756799a89d898bdc08d5110e0c54",
+  "pdb_sha256": "39c5922d3c24c9b9110fde936915d1904e51d5d929d561035a28f94b626c97a3",
+  "probe_nm": 0.13999999999999999,
+  "source_atoms": 1001,
+  "selected_atoms": 1001,
+  "points": [
+    {
+      "feature": "POC-1",
+      "nearest_atom": 727,
+      "clearance_nm": 0.14475539408548507,
+      "probe_margin_nm": 0.004755394085485087,
+      "provider_access": "open",
+      "provider_openings": [
+        2
+      ]
+    }
+  ],
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "TopoMT molecular point intake",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.2210/pdb1STP/pdb",
+        "doi": "10.2210/pdb1STP/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 1STP"
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.2210/pdb1STP/pdb",
+        "used_by": "Deposited experimental structure",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "1STP",
+          "structure_index": 0
+        }
+      }
+    ],
+    "usage_tree": {
+      "Deposited experimental structure": {
+        "items": [
+          "doi:10.2210/pdb1STP/pdb"
+        ],
+        "children": []
+      }
+    }
+  }
+}

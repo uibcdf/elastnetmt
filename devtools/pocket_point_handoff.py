@@ -1,5 +1,6 @@
 """Replay strict TopoMT point observations on a synthetic sampled tree."""
 
+import argparse
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -72,14 +73,18 @@ def _measure(system):
     )
 
 
-def run():
+def _fixtures():
     geometry = chamber._geometry()[:, :24]
     outside = [8, 1.3, 0.6]
-    fixtures = {
+    return {
         "closed_caps": np.vstack((geometry[0], outside)),
         "open_cap": np.vstack((geometry[1], outside)),
         "occupied_point": np.vstack((geometry[1], np.zeros(3))),
+        "closed_and_occupied": np.vstack((geometry[0], np.zeros(3))),
     }
+
+
+def _replay(fixtures):
     with (
         ackredit.capture("Strict DFND point-access handoff") as cap,
         TemporaryDirectory() as tmp,
@@ -88,6 +93,13 @@ def run():
             name: _measure(_system(Path(tmp, f"{name}.pdb"), xyz))
             for name, xyz in fixtures.items()
         }
+    return points, cap.attribution.to_dict()
+
+
+def run():
+    fixtures = _fixtures()
+    fixtures.pop("closed_and_occupied")
+    points, attribution = _replay(fixtures)
     for name, expected in {"closed_caps": "enclosed", "open_cap": "open"}.items():
         if points[name]["route"] != expected or points[name]["fit"] != "free":
             raise ValueError(f"Unexpected {name} observation {points[name]}")
@@ -125,9 +137,32 @@ def run():
         proposal=proposal,
         final=final,
         paired=paired,
-        attribution=cap.attribution.to_dict(),
+        attribution=attribution,
+    )
+
+
+def factorial():
+    """Cross the same two cap positions and the same two obstacle positions."""
+    points, attribution = _replay(_fixtures())
+    expected = {
+        "closed_caps": ("free", "enclosed", 0),
+        "open_cap": ("free", "open", 1),
+        "occupied_point": ("overlap", "excluded", None),
+        "closed_and_occupied": ("overlap", "excluded", None),
+    }
+    for name, signature in expected.items():
+        row = points[name]
+        if (row["fit"], row["route"], row["openings"]) != signature:
+            raise ValueError(f"The known {name} control did not reproduce")
+    return dict(
+        probe_angstrom=pilot.PROBE,
+        points=points,
+        attribution=attribution,
     )
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(), indent=2, allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--factorial", action="store_true")
+    result = factorial() if parser.parse_args().factorial else run()
+    print(json.dumps(result, indent=2, allow_nan=False))

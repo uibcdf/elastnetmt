@@ -6,6 +6,12 @@ Selections overlap across runs.
 For the 27 and 28 December manifests use the
 [historical attribution source](#replay-of-the-december-manifests).
 
+## Matched pocket access and benchmark intake on 1 January 2027
+
+The [seventh cycle](2027-01-01-pocket-benchmark-cycle.md) pairs access
+with independently relaxed parents, tests gate and occlusion controls,
+and replays sealed molecular localization by family.
+
 ## FKBP12 consumer and relaxation control on 1 January 2027
 
 The [consumer replay](2027-01-01-fkbp-consumer-refinement.md) verifies

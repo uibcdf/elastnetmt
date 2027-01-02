@@ -1,0 +1,307 @@
+{
+  "criteria": {
+    "top": 3,
+    "centroid_angstrom": 5.0,
+    "min_lining_jaccard": 0.3,
+    "probe_angstrom": 1.4,
+    "connectivity_policy": "local_capacity",
+    "anm_cutoff_angstrom": 12,
+    "nodal_amplitude_angstrom": 0.5,
+    "dedup_angstrom": 3.0,
+    "dedup_lining_jaccard": 0.5
+  },
+  "frames": {
+    "static": 1,
+    "single": 4,
+    "mixed": 4
+  },
+  "view": "protein-chain",
+  "rows": [
+    {
+      "target": "1tvqA",
+      "family": "pocketminer-1tvq",
+      "partition": "calibration",
+      "role": "candidate",
+      "apo_sha256": "c6be179258db848ff213892784de3d00c7a2810b141c63d5c1442be94598614b",
+      "chain": "A",
+      "reference": "1tvqA",
+      "reference_sha256": "646fed944cc781ab4bea93b50d5e48d6a3db16bb9c11f79ac974ac338df1a941",
+      "status": "scored",
+      "apo_access": "unknown",
+      "prediction_sha256": "91053fdc8f1752b5112dcabf2f395d1fc1423ff123e9534bb423a40611d7e7cd",
+      "arms": {
+        "static": {
+          "localization": "hit",
+          "opening": "unknown",
+          "persistent_opening": "unknown",
+          "sites": [
+            {
+              "rank": 2,
+              "distance_angstrom": 4.483009040107687,
+              "lining_jaccard": 0.5555555555555556,
+              "proposal_access": "unknown",
+              "final_access": "unknown",
+              "opening": "unknown",
+              "persistent_opening": "unknown"
+            }
+          ]
+        },
+        "single": {
+          "localization": "hit",
+          "opening": "unknown",
+          "persistent_opening": "unknown",
+          "sites": [
+            {
+              "rank": 2,
+              "distance_angstrom": 4.425642024878036,
+              "lining_jaccard": 0.5405405405405406,
+              "proposal_access": "unknown",
+              "final_access": "unknown",
+              "opening": "unknown",
+              "persistent_opening": "unknown"
+            }
+          ]
+        },
+        "mixed": {
+          "localization": "hit",
+          "opening": "unknown",
+          "persistent_opening": "unknown",
+          "sites": [
+            {
+              "rank": 2,
+              "distance_angstrom": 4.4446320099490935,
+              "lining_jaccard": 0.5555555555555556,
+              "proposal_access": "unknown",
+              "final_access": "unknown",
+              "opening": "unknown",
+              "persistent_opening": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "target": "2fjyA",
+      "family": "pocketminer-2fjy",
+      "partition": "calibration",
+      "role": "candidate",
+      "apo_sha256": "7e91bfd03a8990fcbc64c42a94ffd0f7cbbea34ee807475162458beacb915645",
+      "chain": "A",
+      "reference": "2fjyA",
+      "reference_sha256": "bccbb0e759793e55cfcb0daef582cec4b5bf81ba44a4e085d836df1f98829762",
+      "status": "scored",
+      "apo_access": "unknown",
+      "prediction_sha256": "6502549faf23ee3e5caa3dd8b5104418cafa071aff96228cc9587cdd1d1a9517",
+      "arms": {
+        "static": {
+          "localization": "miss",
+          "opening": "miss",
+          "persistent_opening": "miss",
+          "sites": []
+        },
+        "single": {
+          "localization": "miss",
+          "opening": "miss",
+          "persistent_opening": "miss",
+          "sites": []
+        },
+        "mixed": {
+          "localization": "miss",
+          "opening": "miss",
+          "persistent_opening": "miss",
+          "sites": []
+        }
+      }
+    }
+  ],
+  "groups": {
+    "calibration/candidate": {
+      "localization": {
+        "arms": {
+          "static": {
+            "targets": 2,
+            "hits": 1,
+            "missing": 0,
+            "coverage": 1.0,
+            "bounds": [
+              0.5,
+              0.5
+            ]
+          },
+          "single": {
+            "targets": 2,
+            "hits": 1,
+            "missing": 0,
+            "coverage": 1.0,
+            "bounds": [
+              0.5,
+              0.5
+            ]
+          },
+          "mixed": {
+            "targets": 2,
+            "hits": 1,
+            "missing": 0,
+            "coverage": 1.0,
+            "bounds": [
+              0.5,
+              0.5
+            ]
+          }
+        },
+        "mixed_minus_single": {
+          "by_family": {
+            "pocketminer-1tvq": {
+              "targets": 1,
+              "paired": 1,
+              "paired_difference": 0,
+              "bounds": [
+                0.0,
+                0.0
+              ]
+            },
+            "pocketminer-2fjy": {
+              "targets": 1,
+              "paired": 1,
+              "paired_difference": 0,
+              "bounds": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "paired_difference": 0,
+          "paired_coverage": 1.0,
+          "bounds": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "opening": {
+        "arms": {
+          "static": {
+            "targets": 2,
+            "hits": 0,
+            "missing": 1,
+            "coverage": 0.5,
+            "bounds": [
+              0.0,
+              0.5
+            ]
+          },
+          "single": {
+            "targets": 2,
+            "hits": 0,
+            "missing": 1,
+            "coverage": 0.5,
+            "bounds": [
+              0.0,
+              0.5
+            ]
+          },
+          "mixed": {
+            "targets": 2,
+            "hits": 0,
+            "missing": 1,
+            "coverage": 0.5,
+            "bounds": [
+              0.0,
+              0.5
+            ]
+          }
+        },
+        "mixed_minus_single": {
+          "by_family": {
+            "pocketminer-1tvq": {
+              "targets": 1,
+              "paired": 0,
+              "paired_difference": null,
+              "bounds": [
+                -1.0,
+                1.0
+              ]
+            },
+            "pocketminer-2fjy": {
+              "targets": 1,
+              "paired": 1,
+              "paired_difference": 0,
+              "bounds": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "paired_difference": 0,
+          "paired_coverage": 0.5,
+          "bounds": [
+            -0.5,
+            0.5
+          ]
+        }
+      },
+      "persistent_opening": {
+        "arms": {
+          "static": {
+            "targets": 2,
+            "hits": 0,
+            "missing": 1,
+            "coverage": 0.5,
+            "bounds": [
+              0.0,
+              0.5
+            ]
+          },
+          "single": {
+            "targets": 2,
+            "hits": 0,
+            "missing": 1,
+            "coverage": 0.5,
+            "bounds": [
+              0.0,
+              0.5
+            ]
+          },
+          "mixed": {
+            "targets": 2,
+            "hits": 0,
+            "missing": 1,
+            "coverage": 0.5,
+            "bounds": [
+              0.0,
+              0.5
+            ]
+          }
+        },
+        "mixed_minus_single": {
+          "by_family": {
+            "pocketminer-1tvq": {
+              "targets": 1,
+              "paired": 0,
+              "paired_difference": null,
+              "bounds": [
+                -1.0,
+                1.0
+              ]
+            },
+            "pocketminer-2fjy": {
+              "targets": 1,
+              "paired": 1,
+              "paired_difference": 0,
+              "bounds": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "paired_difference": 0,
+          "paired_coverage": 0.5,
+          "bounds": [
+            -0.5,
+            0.5
+          ]
+        }
+      }
+    }
+  }
+}

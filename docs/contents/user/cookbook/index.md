@@ -36,6 +36,8 @@ workflows and the [model catalogue](../models/catalogue.md) lists references.
 For larger examples in a source checkout, see `devguide/examples.md`.
 The catalogue connects each question with its scripts, input requirements,
 numerical checks and limits on interpretation.
+The [refinement workflow](../models/analysis_workflows.md#follow-retained-motion-through-refinement)
+extends the pocket-access recipe with an independently relaxed parent.
 
 ```{toctree}
 :maxdepth: 1

@@ -1,0 +1,42 @@
+{
+  "schema": "elastnetmt.pocket_benchmark@1",
+  "view": "protein-chain",
+  "criteria": {
+    "top": 3,
+    "centroid_angstrom": 5.0,
+    "min_lining_jaccard": 0.3,
+    "probe_angstrom": 1.4,
+    "connectivity_policy": "local_capacity",
+    "anm_cutoff_angstrom": 12,
+    "nodal_amplitude_angstrom": 0.5,
+    "dedup_angstrom": 3.0,
+    "dedup_lining_jaccard": 0.5
+  },
+  "frames": {
+    "static": 1,
+    "single": 4,
+    "mixed": 4
+  },
+  "targets": [
+    {
+      "target": "1tvqA",
+      "family": "pocketminer-1tvq",
+      "partition": "calibration",
+      "role": "candidate",
+      "apo_sha256": "c6be179258db848ff213892784de3d00c7a2810b141c63d5c1442be94598614b",
+      "chain": "A",
+      "reference": "1tvqA",
+      "reference_sha256": "646fed944cc781ab4bea93b50d5e48d6a3db16bb9c11f79ac974ac338df1a941"
+    },
+    {
+      "target": "2fjyA",
+      "family": "pocketminer-2fjy",
+      "partition": "calibration",
+      "role": "candidate",
+      "apo_sha256": "7e91bfd03a8990fcbc64c42a94ffd0f7cbbea34ee807475162458beacb915645",
+      "chain": "A",
+      "reference": "2fjyA",
+      "reference_sha256": "bccbb0e759793e55cfcb0daef582cec4b5bf81ba44a4e085d836df1f98829762"
+    }
+  ]
+}
