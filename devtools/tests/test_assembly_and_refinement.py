@@ -52,7 +52,13 @@ def test_assembly_context_retains_training_scale_and_shared_experiment():
 
 def test_gap_control_tracks_crossing_spring_loss_at_short_cutoff():
     data = _load("fab-gap")["cases"]
-    for view in data.values():
+    previous = json.loads((ROOT / "2026-12-31-3pgf-stiffness.json").read_bytes())
+    for key, view in data.items():
+        baseline = previous["cases"][key]["rows"][1]
+        assert view["original"]["digest"] == baseline["graph_digest"]
+        assert view["original"]["slope"] == pytest.approx(
+            baseline["log_scale_derivative"]
+        )
         assert all(row["status"] == "measured" for row in view.values())
         assert all(row["sites"]["receptor"]["residue"] == 165 for row in view.values())
         assert view["original"]["sites"]["receptor"]["rank"] == 1
@@ -108,9 +114,21 @@ def test_independent_crystal_loop_predictions_keep_pair_axes():
 
 def test_hp35_and_topomt_receipts_preserve_remaining_gaps():
     hp = _load("hp35-refinement")
+    earlier = json.loads((ROOT / "2026-12-31-hp35-motion.json").read_bytes())
     assert hp["max_iterations"] == 900
     assert [r["converged"] for r in hp["optimizer_reports"]] == [False, True]
-    for row in hp["measurements"]["rows"]:
+    final, control = hp["measurements"], earlier["measurements"]
+    assert (
+        final["proposal_coordinates_digest"] == control["proposal_coordinates_digest"]
+    )
+    for row, short in zip(final["rows"], control["rows"], strict=True):
+        assert row["draw"]["proposal_index"] == short["draw"]["proposal_index"]
+        assert row["proposal"]["projection"] == short["proposal"]["projection"]
+        assert row["proposal"]["node_rms_nm"] == short["proposal"]["node_rms_nm"]
+        assert (
+            row["proposal"]["limiting_bond"]["proposal_nm"]
+            == short["proposal"]["limiting_bond"]["proposal_nm"]
+        )
         assert (
             row["proposal"]["new_close_pairs"] == row["final"]["new_close_pairs"] == []
         )
