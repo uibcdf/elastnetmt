@@ -6,6 +6,12 @@ Selections overlap across runs.
 For the 27 and 28 December manifests use the
 [historical attribution source](#replay-of-the-december-manifests).
 
+## FKBP12 consumer and relaxation control on 1 January 2027
+
+The [consumer replay](2027-01-01-fkbp-consumer-refinement.md) verifies
+the five archived results in nm and Å and shows how to compare a
+proposal's refinement with independently relaxing its parent.
+
 ## Archive portability and receiving controls on 1 January 2027
 
 The [sixth cycle](2027-01-01-receiving-cycle.md) covers cross-unit

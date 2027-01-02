@@ -1,0 +1,295 @@
+{
+  "source_study": "PharmacophoreMT #219",
+  "inputs_sha256": {
+    "report.json": "71f97e55664dd6ef8d380eb3445dccbf8bfbdb0ff5520c56b4c2d68d645682b7",
+    "2ppp_A/0.04-relaxed.zip": "e918076c4e9e2d164a568d60736bdd0b099753c1b3fb74e448b941400f3251c0",
+    "2ppp_A/relaxed-parent.npy": "d9542da2194cfd423e945a13c9445e5c19537d761aee0391c4d611a141813e76"
+  },
+  "full_receipt_sha256": "2939db5b7add40cd21fd76c64357828e22e1ed2954d4a06fff2dcb3d6f49f74f",
+  "proposal_coordinates_digest": "a2c7f3ec650dde05923942c55727451e93eb2276fa87d22abe42b344edfe3609",
+  "projection_atoms": [
+    1281,
+    1282
+  ],
+  "projection_fit_atoms": [
+    375,
+    695,
+    854,
+    870,
+    920,
+    1270,
+    1509
+  ],
+  "parent_control": {
+    "converged": false,
+    "iterations": 60,
+    "stop_reason": "iteration_budget",
+    "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+    "platform": "CPU",
+    "force_rms_kJ_mol_nm": 66.5619797881215,
+    "force_tolerance_kJ_mol_nm": 10.0
+  },
+  "measured_draws": 13,
+  "final_destination_hits": 0,
+  "max_independent_projection_error_nm": 7.549516567451064e-15,
+  "max_unit_policy_projection_error_nm": 4.440892098500626e-15,
+  "points": [
+    {
+      "structure_index": 1,
+      "draw_index": 0,
+      "signed_progress_nm": {
+        "parent": 0.0,
+        "proposal": 0.02817742847262789,
+        "final": 0.1733952507230579,
+        "relaxed_parent": 0.07589579405647207,
+        "final_vs_relaxed_parent": 0.09749945666658583
+      },
+      "final_vs_relaxed_parent_distance_nm": 0.1012046349340128,
+      "final_force_rms_kJ_mol_nm": 77.94250478792573
+    },
+    {
+      "structure_index": 2,
+      "draw_index": 1,
+      "signed_progress_nm": {
+        "parent": 0.0,
+        "proposal": -0.020427553430787136,
+        "final": 0.08838320060347445,
+        "relaxed_parent": 0.07589579405647207,
+        "final_vs_relaxed_parent": 0.01248740654700238
+      },
+      "final_vs_relaxed_parent_distance_nm": 0.04001150823414705,
+      "final_force_rms_kJ_mol_nm": 63.35137524088223
+    },
+    {
+      "structure_index": 3,
+      "draw_index": 2,
+      "signed_progress_nm": {
+        "parent": 0.0,
+        "proposal": 0.0030538746473162664,
+        "final": 0.07755752840326319,
+        "relaxed_parent": 0.07589579405647207,
+        "final_vs_relaxed_parent": 0.0016617343467911216
+      },
+      "final_vs_relaxed_parent_distance_nm": 0.06253943019448871,
+      "final_force_rms_kJ_mol_nm": 63.60635303362478
+    },
+    {
+      "structure_index": 4,
+      "draw_index": 3,
+      "signed_progress_nm": {
+        "parent": 0.0,
+        "proposal": 0.000331354757215452,
+        "final": 0.08412266770053248,
+        "relaxed_parent": 0.07589579405647207,
+        "final_vs_relaxed_parent": 0.008226873644060412
+      },
+      "final_vs_relaxed_parent_distance_nm": 0.041915128219006954,
+      "final_force_rms_kJ_mol_nm": 62.184999198797314
+    },
+    {
+      "structure_index": 5,
+      "draw_index": 4,
+      "signed_progress_nm": {
+        "parent": 0.0,
+        "proposal": -0.022236597330875768,
+        "final": 0.04210475224600278,
+        "relaxed_parent": 0.07589579405647207,
+        "final_vs_relaxed_parent": -0.03379104181046928
+      },
+      "final_vs_relaxed_parent_distance_nm": 0.04697387393033346,
+      "final_force_rms_kJ_mol_nm": 60.462806913416
+    },
+    {
+      "structure_index": 6,
+      "draw_index": 5,
+      "signed_progress_nm": {
+        "parent": 0.0,
+        "proposal": 0.01543500112601761,
+        "final": 0.1442412852491986,
+        "relaxed_parent": 0.07589579405647207,
+        "final_vs_relaxed_parent": 0.06834549119272654
+      },
+      "final_vs_relaxed_parent_distance_nm": 0.07149335847451534,
+      "final_force_rms_kJ_mol_nm": 56.83345798954599
+    },
+    {
+      "structure_index": 7,
+      "draw_index": 6,
+      "signed_progress_nm": {
+        "parent": 0.0,
+        "proposal": -0.016847985515478326,
+        "final": 0.08283752317280474,
+        "relaxed_parent": 0.07589579405647207,
+        "final_vs_relaxed_parent": 0.006941729116332673
+      },
+      "final_vs_relaxed_parent_distance_nm": 0.03897645063344903,
+      "final_force_rms_kJ_mol_nm": 69.75555446637296
+    },
+    {
+      "structure_index": 8,
+      "draw_index": 7,
+      "signed_progress_nm": {
+        "parent": 0.0,
+        "proposal": 0.022376020715170128,
+        "final": 0.1663628390253188,
+        "relaxed_parent": 0.07589579405647207,
+        "final_vs_relaxed_parent": 0.09046704496884672
+      },
+      "final_vs_relaxed_parent_distance_nm": 0.09145752717058812,
+      "final_force_rms_kJ_mol_nm": 46.34661652226703
+    },
+    {
+      "structure_index": 9,
+      "draw_index": 8,
+      "signed_progress_nm": {
+        "parent": 0.0,
+        "proposal": 0.006270339474037875,
+        "final": 0.09078149257285294,
+        "relaxed_parent": 0.07589579405647207,
+        "final_vs_relaxed_parent": 0.014885698516380871
+      },
+      "final_vs_relaxed_parent_distance_nm": 0.06630906487537405,
+      "final_force_rms_kJ_mol_nm": 48.62575731994095
+    },
+    {
+      "structure_index": 10,
+      "draw_index": 9,
+      "signed_progress_nm": {
+        "parent": 0.0,
+        "proposal": -0.004162226604166011,
+        "final": 0.08335192276395524,
+        "relaxed_parent": 0.07589579405647207,
+        "final_vs_relaxed_parent": 0.007456128707483176
+      },
+      "final_vs_relaxed_parent_distance_nm": 0.03022211789554291,
+      "final_force_rms_kJ_mol_nm": 60.2300538521049
+    },
+    {
+      "structure_index": 11,
+      "draw_index": 10,
+      "signed_progress_nm": {
+        "parent": 0.0,
+        "proposal": 0.01954554045405429,
+        "final": 0.13272902275939646,
+        "relaxed_parent": 0.07589579405647207,
+        "final_vs_relaxed_parent": 0.0568332287029244
+      },
+      "final_vs_relaxed_parent_distance_nm": 0.06278266072276283,
+      "final_force_rms_kJ_mol_nm": 99.51029957906904
+    },
+    {
+      "structure_index": 12,
+      "draw_index": 11,
+      "signed_progress_nm": {
+        "parent": 0.0,
+        "proposal": -0.0041137232424605565,
+        "final": 0.0736108660673993,
+        "relaxed_parent": 0.07589579405647207,
+        "final_vs_relaxed_parent": -0.0022849279890727603
+      },
+      "final_vs_relaxed_parent_distance_nm": 0.046529975846660694,
+      "final_force_rms_kJ_mol_nm": 48.25423175841094
+    },
+    {
+      "structure_index": 13,
+      "draw_index": 12,
+      "signed_progress_nm": {
+        "parent": 0.0,
+        "proposal": 0.00610421147952656,
+        "final": 0.10114187346635248,
+        "relaxed_parent": 0.07589579405647207,
+        "final_vs_relaxed_parent": 0.025246079409880412
+      },
+      "final_vs_relaxed_parent_distance_nm": 0.055007576523041495,
+      "final_force_rms_kJ_mol_nm": 68.10324325017723
+    }
+  ],
+  "attribution": {
+    "operation": "inspect_sampled_motion",
+    "producer": "ElastNetMT",
+    "version": "0.3.1",
+    "references": [
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      }
+    ],
+    "ackredit": {
+      "schema": "ackredit.attribution@1",
+      "name": "inspect_sampled_motion",
+      "context": {
+        "producer": "ElastNetMT",
+        "version": "0.3.1"
+      },
+      "items": [
+        {
+          "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "type": "software",
+          "title": "MolSysMT",
+          "url": "https://github.com/uibcdf/molsysmt",
+          "version": "0.25.0+238.ga76597dd3",
+          "doi": "10.5281/zenodo.1298752",
+          "authors": [
+            "Prada-Gracia, Diego",
+            "Moreno-Vargas, Liliana M."
+          ]
+        }
+      ],
+      "uses": [
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "used_by": "inspect_sampled_motion",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "molsysmt",
+            "version": "0.25.0+238.ga76597dd3"
+          }
+        }
+      ],
+      "usage_tree": {
+        "inspect_sampled_motion": {
+          "items": [
+            "software:molsysmt:0.25.0+238.ga76597dd3"
+          ],
+          "children": []
+        }
+      }
+    }
+  },
+  "data_credits": [
+    {
+      "id": "doi:10.2210/pdb2PPP/pdb",
+      "doi": "10.2210/pdb2PPP/pdb",
+      "type": "dataset",
+      "title": "Protein Data Bank entry 2PPP"
+    },
+    {
+      "id": "doi:10.1093/nar/gkad1084",
+      "doi": "10.1093/nar/gkad1084",
+      "type": "article",
+      "title": "ATLAS"
+    }
+  ]
+}

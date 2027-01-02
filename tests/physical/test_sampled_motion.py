@@ -188,6 +188,95 @@ def test_saved_proposals_follow_actual_retained_draw_and_final_parent(tmp_path):
         enm.load_result(tmp_path / "changed.npz")
 
 
+def test_relaxed_parent_controls_follow_explicit_lineage_and_keep_missing_parents(
+    tmp_path,
+):
+    samples = _sample(
+        generations=2, output_selection="all", retain_proposal_coordinates=True
+    )
+    indices = sorted(set(samples.parents[1:]), reverse=True)
+    assert indices[-1] == 0 and len(indices) >= 2
+    parents = samples.molecular_system
+    xyz = _xyz(parents)
+    control = msm.extract(parents, structure_indices=indices)
+    control_xyz = xyz[indices] + np.arange(1, len(indices) + 1)[:, None, None] * [
+        0.1,
+        0.02,
+        -0.03,
+    ]
+    control_xyz[0, 1] = control_xyz[0, 0] + [0.04, 0, 0]
+    msm.set(control, coordinates=puw.quantity(control_xyz, "nm"))
+    path = tmp_path / "samples.npz"
+    samples.save(path)
+    control_path = tmp_path / "relaxed-parents.h5msm"
+    msm.convert(control, to_form=control_path)
+
+    original = enm.inspect_sampled_motion(samples, [6, 7])
+    result = enm.inspect_sampled_motion(
+        path,
+        [6, 7],
+        relaxed_parents=control_path,
+        relaxed_parent_structure_indices=indices,
+    )
+    nodes = samples.node_atom_indices
+    for i, (old, row) in enumerate(
+        zip(original["rows"], result["rows"], strict=True), 1
+    ):
+        assert {key: row[key] for key in old} == old
+        parent = samples.parents[i]
+        j = indices.index(parent)
+        moved = row["relaxed_parent"]
+        adjusted = row["final_vs_relaxed_parent"]
+        assert (
+            adjusted["control_structure_index"] == moved["control_structure_index"] == j
+        )
+        np.testing.assert_allclose(
+            moved["projection"]["displacement_nm"],
+            _tip(control_xyz[j]) - _tip(xyz[parent]),
+        )
+        np.testing.assert_allclose(
+            adjusted["projection"]["displacement_nm"],
+            _tip(xyz[i]) - _tip(control_xyz[j]),
+        )
+        shift = xyz[i, nodes] - control_xyz[j, nodes]
+        assert adjusted["node_rms_nm"] == pytest.approx(
+            np.sqrt(np.mean(np.sum(shift**2, axis=1)))
+        )
+        if j == 0:
+            assert [0, 1] in moved["new_close_pairs"]
+            assert [0, 1] not in adjusted["new_close_pairs"]
+
+    partial = enm.inspect_sampled_motion(
+        path,
+        relaxed_parents=msm.extract(control, structure_indices=0),
+        relaxed_parent_structure_indices=indices[:1],
+    )
+    for row in partial["rows"]:
+        missing = row["draw"]["parent_structure_index"] != indices[0]
+        assert (row["relaxed_parent"] is None) == missing
+        assert (row["final_vs_relaxed_parent"] is None) == missing
+
+    with pytest.raises(enm.ArgumentError, match="both control"):
+        enm.inspect_sampled_motion(path, relaxed_parents=control)
+    for wrong in ([False, *indices[1:]], [0] * len(indices), [len(xyz), *indices[1:]]):
+        with pytest.raises(enm.ArgumentError, match="relaxed_parent_structure_indices"):
+            enm.inspect_sampled_motion(
+                path, relaxed_parents=control, relaxed_parent_structure_indices=wrong
+            )
+    with pytest.raises(enm.ArgumentError, match="input order"):
+        enm.inspect_sampled_motion(
+            path, relaxed_parents=control, relaxed_parent_structure_indices=indices[:1]
+        )
+    wrong = msm.copy(control)
+    msm.set(wrong, element="atom", selection=[0], atom_name=["XX"])
+    with pytest.raises(enm.ArgumentError, match="ordered atom identities"):
+        enm.inspect_sampled_motion(
+            path, relaxed_parents=wrong, relaxed_parent_structure_indices=indices
+        )
+    np.testing.assert_array_equal(_xyz(parents), xyz)
+    np.testing.assert_array_equal(_xyz(control), control_xyz)
+
+
 def test_node_only_ensemble_reports_missing_coverage_and_uses_source_indices(tmp_path):
     samples = _sample(generations=1)
     with pytest.raises(enm.ArgumentError, match="original proposal coordinates"):

@@ -827,6 +827,8 @@ ARGUMENT_DIGESTERS = {
         value, "retain_proposal_coordinates"
     ),
     "projection_atoms": lambda value: value,
+    "relaxed_parents": lambda value: value,
+    "relaxed_parent_structure_indices": lambda value: value,
     "projection_fit_atoms": lambda value: value,
     "projection_distance": lambda value: length(value, "projection_distance"),
     "close_distance": lambda value: length(value, "close_distance"),

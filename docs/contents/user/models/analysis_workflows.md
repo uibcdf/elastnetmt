@@ -3251,6 +3251,34 @@ pairs at or below the threshold that were outside it in the parent.
 Use the [HP35 example](../cookbook/sampled_motion.ipynb) for a complete
 replay with a short relaxation and its convergence flags.
 
+To measure relaxation alone, start each control from the corresponding
+saved parent and use the same force field, restraints and stopping
+criteria as for the proposals. Keep the convergence record for each run.
+Load the independently relaxed parents on the same ordered topology as
+the ensemble output.
+
+```python
+motion = enm.inspect_sampled_motion(
+    samples,
+    projection_atoms=[donor_index, hydrogen_index],
+    projection_fit_atoms=anchors,
+    relaxed_parents="relaxed-parents.h5msm",
+    relaxed_parent_structure_indices=[0, 4],
+)
+for row in motion["rows"]:
+    adjusted = row["final_vs_relaxed_parent"]
+    if adjusted is not None:
+        print(row["draw"]["structure_index"], adjusted["projection"]["displacement_nm"])
+```
+
+In this example, the controls are for saved parents 0 and 4, in that
+order. The `relaxed_parent` row measures the control relative to its
+saved parent. The `final_vs_relaxed_parent` row measures the final
+proposal relative to the control. A child with an unmeasured control
+has `None` in both entries. For aligned projections, subtract the
+vectors on the common axes before computing a norm or measuring
+progress along a chosen direction.
+
 Use `compare_refinement_access(samples, proposal_states, final_states)`
 when a cavity provider has followed the same site in both coordinate
 stages at a common probe and molecular view. Supply mappings from saved

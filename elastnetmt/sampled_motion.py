@@ -3,6 +3,7 @@
 from copy import deepcopy
 from numbers import Integral
 from os import PathLike
+from typing import NamedTuple
 
 import molsysmt as msm
 import numpy as np
@@ -11,7 +12,7 @@ from smonitor import signal
 
 from ._ackredit import record
 from ._private.archive import _coordinates_nm
-from ._private.arguments import invalid
+from ._private.arguments import integer, invalid
 from ._pyunitwizard import puw
 from .dynamics import (
     SampledConformations,
@@ -103,6 +104,49 @@ def _geometry(system, heavy, bonds, threshold):
     return lengths, contacts
 
 
+class _MotionGeometry(NamedTuple):
+    coordinates: np.ndarray
+    lengths: np.ndarray | None
+    contacts: list[set[tuple[int, int]]]
+    tips: np.ndarray | None
+
+
+def _relaxed_parent_system(system, samples, relaxed_parents, indices):
+    name = "relaxed_parent_structure_indices"
+    if (
+        not isinstance(indices, (tuple, list, np.ndarray))
+        or (isinstance(indices, np.ndarray) and indices.ndim != 1)
+        or not len(indices)
+    ):
+        invalid(name, "at least one saved parent index")
+    indices = [integer(index, name) for index in indices]
+    if len(indices) != len(set(indices)) or not set(indices) <= set(
+        samples.parents[1:]
+    ):
+        invalid(name, "distinct structure indices of saved parents")
+    relaxed = msm.convert(relaxed_parents, to_form="molsysmt.MolSys")
+    if msm.get(relaxed, n_structures=True) != len(indices):
+        invalid(name, "one saved parent index per control structure in input order")
+    if not msm.compare(
+        system,
+        relaxed,
+        atom_id=True,
+        atom_name=True,
+        atom_type=True,
+        group_index=True,
+        group_id=True,
+        group_name=True,
+        chain_id=True,
+        bonded_atom_pairs=True,
+        bond_order=True,
+    ):
+        invalid(
+            "relaxed_parents",
+            "the same ordered atom identities and bonds as the ensemble output",
+        )
+    return relaxed, {parent: index for index, parent in enumerate(indices)}
+
+
 @signal(tags=["enm", "sampling"])
 @arg_digest()
 def inspect_sampled_motion(
@@ -112,6 +156,9 @@ def inspect_sampled_motion(
     projection_distance="3 angstrom",
     projection_fit_atoms=None,
     close_distance="1 angstrom",
+    relaxed_parents=None,
+    relaxed_parent_structure_indices=None,
+    skip_digestion=False,
 ):
     """Track local geometry and an optional projected point for each retained draw.
 
@@ -130,6 +177,14 @@ def inspect_sampled_motion(
         anchors, vectors are in the saved Cartesian coordinate system.
     close_distance : str or quantity, default='1 angstrom'
         Inclusive threshold for heavy pairs, including bonded atoms.
+    relaxed_parents : molecular system, optional
+        Independently relaxed copies of saved parents on the same ordered
+        output topology. Prepare them under the refinement protocol used
+        for the final structures and keep the original convergence records.
+    relaxed_parent_structure_indices : sequence of int, optional
+        Saved parent indices for the control structures in input order.
+        Required with `relaxed_parents`. A control can serve multiple
+        children of the same parent. A subset of parents is allowed.
 
     Returns
     -------
@@ -141,11 +196,20 @@ def inspect_sampled_motion(
         are on the source axis. A missing original stage or missing bond
         coverage is reported as None.
 
+        With controls, each row also contains `relaxed_parent` relative to
+        the saved parent and `final_vs_relaxed_parent` relative to that
+        control. Both include the control's index in `relaxed_parents`
+        as `control_structure_index`. Missing controls give None for
+        both entries. All projected points use the same fit to structure
+        zero when fit anchors are supplied.
+
     Notes
     -----
     Compare both stages to the same saved parent. Final structures include
     any representative dynamics. Only atoms and bonds in the output are
     tested, without periodic wrapping or chemical quality thresholds.
+    The caller supplies the relationship between the saved parent and
+    its control, including matched preparation and minimization settings.
     """
     if isinstance(samples, (str, PathLike)):
         samples = SampledConformations.load(samples)
@@ -170,6 +234,15 @@ def inspect_sampled_motion(
     length = _positive_length(projection_distance, "projection_distance")
     cutoff = _positive_length(close_distance, "close_distance")
     system = samples.molecular_system
+    if (relaxed_parents is None) != (relaxed_parent_structure_indices is None):
+        invalid(
+            "relaxed_parents", "both control structures and their saved parent indices"
+        )
+    relaxed, control_by_parent = (None, {})
+    if relaxed_parents is not None:
+        relaxed, control_by_parent = _relaxed_parent_system(
+            system, samples, relaxed_parents, relaxed_parent_structure_indices
+        )
     elements = msm.get(system, element="atom", atom_type=True)
     if elements is None or any(
         not isinstance(e, str) or not e.strip() for e in elements
@@ -181,60 +254,86 @@ def inspect_sampled_motion(
     edges = msm.get(system, element="bond", bonded_atom_pairs=True)
     bonds = np.asarray([] if edges is None else edges, dtype=int).reshape(-1, 2)
     bonds = bonds[np.isin(bonds, heavy).all(axis=1)]
-    xyz = _coordinates_nm(system)
     raw = samples.proposal_coordinates_nm
-    final_lengths, final_contacts = _geometry(system, heavy, bonds, close_distance)
-    final_tips = _tips(system, system, pair, anchors, length)
-    raw_lengths = None
-    if raw is not None:
-        original = samples._proposal_system()
-        raw_lengths, raw_contacts = _geometry(original, heavy, bonds, close_distance)
-        raw_tips = _tips(original, system, pair, anchors, length)
 
-    def measure(child, coords, distances, contacts, tips):
-        parent = int(samples.parents[child])
+    def geometry(supplied, coordinates):
+        distances, contacts = _geometry(supplied, heavy, bonds, close_distance)
+        return _MotionGeometry(
+            coordinates,
+            distances,
+            contacts,
+            _tips(supplied, system, pair, anchors, length),
+        )
+
+    final = geometry(system, _coordinates_nm(system))
+    proposal = None if raw is None else geometry(samples._proposal_system(), raw)
+    control = None
+    if relaxed is not None:
+        coordinates = _coordinates_nm(relaxed)
+        if not np.isfinite(coordinates).all():
+            invalid("relaxed_parents", "finite control coordinates")
+        control = geometry(relaxed, coordinates)
+
+    def measure(child, parent, stage, baseline, *, draw_index=None):
         limiting = None
-        if distances is not None:
-            differences = distances[child] - final_lengths[parent]
+        if stage.lengths is not None:
+            differences = stage.lengths[child] - baseline.lengths[parent]
             index = int(np.argmax(np.abs(differences)))
             limiting = dict(
                 atom_indices=atoms[bonds[index]].tolist(),
-                parent_nm=float(final_lengths[parent, index]),
+                parent_nm=float(baseline.lengths[parent, index]),
                 proposal_nm=None
-                if raw_lengths is None
-                else float(raw_lengths[child, index]),
-                final_nm=float(final_lengths[child, index]),
+                if proposal is None or draw_index is None
+                else float(proposal.lengths[draw_index, index]),
+                final_nm=float(stage.lengths[child, index])
+                if draw_index is None
+                else float(final.lengths[draw_index, index]),
                 change_nm=float(differences[index]),
             )
         projected = None
-        if tips is not None:
-            shift = tips[child] - final_tips[parent]
+        if stage.tips is not None:
+            shift = stage.tips[child] - baseline.tips[parent]
             projected = dict(
-                parent_nm=final_tips[parent].tolist(),
-                child_nm=tips[child].tolist(),
+                parent_nm=baseline.tips[parent].tolist(),
+                child_nm=stage.tips[child].tolist(),
                 displacement_nm=shift.tolist(),
                 distance_nm=float(np.linalg.norm(shift)),
             )
         return dict(
-            node_rms_nm=_rms(coords[child, nodes] - xyz[parent, nodes]),
+            node_rms_nm=_rms(
+                stage.coordinates[child, nodes] - baseline.coordinates[parent, nodes]
+            ),
             limiting_bond=limiting,
             new_close_pairs=[
                 atoms[list(p)].tolist()
-                for p in sorted(contacts[child] - final_contacts[parent])
+                for p in sorted(stage.contacts[child] - baseline.contacts[parent])
             ],
             projection=projected,
         )
 
-    rows = [
-        dict(
+    rows = []
+    for i in range(1, len(samples.parents)):
+        parent = int(samples.parents[i])
+        row = dict(
             draw=draws[i],
             proposal=None
-            if raw is None
-            else measure(i, raw, raw_lengths, raw_contacts, raw_tips),
-            final=measure(i, xyz, final_lengths, final_contacts, final_tips),
+            if proposal is None
+            else measure(i, parent, proposal, final, draw_index=i),
+            final=measure(i, parent, final, final, draw_index=i),
         )
-        for i in range(1, len(samples.parents))
-    ]
+        if control is not None:
+            control_index = control_by_parent.get(parent)
+            row.update(relaxed_parent=None, final_vs_relaxed_parent=None)
+            if control_index is not None:
+                row["relaxed_parent"] = {
+                    "control_structure_index": control_index,
+                    **measure(control_index, parent, control, final),
+                }
+                row["final_vs_relaxed_parent"] = {
+                    "control_structure_index": control_index,
+                    **measure(i, control_index, final, control, draw_index=i),
+                }
+        rows.append(row)
     return dict(
         source_structure_index=samples.parameters["source_structure_index"],
         seed=samples.seed,
