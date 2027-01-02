@@ -3289,6 +3289,27 @@ geometry. The final endpoint can include representative dynamics. The
 labels and displacement measure how the retained sample changed
 during processing.
 
+For the independently relaxed parent control, use the same atom order,
+site, view and probe for the relaxation-only measurement.
+
+```python
+contrast = enm.compare_refinement_access(
+    samples,
+    proposal_observations={0: "closed", 1: "open"},
+    final_observations={0: "closed", 1: "open"},
+    relaxed_parents="relaxed-parent.h5msm",
+    relaxed_parent_structure_indices=[0],
+    relaxed_parent_observations={0: "closed"},
+)
+print(contrast["access"]["final_vs_relaxed_parent"]["counts"])
+```
+
+Here the control label is keyed by saved parent index zero. A relaxed
+control can serve siblings. The report lists each control once and
+counts the comparisons per retained draw. Missing control labels
+remain unknown in the paired bounds. Keep the original access evidence
+and convergence record with the source structures.
+
 #### Choose the atomistic reconstruction
 
 Set `interpolation_scope="chain"` or `"component"` to use anchors from the

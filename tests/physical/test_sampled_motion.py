@@ -277,6 +277,80 @@ def test_relaxed_parent_controls_follow_explicit_lineage_and_keep_missing_parent
     np.testing.assert_array_equal(_xyz(control), control_xyz)
 
 
+def test_refinement_access_compares_relaxation_controls_by_saved_parent():
+    samples = _sample(
+        generations=2, output_selection="all", retain_proposal_coordinates=True
+    )
+    parents = samples.parents.tolist()
+    controls = sorted(set(parents[1:]), reverse=True)
+    child_of_second = next(
+        i for i, parent in enumerate(parents) if parent == controls[0]
+    )
+    first = {0: "closed", child_of_second: "closed"}
+    final = {0: "closed", 1: "open", child_of_second: "closed"}
+    system = msm.extract(samples.molecular_system, structure_indices=controls)
+    arguments = dict(relaxed_parents=system, relaxed_parent_structure_indices=controls)
+
+    report = enm.compare_refinement_access(
+        samples,
+        first,
+        final,
+        relaxed_parent_observations=[(controls[0], "open")],
+        **arguments,
+    )
+    with puw.context(
+        standard_units=["angstrom", "ps", "radians", "K", "kJ/mol", "kJ/mol/nm", "1/ps"]
+    ):
+        alternate = enm.compare_refinement_access(
+            samples,
+            first,
+            final,
+            relaxed_parent_observations={controls[0]: "open"},
+            **arguments,
+        )
+    assert alternate["access"] == report["access"]
+    legacy = enm.compare_refinement_access(samples, first, final)
+    adjusted = report["access"]["final_vs_relaxed_parent"]
+    assert adjusted["counts"]["lost"] == 1
+    assert adjusted["counts"]["gained"] == 0
+    assert adjusted["paired_coverage"] == 0.25
+    assert report["access"]["counts"] == legacy["access"]["counts"]
+    assert report["access"]["relaxed_parents"][0] == {
+        "parent_structure_index": controls[0],
+        "control_structure_index": 0,
+        "saved_access": final.get(controls[0], "unknown"),
+        "relaxed_access": "open",
+    }
+    assert report["rows"][0]["access"]["relaxed_parent"] == "unknown"
+    matched = report["rows"][child_of_second - 1]
+    assert matched["access"]["final_vs_relaxed_parent"] == "lost"
+    assert matched["final_vs_relaxed_parent"]["control_structure_index"] == 0
+
+    for observations in (
+        [(controls[0], "open"), (controls[0], "closed")],
+        [(1, "excluded")],
+    ):
+        with pytest.raises(enm.ArgumentError, match="relaxed_parent_observations"):
+            enm.compare_refinement_access(
+                samples,
+                first,
+                final,
+                relaxed_parent_observations=observations,
+                **arguments,
+            )
+    unused = next(i for i in range(len(parents)) if i not in controls)
+    with pytest.raises(
+        enm.ArgumentError, match="observations for independently relaxed"
+    ):
+        enm.compare_refinement_access(
+            samples,
+            first,
+            final,
+            relaxed_parent_observations={unused: "open"},
+            **arguments,
+        )
+
+
 def test_node_only_ensemble_reports_missing_coverage_and_uses_source_indices(tmp_path):
     samples = _sample(generations=1)
     with pytest.raises(enm.ArgumentError, match="original proposal coordinates"):

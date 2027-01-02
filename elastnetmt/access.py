@@ -18,6 +18,18 @@ def _pairs(rows, name):
         invalid(name, "an iterable of pairs")
 
 
+def _observation_states(observations, size, name):
+    states = {}
+    for index, state in _pairs(observations, name):
+        index = integer(index, name)
+        if index >= size or index in states:
+            invalid(name, "distinct structure indices on the sampled axis")
+        if not isinstance(state, str) or state not in ("open", "closed", "unknown"):
+            invalid(name, "open, closed or unknown")
+        states[index] = state
+    return states
+
+
 @signal(tags=["enm", "sampling", "access"])
 @arg_digest()
 def summarize_sampled_access(parents, observations, *, unresolved_edges=()):
@@ -64,14 +76,7 @@ def _summarize(parents, observations, unresolved_edges):
             invalid("parents", "an earlier parent for each non-reference structure")
         edges.append((parent, child))
 
-    states = {}
-    for index, state in _pairs(observations, "observations"):
-        index = integer(index, "observations")
-        if index >= len(lineage) or index in states:
-            invalid("observations", "distinct structure indices on the sampled axis")
-        if not isinstance(state, str) or state not in ("open", "closed", "unknown"):
-            invalid("observations", "open, closed or unknown")
-        states[index] = state
+    states = _observation_states(observations, len(lineage), "observations")
 
     unresolved = set()
     for parent, child in _pairs(unresolved_edges, "unresolved_edges"):
@@ -228,6 +233,10 @@ def compare_refinement_access(
     projection_distance="3 angstrom",
     projection_fit_atoms=None,
     close_distance="1 angstrom",
+    relaxed_parents=None,
+    relaxed_parent_structure_indices=None,
+    relaxed_parent_observations=None,
+    skip_digestion=False,
 ):
     """Pair the access state and local geometry of each retained draw.
 
@@ -241,6 +250,13 @@ def compare_refinement_access(
         stages. Omit failed measurements or provide unknown.
     projection_atoms, projection_distance, projection_fit_atoms, close_distance
         See `inspect_sampled_motion` for the original atom axes and units.
+    relaxed_parents, relaxed_parent_structure_indices : optional
+        Independently relaxed controls and the saved parent index for
+        each control structure. See `inspect_sampled_motion`.
+    relaxed_parent_observations : ``mapping or iterable of pairs``, optional
+        Access labels at the same site, probe and view, keyed by saved
+        parent index. Each index must have a control structure. Missing
+        labels stay unknown.
 
     Returns
     -------
@@ -248,6 +264,10 @@ def compare_refinement_access(
         Paired access counts, coverage, bounds and one record per retained
         proposal. Each record contains the draw and its local geometry
         at both stages, with the access state of its actual saved parent.
+        With relaxed parents, the access report includes each control
+        once under `relaxed_parents` and compares final draws with those
+        controls under `final_vs_relaxed_parent`. Its coverage and bounds
+        use the full draw denominator, so siblings can reuse a control.
 
     Notes
     -----
@@ -258,12 +278,19 @@ def compare_refinement_access(
     """
     from .sampled_motion import inspect_sampled_motion
 
+    if relaxed_parents is None and relaxed_parent_observations is not None:
+        invalid(
+            "relaxed_parent_observations", "independently relaxed parent structures"
+        )
     motion = inspect_sampled_motion(
         samples,
         projection_atoms,
         projection_distance=projection_distance,
         projection_fit_atoms=projection_fit_atoms,
         close_distance=close_distance,
+        relaxed_parents=relaxed_parents,
+        relaxed_parent_structure_indices=relaxed_parent_structure_indices,
+        skip_digestion=True,
     )
     if motion["proposal_coordinates_digest"] is None:
         invalid("samples", "an ensemble with original proposal coordinates")
@@ -290,6 +317,39 @@ def compare_refinement_access(
     final_summary.pop("transitions")
     pair.pop("first")
     pair.pop("second")
+    if relaxed_parents is not None:
+        name = "relaxed_parent_observations"
+        controls = _observation_states(
+            () if relaxed_parent_observations is None else relaxed_parent_observations,
+            len(parents),
+            name,
+        )
+        control_indices = list(map(int, relaxed_parent_structure_indices))
+        if not controls.keys() <= set(control_indices):
+            invalid(name, "observations for independently relaxed parent structures")
+        inherited = {
+            i: controls[parent]
+            for i, parent in enumerate(parents[1:], start=1)
+            if parent in controls
+        }
+        summary, states = _summarize(parents, inherited, ())
+        adjusted = _compare_states(parents, summary, states, final_summary, later)
+        for measured, geometry in zip(adjusted.pop("pairs"), rows, strict=True):
+            geometry["access"]["relaxed_parent"] = measured["first"]
+            geometry["access"]["final_vs_relaxed_parent"] = measured["change"]
+        summary.pop("transitions")
+        adjusted.pop("first")
+        adjusted.pop("second")
+        pair["relaxed_parents"] = [
+            dict(
+                parent_structure_index=parent,
+                control_structure_index=i,
+                saved_access=later.get(parent, "unknown"),
+                relaxed_access=controls.get(parent, "unknown"),
+            )
+            for i, parent in enumerate(control_indices)
+        ]
+        pair["final_vs_relaxed_parent"] = dict(relaxed_parent=summary, **adjusted)
     return dict(
         **motion,
         access=dict(
