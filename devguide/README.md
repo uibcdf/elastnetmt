@@ -4,9 +4,10 @@
 source tag, changes on `main`, verification commands and next experiment.
 The [validation records](validation/README.md) tie results to exact revisions.
 
-The [capability audit of 29 December 2026](capability_audit_2026-12-29.md)
-distinguishes the source tag, Forgejo main and local development work.
-It maps each model and workflow to its controls, limits and open issues.
+The [capability and delivery audit of 1 January 2027](capability_audit_2027-01-01.md)
+records the current model coverage, reproducible defects and proposed
+order of work. The [29 December inventory](capability_audit_2026-12-29.md)
+retains the model-by-model comparison and the earlier source state.
 The [subsequent spanning-tree work](validation/README.md#weighted-spanning-trees-on-29-december-2026)
 adds contact and path probabilities on a connected molecular GNM.
 The [bounded route searches](validation/README.md#bounded-path-searches-on-29-december-2026)
