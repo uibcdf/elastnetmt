@@ -177,11 +177,11 @@ def inspect_sampled_motion(
         anchors, vectors are in the saved Cartesian coordinate system.
     close_distance : str or quantity, default='1 angstrom'
         Inclusive threshold for heavy pairs, including bonded atoms.
-    relaxed_parents : molecular system, optional
+    relaxed_parents : ``molecular system``, optional
         Independently relaxed copies of saved parents on the same ordered
         output topology. Prepare them under the refinement protocol used
         for the final structures and keep the original convergence records.
-    relaxed_parent_structure_indices : sequence of int, optional
+    relaxed_parent_structure_indices : ``sequence of int``, optional
         Saved parent indices for the control structures in input order.
         Required with `relaxed_parents`. A control can serve multiple
         children of the same parent. A subset of parents is allowed.
