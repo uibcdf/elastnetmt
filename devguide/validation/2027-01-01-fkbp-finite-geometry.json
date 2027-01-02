@@ -1,0 +1,1357 @@
+{
+  "input_manifest_sha256": "a46e77bc491db57b571bab9ca6fb94378e26dffa13515fd8d151b51cfd2b8234",
+  "parent_receipt_sha256": "7b4745fa47a83090d64c3fd67071bd6ebce71c51df582aabf87643651bb71be7",
+  "cartesian": null,
+  "torsional": {
+    "2ppp_A-R2-05ns": {
+      "archived-15": {
+        "geometry": {
+          "admissible": 10,
+          "rejected": 0,
+          "unassessed": 0,
+          "bond_strain": 0,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0
+        },
+        "clear": 0,
+        "rows": [
+          {
+            "structure_index": 0,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 9.71445146547012e-16,
+            "ca_rms_nm": 0.00019992782086123353,
+            "modeled_rms_nm": 0.001983258740898271,
+            "clearance_nm": -0.08052379243427862,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 1,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.1102230246251565e-15,
+            "ca_rms_nm": 0.0007592131485622229,
+            "modeled_rms_nm": 0.010574040245919828,
+            "clearance_nm": -0.0596798691655862,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 2,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 9.992007221626409e-16,
+            "ca_rms_nm": 0.004389139821664675,
+            "modeled_rms_nm": 0.01553918911978635,
+            "clearance_nm": -0.031244118770845472,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 3,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.304512053934559e-15,
+            "ca_rms_nm": 0.0007847471247382629,
+            "modeled_rms_nm": 0.008193684728687155,
+            "clearance_nm": -0.08806172894116587,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 4,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3600232051658168e-15,
+            "ca_rms_nm": 0.0001308371810579376,
+            "modeled_rms_nm": 0.003554738693221668,
+            "clearance_nm": -0.055696891211874086,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 5,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.1379786002407855e-15,
+            "ca_rms_nm": 0.00020283791451237214,
+            "modeled_rms_nm": 0.001990536084748674,
+            "clearance_nm": -0.05560614846101006,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 6,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.4432899320127035e-15,
+            "ca_rms_nm": 0.0007958645305732902,
+            "modeled_rms_nm": 0.010600883594585143,
+            "clearance_nm": -0.05531184797923047,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 7,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 8.326672684688674e-16,
+            "ca_rms_nm": 0.0044481833068415666,
+            "modeled_rms_nm": 0.015685966083968265,
+            "clearance_nm": -0.050359137132480664,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 8,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 9.159339953157541e-16,
+            "ca_rms_nm": 0.0007193725602294687,
+            "modeled_rms_nm": 0.00824008566573675,
+            "clearance_nm": -0.0488855661635403,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 9,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3600232051658168e-15,
+            "ca_rms_nm": 0.00013357075421496683,
+            "modeled_rms_nm": 0.0035605270346403812,
+            "clearance_nm": -0.06337461188323154,
+            "new_close_pairs": []
+          }
+        ]
+      },
+      "single-05": {
+        "geometry": {
+          "admissible": 10,
+          "rejected": 0,
+          "unassessed": 0,
+          "bond_strain": 0,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0
+        },
+        "clear": 0,
+        "rows": [
+          {
+            "structure_index": 0,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 9.71445146547012e-16,
+            "ca_rms_nm": 6.713468108648852e-05,
+            "modeled_rms_nm": 0.0006635940078774466,
+            "clearance_nm": -0.059406232574437993,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 1,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3877787807814457e-15,
+            "ca_rms_nm": 0.0002560519790292639,
+            "modeled_rms_nm": 0.0035340883865842654,
+            "clearance_nm": -0.06033204511362743,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 2,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.0547118733938987e-15,
+            "ca_rms_nm": 0.0014711862008673438,
+            "modeled_rms_nm": 0.005199837372676851,
+            "clearance_nm": -0.0690964625401162,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 3,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.304512053934559e-15,
+            "ca_rms_nm": 0.0002539868819318861,
+            "modeled_rms_nm": 0.0027441479993209226,
+            "clearance_nm": -0.07087663102057257,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 4,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 8.187894806610529e-16,
+            "ca_rms_nm": 4.3933725323604104e-05,
+            "modeled_rms_nm": 0.0011877799272998987,
+            "clearance_nm": -0.05850955711813252,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 5,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.0547118733938987e-15,
+            "ca_rms_nm": 6.745742318579172e-05,
+            "modeled_rms_nm": 0.000664404864014427,
+            "clearance_nm": -0.07085991683073714,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 6,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.4988010832439613e-15,
+            "ca_rms_nm": 0.0002601378973697157,
+            "modeled_rms_nm": 0.003537082255527468,
+            "clearance_nm": -0.058805644496497576,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 7,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 7.771561172376096e-16,
+            "ca_rms_nm": 0.0014777800732333585,
+            "modeled_rms_nm": 0.005216235881062151,
+            "clearance_nm": -0.06677098749025612,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 8,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3322676295501878e-15,
+            "ca_rms_nm": 0.0002467376739689542,
+            "modeled_rms_nm": 0.0027493188923438413,
+            "clearance_nm": -0.04806458938718641,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 9,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 8.604228440844963e-16,
+            "ca_rms_nm": 4.4237436961639605e-05,
+            "modeled_rms_nm": 0.0011884286329540755,
+            "clearance_nm": -0.06107659777104578,
+            "new_close_pairs": []
+          }
+        ],
+        "archive_sha256": "fd2285d77b494735e11675b965cc3aa2873db7fe4a1f956cea482b734ea279ab"
+      },
+      "single-10": {
+        "geometry": {
+          "admissible": 10,
+          "rejected": 0,
+          "unassessed": 0,
+          "bond_strain": 0,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0
+        },
+        "clear": 0,
+        "rows": [
+          {
+            "structure_index": 0,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3322676295501878e-15,
+            "ca_rms_nm": 0.00013381980699555388,
+            "modeled_rms_nm": 0.0013251030077612229,
+            "clearance_nm": -0.07448579394376131,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 1,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.1934897514720433e-15,
+            "ca_rms_nm": 0.0005088421220768225,
+            "modeled_rms_nm": 0.007060365258030025,
+            "clearance_nm": -0.06029563837632174,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 2,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.6375789613221059e-15,
+            "ca_rms_nm": 0.0029346061781249143,
+            "modeled_rms_nm": 0.010380459762285108,
+            "clearance_nm": -0.05542400630523284,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 3,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3877787807814457e-15,
+            "ca_rms_nm": 0.0005154810145445722,
+            "modeled_rms_nm": 0.005477302956118405,
+            "clearance_nm": -0.08065878853984824,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 4,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.429412144204889e-15,
+            "ca_rms_nm": 8.755042721767652e-05,
+            "modeled_rms_nm": 0.0023732445337183395,
+            "clearance_nm": -0.05713248682903599,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 5,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 8.881784197001252e-16,
+            "ca_rms_nm": 0.00013511168463524743,
+            "modeled_rms_nm": 0.001328343036221307,
+            "clearance_nm": -0.06911065938799611,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 6,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.4432899320127035e-15,
+            "ca_rms_nm": 0.0005251655244746539,
+            "modeled_rms_nm": 0.007072323791562117,
+            "clearance_nm": -0.05729620106777854,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 7,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.0547118733938987e-15,
+            "ca_rms_nm": 0.002960931349543044,
+            "modeled_rms_nm": 0.010445918660216574,
+            "clearance_nm": -0.07246425419382665,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 8,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.4016565685892601e-15,
+            "ca_rms_nm": 0.0004864619906128471,
+            "modeled_rms_nm": 0.005497963681395429,
+            "clearance_nm": -0.04741966337432611,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 9,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 9.43689570931383e-16,
+            "ca_rms_nm": 8.87653002393573e-05,
+            "modeled_rms_nm": 0.002375831012116781,
+            "clearance_nm": -0.06226070378511373,
+            "new_close_pairs": []
+          }
+        ],
+        "archive_sha256": "d036f2ad3fbe8cfd87da18990123af595068ad1d88090d6796dc38191e484f6e"
+      },
+      "single-15": {
+        "geometry": {
+          "admissible": 10,
+          "rejected": 0,
+          "unassessed": 0,
+          "bond_strain": 0,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0
+        },
+        "clear": 0,
+        "rows": [
+          {
+            "structure_index": 0,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 9.71445146547012e-16,
+            "ca_rms_nm": 0.00019992782086123353,
+            "modeled_rms_nm": 0.001983258740898271,
+            "clearance_nm": -0.08052379243427862,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 1,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.1102230246251565e-15,
+            "ca_rms_nm": 0.0007592131485622229,
+            "modeled_rms_nm": 0.010574040245919828,
+            "clearance_nm": -0.0596798691655862,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 2,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 9.992007221626409e-16,
+            "ca_rms_nm": 0.004389139821664675,
+            "modeled_rms_nm": 0.01553918911978635,
+            "clearance_nm": -0.031244118770845472,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 3,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.304512053934559e-15,
+            "ca_rms_nm": 0.0007847471247382629,
+            "modeled_rms_nm": 0.008193684728687155,
+            "clearance_nm": -0.08806172894116587,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 4,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3600232051658168e-15,
+            "ca_rms_nm": 0.0001308371810579376,
+            "modeled_rms_nm": 0.003554738693221668,
+            "clearance_nm": -0.055696891211874086,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 5,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.1379786002407855e-15,
+            "ca_rms_nm": 0.00020283791451237214,
+            "modeled_rms_nm": 0.001990536084748674,
+            "clearance_nm": -0.05560614846101006,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 6,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.4432899320127035e-15,
+            "ca_rms_nm": 0.0007958645305732902,
+            "modeled_rms_nm": 0.010600883594585143,
+            "clearance_nm": -0.05531184797923047,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 7,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 8.326672684688674e-16,
+            "ca_rms_nm": 0.0044481833068415666,
+            "modeled_rms_nm": 0.015685966083968265,
+            "clearance_nm": -0.050359137132480664,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 8,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 9.159339953157541e-16,
+            "ca_rms_nm": 0.0007193725602294687,
+            "modeled_rms_nm": 0.00824008566573675,
+            "clearance_nm": -0.0488855661635403,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 9,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3600232051658168e-15,
+            "ca_rms_nm": 0.00013357075421496683,
+            "modeled_rms_nm": 0.0035605270346403812,
+            "clearance_nm": -0.06337461188323154,
+            "new_close_pairs": []
+          }
+        ],
+        "archive_sha256": "3de414bb1fa5b76fdb690d04559390188753a88dda5c9b3c04b74670801ca92e"
+      },
+      "mixed-15": {
+        "geometry": {
+          "admissible": 10,
+          "rejected": 0,
+          "unassessed": 0,
+          "bond_strain": 0,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0
+        },
+        "clear": 0,
+        "rows": [
+          {
+            "structure_index": 0,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.6653345369377348e-15,
+            "ca_rms_nm": 0.00021093610794773105,
+            "modeled_rms_nm": 0.0023831168813291904,
+            "clearance_nm": -0.07838020811005657,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 1,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.4432899320127035e-15,
+            "ca_rms_nm": 0.003911782237129315,
+            "modeled_rms_nm": 0.01619271161308643,
+            "clearance_nm": -0.0467861866384538,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 2,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.2212453270876722e-15,
+            "ca_rms_nm": 0.003284358256773271,
+            "modeled_rms_nm": 0.01497740757513467,
+            "clearance_nm": -0.0720324257335069,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 3,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.5265566588595902e-15,
+            "ca_rms_nm": 0.00017651687079656568,
+            "modeled_rms_nm": 0.004143706327162934,
+            "clearance_nm": -0.06880875421919277,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 4,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3877787807814457e-15,
+            "ca_rms_nm": 0.00020869057010367814,
+            "modeled_rms_nm": 0.002843999327724875,
+            "clearance_nm": -0.06935101810948222,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 5,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3600232051658168e-15,
+            "ca_rms_nm": 0.00022790028738145762,
+            "modeled_rms_nm": 0.002395502711049298,
+            "clearance_nm": -0.061805653467407504,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 6,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.582067810090848e-15,
+            "ca_rms_nm": 0.003986045731073958,
+            "modeled_rms_nm": 0.016293275329893508,
+            "clearance_nm": -0.06403918610552096,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 7,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.582067810090848e-15,
+            "ca_rms_nm": 0.003030840632492318,
+            "modeled_rms_nm": 0.015192507205702468,
+            "clearance_nm": -0.06543040394945021,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 8,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.4432899320127035e-15,
+            "ca_rms_nm": 0.0001737121266083941,
+            "modeled_rms_nm": 0.00415057358509123,
+            "clearance_nm": -0.054988043524119165,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 9,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.27675647831893e-15,
+            "ca_rms_nm": 0.0002107844122430879,
+            "modeled_rms_nm": 0.002837110421505614,
+            "clearance_nm": -0.05873489960429399,
+            "new_close_pairs": []
+          }
+        ],
+        "archive_sha256": "ad50c4e0a4ee1db52f00c4f7f1336a3c1982273fcf1e36b0a39a6565920038d6"
+      }
+    },
+    "3kz7_A-R2-05ns": {
+      "archived-15": {
+        "geometry": {
+          "admissible": 10,
+          "rejected": 0,
+          "unassessed": 0,
+          "bond_strain": 0,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0
+        },
+        "clear": 1,
+        "rows": [
+          {
+            "structure_index": 0,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.609823385706477e-15,
+            "ca_rms_nm": 0.00018919300873363964,
+            "modeled_rms_nm": 0.0019476638024809002,
+            "clearance_nm": -0.053159706569759546,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 1,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.0269562977782698e-15,
+            "ca_rms_nm": 0.0005550919793232955,
+            "modeled_rms_nm": 0.010226690835583396,
+            "clearance_nm": -0.07981461709805766,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 2,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 9.159339953157541e-16,
+            "ca_rms_nm": 0.007419387260852434,
+            "modeled_rms_nm": 0.026504108846502724,
+            "clearance_nm": 0.06455588795104483,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 3,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.609823385706477e-15,
+            "ca_rms_nm": 0.000533965112851701,
+            "modeled_rms_nm": 0.006436725606894399,
+            "clearance_nm": -0.05628689139734197,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 4,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.582067810090848e-15,
+            "ca_rms_nm": 0.0001524573208814155,
+            "modeled_rms_nm": 0.003852982205407011,
+            "clearance_nm": -0.07280960070589795,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 5,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.6792123247455493e-15,
+            "ca_rms_nm": 0.0001995473852954465,
+            "modeled_rms_nm": 0.001967117484887438,
+            "clearance_nm": -0.082250979838283,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 6,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.609823385706477e-15,
+            "ca_rms_nm": 0.0006126145646577206,
+            "modeled_rms_nm": 0.01025751342890142,
+            "clearance_nm": -0.06642635819135927,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 7,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.7208456881689926e-15,
+            "ca_rms_nm": 0.00733477970586743,
+            "modeled_rms_nm": 0.02647061291363326,
+            "clearance_nm": -0.07231049963798422,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 8,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3600232051658168e-15,
+            "ca_rms_nm": 0.0006158824026408854,
+            "modeled_rms_nm": 0.0065036020930836075,
+            "clearance_nm": -0.0679410736681091,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 9,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.0269562977782698e-15,
+            "ca_rms_nm": 0.0001422793800978537,
+            "modeled_rms_nm": 0.003836151432577656,
+            "clearance_nm": -0.07372478731363179,
+            "new_close_pairs": []
+          }
+        ]
+      },
+      "single-05": {
+        "geometry": {
+          "admissible": 10,
+          "rejected": 0,
+          "unassessed": 0,
+          "bond_strain": 0,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0
+        },
+        "clear": 0,
+        "rows": [
+          {
+            "structure_index": 0,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.1657341758564144e-15,
+            "ca_rms_nm": 6.44063828045116e-05,
+            "modeled_rms_nm": 0.0006530180781486786,
+            "clearance_nm": -0.07663688910715875,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 1,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3600232051658168e-15,
+            "ca_rms_nm": 0.00019239829282240777,
+            "modeled_rms_nm": 0.0034200397195744115,
+            "clearance_nm": -0.07647707182237339,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 2,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.4432899320127035e-15,
+            "ca_rms_nm": 0.002473768668618065,
+            "modeled_rms_nm": 0.00885179603979486,
+            "clearance_nm": -0.024468661595327373,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 3,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.0547118733938987e-15,
+            "ca_rms_nm": 0.00018695600257388385,
+            "modeled_rms_nm": 0.0021555674412965134,
+            "clearance_nm": -0.07046351002591154,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 4,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.0269562977782698e-15,
+            "ca_rms_nm": 4.984051256386505e-05,
+            "modeled_rms_nm": 0.0012858337870914934,
+            "clearance_nm": -0.07385393467663033,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 5,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.7069679003611782e-15,
+            "ca_rms_nm": 6.555720507916452e-05,
+            "modeled_rms_nm": 0.000655185516923009,
+            "clearance_nm": -0.05868271755978874,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 6,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.582067810090848e-15,
+            "ca_rms_nm": 0.00019878915135449485,
+            "modeled_rms_nm": 0.0034234788194604754,
+            "clearance_nm": -0.07154929622323727,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 7,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3322676295501878e-15,
+            "ca_rms_nm": 0.0024642685368078984,
+            "modeled_rms_nm": 0.008848023544874238,
+            "clearance_nm": -0.08070744325743312,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 8,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.6375789613221059e-15,
+            "ca_rms_nm": 0.00019608028351825082,
+            "modeled_rms_nm": 0.0021630911492834903,
+            "clearance_nm": -0.07478967410670725,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 9,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.1934897514720433e-15,
+            "ca_rms_nm": 4.870532428445548e-05,
+            "modeled_rms_nm": 0.0012839595791620817,
+            "clearance_nm": -0.07416684017126468,
+            "new_close_pairs": []
+          }
+        ],
+        "archive_sha256": "f4e2f5d30afdc566ee79acc1273a302664a9eb4b91d8479e89f1c4a671063fc5"
+      },
+      "single-10": {
+        "geometry": {
+          "admissible": 10,
+          "rejected": 0,
+          "unassessed": 0,
+          "bond_strain": 0,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0
+        },
+        "clear": 1,
+        "rows": [
+          {
+            "structure_index": 0,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3600232051658168e-15,
+            "ca_rms_nm": 0.00012751824887626107,
+            "modeled_rms_nm": 0.001302643887494036,
+            "clearance_nm": -0.06451354147231422,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 1,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.1102230246251565e-15,
+            "ca_rms_nm": 0.00037767047127947376,
+            "modeled_rms_nm": 0.0068308545545996795,
+            "clearance_nm": -0.07846656466478802,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 2,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.4432899320127035e-15,
+            "ca_rms_nm": 0.004949457350610675,
+            "modeled_rms_nm": 0.017691730510771154,
+            "clearance_nm": 0.014049582841369396,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 3,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.4988010832439613e-15,
+            "ca_rms_nm": 0.0003648977243321123,
+            "modeled_rms_nm": 0.004301727610419819,
+            "clearance_nm": -0.06431723463050087,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 4,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3877787807814457e-15,
+            "ca_rms_nm": 0.00010069986734802197,
+            "modeled_rms_nm": 0.002571006168091194,
+            "clearance_nm": -0.07342037926776654,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 5,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3322676295501878e-15,
+            "ca_rms_nm": 0.00013212104529685428,
+            "modeled_rms_nm": 0.0013113047591468102,
+            "clearance_nm": -0.0719393894747136,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 6,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 9.43689570931383e-16,
+            "ca_rms_nm": 0.0004032348457165921,
+            "modeled_rms_nm": 0.0068445893927948425,
+            "clearance_nm": -0.06895756684101845,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 7,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3877787807814457e-15,
+            "ca_rms_nm": 0.00491160609379546,
+            "modeled_rms_nm": 0.017676716715719094,
+            "clearance_nm": -0.03618500960390374,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 8,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.304512053934559e-15,
+            "ca_rms_nm": 0.0004013612643985277,
+            "modeled_rms_nm": 0.004331682555615887,
+            "clearance_nm": -0.07255705927766387,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 9,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.6375789613221059e-15,
+            "ca_rms_nm": 9.616557621313839e-05,
+            "modeled_rms_nm": 0.0025635155202610167,
+            "clearance_nm": -0.07404022989949988,
+            "new_close_pairs": []
+          }
+        ],
+        "archive_sha256": "a69db78c1d794a0987ccb1765e416be438589dce75fe646467067811ef168c3f"
+      },
+      "single-15": {
+        "geometry": {
+          "admissible": 10,
+          "rejected": 0,
+          "unassessed": 0,
+          "bond_strain": 0,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0
+        },
+        "clear": 1,
+        "rows": [
+          {
+            "structure_index": 0,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.609823385706477e-15,
+            "ca_rms_nm": 0.00018919300873363964,
+            "modeled_rms_nm": 0.0019476638024809002,
+            "clearance_nm": -0.053159706569759546,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 1,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.0269562977782698e-15,
+            "ca_rms_nm": 0.0005550919793232955,
+            "modeled_rms_nm": 0.010226690835583396,
+            "clearance_nm": -0.07981461709805766,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 2,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 9.159339953157541e-16,
+            "ca_rms_nm": 0.007419387260852434,
+            "modeled_rms_nm": 0.026504108846502724,
+            "clearance_nm": 0.06455588795104483,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 3,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.609823385706477e-15,
+            "ca_rms_nm": 0.000533965112851701,
+            "modeled_rms_nm": 0.006436725606894399,
+            "clearance_nm": -0.05628689139734197,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 4,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.582067810090848e-15,
+            "ca_rms_nm": 0.0001524573208814155,
+            "modeled_rms_nm": 0.003852982205407011,
+            "clearance_nm": -0.07280960070589795,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 5,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.6792123247455493e-15,
+            "ca_rms_nm": 0.0001995473852954465,
+            "modeled_rms_nm": 0.001967117484887438,
+            "clearance_nm": -0.082250979838283,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 6,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.609823385706477e-15,
+            "ca_rms_nm": 0.0006126145646577206,
+            "modeled_rms_nm": 0.01025751342890142,
+            "clearance_nm": -0.06642635819135927,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 7,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.7208456881689926e-15,
+            "ca_rms_nm": 0.00733477970586743,
+            "modeled_rms_nm": 0.02647061291363326,
+            "clearance_nm": -0.07231049963798422,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 8,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.3600232051658168e-15,
+            "ca_rms_nm": 0.0006158824026408854,
+            "modeled_rms_nm": 0.0065036020930836075,
+            "clearance_nm": -0.0679410736681091,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 9,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.0269562977782698e-15,
+            "ca_rms_nm": 0.0001422793800978537,
+            "modeled_rms_nm": 0.003836151432577656,
+            "clearance_nm": -0.07372478731363179,
+            "new_close_pairs": []
+          }
+        ],
+        "archive_sha256": "91847757a3c0c9987e3a6337122588c9f17ad83add3dcac360c68683769ae67e"
+      },
+      "mixed-15": {
+        "geometry": {
+          "admissible": 10,
+          "rejected": 0,
+          "unassessed": 0,
+          "bond_strain": 0,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0
+        },
+        "clear": 0,
+        "rows": [
+          {
+            "structure_index": 0,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.4710455076283324e-15,
+            "ca_rms_nm": 0.00018746072734295987,
+            "modeled_rms_nm": 0.003120770487901396,
+            "clearance_nm": -0.06359762708328132,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 1,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.4155343563970746e-15,
+            "ca_rms_nm": 0.0029747585409309026,
+            "modeled_rms_nm": 0.013589981617779237,
+            "clearance_nm": -0.014144053521600641,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 2,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.4155343563970746e-15,
+            "ca_rms_nm": 0.0022357194508976917,
+            "modeled_rms_nm": 0.010484349631295941,
+            "clearance_nm": -0.014313656553712764,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 3,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.582067810090848e-15,
+            "ca_rms_nm": 0.0001518090857595997,
+            "modeled_rms_nm": 0.0033991660470720684,
+            "clearance_nm": -0.07061676767959285,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 4,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.0547118733938987e-15,
+            "ca_rms_nm": 0.00016371146705252933,
+            "modeled_rms_nm": 0.0028277570905474313,
+            "clearance_nm": -0.053008931293420186,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 5,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.5543122344752192e-15,
+            "ca_rms_nm": 0.0001765534377804748,
+            "modeled_rms_nm": 0.003129032319568591,
+            "clearance_nm": -0.08347897463014095,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 6,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 9.43689570931383e-16,
+            "ca_rms_nm": 0.0030218530142943952,
+            "modeled_rms_nm": 0.013749832494285097,
+            "clearance_nm": -0.06700455202619078,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 7,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.1796119636642288e-15,
+            "ca_rms_nm": 0.002352115637182048,
+            "modeled_rms_nm": 0.010491569416510688,
+            "clearance_nm": -0.07513393740688543,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 8,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.7208456881689926e-15,
+            "ca_rms_nm": 0.00016087064543870495,
+            "modeled_rms_nm": 0.003424349815565943,
+            "clearance_nm": -0.07608353948752856,
+            "new_close_pairs": []
+          },
+          {
+            "structure_index": 9,
+            "geometry_status": "admissible",
+            "donor_status": "measured",
+            "max_bond_change_nm": 1.2628786905111156e-15,
+            "ca_rms_nm": 0.00017540543261840958,
+            "modeled_rms_nm": 0.0028487089154489607,
+            "clearance_nm": -0.06798437545069894,
+            "new_close_pairs": []
+          }
+        ],
+        "archive_sha256": "fcb651d3f7a4700281d800e5eb5ad6491980cf4b34016f2b5924898c930f611b"
+      }
+    }
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "FKBP reconstruction and finite torsions",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.2210/pdb2PPP/pdb",
+        "doi": "10.2210/pdb2PPP/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 2PPP"
+      },
+      {
+        "id": "doi:10.2210/pdb3KZ7/pdb",
+        "doi": "10.2210/pdb3KZ7/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 3KZ7"
+      },
+      {
+        "id": "doi:10.1093/nar/gkad1084",
+        "doi": "10.1093/nar/gkad1084",
+        "type": "article",
+        "title": "ATLAS"
+      },
+      {
+        "id": "doi:10.1016/S0006-3495(01)76033-X",
+        "type": "article",
+        "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+        "year": 2001,
+        "doi": "10.1016/S0006-3495(01)76033-X",
+        "authors": [
+          "Atilgan, Ali Rana",
+          "Durell, Stewart R.",
+          "Jernigan, Robert L.",
+          "Demirel, Melik C.",
+          "Keskin, Ozlem",
+          "Bahar, Ivet"
+        ]
+      },
+      {
+        "id": "doi:10.1093/bioinformatics/btr497",
+        "type": "article",
+        "title": "iMod: multipurpose normal mode analysis in internal coordinates",
+        "year": 2011,
+        "doi": "10.1093/bioinformatics/btr497",
+        "authors": [
+          "L\u00f3pez-Blanco, Jos\u00e9 Ram\u00f3n",
+          "Garz\u00f3n, Jos\u00e9 Ignacio",
+          "Chac\u00f3n, Pablo"
+        ]
+      },
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.2210/pdb2PPP/pdb",
+        "used_by": "Deposited experimental structure",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "2PPP",
+          "structure_index": 0
+        }
+      },
+      {
+        "item_id": "doi:10.2210/pdb3KZ7/pdb",
+        "used_by": "Deposited experimental structure",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "3KZ7",
+          "structure_index": 0
+        }
+      },
+      {
+        "item_id": "doi:10.1093/nar/gkad1084",
+        "used_by": null,
+        "roles": [
+          "reference_data"
+        ],
+        "context": {
+          "experiment": "FKBP development controls"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "get_force_constant_matrix",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "torsional_modes",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1093/bioinformatics/btr497",
+        "used_by": "torsional_modes",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "torsional_modes",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "screen_sampled_geometry",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "sample_torsional_modes",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1093/bioinformatics/btr497",
+        "used_by": "sample_torsional_modes",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "sample_torsional_modes",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      }
+    ],
+    "usage_tree": {
+      "Deposited experimental structure": {
+        "items": [
+          "doi:10.2210/pdb2PPP/pdb",
+          "doi:10.2210/pdb3KZ7/pdb"
+        ],
+        "children": []
+      },
+      "get_force_constant_matrix": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X"
+        ],
+        "children": []
+      },
+      "torsional_modes": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1093/bioinformatics/btr497",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      },
+      "screen_sampled_geometry": {
+        "items": [
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      },
+      "sample_torsional_modes": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1093/bioinformatics/btr497",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      }
+    }
+  }
+}

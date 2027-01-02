@@ -26,3 +26,93 @@ torsion change bounds the requested directions. Realized Cartesian
 displacement remains an outcome. The original donor geometry gate and
 the frozen +0.005 nm clearance threshold belong to PharmacophoreMT.
 No new trajectories or held-out opening labels enter this cycle.
+
+## 1–4. Public reconstruction controls
+
+`screen_sampled_geometry` reads a `SampledConformations` or
+`TorsionalSamples` archive. For Cartesian draws it uses the saved parent
+and measures the requested proposal or final stage. For torsional
+samples, supply the original single structure on the recorded atom and
+coordinate axes. The report keeps the draw identities, limiting heavy
+bond, new short pairs and overlapping rejection counts. A discarded
+proposal or absent bond measurement stays visible in the denominator.
+See the [analysis workflow](../../docs/contents/user/models/analysis_workflows.md#sample-internal-coordinate-modes)
+and [geometry guards](../../tests/physical/test_sampled_motion.py).
+
+`sample_torsional_directions` scales each signed mode combination to a
+fixed maximum absolute angular increment before finite covalent
+rotation. The archived amplitudes are in nm. The archive also records
+the reference torsions, angular budget and realized angles. The
+[torsional guards](../../tests/physical/test_torsional_modes.py) cover
+relative scaling of opposite signs, mixtures, invalid input, reference
+identity and readback under the ångström policy.
+
+## 5. Reopen the Cartesian reconstruction benchmark
+
+The [Cartesian receipt](2027-01-01-fkbp-cartesian-geometry.json) binds
+the original manifest and verifies all 24 isolated parents. All 960
+unique saved proposals agree with the consumer's recorded geometry
+gate and new short-pair identities. The maximum absolute difference
+in limiting bond-length change is `1.11e-16` nm. Shared probes are
+included once.
+
+| Arm and Cα RMS | Admissible / measured | Bond strain | New short pairs |
+| --- | ---: | ---: | ---: |
+| Shared 0.02 nm | 86 / 192 | 103 | 35 |
+| Unguided 0.04 nm | 0 / 192 | 191 | 119 |
+| Clearance-guided 0.04 nm | 4 / 192 | 188 | 94 |
+| Unguided 0.08 nm | 0 / 192 | 192 | 187 |
+| Clearance-guided 0.08 nm | 0 / 192 | 192 | 182 |
+
+The bond and contact columns count overlapping reasons. These
+thresholds reproduce the receiver's development controls. Donor
+geometry, clearance and prospective recovery retain their own
+measurements. [PharmacophoreMT #226](https://git.uibcdf.org/MolI/pharmacophoremt/issues/226)
+
+## 6–8. Finite torsional benchmark on the two fixed parents
+
+The [finite receipt](2027-01-01-fkbp-finite-geometry.json) reopens the 20
+original torsional proposals and compares them with 80 new draws.
+The 15° single-mode replay reproduces the originally requested angles
+and clearance counts. All 80 new draws satisfy the geometric gates.
+The largest measured heavy-bond change is below `1.73e-15` nm. The
+independent PharmacophoreMT readback checks realized angles, donor
+geometry and the original projected clearance.
+
+| Draws per parent | 2PPP clear / 10 | 3KZ7 clear / 10 |
+| --- | ---: | ---: |
+| Individual modes, 5° | 0 | 0 |
+| Individual modes, 10° | 0 | 1 |
+| Individual modes, 15° | 0 | 1 |
+| Adjacent pairs, 15° | 0 | 0 |
+
+Clearance uses the receiver's 0.005 nm threshold. At the same 15°
+maximum torsion change, achieved Cartesian motion differs across modes
+and mixtures. The largest Cα RMS is 0.00742 nm, below the smallest
+0.02 nm Cartesian budget. These dry geometric proposals provide an
+admissibility and clearance comparison on the two development starts.
+The independent trajectory replication and prospective ranking stay
+with the consumer. [ElastNetMT #13](https://git.uibcdf.org/MolI/elastnetmt/issues/13)
+
+## 9–10. Reproduce and qualify the receiving revision
+
+Use the group-readable `phmt-elastic-nomination-20270101.h0R4MnOt` run
+and `phmt-receptor-nomination-20270101.dauyErhM/frozen` parent package.
+Place PharmacophoreMT `a9373ec4dbc7315375ecfddc7475e0cef7aa0d5c` and
+this checkout on the Python path. The runner reuses the consumer's
+independent geometry and clearance checks in its torsional branch.
+
+```bash
+PYTHONPATH="$PWD:/path/to/pharmacophoremt" \
+  python -m devtools.replay_fkbp_reconstruction \
+  /data/phmt-elastic-nomination-20270101.h0R4MnOt \
+  /data/phmt-receptor-nomination-20270101.dauyErhM/frozen /scratch/fkbp-replay
+```
+
+The receipts include SHA-256 hashes of the original manifest, parent
+package and finite outputs. Both preserve Ackredit records for the
+data and executed methods. Keep the shared ATLAS data under their
+[original noncommercial terms](https://doi.org/10.1093/nar/gkad1084).
+Linux qualification uses the pinned build and provider profiles and is
+recorded alongside the source and native wheel in `dist/cycle9-20270101`.
+[Ixtlilton coordination](https://git.uibcdf.org/MolI/MolI-Infraestructura/issues/1)

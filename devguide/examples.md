@@ -87,6 +87,7 @@ future tutorials. Every row links to evidence for the stated question.
 | Does a restart reach the HP35 optimizer tolerance? | [Two matched 1 nm proposals](validation/2026-12-31-five-milestones.md#hp35-optimization-at-1-nm) | [Replay with one shared observation budget](../devtools/hp35_restart.py) |
 | Can a blind search localize a pocket from the apo structure? | [Sealed two-family localization pilot](validation/2026-12-31-five-milestones.md#apo-only-pocket-localization) | [Predict and score](../devtools/blind_pocket_pilot.py) and [seal and scoring guards](../devtools/tests/test_blind_pocket_pilot.py) |
 | Does a localized and opened pocket survive refinement? | [Matched pocket access and benchmark intake](validation/2027-01-01-pocket-benchmark-cycle.md) | [TopoMT chamber controls](../devtools/pocket_point_handoff.py) and [sealed family evaluation](../devtools/pocket_benchmark.py) |
+| Which elastic proposals preserve covalent geometry? | [FKBP reconstruction and finite torsions](validation/2027-01-01-fkbp-reconstruction-cycle.md) | [Replay the checked ensembles](../devtools/replay_fkbp_reconstruction.py) |
 
 ### Ligands, peptides, mutations and interfaces
 

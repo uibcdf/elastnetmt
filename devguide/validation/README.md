@@ -6,6 +6,12 @@ Selections overlap across runs.
 For the 27 and 28 December manifests use the
 [historical attribution source](#replay-of-the-december-manifests).
 
+## FKBP reconstruction and finite torsions on 1 January 2027
+
+The [reconstruction cycle](2027-01-01-fkbp-reconstruction-cycle.md)
+reuses the PharmacophoreMT FKBP archives to compare geometry gates
+for Cartesian and finite torsional proposals.
+
 ## Matched pocket access and benchmark intake on 1 January 2027
 
 The [seventh cycle](2027-01-01-pocket-benchmark-cycle.md) pairs access

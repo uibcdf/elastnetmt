@@ -1,0 +1,1287 @@
+{
+  "input_manifest_sha256": "a46e77bc491db57b571bab9ca6fb94378e26dffa13515fd8d151b51cfd2b8234",
+  "parent_receipt_sha256": "7b4745fa47a83090d64c3fd67071bd6ebce71c51df582aabf87643651bb71be7",
+  "cartesian": {
+    "totals": {
+      "shared-02": {
+        "independently_measured": 192,
+        "admissible": 86,
+        "rejected": 106,
+        "unassessed": 0,
+        "bond_strain": 103,
+        "new_close_pairs": 35,
+        "missing_bond_support": 0,
+        "attempted": 192
+      },
+      "unguided-04": {
+        "independently_measured": 192,
+        "admissible": 0,
+        "rejected": 192,
+        "unassessed": 0,
+        "bond_strain": 191,
+        "new_close_pairs": 119,
+        "missing_bond_support": 0,
+        "attempted": 192
+      },
+      "unguided-08": {
+        "independently_measured": 192,
+        "admissible": 0,
+        "rejected": 192,
+        "unassessed": 0,
+        "bond_strain": 192,
+        "new_close_pairs": 187,
+        "missing_bond_support": 0,
+        "attempted": 192
+      },
+      "clearance-04": {
+        "independently_measured": 192,
+        "admissible": 4,
+        "rejected": 188,
+        "unassessed": 0,
+        "bond_strain": 188,
+        "new_close_pairs": 94,
+        "missing_bond_support": 0,
+        "attempted": 192
+      },
+      "clearance-08": {
+        "independently_measured": 192,
+        "admissible": 0,
+        "rejected": 192,
+        "unassessed": 0,
+        "bond_strain": 192,
+        "new_close_pairs": 182,
+        "missing_bond_support": 0,
+        "attempted": 192
+      }
+    },
+    "per_parent": {
+      "2ppp_A-R2-05ns": {
+        "shared-02": {
+          "admissible": 6,
+          "rejected": 2,
+          "unassessed": 0,
+          "bond_strain": 2,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 6,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "2ppp_A-R2-20ns": {
+        "shared-02": {
+          "admissible": 5,
+          "rejected": 3,
+          "unassessed": 0,
+          "bond_strain": 3,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 3,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "2ppp_A-R2-35ns": {
+        "shared-02": {
+          "admissible": 4,
+          "rejected": 4,
+          "unassessed": 0,
+          "bond_strain": 4,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 6,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 7,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "2ppp_A-R2-50ns": {
+        "shared-02": {
+          "admissible": 6,
+          "rejected": 2,
+          "unassessed": 0,
+          "bond_strain": 2,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "2ppp_A-R2-65ns": {
+        "shared-02": {
+          "admissible": 6,
+          "rejected": 2,
+          "unassessed": 0,
+          "bond_strain": 2,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 4,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 3,
+          "rejected": 5,
+          "unassessed": 0,
+          "bond_strain": 5,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 7,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "2ppp_A-R2-80ns": {
+        "shared-02": {
+          "admissible": 4,
+          "rejected": 4,
+          "unassessed": 0,
+          "bond_strain": 4,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 6,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 6,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "2ppp_A-R3-05ns": {
+        "shared-02": {
+          "admissible": 8,
+          "rejected": 0,
+          "unassessed": 0,
+          "bond_strain": 0,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "2ppp_A-R3-20ns": {
+        "shared-02": {
+          "admissible": 4,
+          "rejected": 4,
+          "unassessed": 0,
+          "bond_strain": 4,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 4,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "2ppp_A-R3-35ns": {
+        "shared-02": {
+          "admissible": 6,
+          "rejected": 2,
+          "unassessed": 0,
+          "bond_strain": 1,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 4,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "2ppp_A-R3-50ns": {
+        "shared-02": {
+          "admissible": 6,
+          "rejected": 2,
+          "unassessed": 0,
+          "bond_strain": 2,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 3,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "2ppp_A-R3-65ns": {
+        "shared-02": {
+          "admissible": 2,
+          "rejected": 6,
+          "unassessed": 0,
+          "bond_strain": 6,
+          "new_close_pairs": 3,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 7,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 1,
+          "rejected": 7,
+          "unassessed": 0,
+          "bond_strain": 7,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 7,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "2ppp_A-R3-80ns": {
+        "shared-02": {
+          "admissible": 5,
+          "rejected": 3,
+          "unassessed": 0,
+          "bond_strain": 3,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 2,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 6,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "3kz7_A-R2-05ns": {
+        "shared-02": {
+          "admissible": 2,
+          "rejected": 6,
+          "unassessed": 0,
+          "bond_strain": 6,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 3,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 3,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "3kz7_A-R2-20ns": {
+        "shared-02": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 3,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 7,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "3kz7_A-R2-35ns": {
+        "shared-02": {
+          "admissible": 5,
+          "rejected": 3,
+          "unassessed": 0,
+          "bond_strain": 3,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 4,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "3kz7_A-R2-50ns": {
+        "shared-02": {
+          "admissible": 1,
+          "rejected": 7,
+          "unassessed": 0,
+          "bond_strain": 7,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 4,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "3kz7_A-R2-65ns": {
+        "shared-02": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 4,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 7,
+          "new_close_pairs": 6,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 6,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "3kz7_A-R2-80ns": {
+        "shared-02": {
+          "admissible": 4,
+          "rejected": 4,
+          "unassessed": 0,
+          "bond_strain": 4,
+          "new_close_pairs": 3,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 7,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "3kz7_A-R3-05ns": {
+        "shared-02": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 7,
+          "new_close_pairs": 3,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 7,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 4,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 6,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "3kz7_A-R3-20ns": {
+        "shared-02": {
+          "admissible": 2,
+          "rejected": 6,
+          "unassessed": 0,
+          "bond_strain": 6,
+          "new_close_pairs": 3,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "3kz7_A-R3-35ns": {
+        "shared-02": {
+          "admissible": 2,
+          "rejected": 6,
+          "unassessed": 0,
+          "bond_strain": 5,
+          "new_close_pairs": 4,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 7,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "3kz7_A-R3-50ns": {
+        "shared-02": {
+          "admissible": 4,
+          "rejected": 4,
+          "unassessed": 0,
+          "bond_strain": 4,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 0,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 7,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 2,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "3kz7_A-R3-65ns": {
+        "shared-02": {
+          "admissible": 1,
+          "rejected": 7,
+          "unassessed": 0,
+          "bond_strain": 7,
+          "new_close_pairs": 3,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 6,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      },
+      "3kz7_A-R3-80ns": {
+        "shared-02": {
+          "admissible": 3,
+          "rejected": 5,
+          "unassessed": 0,
+          "bond_strain": 5,
+          "new_close_pairs": 1,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "unguided-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-04": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 5,
+          "missing_bond_support": 0,
+          "attempted": 8
+        },
+        "clearance-08": {
+          "admissible": 0,
+          "rejected": 8,
+          "unassessed": 0,
+          "bond_strain": 8,
+          "new_close_pairs": 8,
+          "missing_bond_support": 0,
+          "attempted": 8
+        }
+      }
+    },
+    "max_absolute_bond_disagreement_nm": 1.1102230246251565e-16
+  },
+  "torsional": null,
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "FKBP reconstruction and finite torsions",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.2210/pdb2PPP/pdb",
+        "doi": "10.2210/pdb2PPP/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 2PPP"
+      },
+      {
+        "id": "doi:10.2210/pdb3KZ7/pdb",
+        "doi": "10.2210/pdb3KZ7/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 3KZ7"
+      },
+      {
+        "id": "doi:10.1093/nar/gkad1084",
+        "doi": "10.1093/nar/gkad1084",
+        "type": "article",
+        "title": "ATLAS"
+      },
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.2210/pdb2PPP/pdb",
+        "used_by": "Deposited experimental structure",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "2PPP",
+          "structure_index": 0
+        }
+      },
+      {
+        "item_id": "doi:10.2210/pdb3KZ7/pdb",
+        "used_by": "Deposited experimental structure",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "3KZ7",
+          "structure_index": 0
+        }
+      },
+      {
+        "item_id": "doi:10.1093/nar/gkad1084",
+        "used_by": null,
+        "roles": [
+          "reference_data"
+        ],
+        "context": {
+          "experiment": "FKBP development controls"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "screen_sampled_geometry",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      }
+    ],
+    "usage_tree": {
+      "Deposited experimental structure": {
+        "items": [
+          "doi:10.2210/pdb2PPP/pdb",
+          "doi:10.2210/pdb3KZ7/pdb"
+        ],
+        "children": []
+      },
+      "screen_sampled_geometry": {
+        "items": [
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      }
+    }
+  }
+}
