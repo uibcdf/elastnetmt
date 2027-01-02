@@ -166,6 +166,10 @@ def compare_sampled_access(
         invalid("parents", "a sequence of parent indices")
     first, left = _summarize(lineage, observations, unresolved_edges)
     second, right = _summarize(lineage, other_observations, other_unresolved_edges)
+    return _compare_states(lineage, first, left, second, right)
+
+
+def _compare_states(lineage, first, left, second, right):
     rows = []
     counts = dict(gained=0, lost=0, both_open=0, both_closed=0, unknown=0)
     persistence = dict(retained=0, lost=0, unresolved=0)
@@ -210,6 +214,89 @@ def compare_sampled_access(
         ]
         if total
         else None,
+    )
+
+
+@signal(tags=["enm", "sampling", "access"])
+@arg_digest()
+def compare_refinement_access(
+    samples,
+    proposal_observations,
+    final_observations,
+    *,
+    projection_atoms=None,
+    projection_distance="3 angstrom",
+    projection_fit_atoms=None,
+    close_distance="1 angstrom",
+):
+    """Pair the access state and local geometry of each retained draw.
+
+    Parameters
+    ----------
+    samples : SampledConformations, str or ``os.PathLike``
+        A sampled ensemble or archive with original proposal coordinates.
+    proposal_observations, final_observations : dict or list of tuple
+        Structure indices and open, closed or unknown states. Use the
+        same independently mapped site, molecular view and probe for both
+        stages. Omit failed measurements or provide unknown.
+    projection_atoms, projection_distance, projection_fit_atoms, close_distance
+        See `inspect_sampled_motion` for the original atom axes and units.
+
+    Returns
+    -------
+    dict
+        Paired access counts, coverage, bounds and one record per retained
+        proposal. Each record contains the draw and its local geometry
+        at both stages, with the access state of its actual saved parent.
+
+    Notes
+    -----
+    The parent geometry used by a proposal is the final geometry of its
+    predecessor. Paired gains and losses describe change during
+    refinement and any representative dynamics. They do not estimate
+    probabilities or count transitions through an intermediate pathway.
+    """
+    from .sampled_motion import inspect_sampled_motion
+
+    motion = inspect_sampled_motion(
+        samples,
+        projection_atoms,
+        projection_distance=projection_distance,
+        projection_fit_atoms=projection_fit_atoms,
+        close_distance=close_distance,
+    )
+    if motion["proposal_coordinates_digest"] is None:
+        invalid("samples", "an ensemble with original proposal coordinates")
+    rows = motion["rows"]
+    parents = [-1, *(row["draw"]["parent_structure_index"] for row in rows)]
+    # Pair the two endpoint observations. Only the finalized parent was used
+    # as a starting structure in the sampler, so do not use first-view transitions.
+    previous_summary, earlier = _summarize(parents, proposal_observations, ())
+    final_summary, later = _summarize(parents, final_observations, ())
+    if (
+        "unknown" not in (earlier.get(0, "unknown"), later.get(0, "unknown"))
+        and earlier[0] != later[0]
+    ):
+        invalid("proposal_observations", "identical access for the shared reference")
+    pair = _compare_states(parents, previous_summary, earlier, final_summary, later)
+    for measured, geometry in zip(pair.pop("pairs"), rows, strict=True):
+        geometry["access"] = dict(
+            proposal=measured["first"],
+            final=measured["second"],
+            final_parent=later.get(measured["parent"], "unknown"),
+            change=measured["change"],
+        )
+    previous_summary.pop("transitions")
+    final_summary.pop("transitions")
+    pair.pop("first")
+    pair.pop("second")
+    return dict(
+        **motion,
+        access=dict(
+            proposal=previous_summary,
+            final=final_summary,
+            **pair,
+        ),
     )
 
 

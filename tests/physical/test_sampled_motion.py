@@ -68,6 +68,28 @@ def test_saved_proposals_follow_actual_retained_draw_and_final_parent(tmp_path):
     assert report["heavy_bonds"] > 290
     assert report["attribution"]["uses"]
     assert report["mode_indices"] == [0, 2]
+    first_parent = int(saved.parents[3])
+    access = enm.compare_refinement_access(
+        path,
+        [(0, "closed"), (first_parent, "open"), (3, "closed")],
+        {0: "closed", first_parent: "closed", 3: "open"},
+        projection_atoms=[6, 7],
+    )
+    assert access["rows"][2]["access"] == {
+        "proposal": "closed",
+        "final": "open",
+        "final_parent": "closed",
+        "change": "gained",
+    }
+    assert access["rows"][1]["draw"] == report["rows"][1]["draw"]
+    assert (
+        access["access"]["counts"]["gained"] == access["access"]["counts"]["lost"] == 1
+    )
+    assert access["access"]["counts"]["unknown"] == 2
+    assert access["access"]["difference_bounds"] == [-0.5, 0.5]
+    assert "transitions" not in access["access"]["proposal"]
+    with pytest.raises(enm.ArgumentError, match="shared reference"):
+        enm.compare_refinement_access(path, {0: "open"}, {0: "closed"})
     assert (
         report["proposal_coordinates_digest"]
         == saved.parameters["proposal_coordinates_digest"]
@@ -132,6 +154,8 @@ def test_node_only_ensemble_reports_missing_coverage_and_uses_source_indices(tmp
     path = tmp_path / "nodes.npz"
     samples.save(path)
     assert enm.load_result(path).proposal_coordinates_nm is None
+    with pytest.raises(enm.ArgumentError, match="original proposal coordinates"):
+        enm.compare_refinement_access(path, {}, {})
     a, b = samples.node_atom_indices[:2]
     report = enm.inspect_sampled_motion(samples, [b, a])
     assert report["projection_atoms"] == [b, a]

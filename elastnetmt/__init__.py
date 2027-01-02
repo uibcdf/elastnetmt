@@ -76,6 +76,7 @@ from ._private.smonitor import (
 )
 from ._pyunitwizard import puw as pyunitwizard
 from .access import (
+    compare_refinement_access,
     compare_sampled_access,
     evaluate_pocket_localization,
     summarize_sampled_access,
@@ -417,6 +418,7 @@ __all__ = [
     "summarize_sampled_access",
     "evaluate_pocket_localization",
     "compare_sampled_access",
+    "compare_refinement_access",
     "adaptive_anm",
     "compare_modes",
     "hinge_candidates",

@@ -3227,6 +3227,16 @@ pairs at or below the threshold that were outside it in the parent.
 Use the [HP35 example](../cookbook/sampled_motion.ipynb) for a complete
 replay with a short relaxation and its convergence flags.
 
+Use `compare_refinement_access(samples, proposal_states, final_states)`
+when a cavity provider has followed the same site in both coordinate
+stages at a common probe and molecular view. Supply mappings from saved
+structure index to `open`, `closed` or `unknown`. Missing or
+unmatched observations contribute to the access bounds. Each row
+also reports the final parent's access with the original draw and local
+geometry. The final endpoint can include representative dynamics. The
+labels and displacement measure how the retained sample changed
+during processing.
+
 #### Choose the atomistic reconstruction
 
 Set `interpolation_scope="chain"` or `"component"` to use anchors from the

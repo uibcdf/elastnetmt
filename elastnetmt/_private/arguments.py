@@ -704,6 +704,8 @@ ARGUMENT_DIGESTERS = {
     "parents": lambda value: value,
     "observations": lambda value: value,
     "other_observations": lambda value: value,
+    "proposal_observations": lambda value: value,
+    "final_observations": lambda value: value,
     "other_unresolved_edges": lambda value: value,
     "unresolved_edges": lambda value: value,
     "seed": lambda value: integer(value, "seed"),
