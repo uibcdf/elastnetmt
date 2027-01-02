@@ -488,6 +488,26 @@ class SampledConformations:
         """Modeled atoms on the source axis, in model order."""
         return self.atom_indices[self.parameters["node_indices_on_output"]]
 
+    def get_proposal_system(self):
+        """Copy the output topology at the retained pre-refinement coordinates.
+
+        The returned MolSysMT system uses the same output atom order and
+        structure indices as ``molecular_system``. Row zero is the reference.
+        Each proposal starts from its corresponding saved final parent.
+        Enable ``retain_proposal_coordinates`` when sampling to use this method.
+        """
+        if self.proposal_coordinates_nm is None:
+            invalid("samples", "an ensemble with original proposal coordinates")
+        _check_ensemble_archive(self)
+        return self._proposal_system()
+
+    def _proposal_system(self):
+        system = msm.copy(self.molecular_system)
+        msm.set(
+            system, coordinates=puw.quantity(self.proposal_coordinates_nm.copy(), "nm")
+        )
+        return system
+
     @property
     def proposal_history(self):
         """Return a detached record of each evaluated proposal in draw order.
@@ -766,7 +786,7 @@ def _check_ensemble_archive(result):
         or raw.dtype.kind != "f"
         or raw.shape != xyz.shape
         or not np.isfinite(raw).all()
-        or not np.array_equal(raw[0], xyz[0])
+        or not _same_ensemble_coordinates(raw[0], xyz[0])
         or "proposal_history_version" not in params
     ):
         invalid("path", "original proposal coordinates on the same reference and axes")
@@ -778,6 +798,11 @@ def _check_ensemble_archive(result):
         != _proposal_digest(raw, atoms, parents, result.proposal_history)
     ):
         invalid("path", "unchanged original proposals and retained draw identities")
+
+
+def _same_ensemble_coordinates(first, second):
+    """Allow only float64 roundoff when MolSysMT converts the saved lengths."""
+    return np.allclose(first, second, rtol=8 * np.finfo(float).eps, atol=0)
 
 
 def _check_proposals(params, parents, generations, xyz, nodes, original_coordinates):
@@ -929,7 +954,11 @@ def _check_proposals(params, parents, generations, xyz, nodes, original_coordina
                         np.isclose(distance, row["node_rms_nm"], rtol=1e-10, atol=1e-12)
                     )
                     if "dynamics" not in params and params.get("refinement") is None:
-                        require(np.array_equal(original_coordinates[child], xyz[child]))
+                        require(
+                            _same_ensemble_coordinates(
+                                original_coordinates[child], xyz[child]
+                            )
+                        )
                 if "dynamics" not in params:
                     saved_rms = _rms(xyz[child, nodes] - xyz[parent, nodes])
                     measured = row.get("refined_node_rms_nm", row["node_rms_nm"])

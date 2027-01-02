@@ -1107,6 +1107,12 @@ path also works. The prediction inherits the observation, mode window,
 predictor and original fit digest and allows a single site. Save it
 with `.save(path)` and reopen with `enm.load_result(path)`.
 
+In Studio, open either archive in **Results** and choose **Show result**.
+The table uses original atom indices and square angstroms. A measured
+comparison adds the observed values, contributing atom counts, RMSE and
+Pearson correlation. A transferred result identifies the original fit by
+its saved digest.
+
 For a local control, set `predictor="inverse_degree"` and use the default
 `n_modes="all"`. This predictor uses the reciprocal sum of incident spring
 weights without solving the spectrum. Calibrate it separately. When
@@ -1876,6 +1882,13 @@ print(comparison.delta_sensitivity["reduced"])
 comparison.save("representations.npz")
 restored = enm.load_result("representations.npz")
 ```
+
+Open `representations.npz` in Studio **Results** and choose **Show result**.
+The summary reports direct interface weight, receptor coverage and whether
+weight or relaxed stiffness was matched. Each receiver row shows the change
+in PRS sensitivity from the deletion control and the number of non-self
+sources shared by all saved graphs. Use `source_atoms` and `receiver_atoms`
+on the reopened Python result for the complete original atom axes.
 
 | Graph | Change to the original prepared network |
 | --- | --- |
@@ -3183,6 +3196,14 @@ for step in saved.parameters["dynamics"]["records"]:
         print(index, saved.parents[index], step["minimization_force_rms"])
 ```
 
+If sampling used `retain_proposal_coordinates=True`, open the saved proposal
+stage with `saved.get_proposal_system()`. This returns a separate MolSysMT
+system on the same atom and structure axes as `saved.molecular_system`,
+which holds the final stage. Use `saved.parents` to pair each child with
+its final parent rather than comparing consecutive rows. These archives
+can be transferred between environments that use nm and Å as their
+standard length unit.
+
 In Studio, open the NPZ in **Results** and choose **Convergence by generation**
 to locate a generation with failed or missing measurements. Choose
 **Back to results** and **Inspect representatives** to inspect individual stops.
@@ -3192,6 +3213,9 @@ constraints, the RMS describes the objective gradient at the last optimizer
 observation. The table also shows the stopping reason, iterations and
 relative constraint errors before and after projection. Choose **Back to
 results** and **Show result** to open the structures.
+
+Studio gives the class name when an archive has a Python reader and still
+needs a Studio presentation. Open these archives with `enm.load_result(path)`.
 
 #### Follow retained motion through refinement
 

@@ -63,8 +63,14 @@ _KINDS = {
     enm.VibrationalModes: "frequencies",
     enm.TorsionalModes: "torsional_modes",
     enm.HeterogeneousSpringFit: "spring_fit",
+    enm.BFactorPrediction: "b_factor_prediction",
+    enm.BFactorComparison: "b_factor_comparison",
+    enm.PartnerRepresentationComparison: "partner_representations",
 }
+_B_FACTOR_KINDS = {"b_factor_prediction", "b_factor_comparison"}
 _NUMERIC_KINDS = {
+    *_B_FACTOR_KINDS,
+    "partner_representations",
     "passage_times",
     "spanning_trees",
     "tree_path_comparison",
@@ -200,6 +206,39 @@ def _numeric_table(kind, data, page, *, by_generation=False):
         columns, size, values = (
             _generation_table(data) if by_generation else _representative_table(data)
         )
+    elif kind in _B_FACTOR_KINDS:
+        measured = kind == "b_factor_comparison"
+        scale = data.parameters["scale_angstrom2"]
+        columns = ["Atom index", "Predicted B factor (Å²)"]
+        if measured:
+            columns.extend(["Observed B factor (Å²)", "Measured atoms"])
+        size = len(data.atom_indices)
+
+        def values(i):
+            row = [int(data.atom_indices[i]), f"{scale * data.fluctuations[i]:.6g}"]
+            if measured:
+                row.extend(
+                    [f"{data.observed_angstrom2[i]:.6g}", int(data.atom_counts[i])]
+                )
+            return row
+    elif kind == "partner_representations":
+        paired = data.paired_counts
+        deltas = data.delta_sensitivity
+        units = "normalized" if data.control.normalized else "model units"
+        columns = ["Receiver atom", "Common sources"] + [
+            f"{name.capitalize()} Δ sensitivity ({units})" for name in deltas
+        ]
+        size = len(data.receiver_atoms)
+
+        def values(i):
+            return [
+                int(data.receiver_atoms[i]),
+                int(paired[i]),
+                *(
+                    f"{delta[i]:+.6g}" if np.isfinite(delta[i]) else "—"
+                    for delta in deltas.values()
+                ),
+            ]
     elif kind == "configurational_work":
         columns = ["Atom index", "Neighbors", "Local work (kJ/mol)"]
         size = len(data.node_atoms)
@@ -840,7 +879,44 @@ class ElastNetMTResultsPanel(StudioPanel):
         can_show = matched or hasattr(data, "molecular_system")
         if selected.kind in _NUMERIC_KINDS:
             can_show = True
-            if selected.kind == "empirical":
+            if selected.kind in _B_FACTOR_KINDS:
+                diagnostic["Predictor"] = data.predictor.replace("_", " ")
+                diagnostic["Observation scheme"] = data.parameters["observation"]
+                diagnostic["Calibration scale (Å²)"] = (
+                    f"{data.parameters['scale_angstrom2']:.6g}"
+                )
+                diagnostic["Calibration source"] = (
+                    data.parameters["scale_source_digest"]
+                    or "Fitted on these observations"
+                )
+                if selected.kind == "b_factor_comparison":
+                    rmse = enm.pyunitwizard.get_value(data.rmse, to_unit="angstrom**2")
+                    correlation = data.correlation
+                    diagnostic["RMSE (Å²)"] = f"{rmse:.6g}"
+                    diagnostic["Pearson correlation"] = (
+                        "Undefined" if correlation is None else f"{correlation:.6g}"
+                    )
+            elif selected.kind == "partner_representations":
+                diagnostic["Sources"] = len(data.source_atoms)
+                diagnostic["Receivers"] = len(data.receiver_atoms)
+                diagnostic["Direct interface weight matched"] = (
+                    "Yes" if data.match_interface_weight else "No"
+                )
+                diagnostic["Relaxed receptor stiffness matched"] = (
+                    "Yes" if data.match_effective_stiffness else "No"
+                )
+                diagnostic["Common pairs"] = int(data.paired_counts.sum())
+                for row in data.rows():
+                    name = row["representation"].capitalize()
+                    diagnostic[f"{name} interface"] = (
+                        f"{row['interface_edges']} edges · {row['interface_weight']:.6g} total weight"
+                        f" · {row['coverage']:.1%} receptor coverage"
+                    )
+                    if row["effective_stiffness"] is not None:
+                        diagnostic[f"{name} relaxed stiffness"] = (
+                            f"{row['effective_stiffness']:.6g} model units"
+                        )
+            elif selected.kind == "empirical":
                 diagnostic["Profile RMSE"] = f"{data.profile_rmse:.5g}"
                 if data.rmsip is not None:
                     diagnostic["Subspace RMSIP"] = f"{data.rmsip:.5g}"
@@ -1179,7 +1255,12 @@ class ElastNetMTResultsPanel(StudioPanel):
                 path = Path(scratch, "result.npz")
                 path.write_bytes(raw)
                 data = enm.load_result(path)
-            kind = _KINDS[type(data)]
+            kind = _KINDS.get(type(data))
+            if kind is None:
+                invalid(
+                    "file",
+                    f"a Studio-supported archive ({type(data).__name__} is available through elastnetmt.load_result)",
+                )
             if kind == "response" and data.metadata.get("covariance_unit") == "nm**2":
                 kind = "covariance_response"
             recipe = (

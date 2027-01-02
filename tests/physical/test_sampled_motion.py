@@ -35,6 +35,45 @@ def _tip(x):
     return x[6] + 0.3 * direction / np.linalg.norm(direction)
 
 
+@pytest.mark.parametrize("unit", ["nm", "angstrom"])
+def test_retained_archive_roundtrips_between_length_policies(unit, tmp_path):
+    path = tmp_path / "hp35.npz"
+
+    def policy(length):
+        return puw.context(
+            standard_units=[length, "ps", "radians", "K", "kJ/mol", "kJ/mol/nm", "1/ps"]
+        )
+
+    with policy(unit):
+        samples = _sample(
+            generations=1, output_selection="all", retain_proposal_coordinates=True
+        )
+        samples.save(path)
+    for other in ("nm", "angstrom"):
+        with policy(other):
+            reopened = enm.load_result(path)
+            np.testing.assert_array_equal(
+                reopened.proposal_coordinates_nm, samples.proposal_coordinates_nm
+            )
+            np.testing.assert_array_equal(reopened.atom_indices, samples.atom_indices)
+            np.testing.assert_array_equal(reopened.parents, samples.parents)
+            assert reopened.proposal_history == samples.proposal_history
+            proposal = reopened.get_proposal_system()
+            np.testing.assert_allclose(
+                _xyz(proposal), samples.proposal_coordinates_nm, rtol=2e-15, atol=0
+            )
+            assert msm.get(proposal, element="bond", bonded_atom_pairs=True) == msm.get(
+                reopened.molecular_system, element="bond", bonded_atom_pairs=True
+            )
+            xyz = _xyz(proposal)
+            xyz[1, 0, 0] += 1e-5
+            msm.set(proposal, coordinates=puw.quantity(xyz, "nm"))
+            reopened.save(tmp_path / f"copy-{other}.npz")
+            msm.set(reopened.molecular_system, coordinates=puw.quantity(xyz, "nm"))
+            with pytest.raises(enm.ArgumentError, match="proposal history"):
+                reopened.save(tmp_path / "changed-final.npz")
+
+
 def test_saved_proposals_follow_actual_retained_draw_and_final_parent(tmp_path):
     inputs = []
 
@@ -151,6 +190,8 @@ def test_saved_proposals_follow_actual_retained_draw_and_final_parent(tmp_path):
 
 def test_node_only_ensemble_reports_missing_coverage_and_uses_source_indices(tmp_path):
     samples = _sample(generations=1)
+    with pytest.raises(enm.ArgumentError, match="original proposal coordinates"):
+        samples.get_proposal_system()
     path = tmp_path / "nodes.npz"
     samples.save(path)
     assert enm.load_result(path).proposal_coordinates_nm is None

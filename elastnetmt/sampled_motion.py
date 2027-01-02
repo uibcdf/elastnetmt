@@ -187,8 +187,7 @@ def inspect_sampled_motion(
     final_tips = _tips(system, system, pair, anchors, length)
     raw_lengths = None
     if raw is not None:
-        original = msm.copy(system)
-        msm.set(original, coordinates=puw.quantity(raw, "nm"))
+        original = samples._proposal_system()
         raw_lengths, raw_contacts = _geometry(original, heavy, bonds, close_distance)
         raw_tips = _tips(original, system, pair, anchors, length)
 

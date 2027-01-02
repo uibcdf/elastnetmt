@@ -192,7 +192,7 @@ Models
 .. autofunction:: elastnetmt.compare_refinement_access
 
 .. autoclass:: elastnetmt.SampledConformations
-   :members: structure_indices, node_atom_indices, proposal_history, minimization_summary, minimization_by_generation, save, load
+   :members: structure_indices, node_atom_indices, get_proposal_system, proposal_history, minimization_summary, minimization_by_generation, save, load
 
 .. autofunction:: elastnetmt.family_signatures
 

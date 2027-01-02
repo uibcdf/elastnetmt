@@ -275,6 +275,98 @@ def test_results_open_native_scientific_archives_and_page_numeric_axes(tmp_path)
         view.close()
 
 
+def test_results_receive_calibration_and_partner_archives(tmp_path):
+    import molsysmt as msm
+
+    import elastnetmt as enm
+
+    msv = pytest.importorskip("molsysviewer")
+    puw = enm.pyunitwizard
+    xyz = np.random.default_rng(7).normal(size=(1, 8, 3))
+    system = msm.convert(puw.quantity(xyz, "nm"), to_form="molsysmt.MolSys")
+    msm.set(system, b_factor=puw.quantity(np.arange(1.0, 9.0)[None, :], "angstrom**2"))
+    model = enm.GaussianNetworkModel(system, selection="all", cutoff="all", pbc=False)
+    b_model = enm.AnisotropicNetworkModel(
+        system, selection="all", cutoff="all", pbc=False
+    )
+    comparison = enm.compare_b_factors(b_model, [5, 1, 7])
+    prediction = enm.predict_b_factors(b_model, comparison, nodes=[2])
+    partner = enm.compare_partner_representations(
+        model,
+        [0, 1, 2, 3],
+        [4, 5, 6, 7],
+        reduced_partner=[4, 5],
+        footprint=[0, 1, 2],
+        match_effective_stiffness=True,
+        sources=[1, 3],
+        receivers=[0, 1, 3],
+    )
+    msv.addons.discover(modules=["molsysviewer_elastnetmt"])
+    view = msv.View()
+    try:
+        view.addons.enable("elastnetmt")
+        panel = view.addons.resolve_panel_widget("elastnetmt", "results")
+        messages = []
+        panel.send = messages.append
+
+        def act(action, **payload):
+            panel.handle_action(view, action, payload)
+            return messages[-1]["state"]
+
+        def reopen(result):
+            path = tmp_path / f"{type(result).__name__}.npz"
+            result.save(path)
+            return act(
+                "load", name=path.name, data=b64encode(path.read_bytes()).decode()
+            )
+
+        state = reopen(comparison)
+        assert state["result_kind"] == "b_factor_comparison", state
+        assert state["summary"]["Calibration source"] == "Fitted on these observations"
+        assert float(state["summary"]["Pearson correlation"]) == pytest.approx(
+            comparison.correlation, rel=1e-5
+        )
+        assert float(state["summary"]["RMSE (Å²)"]) == pytest.approx(
+            puw.get_value(comparison.rmse, to_unit="angstrom**2"), rel=1e-5
+        )
+        state = act("show")
+        assert "Observed B factor (Å²)" in state["columns"]
+        assert [row["cells"][0] for row in state["rows"]] == [5, 1, 7]
+        assert float(state["rows"][0]["cells"][2]) == pytest.approx(6.0)
+
+        state = reopen(prediction)
+        assert state["summary"]["Calibration source"] == comparison.parameters["digest"]
+        assert "RMSE (Å²)" not in state["summary"]
+        state = act("show")
+        assert state["columns"] == ["Atom index", "Predicted B factor (Å²)"]
+        assert state["rows"][0]["cells"][0] == 2
+
+        state = reopen(partner)
+        selected = state["selected_key"]
+        assert state["summary"]["Relaxed receptor stiffness matched"] == "Yes"
+        assert state["summary"]["Common pairs"] == int(partner.paired_counts.sum())
+        state = act("show")
+        assert "Explicit Δ sensitivity (normalized)" in state["columns"]
+        assert [row["cells"][:2] for row in state["rows"]] == [
+            [int(atom), int(count)]
+            for atom, count in zip(
+                partner.receiver_atoms, partner.paired_counts, strict=True
+            )
+        ]
+
+        state = reopen(partner.explicit)
+        assert state["status"] == "error"
+        assert (
+            "PartnerResponse" in state["error"]
+            and "elastnetmt.load_result" in state["error"]
+        )
+        state = act("show")
+        assert state["selected_key"] == selected
+        assert state["result_kind"] == "partner_representations"
+    finally:
+        view.close()
+
+
 def test_detached_communication_covariance_and_genomic_results(tmp_path):
     import molsysmt as msm
 
