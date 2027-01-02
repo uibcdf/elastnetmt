@@ -1,0 +1,1248 @@
+{
+  "system_sha256": "3f0c9fef2aa572a4189ac07733fb7106f8b497b5bb457e016e8e1c4508710ad0",
+  "versions": {
+    "elastnetmt": "0.3.1",
+    "molsysmt": "0.25.0+238.ga76597dd3",
+    "numpy": "2.5.5",
+    "openmm": "8.6.1"
+  },
+  "cutoff_angstrom": 12,
+  "interpolation_scope": "component",
+  "platform": "Reference",
+  "max_iterations": 900,
+  "optimizer_reports": [
+    {
+      "schema": "molsysmt.energy_minimization@1",
+      "method": "L-BFGS",
+      "engine": "OpenMM",
+      "engine_version": "8.6.1.dev-b399af4",
+      "platform": "Reference",
+      "force_tolerance": {
+        "value": 10.0,
+        "unit": "kJ/mol/nm"
+      },
+      "max_iterations": 900,
+      "iterations": 900,
+      "last_reported_constraint_error": 0.0015735658084667138,
+      "final_constraint_error": 8.68541122756028e-06,
+      "stop_reason": "iteration_budget",
+      "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+      "force_rms": {
+        "value": 18.989849983054565,
+        "unit": "kJ/mol/nm"
+      },
+      "converged": false
+    },
+    {
+      "schema": "molsysmt.energy_minimization@1",
+      "method": "L-BFGS",
+      "engine": "OpenMM",
+      "engine_version": "8.6.1.dev-b399af4",
+      "platform": "Reference",
+      "force_tolerance": {
+        "value": 10.0,
+        "unit": "kJ/mol/nm"
+      },
+      "max_iterations": 900,
+      "iterations": 758,
+      "last_reported_constraint_error": 1.5809598266954227e-05,
+      "final_constraint_error": 8.685553309906169e-08,
+      "stop_reason": "engine_returned",
+      "force_measure": "last_objective_gradient_rms_including_constraint_penalties",
+      "force_rms": {
+        "value": 5.406570385147892,
+        "unit": "kJ/mol/nm"
+      },
+      "converged": true
+    }
+  ],
+  "measurements": {
+    "source_structure_index": 0,
+    "seed": 0,
+    "amplitude": {
+      "value": 0.02,
+      "unit": "nm"
+    },
+    "refinement": "run.<locals>.relax",
+    "representative_dynamics": false,
+    "proposal_coordinates_digest": "c0eee168f5cce36aae3460372e324e6d71c23cd72541804d977574c5fc72729b",
+    "output_atom_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222,
+      223,
+      224,
+      225,
+      226,
+      227,
+      228,
+      229,
+      230,
+      231,
+      232,
+      233,
+      234,
+      235,
+      236,
+      237,
+      238,
+      239,
+      240,
+      241,
+      242,
+      243,
+      244,
+      245,
+      246,
+      247,
+      248,
+      249,
+      250,
+      251,
+      252,
+      253,
+      254,
+      255,
+      256,
+      257,
+      258,
+      259,
+      260,
+      261,
+      262,
+      263,
+      264,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271,
+      272,
+      273,
+      274,
+      275,
+      276,
+      277,
+      278,
+      279,
+      280,
+      281,
+      282,
+      283,
+      284,
+      285,
+      286,
+      287,
+      288,
+      289,
+      290,
+      291,
+      292,
+      293,
+      294,
+      295,
+      296,
+      297,
+      298,
+      299,
+      300,
+      301,
+      302,
+      303,
+      304,
+      305,
+      306,
+      307,
+      308,
+      309,
+      310,
+      311,
+      312,
+      313,
+      314,
+      315,
+      316,
+      317,
+      318,
+      319,
+      320,
+      321,
+      322,
+      323,
+      324,
+      325,
+      326,
+      327,
+      328,
+      329,
+      330,
+      331,
+      332,
+      333,
+      334,
+      335,
+      336,
+      337,
+      338,
+      339,
+      340,
+      341,
+      342,
+      343,
+      344,
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354,
+      355,
+      356,
+      357,
+      358,
+      359,
+      360,
+      361,
+      362,
+      363,
+      364,
+      365,
+      366,
+      367,
+      368,
+      369,
+      370,
+      371,
+      372,
+      373,
+      374,
+      375,
+      376,
+      377,
+      378,
+      379,
+      380,
+      381,
+      382,
+      383,
+      384,
+      385,
+      386,
+      387,
+      388,
+      389,
+      390,
+      391,
+      392,
+      393,
+      394,
+      395,
+      396,
+      397,
+      398,
+      399,
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408,
+      409,
+      410,
+      411,
+      412,
+      413,
+      414,
+      415,
+      416,
+      417,
+      418,
+      419,
+      420,
+      421,
+      422,
+      423,
+      424,
+      425,
+      426,
+      427,
+      428,
+      429,
+      430,
+      431,
+      432,
+      433,
+      434,
+      435,
+      436,
+      437,
+      438,
+      439,
+      440,
+      441,
+      442,
+      443,
+      444,
+      445,
+      446,
+      447,
+      448,
+      449,
+      450,
+      451,
+      452,
+      453,
+      454,
+      455,
+      456,
+      457,
+      458,
+      459,
+      460,
+      461,
+      462,
+      463,
+      464,
+      465,
+      466,
+      467,
+      468,
+      469,
+      470,
+      471,
+      472,
+      473,
+      474,
+      475,
+      476,
+      477,
+      478,
+      479,
+      480,
+      481,
+      482,
+      483,
+      484,
+      485,
+      486,
+      487,
+      488,
+      489,
+      490,
+      491,
+      492,
+      493,
+      494,
+      495,
+      496,
+      497,
+      498,
+      499,
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507,
+      508,
+      509,
+      510,
+      511,
+      512,
+      513,
+      514,
+      515,
+      516,
+      517,
+      518,
+      519,
+      520,
+      521,
+      522,
+      523,
+      524,
+      525,
+      526,
+      527,
+      528,
+      529,
+      530,
+      531,
+      532,
+      533,
+      534,
+      535,
+      536,
+      537,
+      538,
+      539,
+      540,
+      541,
+      542,
+      543,
+      544,
+      545,
+      546,
+      547,
+      548,
+      549,
+      550,
+      551,
+      552,
+      553,
+      554,
+      555,
+      556,
+      557,
+      558,
+      559,
+      560,
+      561,
+      562,
+      563,
+      564,
+      565,
+      566,
+      567,
+      568,
+      569,
+      570,
+      571,
+      572,
+      573,
+      574,
+      575,
+      576,
+      577,
+      578,
+      579,
+      580,
+      581,
+      582,
+      583,
+      584,
+      585,
+      586,
+      587,
+      588,
+      589,
+      590,
+      591,
+      592,
+      593,
+      594,
+      595,
+      596,
+      597,
+      598,
+      599,
+      600,
+      601,
+      602,
+      603,
+      604
+    ],
+    "heavy_atoms": 299,
+    "heavy_bonds": 305,
+    "close_distance_nm": 0.1,
+    "projection_atoms": [
+      6,
+      7
+    ],
+    "projection_distance_nm": 0.3,
+    "projection_fit_atoms": [
+      8,
+      25,
+      44,
+      55,
+      67,
+      82,
+      94,
+      114,
+      136,
+      146,
+      162,
+      182,
+      189,
+      206,
+      220,
+      244,
+      255,
+      265,
+      285,
+      295,
+      309,
+      327,
+      342,
+      361,
+      385,
+      407,
+      424,
+      441,
+      455,
+      474,
+      496,
+      518,
+      533,
+      555,
+      562,
+      581
+    ],
+    "mode_indices": [
+      0,
+      2
+    ],
+    "rows": [
+      {
+        "draw": {
+          "proposal_index": 0,
+          "generation": 1,
+          "parent_structure_index": 0,
+          "draw_index": 0,
+          "scaled_modal_coefficients": [
+            -0.11999999999999997,
+            0.0
+          ],
+          "node_rms_nm": 0.020000000000000007,
+          "status": "retained",
+          "mode_signs": [
+            1,
+            1
+          ],
+          "mode_rms": [
+            0.16666666666666674,
+            0.16666666666666666
+          ],
+          "parent_mode_coefficients": [
+            -1.0000000000000002,
+            0.0
+          ],
+          "refined_node_rms_nm": 0.024433363613001816,
+          "cluster_index": 0,
+          "structure_index": 1
+        },
+        "proposal": {
+          "node_rms_nm": 0.020000000000000007,
+          "limiting_bond": {
+            "atom_indices": [
+              474,
+              478
+            ],
+            "parent_nm": 0.15466439861196804,
+            "proposal_nm": 0.16698589982251255,
+            "final_nm": 0.15470162975586982,
+            "change_nm": 0.012321501210544511
+          },
+          "new_close_pairs": [],
+          "projection": {
+            "parent_nm": [
+              0.3151048082899632,
+              -0.9662257022790262,
+              -0.4327800917118651
+            ],
+            "child_nm": [
+              0.32786667986583334,
+              -0.9456675020142551,
+              -0.4342576591184109
+            ],
+            "displacement_nm": [
+              0.012761871575870165,
+              0.020558200264771065,
+              -0.00147756740654581
+            ],
+            "distance_nm": 0.024242280620567085
+          }
+        },
+        "final": {
+          "node_rms_nm": 0.024433363613001816,
+          "limiting_bond": {
+            "atom_indices": [
+              555,
+              558
+            ],
+            "parent_nm": 0.15315391905308762,
+            "proposal_nm": 0.15283578149408217,
+            "final_nm": 0.15265602538472675,
+            "change_nm": -0.0004978936683608659
+          },
+          "new_close_pairs": [],
+          "projection": {
+            "parent_nm": [
+              0.3151048082899632,
+              -0.9662257022790262,
+              -0.4327800917118651
+            ],
+            "child_nm": [
+              0.37139310623262234,
+              -0.920377493248706,
+              -0.453047336299944
+            ],
+            "displacement_nm": [
+              0.05628829794265916,
+              0.045848209030320164,
+              -0.02026724458807888
+            ],
+            "distance_nm": 0.07537368214279114
+          }
+        }
+      },
+      {
+        "draw": {
+          "proposal_index": 1,
+          "generation": 1,
+          "parent_structure_index": 0,
+          "draw_index": 1,
+          "scaled_modal_coefficients": [
+            0.08485281374238568,
+            0.08485281374238568
+          ],
+          "node_rms_nm": 0.02,
+          "status": "retained",
+          "mode_signs": [
+            1,
+            1
+          ],
+          "mode_rms": [
+            0.16666666666666674,
+            0.16666666666666666
+          ],
+          "parent_mode_coefficients": [
+            0.7071067811865476,
+            0.7071067811865472
+          ],
+          "refined_node_rms_nm": 0.01481887959591909,
+          "cluster_index": 1,
+          "structure_index": 2
+        },
+        "proposal": {
+          "node_rms_nm": 0.02,
+          "limiting_bond": {
+            "atom_indices": [
+              566,
+              569
+            ],
+            "parent_nm": 0.15461072980648388,
+            "proposal_nm": 0.17431993749905442,
+            "final_nm": 0.15430436833777642,
+            "change_nm": 0.019709207692570535
+          },
+          "new_close_pairs": [],
+          "projection": {
+            "parent_nm": [
+              0.3151048082899632,
+              -0.9662257022790262,
+              -0.4327800917118651
+            ],
+            "child_nm": [
+              0.2974082606268143,
+              -0.9948455826632073,
+              -0.4329625737880339
+            ],
+            "displacement_nm": [
+              -0.017696547663148876,
+              -0.028619880384181173,
+              -0.00018248207616877732
+            ],
+            "distance_nm": 0.033649645646084615
+          }
+        },
+        "final": {
+          "node_rms_nm": 0.01481887959591909,
+          "limiting_bond": {
+            "atom_indices": [
+              555,
+              558
+            ],
+            "parent_nm": 0.15315391905308762,
+            "proposal_nm": 0.1540049489670724,
+            "final_nm": 0.15277041814597572,
+            "change_nm": -0.00038350090711189444
+          },
+          "new_close_pairs": [],
+          "projection": {
+            "parent_nm": [
+              0.3151048082899632,
+              -0.9662257022790262,
+              -0.4327800917118651
+            ],
+            "child_nm": [
+              0.3728677551826758,
+              -0.9462685947913188,
+              -0.40977018206102434
+            ],
+            "displacement_nm": [
+              0.05776294689271261,
+              0.019957107487707404,
+              0.023009909650840765
+            ],
+            "distance_nm": 0.06530160882509786
+          }
+        }
+      }
+    ],
+    "attribution": {
+      "operation": "inspect_sampled_motion",
+      "producer": "ElastNetMT",
+      "version": "0.3.1",
+      "references": [
+        {
+          "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "type": "software",
+          "title": "MolSysMT",
+          "url": "https://github.com/uibcdf/molsysmt",
+          "version": "0.25.0+238.ga76597dd3",
+          "doi": "10.5281/zenodo.1298752",
+          "authors": [
+            "Prada-Gracia, Diego",
+            "Moreno-Vargas, Liliana M."
+          ]
+        }
+      ],
+      "uses": [
+        {
+          "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+          "roles": [
+            "executed_software"
+          ],
+          "context": {
+            "software": "molsysmt",
+            "version": "0.25.0+238.ga76597dd3"
+          }
+        }
+      ],
+      "ackredit": {
+        "schema": "ackredit.attribution@1",
+        "name": "inspect_sampled_motion",
+        "context": {
+          "producer": "ElastNetMT",
+          "version": "0.3.1"
+        },
+        "items": [
+          {
+            "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+            "type": "software",
+            "title": "MolSysMT",
+            "url": "https://github.com/uibcdf/molsysmt",
+            "version": "0.25.0+238.ga76597dd3",
+            "doi": "10.5281/zenodo.1298752",
+            "authors": [
+              "Prada-Gracia, Diego",
+              "Moreno-Vargas, Liliana M."
+            ]
+          }
+        ],
+        "uses": [
+          {
+            "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+            "used_by": "inspect_sampled_motion",
+            "roles": [
+              "executed_software"
+            ],
+            "context": {
+              "software": "molsysmt",
+              "version": "0.25.0+238.ga76597dd3"
+            }
+          }
+        ],
+        "usage_tree": {
+          "inspect_sampled_motion": {
+            "items": [
+              "software:molsysmt:0.25.0+238.ga76597dd3"
+            ],
+            "children": []
+          }
+        }
+      }
+    }
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "HP35 bounded refinement",
+    "context": {},
+    "items": [
+      {
+        "id": "software:openmm:8.6.1.dev-b399af4",
+        "type": "software",
+        "title": "OpenMM",
+        "url": "https://openmm.org",
+        "version": "8.6.1.dev-b399af4"
+      },
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ],
+        "doi": "10.5281/zenodo.1298752",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3"
+      },
+      {
+        "id": "doi:10.1016/S0006-3495(01)76033-X",
+        "type": "article",
+        "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+        "year": 2001,
+        "doi": "10.1016/S0006-3495(01)76033-X",
+        "authors": [
+          "Atilgan, Ali Rana",
+          "Durell, Stewart R.",
+          "Jernigan, Robert L.",
+          "Demirel, Melik C.",
+          "Keskin, Ozlem",
+          "Bahar, Ivet"
+        ]
+      },
+      {
+        "id": "pmcid:PMC5088496",
+        "type": "article",
+        "title": "ClustENM: ENM-Based Sampling of Essential Conformational Space at Full Atomic Resolution",
+        "year": 2016,
+        "doi": "10.1021/acs.jctc.6b00319",
+        "authors": [
+          "Kurkcuoglu, Zeynep",
+          "Bahar, Ivet",
+          "Doruker, Pemra"
+        ]
+      },
+      {
+        "id": "ref:prody:clustenm:cfbbacc6",
+        "type": "software",
+        "title": "ProDy ClustENM and ClustRTB reference implementation",
+        "authors": [
+          "ProDy developers"
+        ],
+        "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9",
+        "url": "https://github.com/prody/ProDy/blob/cfbbacc60722074c9e91f802f04dba0caee2f1f9/prody/dynamics/clustenm.py"
+      },
+      {
+        "id": "software:scipy:1.18.1",
+        "type": "software",
+        "title": "SciPy",
+        "url": "https://scipy.org",
+        "version": "1.18.1"
+      },
+      {
+        "id": "software:lindelint:0.3.0",
+        "type": "software",
+        "title": "LinDelInt",
+        "url": "https://github.com/uibcdf/lindelint",
+        "version": "0.3.0"
+      },
+      {
+        "id": "software:openmm:8.6.1",
+        "type": "software",
+        "title": "OpenMM",
+        "version": "8.6.1",
+        "url": "https://openmm.org"
+      },
+      {
+        "id": "doi:10.1007/BF01589116",
+        "doi": "10.1007/BF01589116",
+        "type": "article",
+        "year": 1989,
+        "authors": [
+          "Liu, Dong C.",
+          "Nocedal, Jorge"
+        ],
+        "title": "On the limited memory BFGS method for large scale optimization"
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "software:openmm:8.6.1.dev-b399af4",
+        "used_by": "molsysmt.molecular_mechanics.potential_energy_minimization",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "relationship": [
+            "executed_software"
+          ],
+          "version": "8.6.1.dev-b399af4",
+          "method": "LocalEnergyMinimizer",
+          "max_iterations": 900
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "molsysmt.structure.get_pairwise_rmsd",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "relationship": [
+            "executed_software"
+          ],
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "sample_conformations",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "pmcid:PMC5088496",
+        "used_by": "sample_conformations",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "ClustENM",
+          "stage": "generational_sampling",
+          "implementation": "adaptation"
+        }
+      },
+      {
+        "item_id": "ref:prody:clustenm:cfbbacc6",
+        "used_by": "sample_conformations",
+        "roles": [
+          "reference_implementation"
+        ],
+        "context": {
+          "software": "ProDy",
+          "version": "cfbbacc60722074c9e91f802f04dba0caee2f1f9"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "sample_conformations",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "software:scipy:1.18.1",
+        "used_by": "sample_conformations",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "scipy",
+          "version": "1.18.1"
+        }
+      },
+      {
+        "item_id": "software:lindelint:0.3.0",
+        "used_by": "sample_conformations",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "lindelint",
+          "version": "0.3.0"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "inspect_sampled_motion",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "software:openmm:8.6.1",
+        "used_by": "relax",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "openmm",
+          "version": "8.6.1"
+        }
+      },
+      {
+        "item_id": "doi:10.1007/BF01589116",
+        "used_by": "relax",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {
+          "method": "L-BFGS"
+        }
+      }
+    ],
+    "usage_tree": {
+      "molsysmt.molecular_mechanics.potential_energy_minimization": {
+        "items": [
+          "software:openmm:8.6.1.dev-b399af4"
+        ],
+        "children": []
+      },
+      "molsysmt.structure.get_pairwise_rmsd": {
+        "items": [
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      },
+      "sample_conformations": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "pmcid:PMC5088496",
+          "ref:prody:clustenm:cfbbacc6",
+          "software:lindelint:0.3.0",
+          "software:molsysmt:0.25.0+238.ga76597dd3",
+          "software:scipy:1.18.1"
+        ],
+        "children": []
+      },
+      "inspect_sampled_motion": {
+        "items": [
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      },
+      "relax": {
+        "items": [
+          "doi:10.1007/BF01589116",
+          "software:openmm:8.6.1"
+        ],
+        "children": []
+      }
+    }
+  }
+}

@@ -223,8 +223,32 @@ def _label_control(source, mapping):
         )
 
 
-def _mutate(original, keep, edits, required_axes):
-    """Screen generated atoms and preserve the required original atom axes."""
+def _generated_screen(model, atoms):
+    """Assess moved or generated heavy atoms on the complete fixed template."""
+    screen = msm.structure.get_steric_overlaps(
+        model,
+        selection=atoms,
+        selection_2="all",
+        exclude_bonded_within=3,
+        overlap_threshold="0.04 nm",
+        pbc=False,
+    )
+    return {
+        k: screen[k]
+        for k in (
+            "n_pairs_evaluated",
+            "n_pairs_unassessed",
+            "n_overlaps",
+            "length_unit",
+            "max_overlap_nm",
+            "overlap_threshold_nm",
+            "exclude_bonded_within",
+        )
+    }
+
+
+def _mapped_mutation(original, keep, edits, required_axes):
+    """Construct a mutation and preserve the required original atom axes."""
     result = msm.build.mutate(original, mutations=edits, return_report=True)
     model, report = result["molecular_system"], result["report"]
     receipt = {
@@ -243,29 +267,6 @@ def _mutate(original, keep, edits, required_axes):
     )
     generated = report["generated_output_atom_indices"]
     receipt.update(removed=keep[~retained].tolist(), generated=generated.tolist())
-    if len(generated):
-        screen = msm.structure.get_steric_overlaps(
-            model,
-            selection=generated,
-            selection_2="all",
-            exclude_bonded_within=3,
-            overlap_threshold="0.04 nm",
-            pbc=False,
-        )
-        receipt["steric_screen"] = {
-            k: screen[k]
-            for k in (
-                "n_pairs_evaluated",
-                "n_pairs_unassessed",
-                "n_overlaps",
-                "length_unit",
-                "max_overlap_nm",
-                "overlap_threshold_nm",
-                "exclude_bonded_within",
-            )
-        }
-        if screen["n_pairs_unassessed"] or screen["n_overlaps"]:
-            return None, receipt
     axes = []
     for atoms in required_axes:
         positions = np.searchsorted(keep, atoms)
@@ -274,6 +275,19 @@ def _mutate(original, keep, edits, required_axes):
             raise ValueError("Lost a backbone or peptide node during preparation")
         axes.append(link[positions].tolist())
     receipt["shared"] = axes
+    return model, receipt
+
+
+def _mutate(original, keep, edits, required_axes):
+    """Construct and screen a mapped mutation at its first prepared pose."""
+    model, receipt = _mapped_mutation(original, keep, edits, required_axes)
+    if model is not None and receipt["generated"]:
+        screen = receipt["steric_screen"] = _generated_screen(
+            model, receipt["generated"]
+        )
+        if screen["n_pairs_unassessed"] or screen["n_overlaps"]:
+            receipt.pop("shared")
+            return None, receipt
     return model, receipt
 
 

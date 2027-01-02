@@ -49,7 +49,7 @@ def _witness(displacements, radii):
     )
 
 
-def _probe(system, radii, center):
+def _probe(system, radii, center, *, return_capture=False):
     capture = topomt.get_topography(
         system,
         method="dfnd",
@@ -74,7 +74,7 @@ def _probe(system, radii, center):
     )
     [point] = profile["samples"]
     np.testing.assert_allclose(float(controls._angstrom(point["probe_radius"])), PROBE)
-    return dict(
+    measured = dict(
         hull=profile["hull"],
         fit=point["fit"],
         access=point["access"],
@@ -85,6 +85,7 @@ def _probe(system, radii, center):
         result_key=point["result_key"],
         ray=witness,
     )
+    return (measured, capture) if return_capture else measured
 
 
 def run(directory):

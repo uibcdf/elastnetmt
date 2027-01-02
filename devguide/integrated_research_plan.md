@@ -1,6 +1,6 @@
 # Integrated research plan for mutations, binding and cryptic pockets
 
-**ElastNetMT · Revision 6 · 31 December 2026**
+**ElastNetMT · Revision 7 · 1 January 2027**
 
 How do mutations and binding alter receptor motion, pocket access and
 interfaces? Which changes help explain an independently measured response?
@@ -23,6 +23,9 @@ summarizes the ten milestones and lists replay commands.
 The [fourth cycle](validation/2026-12-31-transfer.md) records cross-family
 transfer, interface derivatives, peptide chemistry, a point reached by a
 probe despite a localization miss and pre-refinement proposal tracking.
+The [fifth cycle](validation/2027-01-01-assembly-and-refinement.md)
+tests assembly and cutoff sensitivity, verifies the deposited 3PGF probe
+observations and reports a structural control from independent crystals.
 The [181L screen](modernization_plan.md#current-implementation-priority)
 remains deferred.
 

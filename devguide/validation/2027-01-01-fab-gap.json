@@ -1,0 +1,460 @@
+{
+  "source_sha256": "6ceaf66481bccd5d820f14ea74146532b4f3329843df43cdf84e525b0e3ffa80",
+  "cases": {
+    "RF": {
+      "original": {
+        "cutoff_angstrom": 12,
+        "omitted_residues": [],
+        "omitted_atoms": [],
+        "status": "measured",
+        "sites": {
+          "receptor": {
+            "atom": 1308,
+            "chain": "A",
+            "residue": 165,
+            "slope": 0.006593107938498329,
+            "rank": 1,
+            "axis_size": 358,
+            "incident_crossings": 2
+          },
+          "partner": {
+            "atom": 4827,
+            "chain": "C",
+            "residue": 53,
+            "slope": 0.0056344273408411695,
+            "rank": 1,
+            "axis_size": 436,
+            "incident_crossings": 3
+          }
+        },
+        "slope": 0.07446049768609006,
+        "crossing_edges": 319,
+        "mean_log_ratio": -0.8868493992820481,
+        "digest": "59a1d095b57dea4c1d74c5a85ad305b64f7b2172ca1f67f7d4f3b0fc79a963ca"
+      },
+      "short": {
+        "cutoff_angstrom": 11,
+        "omitted_residues": [],
+        "omitted_atoms": [],
+        "status": "measured",
+        "sites": {
+          "receptor": {
+            "atom": 1308,
+            "chain": "A",
+            "residue": 165,
+            "slope": 0.0,
+            "rank": 49,
+            "axis_size": 358,
+            "incident_crossings": 0
+          },
+          "partner": {
+            "atom": 4827,
+            "chain": "C",
+            "residue": 53,
+            "slope": 0.008404791858402691,
+            "rank": 1,
+            "axis_size": 436,
+            "incident_crossings": 2
+          }
+        },
+        "slope": 0.06865770384204022,
+        "crossing_edges": 213,
+        "mean_log_ratio": -0.9138670115209125,
+        "digest": "95a89f6667a482a35c72deee2e49f23fd675eed931c57e14d7262103b5979452"
+      },
+      "long": {
+        "cutoff_angstrom": 13,
+        "omitted_residues": [],
+        "omitted_atoms": [],
+        "status": "measured",
+        "sites": {
+          "receptor": {
+            "atom": 1308,
+            "chain": "A",
+            "residue": 165,
+            "slope": 0.004397752601166544,
+            "rank": 5,
+            "axis_size": 358,
+            "incident_crossings": 3
+          },
+          "partner": {
+            "atom": 4827,
+            "chain": "C",
+            "residue": 53,
+            "slope": 0.005014549911050957,
+            "rank": 2,
+            "axis_size": 436,
+            "incident_crossings": 7
+          }
+        },
+        "slope": 0.07684533223195626,
+        "crossing_edges": 470,
+        "mean_log_ratio": -0.851330452942159,
+        "digest": "c069ecfe22b0b4b294c55dafadbd1a0aa26223ff1c841a185e2434267b175adc"
+      },
+      "gap_neighbors": {
+        "cutoff_angstrom": 12,
+        "omitted_residues": [
+          163,
+          164,
+          175,
+          176
+        ],
+        "omitted_atoms": [
+          1295,
+          1300,
+          1312,
+          1321
+        ],
+        "status": "measured",
+        "sites": {
+          "receptor": {
+            "atom": 1308,
+            "chain": "A",
+            "residue": 165,
+            "slope": 0.006619755913341653,
+            "rank": 1,
+            "axis_size": 354,
+            "incident_crossings": 2
+          },
+          "partner": {
+            "atom": 4827,
+            "chain": "C",
+            "residue": 53,
+            "slope": 0.005623885038426983,
+            "rank": 1,
+            "axis_size": 436,
+            "incident_crossings": 3
+          }
+        },
+        "slope": 0.07386034255175433,
+        "crossing_edges": 319,
+        "mean_log_ratio": -0.8805677791711657,
+        "digest": "17453618f1ba89ffdf1850ef1fe1694bb2345ef6b55020e6a1df993c741fbcfd"
+      },
+      "control_neighbors": {
+        "cutoff_angstrom": 12,
+        "omitted_residues": [
+          156,
+          157,
+          182,
+          183
+        ],
+        "omitted_atoms": [
+          1235,
+          1246,
+          1373,
+          1377
+        ],
+        "status": "measured",
+        "sites": {
+          "receptor": {
+            "atom": 1308,
+            "chain": "A",
+            "residue": 165,
+            "slope": 0.006907185742831604,
+            "rank": 1,
+            "axis_size": 354,
+            "incident_crossings": 2
+          },
+          "partner": {
+            "atom": 4827,
+            "chain": "C",
+            "residue": 53,
+            "slope": 0.00567679306223661,
+            "rank": 1,
+            "axis_size": 436,
+            "incident_crossings": 3
+          }
+        },
+        "slope": 0.07277657429955187,
+        "crossing_edges": 317,
+        "mean_log_ratio": -0.88267289838147,
+        "digest": "11ad1da849e838efbd8141de6b8ddf20b6c0068dc5233b9fb8dd4a22a2df356d"
+      }
+    },
+    "RSF": {
+      "original": {
+        "cutoff_angstrom": 12,
+        "omitted_residues": [],
+        "omitted_atoms": [],
+        "status": "measured",
+        "sites": {
+          "receptor": {
+            "atom": 1308,
+            "chain": "A",
+            "residue": 165,
+            "slope": 0.006133401441157631,
+            "rank": 1,
+            "axis_size": 381,
+            "incident_crossings": 2
+          },
+          "partner": {
+            "atom": 4827,
+            "chain": "C",
+            "residue": 53,
+            "slope": 0.005692346482508576,
+            "rank": 1,
+            "axis_size": 436,
+            "incident_crossings": 3
+          }
+        },
+        "slope": 0.07716454913575206,
+        "crossing_edges": 319,
+        "mean_log_ratio": -0.9422296761034739,
+        "digest": "a345bc53f39ffcc90e94680604174ae1bcad996aa723cd9ccd1285765d90e01d"
+      },
+      "short": {
+        "cutoff_angstrom": 11,
+        "omitted_residues": [],
+        "omitted_atoms": [],
+        "status": "measured",
+        "sites": {
+          "receptor": {
+            "atom": 1308,
+            "chain": "A",
+            "residue": 165,
+            "slope": 0.0,
+            "rank": 49,
+            "axis_size": 381,
+            "incident_crossings": 0
+          },
+          "partner": {
+            "atom": 4827,
+            "chain": "C",
+            "residue": 53,
+            "slope": 0.008437224016962385,
+            "rank": 1,
+            "axis_size": 436,
+            "incident_crossings": 2
+          }
+        },
+        "slope": 0.07152646737808122,
+        "crossing_edges": 213,
+        "mean_log_ratio": -0.9723456216852451,
+        "digest": "11ae256e8079c880a2ec8fe281301e3acb47939c4f47663df6e691e30a167562"
+      },
+      "long": {
+        "cutoff_angstrom": 13,
+        "omitted_residues": [],
+        "omitted_atoms": [],
+        "status": "measured",
+        "sites": {
+          "receptor": {
+            "atom": 1308,
+            "chain": "A",
+            "residue": 165,
+            "slope": 0.004090789401482446,
+            "rank": 5,
+            "axis_size": 381,
+            "incident_crossings": 3
+          },
+          "partner": {
+            "atom": 4827,
+            "chain": "C",
+            "residue": 53,
+            "slope": 0.005136394809121335,
+            "rank": 2,
+            "axis_size": 436,
+            "incident_crossings": 7
+          }
+        },
+        "slope": 0.07938796224618666,
+        "crossing_edges": 470,
+        "mean_log_ratio": -0.9076286269038707,
+        "digest": "85a2142c37d1bac6c9e01e2d6b5a73621aecf37749b03dce4edb91377686ba80"
+      },
+      "gap_neighbors": {
+        "cutoff_angstrom": 12,
+        "omitted_residues": [
+          163,
+          164,
+          175,
+          176
+        ],
+        "omitted_atoms": [
+          1295,
+          1300,
+          1312,
+          1321
+        ],
+        "status": "measured",
+        "sites": {
+          "receptor": {
+            "atom": 1308,
+            "chain": "A",
+            "residue": 165,
+            "slope": 0.00619499165557949,
+            "rank": 1,
+            "axis_size": 377,
+            "incident_crossings": 2
+          },
+          "partner": {
+            "atom": 4827,
+            "chain": "C",
+            "residue": 53,
+            "slope": 0.0056804960675238235,
+            "rank": 1,
+            "axis_size": 436,
+            "incident_crossings": 3
+          }
+        },
+        "slope": 0.0766026139498572,
+        "crossing_edges": 319,
+        "mean_log_ratio": -0.9362985579213061,
+        "digest": "640ea906e4e9b9b9567436ecbde78373b31e8825c02ace37a3d8d0e0eb5f1d97"
+      },
+      "control_neighbors": {
+        "cutoff_angstrom": 12,
+        "omitted_residues": [
+          156,
+          157,
+          182,
+          183
+        ],
+        "omitted_atoms": [
+          1235,
+          1246,
+          1373,
+          1377
+        ],
+        "status": "measured",
+        "sites": {
+          "receptor": {
+            "atom": 1308,
+            "chain": "A",
+            "residue": 165,
+            "slope": 0.0063995751121613455,
+            "rank": 1,
+            "axis_size": 377,
+            "incident_crossings": 2
+          },
+          "partner": {
+            "atom": 4827,
+            "chain": "C",
+            "residue": 53,
+            "slope": 0.005723575926483442,
+            "rank": 1,
+            "axis_size": 436,
+            "incident_crossings": 3
+          }
+        },
+        "slope": 0.07564251078871677,
+        "crossing_edges": 317,
+        "mean_log_ratio": -0.9364922659583319,
+        "digest": "f3f2c07cc04bb13afdddca3cd7ff527cfc11bcdb60d45ddeef423210ba1dc402"
+      }
+    }
+  },
+  "attribution": {
+    "schema": "ackredit.attribution@1",
+    "name": "Fab sensitivity around missing receptor residues",
+    "context": {},
+    "items": [
+      {
+        "id": "doi:10.1016/S0006-3495(01)76033-X",
+        "type": "article",
+        "title": "Anisotropy of fluctuation dynamics of proteins with an elastic network model",
+        "year": 2001,
+        "doi": "10.1016/S0006-3495(01)76033-X",
+        "authors": [
+          "Atilgan, Ali Rana",
+          "Durell, Stewart R.",
+          "Jernigan, Robert L.",
+          "Demirel, Melik C.",
+          "Keskin, Ozlem",
+          "Bahar, Ivet"
+        ]
+      },
+      {
+        "id": "doi:10.1021/acs.jcim.2c00138",
+        "type": "article",
+        "title": "Quantitative Analysis of Dynamic Allostery",
+        "year": 2022,
+        "doi": "10.1021/acs.jcim.2c00138",
+        "authors": [
+          "Huang, Qiaojing",
+          "Lai, Luhua",
+          "Liu, Zhirong"
+        ]
+      },
+      {
+        "id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "type": "software",
+        "title": "MolSysMT",
+        "url": "https://github.com/uibcdf/molsysmt",
+        "version": "0.25.0+238.ga76597dd3",
+        "doi": "10.5281/zenodo.1298752",
+        "authors": [
+          "Prada-Gracia, Diego",
+          "Moreno-Vargas, Liliana M."
+        ]
+      },
+      {
+        "id": "doi:10.2210/pdb3PGF/pdb",
+        "doi": "10.2210/pdb3PGF/pdb",
+        "type": "dataset",
+        "title": "Protein Data Bank entry 3PGF"
+      }
+    ],
+    "uses": [
+      {
+        "item_id": "doi:10.1016/S0006-3495(01)76033-X",
+        "used_by": "scan_interface_stiffness",
+        "roles": [
+          "scientific_criterion"
+        ],
+        "context": {}
+      },
+      {
+        "item_id": "doi:10.1021/acs.jcim.2c00138",
+        "used_by": "scan_interface_stiffness",
+        "roles": [
+          "scientific_background"
+        ],
+        "context": {
+          "method": "ordered log frequency shifts on ligand binding",
+          "implementation": "equal-mass central ANM comparison"
+        }
+      },
+      {
+        "item_id": "software:molsysmt:0.25.0+238.ga76597dd3",
+        "used_by": "scan_interface_stiffness",
+        "roles": [
+          "executed_software"
+        ],
+        "context": {
+          "software": "molsysmt",
+          "version": "0.25.0+238.ga76597dd3"
+        }
+      },
+      {
+        "item_id": "doi:10.2210/pdb3PGF/pdb",
+        "used_by": "Deposited experimental structure",
+        "roles": [
+          "experimental_structures"
+        ],
+        "context": {
+          "pdb": "3PGF",
+          "structure_index": 0
+        }
+      }
+    ],
+    "usage_tree": {
+      "scan_interface_stiffness": {
+        "items": [
+          "doi:10.1016/S0006-3495(01)76033-X",
+          "doi:10.1021/acs.jcim.2c00138",
+          "software:molsysmt:0.25.0+238.ga76597dd3"
+        ],
+        "children": []
+      },
+      "Deposited experimental structure": {
+        "items": [
+          "doi:10.2210/pdb3PGF/pdb"
+        ],
+        "children": []
+      }
+    }
+  }
+}

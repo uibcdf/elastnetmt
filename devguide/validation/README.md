@@ -6,6 +6,13 @@ Selections overlap across runs.
 For the 27 and 28 December manifests use the
 [historical attribution source](#replay-of-the-december-manifests).
 
+## Assembly and refinement controls on 1 January 2027
+
+The [fifth cycle](2027-01-01-assembly-and-refinement.md) measures
+tetramer context, peptide rotamers, Fab cutoff sensitivity, point
+access with TopoMT, local changes after refinement and a held-out
+crystallographic binding-loop contrast.
+
 ## Cross-family and local controls on 31 December 2026
 
 The [fourth cycle](2026-12-31-transfer.md) applies the

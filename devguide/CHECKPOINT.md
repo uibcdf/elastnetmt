@@ -1,6 +1,12 @@
 # ElastNetMT development checkpoint
 
-**31 December 2026 · Linux x86_64 · Python 3.14**
+**1 January 2027 · Linux x86_64 · Python 3.14**
+
+The [fifth cycle](validation/2027-01-01-assembly-and-refinement.md)
+adds a paired access and local motion workflow, the full 1STP tetramer
+control and an independent streptavidin crystal comparison. It also
+resolves one reciprocal PDZ3 preparation and records how A165
+depends on the Fab contact cutoff.
 
 The [fourth cycle](validation/2026-12-31-transfer.md) adds predictions
 without target B factors, paired errors, site derivatives and retained
@@ -247,13 +253,12 @@ before extending any of those measurements.
 
 ## Outstanding checks
 
-Repeat the [1STP prediction](validation/2026-12-31-transfer.md#3-transfer-across-families)
-with the biological assembly on the same chain A sites. Test the 3PGF
-gap near A165 before interpreting the Fab ranking. Define a peptide
-preparation control before scoring any new Thr/Phe pose. Preserve the ATP
-miss when comparing ranking rules. Recheck the native TopoMT provider
-on an identified build. Fresh source, installed and documentation
-qualification are pending for this development line.
+The [current experiments](validation/2027-01-01-assembly-and-refinement.md)
+leave the 5HEY Thr→Phe preparation, physical walls for 1HCK, transformed
+3PGF captures and convergence of HP35 draw zero unresolved. Check the
+Fab site ranking across cutoffs before interpreting it as a biological
+prediction. Compare the paired access tool on independently measured
+sample labels when the provider route is available.
 
 The [9b111fe run](validation/2026-12-31-mobility-qualification.json)
 passed 981 source tests with two optional skips. Both passed on separate

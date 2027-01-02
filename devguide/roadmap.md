@@ -10,8 +10,9 @@ dynamics and optimizer history, crystal copy provenance and the
 MolSysViewer `View` migration. Work currently targets Linux and Python 3.14.
 The [31 December review](validation/2026-12-31-development-cycle.md),
 [second cycle](validation/2026-12-31-mobility-followup.md),
-[third cycle](validation/2026-12-31-representation.md) and
-[fourth cycle](validation/2026-12-31-transfer.md) connect
+[third cycle](validation/2026-12-31-representation.md),
+[fourth cycle](validation/2026-12-31-transfer.md) and
+[fifth cycle](validation/2027-01-01-assembly-and-refinement.md) connect
 the milestones with implementation evidence and open questions.
 
 1. **Verify ClustENMD convergence decisions.** Preserve the [short 181L replay](anm_sampling_plan.md#two-generations-with-dynamics-on-the-selected-representatives),
@@ -51,14 +52,15 @@ For atomistic ligands, qualify [RESPEC and uANM](binding_partner_effects_plan.md
 against their respective experimental and numerical observables.
 The [3UUO comparison](validation/2026-12-31-representation.md#5-transfer-between-3uuo-copies)
 provides a baseline for alternate laws. The [three-target transfer](validation/2026-12-31-transfer.md#3-transfer-across-families)
-favored inverse degree on two targets and the spectrum on one. Repeat
-1STP with its assembly, fixed scales and identical receptor sites.
-Use [site derivatives](validation/2026-12-31-transfer.md#6-compare-a-dimer-and-an-antibody-complex)
-to check how the A165 ranking depends on the 3PGF gap.
-Both [matched PDZ3 Ala edits](validation/2026-12-31-transfer.md#7-edit-the-peptide-on-each-pdz3-template)
-passed. Test reciprocal substitutions with a preparation rule independent
-of the measured response. For pockets, keep the [ATP miss and ray](validation/2026-12-31-transfer.md#8-separate-ranking-and-access-for-atp)
-as separate controls when comparing local and global rankings.
+favored inverse degree on two targets and the spectrum on one. The
+[assembly and cutoff study](validation/2027-01-01-assembly-and-refinement.md)
+reversed the uniform Cα ordering in 1STP, found cutoff sensitivity
+at Fab-site A165 and recovered the Phe→Thr edit on one PDZ3 template.
+The reciprocal Thr→Phe preparation still needs a different geometric
+treatment. Preserve the 1HCK localization miss and confirm the
+physical wall through [TopoMT #154](https://git.uibcdf.org/MolI/topomt/issues/154).
+Prioritize additional independent observations before extending the
+crystallographic findings to functional or equilibrium quantities.
 The [nine-complex deletion panel](validation/2026-12-31-ligand-panel.md)
 finds raw increases in five complexes. Recentring on the same receptor
 removes them in every case. The [origin decomposition](validation/2026-12-31-ligand-origin-terms.json)
