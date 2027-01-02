@@ -183,6 +183,10 @@ Models
 
 .. autofunction:: elastnetmt.inspect_sampled_motion
 
+.. autofunction:: elastnetmt.screen_sampled_geometry
+
+.. autofunction:: elastnetmt.sample_torsional_directions
+
 .. autofunction:: elastnetmt.summarize_sampled_access
 
 .. autofunction:: elastnetmt.evaluate_pocket_localization

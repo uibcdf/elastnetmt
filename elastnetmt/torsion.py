@@ -1,6 +1,6 @@
 """Internal-coordinate elastic modes and covalent finite displacements."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 
 import molsysmt as msm
@@ -15,7 +15,12 @@ from ._private.archive import (
     read_snapshot_archive,
     write_snapshot_archive,
 )
-from ._private.arguments import invalid, mechanical_quantity, nodal_molar_masses
+from ._private.arguments import (
+    QuantityArgumentError,
+    invalid,
+    mechanical_quantity,
+    nodal_molar_masses,
+)
 from ._private.engines import diagonalize_rust
 from ._private.network_analysis import coordinate_digest
 from ._private.spectral import validate_spectrum
@@ -216,6 +221,26 @@ class TorsionalSamples:
             invalid(
                 "path", "torsional sample arrays on the stored structure and atom axes"
             )
+        angle_limit = parameters.get("max_torsion_change_rad")
+        if angle_limit is not None:
+            origin = parameters.get("reference_angles_rad")
+            if (
+                type(angle_limit) is not float
+                or not 0 < angle_limit < np.pi
+                or not isinstance(origin, list)
+                or len(origin) != len(quartets)
+                or any(
+                    type(value) is not float or not np.isfinite(value)
+                    for value in origin
+                )
+                or not np.allclose(
+                    np.max(np.abs(arrays["requested_angles_rad"] - origin), axis=1),
+                    angle_limit,
+                    rtol=1e-12,
+                    atol=1e-14,
+                )
+            ):
+                invalid("path", "the recorded finite torsion change for each draw")
         return cls(
             system,
             **arrays,
@@ -537,4 +562,74 @@ def sample_torsional_modes(
             "internal_coordinates",
             f"molsysmt:{msm.__version__}",
         ),
+    )
+
+
+@signal(tags=["enm", "torsion", "sampling"])
+@arg_digest()
+def sample_torsional_directions(
+    model,
+    torsional_spectrum,
+    modal_coefficients,
+    max_torsion_change,
+    *,
+    skip_digestion=False,
+):
+    """Realize signed modal directions at the same maximum torsion change.
+
+    Each row of `modal_coefficients` is a nonzero dimensionless direction
+    with one column per mode. `max_torsion_change` is a positive angular
+    quantity smaller than a half turn, such as `"15 degrees"`. The
+    largest absolute torsional increment in each row equals this magnitude.
+    All coefficients in a row are scaled by the same positive factor.
+
+    Return a `TorsionalSamples` result with the signed length amplitudes,
+    realized angles, reference angles and angular budget. Achieved Cartesian
+    displacements can differ between directions within the same budget.
+    """
+    if not isinstance(torsional_spectrum, TorsionalModes):
+        invalid("torsional_spectrum", "a torsional spectrum and its original ANM")
+    try:
+        angle = (
+            puw.quantity(max_torsion_change)
+            if isinstance(max_torsion_change, str)
+            else max_torsion_change
+        )
+        if not puw.is_quantity(angle) or not puw.are_compatible(angle, "radian"):
+            invalid("max_torsion_change", "an explicit scalar angle")
+        limit = puw.get_value(angle, to_unit="radian")
+    except (QuantityArgumentError, TypeError, ValueError):
+        invalid("max_torsion_change", "an explicit scalar angle")
+    if (
+        isinstance(limit, (bool, np.bool_))
+        or np.ndim(limit)
+        or not np.isfinite(limit)
+        or not 0 < limit < np.pi
+    ):
+        invalid("max_torsion_change", "a positive angle smaller than a half turn")
+    if modal_coefficients is None:
+        invalid("modal_coefficients", "nonzero modal directions")
+    directions = np.atleast_2d(modal_coefficients)
+    modes = torsional_spectrum
+    if directions.ndim != 2 or directions.shape[1] != len(modes.eigenvalues):
+        invalid("modal_coefficients", "one signed coefficient per mode for every draw")
+    scale = np.max(np.abs(directions), axis=1)
+    if np.any(scale == 0):
+        invalid("modal_coefficients", "nonzero modal directions")
+    directions = directions / scale[:, None]
+    peak = np.max(np.abs(directions @ modes.angular_modes_rad_per_nm.T), axis=1)
+    if not np.isfinite(peak).all() or np.any(peak <= 0):
+        invalid("modal_coefficients", "directions that realize a finite angular change")
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        amplitudes = (directions / peak[:, None]) * limit
+    samples = sample_torsional_modes(
+        model, modes, puw.quantity(amplitudes, "nm"), skip_digestion=True
+    )
+    return replace(
+        samples,
+        parameters={
+            **samples.parameters,
+            "max_torsion_change_rad": float(limit),
+            "reference_angles_rad": modes.reference_angles_rad.tolist(),
+        },
     )

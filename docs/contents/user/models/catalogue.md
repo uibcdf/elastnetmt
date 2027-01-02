@@ -21,7 +21,7 @@ node selection, cutoff, structure and boundary when comparing implementations.
 | What do additional interactions change? | Generalized ANM, tensorial ANM, spring laws and prepared ENCoM | Generalized and tensorial in Model | Spring law, term units and contact source |
 | How does a fitted force or partition compare across sites? | `fit_directional_response`, `dynamic_domains` | Results opens Python archives | Mapped site, rank or membership, and normalization |
 | Which law recovers observed motion? | `compare_empirical_dynamics`, `compare_spring_laws` | Results opens Python archives | Per-replicate scores, baseline and paired uncertainty |
-| Which internal movements preserve covalent geometry? | `torsional_modes`, `sample_torsional_modes` | Results opens sampled structures | Chemical state, quartets, amplitudes and achieved geometry |
+| Which internal movements preserve covalent geometry? | `torsional_modes`, `sample_torsional_modes`, `sample_torsional_directions`, `screen_sampled_geometry` | Results opens sampled structures | Chemical state, quartets, angular budget and achieved geometry |
 
 Use the result's `save(path)` method and reopen it with `enm.load_result(path)`
 or **Studio → ElastNetMT → Results → Open archive**. Stored contact-force

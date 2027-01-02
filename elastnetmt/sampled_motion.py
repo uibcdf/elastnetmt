@@ -13,6 +13,7 @@ from smonitor import signal
 from ._ackredit import record
 from ._private.archive import _coordinates_nm
 from ._private.arguments import integer, invalid
+from ._private.network_analysis import coordinate_digest
 from ._pyunitwizard import puw
 from .dynamics import (
     SampledConformations,
@@ -104,6 +105,36 @@ def _geometry(system, heavy, bonds, threshold):
     return lengths, contacts
 
 
+def _heavy_bond_axes(system):
+    elements = msm.get(system, element="atom", atom_type=True)
+    if elements is None or any(
+        not isinstance(e, str) or not e.strip() for e in elements
+    ):
+        invalid("samples", "known atom types to identify heavy atoms")
+    heavy = np.asarray(
+        msm.select(system, selection='atom_type not in ["H", "D", "T"]'), dtype=int
+    )
+    edges = msm.get(system, element="bond", bonded_atom_pairs=True)
+    bonds = np.asarray([] if edges is None else edges, dtype=int).reshape(-1, 2)
+    return heavy, bonds[np.isin(bonds, heavy).all(axis=1)]
+
+
+def _matching_topology(system, other):
+    return msm.compare(
+        system,
+        other,
+        atom_id=True,
+        atom_name=True,
+        atom_type=True,
+        group_index=True,
+        group_id=True,
+        group_name=True,
+        chain_id=True,
+        bonded_atom_pairs=True,
+        bond_order=True,
+    )
+
+
 class _MotionGeometry(NamedTuple):
     coordinates: np.ndarray
     lengths: np.ndarray | None
@@ -127,19 +158,7 @@ def _relaxed_parent_system(system, samples, relaxed_parents, indices):
     relaxed = msm.convert(relaxed_parents, to_form="molsysmt.MolSys")
     if msm.get(relaxed, n_structures=True) != len(indices):
         invalid(name, "one saved parent index per control structure in input order")
-    if not msm.compare(
-        system,
-        relaxed,
-        atom_id=True,
-        atom_name=True,
-        atom_type=True,
-        group_index=True,
-        group_id=True,
-        group_name=True,
-        chain_id=True,
-        bonded_atom_pairs=True,
-        bond_order=True,
-    ):
+    if not _matching_topology(system, relaxed):
         invalid(
             "relaxed_parents",
             "the same ordered atom identities and bonds as the ensemble output",
@@ -243,17 +262,7 @@ def inspect_sampled_motion(
         relaxed, control_by_parent = _relaxed_parent_system(
             system, samples, relaxed_parents, relaxed_parent_structure_indices
         )
-    elements = msm.get(system, element="atom", atom_type=True)
-    if elements is None or any(
-        not isinstance(e, str) or not e.strip() for e in elements
-    ):
-        invalid("samples", "known atom types to identify heavy atoms")
-    heavy = np.asarray(
-        msm.select(system, selection='atom_type not in ["H", "D", "T"]'), dtype=int
-    )
-    edges = msm.get(system, element="bond", bonded_atom_pairs=True)
-    bonds = np.asarray([] if edges is None else edges, dtype=int).reshape(-1, 2)
-    bonds = bonds[np.isin(bonds, heavy).all(axis=1)]
+    heavy, bonds = _heavy_bond_axes(system)
     raw = samples.proposal_coordinates_nm
 
     def geometry(supplied, coordinates):
@@ -353,4 +362,173 @@ def inspect_sampled_motion(
         mode_indices=deepcopy(samples.parameters.get("mode_indices")),
         rows=rows,
         attribution=record("inspect_sampled_motion", [f"molsysmt:{msm.__version__}"]),
+    )
+
+
+@signal(tags=["enm", "sampling"])
+@arg_digest()
+def screen_sampled_geometry(
+    samples,
+    *,
+    reference_system=None,
+    stage="proposal",
+    max_bond_change="0.03 nm",
+    close_distance="0.10 nm",
+    skip_digestion=False,
+):
+    """Count bond strain and new heavy contacts for each attempted draw.
+
+    Parameters
+    ----------
+    samples : ``SampledConformations or TorsionalSamples``, str or ``os.PathLike``
+        One ensemble or its archive. Cartesian ensembles supply their
+        saved parent for each proposal. Torsional samples have one
+        separately supplied reference structure.
+    reference_system : ``molecular system``, optional
+        The original single structure on the exact covalent atom axis and
+        coordinate identity for a torsional result.
+    stage : {'proposal', 'final'}, default='proposal'
+        For generational sampling, select coordinates before or after
+        refinement. Finite torsional samples supply the proposal stage.
+    max_bond_change, close_distance : str or quantity
+        Maximum absolute heavy-bond length change and inclusive short-pair
+        distance. Heavy atoms exclude H, D and T. Short pairs include bonded
+        atoms and are new relative to the corresponding parent.
+
+    Returns
+    -------
+    dict
+        Draw records in ledger order, limiting bonds and new short pairs
+        in source atom indices, and overlapping reason counts. A measured
+        rejection can coexist with missing bond support. Unavailable
+        geometries and missing covalent coverage without a rejection
+        remain unassessed. Distances are in nm.
+    """
+    from .archives import load_result
+    from .torsion import TorsionalSamples, _covalent_state
+
+    if stage not in ("proposal", "final"):
+        invalid("stage", "proposal or final")
+    limit = _positive_length(max_bond_change, "max_bond_change")
+    cutoff = _positive_length(close_distance, "close_distance")
+    from_archive = isinstance(samples, (str, PathLike))
+    if from_archive:
+        samples = load_result(samples)
+    if not isinstance(samples, (SampledConformations, TorsionalSamples)):
+        invalid("samples", "a Cartesian or finite torsional sample")
+    system = samples.molecular_system
+    if isinstance(samples, SampledConformations):
+        if reference_system is not None:
+            invalid("reference_system", "the saved parent of each Cartesian draw")
+        if not from_archive:
+            _check_ensemble_archive(samples)
+        if samples.proposal_history is None:
+            invalid("samples", "a recorded Cartesian proposal history")
+        draws = samples.proposal_history
+        atoms = samples.atom_indices
+        baseline = system
+        if stage == "final":
+            evaluated = system
+        else:
+            evaluated = (
+                None
+                if samples.proposal_coordinates_nm is None
+                else samples._proposal_system()
+            )
+    else:
+        if stage != "proposal" or reference_system is None:
+            invalid(
+                "reference_system",
+                "the original reference for the finite proposal stage",
+            )
+        baseline = msm.convert(reference_system, to_form="molsysmt.MolSys")
+        reference_xyz = _coordinates_nm(baseline)
+        if (
+            reference_xyz.shape != (1, msm.get(system, n_atoms=True), 3)
+            or coordinate_digest(reference_xyz[0])
+            != samples.parameters.get("coordinate_digest_nm")
+            or not _matching_topology(system, baseline)
+        ):
+            invalid(
+                "reference_system",
+                "the original ordered topology and reference coordinates",
+            )
+        _, _, fingerprint = _covalent_state(baseline)
+        _, _, sampled_fingerprint = _covalent_state(system)
+        if (
+            samples.parameters.get("covalent_bonds_sha256", fingerprint) != fingerprint
+            or sampled_fingerprint != fingerprint
+        ):
+            invalid("reference_system", "the recorded covalent state")
+        draws = [
+            dict(
+                draw_index=i,
+                parent_structure_index=0,
+                structure_index=i,
+                status="retained",
+            )
+            for i in range(len(samples.structure_indices))
+        ]
+        atoms = np.arange(msm.get(system, n_atoms=True))
+        evaluated = system
+    heavy, bonds = _heavy_bond_axes(system)
+    if evaluated is not None:
+        parent_lengths, parent_pairs = _geometry(baseline, heavy, bonds, close_distance)
+        lengths, pairs = (
+            (parent_lengths, parent_pairs)
+            if evaluated is baseline
+            else _geometry(evaluated, heavy, bonds, close_distance)
+        )
+
+    rows = []
+    counts = dict(
+        admissible=0,
+        rejected=0,
+        unassessed=0,
+        bond_strain=0,
+        new_close_pairs=0,
+        missing_bond_support=0,
+    )
+    for draw in draws:
+        row = dict(
+            draw=draw, status="unassessed", limiting_bond=None, new_close_pairs=None
+        )
+        if evaluated is not None and draw["status"] == "retained":
+            child, parent = draw["structure_index"], draw["parent_structure_index"]
+            additions = pairs[child] - parent_pairs[parent]
+            row["new_close_pairs"] = [
+                atoms[list(pair)].tolist() for pair in sorted(additions)
+            ]
+            bond_strain = False
+            if lengths is not None:
+                delta = lengths[child] - parent_lengths[parent]
+                witness = int(np.argmax(np.abs(delta)))
+                change = float(delta[witness])
+                row["limiting_bond"] = dict(
+                    atom_indices=atoms[bonds[witness]].tolist(),
+                    parent_nm=float(parent_lengths[parent, witness]),
+                    structure_nm=float(lengths[child, witness]),
+                    change_nm=change,
+                )
+                bond_strain = abs(change) > limit
+            counts["bond_strain"] += int(bond_strain)
+            counts["new_close_pairs"] += bool(additions)
+            counts["missing_bond_support"] += lengths is None
+            if bond_strain or additions:
+                row["status"] = "rejected"
+            elif lengths is not None:
+                row["status"] = "admissible"
+        counts[row["status"]] += 1
+        rows.append(row)
+    return dict(
+        stage=stage,
+        source_structure_index=samples.parameters.get("source_structure_index"),
+        output_atom_indices=atoms.tolist(),
+        attempted=len(draws),
+        max_bond_change_nm=limit,
+        close_distance_nm=cutoff,
+        heavy_bonds=len(bonds),
+        counts=counts,
+        rows=rows,
+        attribution=record("screen_sampled_geometry", [f"molsysmt:{msm.__version__}"]),
     )

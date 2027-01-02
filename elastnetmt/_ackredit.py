@@ -860,6 +860,7 @@ def record(operation, methods):
         "scan_interface_stiffness",
         "sample_conformations",
         "inspect_sampled_motion",
+        "screen_sampled_geometry",
         "spanning_tree_statistics",
         "find_spanning_tree_paths",
         "compare_configurational_work",

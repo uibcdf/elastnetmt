@@ -82,6 +82,51 @@ def test_torsional_projection_and_sampling_preserve_geometry_on_181l(tmp_path):
         enm.torsional_modes(model, ring)
 
 
+def test_finite_torsional_directions_and_geometry_reopen_with_units(tmp_path):
+    puw = enm.pyunitwizard
+    path = str(files("molsysmt").joinpath("data/pdb/181l.pdb"))
+    model = enm.AnisotropicNetworkModel(path, pbc=False)
+    system = model.molecular_system
+    phi = msm.chemical_states.get_dihedral_quartets(system, phi=True)
+    modes = enm.torsional_modes(model, np.asarray(phi)[[7, 10]])
+    samples = enm.sample_torsional_directions(
+        model, modes, [[1, 0], [-4, 0], [1, -1]], "15 degrees"
+    )
+    increments = samples.requested_angles_rad - modes.reference_angles_rad
+    np.testing.assert_allclose(np.max(np.abs(increments), axis=1), np.deg2rad(15))
+    np.testing.assert_allclose(increments[0], -increments[1], atol=1e-14)
+    assert np.count_nonzero(samples.mode_amplitudes_nm[2]) == 2
+    archive = tmp_path / "finite.npz"
+    samples.save(archive)
+    with puw.context(
+        standard_units=["angstrom", "ps", "K", "radian", "kJ/mol", "kJ/mol/nm", "1/ps"]
+    ):
+        reopened = enm.load_result(archive)
+        np.testing.assert_array_equal(
+            reopened.realized_angles_rad, samples.realized_angles_rad
+        )
+        assert reopened.parameters["max_torsion_change_rad"] == pytest.approx(
+            np.deg2rad(15)
+        )
+    report = enm.screen_sampled_geometry(reopened, reference_system=system)
+    assert report["attempted"] == 3
+    assert report["counts"]["bond_strain"] == 0
+    assert max(abs(row["limiting_bond"]["change_nm"]) for row in report["rows"]) < 1e-12
+    moved = msm.copy(system)
+    xyz = puw.get_value(msm.get(system, coordinates=True), to_unit="nm")
+    msm.set(moved, coordinates=puw.quantity(xyz + 1e-4, "nm"))
+    with pytest.raises(enm.ArgumentError, match="reference coordinates"):
+        enm.screen_sampled_geometry(samples, reference_system=moved)
+    for coefficients, angle in (
+        ([[0, 0]], "15 degrees"),
+        ([[1, 0]], "180 degrees"),
+        ([[1, 0]], "15 nm"),
+        (None, "15 degrees"),
+    ):
+        with pytest.raises(enm.ArgumentError):
+            enm.sample_torsional_directions(model, modes, coefficients, angle)
+
+
 def test_torsional_axes_respect_disulfide_loops_and_chain_boundaries():
     data = files("molsysmt").joinpath("data/pdb")
     model = enm.AnisotropicNetworkModel(str(data.joinpath("5xjh.pdb")), pbc=False)

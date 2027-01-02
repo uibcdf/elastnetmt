@@ -351,6 +351,58 @@ def test_refinement_access_compares_relaxation_controls_by_saved_parent():
         )
 
 
+def test_geometry_screen_uses_the_requested_stage_and_reports_missing_bonds(tmp_path):
+    def deform(candidate):
+        xyz = _xyz(candidate)
+        xyz[0, 1] = xyz[0, 0] + [0.04, 0, 0]
+        msm.set(candidate, coordinates=puw.quantity(xyz, "nm"))
+        return candidate
+
+    samples = _sample(
+        generations=1,
+        output_selection="all",
+        refine=deform,
+        retain_proposal_coordinates=True,
+    )
+    saved = tmp_path / "screen.npz"
+    samples.save(saved)
+    proposal = enm.screen_sampled_geometry(saved, max_bond_change="0.03 nm")
+    final = enm.screen_sampled_geometry(saved, stage="final")
+    assert proposal["attempted"] == final["attempted"] == 2
+    assert final["counts"]["rejected"] == final["counts"]["bond_strain"] == 2
+    assert final["counts"]["new_close_pairs"] == 2
+    assert [0, 1] in final["rows"][0]["new_close_pairs"]
+    assert [0, 1] not in proposal["rows"][0]["new_close_pairs"]
+
+    node_only = _sample(generations=1, output_selection='atom_name=="CA"')
+    unavailable = enm.screen_sampled_geometry(node_only)
+    assert unavailable["counts"]["unassessed"] == unavailable["attempted"]
+    evidence = enm.screen_sampled_geometry(node_only, stage="final")
+    assert evidence["heavy_bonds"] == 0
+    assert evidence["counts"]["missing_bond_support"] == evidence["attempted"]
+    assert evidence["counts"]["unassessed"] == evidence["attempted"]
+
+    file = msm.systems["chicken villin HP35"]["chicken_villin_HP35.h5msm"]
+    model = enm.AnisotropicNetworkModel(file, cutoff="12 angstrom", pbc=False)
+    clustered = enm.sample_conformations(
+        model,
+        mode_indices=[0],
+        relative_coefficients=[[-1], [1]],
+        amplitude="0.2 angstrom",
+        generations=1,
+        max_parents=2,
+        cluster_radius="10 angstrom",
+        output_selection="all",
+        retain_proposal_coordinates=True,
+    )
+    report = enm.screen_sampled_geometry(clustered)
+    assert report["attempted"] == 2
+    (discarded,) = [
+        row for row in report["rows"] if row["draw"]["status"] == "clustered_out"
+    ]
+    assert discarded["status"] == "unassessed" and discarded["limiting_bond"] is None
+
+
 def test_node_only_ensemble_reports_missing_coverage_and_uses_source_indices(tmp_path):
     samples = _sample(generations=1)
     with pytest.raises(enm.ArgumentError, match="original proposal coordinates"):

@@ -824,6 +824,32 @@ Select quartets outside covalent cycles for this model. The length
 coefficients scale unit-norm Cartesian tangent modes. The result reports
 the realized nodal RMS after finite rotation and alignment. [iMod](https://doi.org/10.1093/bioinformatics/btr497)
 
+To match the largest requested torsion change across directions, supply
+dimensionless signed vectors. Every direction uses a single positive
+amplitude scale. The realized displacement can vary across modeled
+atoms and across directions at the same angular budget.
+
+```python
+samples = enm.sample_torsional_directions(
+    model, modes, [[1, 0, 0], [-1, 0, 0], [1, 1, 0]],
+    max_torsion_change="15 degrees",
+)
+report = enm.screen_sampled_geometry(
+    samples, reference_system=model.molecular_system,
+    max_bond_change="0.03 nm", close_distance="0.10 nm",
+)
+print(report["counts"])
+```
+
+Pass the original reference structure with the coordinate identity
+recorded by the torsional spectrum. For a Cartesian ensemble, pass its
+archive alone and choose the proposal or final stage. The screen uses
+the actual saved parent of each draw. It reports the heavy bond with
+largest absolute length change and new heavy pairs at the distance
+cutoff, including bonded pairs. The per-reason counts can overlap.
+A discarded draw or unavailable bond measurement retains its own
+status. Select thresholds appropriate for the receiving experiment.
+
 Pass `masses=nodal_masses` to `torsional_modes` for the kinetic metric, with
 a physical mass per ordered node. The weights are divided by the mean mass
 when normalizing mode amplitudes. For a calibrated stiffness, use
