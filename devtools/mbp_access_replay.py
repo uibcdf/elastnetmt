@@ -113,7 +113,7 @@ def _support(a, b):
     )
 
 
-def run(path, evidence):
+def run(path, evidence, *, recompute=False):
     reference = json.loads(FIT.read_text())["reference"]
     with (
         ackredit.capture("3PGF reference access reconciliation") as cap,
@@ -126,6 +126,26 @@ def run(path, evidence):
             "centers_definition"
         ]:
             raise ValueError("Different glucose anchor atoms")
+        margins = None
+        if recompute:
+            centers, transfer = access._transfer_centers(system, system, atoms, rings)
+            keys = access._atom_keys(system, mb.axis(atoms, "RSF"))
+            values = access._steric_fit(system, atoms, keys, centers, "reference")
+            if (
+                transfer["source_wall_atom_indices"]
+                != reference["center_transfer"]["source_wall_atom_indices"]
+            ):
+                raise ValueError(
+                    "The recomputed receptor wall uses different source atoms"
+                )
+            reference = dict(reference, values=values, center_transfer=transfer)
+            margins = {
+                view: {
+                    ring: row["ray"]["clearance_minus_probe_nm"]
+                    for ring, row in values["steric_fit"][view].items()
+                }
+                for view in ("R", "RF")
+            }
         captures = {}
         for view in ("R", "RF"):
             indices = mb.axis(atoms, view)
@@ -150,7 +170,7 @@ def run(path, evidence):
             url=f"https://git.uibcdf.org/MolI/topomt/src/commit/{PROVIDER}/devguide/evidence/paired_3pgf_v1",
         )
         ackredit.track_item(f"software:topomt:{PROVIDER}", roles=["provider_evidence"])
-    return dict(
+    result = dict(
         source_sha256=reference["source_sha256"],
         fit_sha256=sha256(FIT.read_bytes()).hexdigest(),
         provider_evidence_revision=PROVIDER,
@@ -164,11 +184,23 @@ def run(path, evidence):
         },
         attribution=cap.attribution.to_dict(),
     )
+    if margins is not None:
+        result["independent_ray_margins_nm"] = margins
+        result["physical_walls"] = "unmeasured"
+        result["transformed_views"] = "unmeasured"
+    return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("evidence", type=Path)
+    parser.add_argument("--recompute", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(run(args.source, args.evidence), allow_nan=False, indent=2))
+    print(
+        json.dumps(
+            run(args.source, args.evidence, recompute=args.recompute),
+            allow_nan=False,
+            indent=2,
+        )
+    )

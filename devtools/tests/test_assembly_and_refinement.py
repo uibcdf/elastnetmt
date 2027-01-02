@@ -115,10 +115,13 @@ def test_hp35_and_topomt_receipts_preserve_remaining_gaps():
             row["proposal"]["new_close_pairs"] == row["final"]["new_close_pairs"] == []
         )
     data = _load("3pgf-point-receipt")
-    assert len(data["source_wall"]) == 63
-    assert len(data["cases"]) == 4
-    for case in data["cases"]:
-        for row in case["points"]:
-            assert row["open"] and row["ray_margin_nm"] > 0
+    assert len(data["captures"]) == 4
+    assert data["physical_walls"] == data["transformed_views"] == "unmeasured"
+    for case in data["captures"].values():
+        for ring, row in case["observations"].items():
+            margin = data["independent_ray_margins_nm"][case["view"]][ring][
+                str(case["probe_angstrom"])
+            ]
+            assert row["access"] == "open" and margin > 0
             assert row["fit_interval_nm"][0] > case["probe_angstrom"] / 10
-            assert row["opening_carriers"] and row["physical_wall"] is None
+            assert case["opening"]["atom_indices"]

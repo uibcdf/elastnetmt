@@ -116,7 +116,7 @@ Rust input tree. The physical wall query timed out at 270 seconds in
 the earlier launch. The physical centroid was therefore unreached.
 These pending measurements are tracked in [TopoMT #154](https://git.uibcdf.org/MolI/topomt/issues/154).
 
-The [3PGF receiving record](2027-01-01-3pgf-point-receipt.json) checks
+The [3PGF receiving record](2027-01-01-3pgf-point-receipt.json) recomputes the receptor geometry and checks
 the exact four result files in [TopoMT's receipt at 70365b15](https://git.uibcdf.org/MolI/topomt/src/commit/70365b15/devguide/evidence/paired_3pgf_v1).
 The two centers and 63 receptor mapping atoms agree with the complete
 consumer geometry. All eight queries returned interior, free and open.
@@ -176,7 +176,7 @@ python -m devtools.streptavidin_assembly /data/structures assembly.json.gz
 python -m devtools.fab_gap_sensitivity /data/structures/3PGF.cif > fab.json
 python -m devtools.pdz3_peptide_rotamers /data/structures > rotamers.json
 python -m devtools.atp_owner /data/structures --point-only > atp-point.jsonl
-python -m devtools.mbp_topomt_receipt /data/structures/3PGF.cif /data/provider/paired_3pgf_v1 > received.json
+python -m devtools.mbp_access_replay /data/structures/3PGF.cif /data/provider/paired_3pgf_v1 --recompute > received.json
 python -m devtools.hp35_local_refinement --iterations 900 > hp35.json
 python -m devtools.streptavidin_external /data/structures > strept-loop.json
 python -m pytest --receptor=llm tests/physical/test_sampled_motion.py tests/physical/test_sampled_access.py devtools/tests/test_assembly_and_refinement.py
