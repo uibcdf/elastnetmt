@@ -181,3 +181,29 @@ python -m devtools.hp35_local_refinement --iterations 900 > hp35.json
 python -m devtools.streptavidin_external /data/structures > strept-loop.json
 python -m pytest --receptor=llm tests/physical/test_sampled_motion.py tests/physical/test_sampled_access.py devtools/tests/test_assembly_and_refinement.py
 ```
+
+### Linux candidate
+
+The [qualification receipt](2027-01-01-linux-qualification.json)
+records Linux x86-64 with Python 3.14.10. Source and installed
+checks used `c58a347`. The later developer changes used `33da750`.
+The package sources, physical tests and Sphinx inputs were identical
+across these two revisions. The independently rebuilt wheel matched
+byte for byte.
+
+| Check | Result |
+| --- | --- |
+| Source | 1,008 passed and 2 optional cases skipped. The suite loaded the native extension from the built wheel. |
+| Installed wheel | 204 passed. All 106 runtime inventory files matched before and after the selection. |
+| Optional replay | Both skipped cases passed with Cooler and the pinned MembraneMT provider in a private overlay. |
+| Developer suite | 417 passed at the successor, with 450 JUnit rows including subtests. The pinned SDK was `c866f0aa`. |
+| Documentation | Strict Sphinx HTML rendered 32 notebooks. It executed all 134 nonempty code cells without errors. |
+| Environment | `pip check` reported missing `openff-forcefields`, `openff-nagl` and `openff-nagl-models` for OpenFF Toolkit 0.19.1. |
+
+The wheel SHA-256 is
+`6a2c5a1d83a4c67423a3040f329d8ae2c4837faacf54522deb69624bcbcc1f3e`.
+The source and installed results were saved before the host restarted.
+Validation resumed within the approved [Ixtlilton turn](https://git.uibcdf.org/MolI/MolI-Infraestructura/issues/1)
+and the turn was released at 20:39 CDMX after the service exited.
+The receipt records local Linux evidence. The full platform matrix
+and public delivery stay under [ElastNetMT #19](https://github.com/uibcdf/elastnetmt/issues/19).

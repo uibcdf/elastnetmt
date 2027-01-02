@@ -1,0 +1,290 @@
+{
+  "candidate": "c58a34731db8ff771edfdb6de7277b3cbf1e6cb7",
+  "candidate_tree": "56eba8e119e4fa03a39049b40d0de15b0a0d0cdc",
+  "source_archive_sha256": "5523e42cb7c15ea3dfc5c7439a80333fa75a747bbac797ee28a8ae2a6fb4fc3f",
+  "successor": "33da750c046bfd19961f12027e9ed255f01f89ef",
+  "successor_archive_sha256": "268f2c99d777e291bf0060cfe557771a9480465f549b3c0399a7767412aba8eb",
+  "successor_changes": [
+    "devguide/validation/2027-01-01-3pgf-point-receipt.json",
+    "devguide/validation/2027-01-01-assembly-and-refinement.md",
+    "devtools/mbp_access_replay.py",
+    "devtools/mbp_topomt_receipt.py",
+    "devtools/tests/test_assembly_and_refinement.py"
+  ],
+  "environment": {
+    "platform": "Linux x86-64",
+    "python": "3.14.10",
+    "profile": "MolI_dev@3.14",
+    "initial": {
+      "timestamp": "2027-01-01T19:22:53-06:00",
+      "providers": {
+        "molsysmt": {
+          "installed_metadata": "0.25.0+238.ga76597dd3",
+          "revision": "a76597dd3dd6fb8adf6b5a955085ed9ee2563097",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "molsysviewer": {
+          "installed_metadata": "0.26.0+363.g8407a860",
+          "revision": "8407a860d5484399f0b6d55f6772fd9c8d7ba6fd",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "numpy": {
+          "installed_metadata": "2.5.5"
+        },
+        "scipy": {
+          "installed_metadata": "1.18.1"
+        },
+        "numba": {
+          "installed_metadata": "0.68.1"
+        },
+        "openmm": {
+          "installed_metadata": "8.6.1"
+        },
+        "pytest": {
+          "installed_metadata": "9.2.0"
+        },
+        "pytest-receptor": {
+          "installed_metadata": "1.2.3+7.g894c3b6",
+          "revision": "894c3b65df7f4c9afcc1c720994c5e848da01c3c",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "ackredit": {
+          "installed_metadata": "0.12.2+24.gab80cbb",
+          "revision": "cf7d8951c883126ccd6e25007d8b18fa806eb1d8",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "argdigest": {
+          "installed_metadata": "0.18.0+1.g6401c8d",
+          "revision": "6401c8dbf25f93af38cbf04cf4c528d3d7b97e8a",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "depdigest": {
+          "installed_metadata": "0.16.0+2.g00703b0",
+          "revision": "00703b03abf276d75d3a963073eba11af6e45b6d",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "pyunitwizard": {
+          "installed_metadata": "0.29.8+1.g0185077",
+          "revision": "0185077ff7654830a2f58be71b4d999e76f034a1",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "smonitor": {
+          "installed_metadata": "0.27.0+46.g6f402c2",
+          "revision": "d9132ddeff6c57d0ee0effa46a90c45c8c38d180",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "versioningit": {
+          "installed_metadata": "2.3.0"
+        },
+        "topomt": {
+          "installed_metadata": "0.5.0+581.gf36d4bc.dirty",
+          "revision": "50e72606824e770f8177454d656e7546ea13fefe",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "allomt": {
+          "installed_metadata": "0.1.0+142.g260e609",
+          "revision": "c77ded1e243b071b3899c20e59cabbf4ba37dbc1",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "sphinx": {
+          "installed_metadata": "9.2.0"
+        },
+        "cooler": null,
+        "membranemt": null
+      }
+    },
+    "resumed": {
+      "timestamp": "2027-01-01T20:33:08-06:00",
+      "providers": {
+        "molsysmt": {
+          "installed_metadata": "0.25.0+238.ga76597dd3",
+          "revision": "a76597dd3dd6fb8adf6b5a955085ed9ee2563097",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "molsysviewer": {
+          "installed_metadata": "0.26.0+363.g8407a860",
+          "revision": "8407a860d5484399f0b6d55f6772fd9c8d7ba6fd",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "numpy": {
+          "installed_metadata": "2.5.5"
+        },
+        "scipy": {
+          "installed_metadata": "1.18.1"
+        },
+        "numba": {
+          "installed_metadata": "0.68.1"
+        },
+        "openmm": {
+          "installed_metadata": "8.6.1"
+        },
+        "pytest": {
+          "installed_metadata": "9.2.0"
+        },
+        "pytest-receptor": {
+          "installed_metadata": "1.2.3+7.g894c3b6",
+          "revision": "894c3b65df7f4c9afcc1c720994c5e848da01c3c",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "ackredit": {
+          "installed_metadata": "0.12.2+24.gab80cbb",
+          "revision": "cf7d8951c883126ccd6e25007d8b18fa806eb1d8",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "argdigest": {
+          "installed_metadata": "0.18.0+1.g6401c8d",
+          "revision": "6401c8dbf25f93af38cbf04cf4c528d3d7b97e8a",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "depdigest": {
+          "installed_metadata": "0.16.0+2.g00703b0",
+          "revision": "00703b03abf276d75d3a963073eba11af6e45b6d",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "pyunitwizard": {
+          "installed_metadata": "0.29.8+1.g0185077",
+          "revision": "0185077ff7654830a2f58be71b4d999e76f034a1",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "smonitor": {
+          "installed_metadata": "0.27.0+46.g6f402c2",
+          "revision": "d9132ddeff6c57d0ee0effa46a90c45c8c38d180",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "versioningit": {
+          "installed_metadata": "3.3.0"
+        },
+        "topomt": {
+          "installed_metadata": "0.5.0+581.gf36d4bc.dirty",
+          "revision": "50e72606824e770f8177454d656e7546ea13fefe",
+          "tracked_changes": false,
+          "runtime_tracked_changes": false
+        },
+        "allomt": {
+          "installed_metadata": "0.1.0+142.g260e609",
+          "revision": "c77ded1e243b071b3899c20e59cabbf4ba37dbc1",
+          "tracked_changes": true,
+          "runtime_tracked_changes": true
+        },
+        "sphinx": {
+          "installed_metadata": "9.2.0"
+        },
+        "cooler": null,
+        "membranemt": null
+      }
+    },
+    "optional_provider": {
+      "membranemt": "605a7d57c21c101d6b75cb7a422958968699b1ef",
+      "cooler": "0.10.4"
+    }
+  },
+  "builds": {
+    "file": "elastnetmt-0.3.1-cp311-abi3-linux_x86_64.whl",
+    "candidate_sha256": "6a2c5a1d83a4c67423a3040f329d8ae2c4837faacf54522deb69624bcbcc1f3e",
+    "successor_sha256": "6a2c5a1d83a4c67423a3040f329d8ae2c4837faacf54522deb69624bcbcc1f3e",
+    "installed_inventory_size": 106,
+    "installed_inventory_unchanged": true
+  },
+  "interruption": {
+    "phase": "initial developer test selection",
+    "observation": "Initial unit absent after the host restarted. Source and installed results were complete.",
+    "host_boot_local": "2027-01-01T19:38:25-06:00"
+  },
+  "sdk_revision": "c866f0aa85f5fa0aec91973421eb23080daefdcc",
+  "statuses": {
+    "sdist": 0,
+    "wheel": 0,
+    "install": 0,
+    "wheel_before": 0,
+    "wheel_tests": 0,
+    "wheel_after": 0,
+    "source_tests": 0,
+    "declared": 0,
+    "broadcast": 0,
+    "standalone_import": 0,
+    "reporting": 0,
+    "inventory": 0,
+    "pip_check": 1,
+    "docs": 0,
+    "optional_install": 0,
+    "optional_replay": 0,
+    "successor": 0
+  },
+  "tests": {
+    "source": {
+      "tests": 1010,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 2,
+      "passed": 1008,
+      "skipped_cases": [
+        "tests.physical.test_prody_followup.test_cooler_region_reader_uses_balancing_mask",
+        "tests.physical.test_prody_followup.test_membranemt_recipe_rebuilds_the_archived_environment"
+      ]
+    },
+    "wheel": {
+      "tests": 204,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 204,
+      "skipped_cases": []
+    },
+    "developer_successor": {
+      "tests": 450,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 450,
+      "skipped_cases": [],
+      "receptor_passed": 417
+    },
+    "optional": {
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 2,
+      "skipped_cases": []
+    }
+  },
+  "docs": {
+    "source_notebooks": 32,
+    "rendered_notebooks": 32,
+    "notebooks_with_code": 30,
+    "code_cells": 135,
+    "executed_cells": 134,
+    "errors": 0,
+    "empty_code_cells": 1
+  },
+  "environment_issues": [
+    "openff-toolkit 0.19.1 requires openff-forcefields, which is not installed.",
+    "openff-toolkit 0.19.1 requires openff-nagl, which is not installed.",
+    "openff-toolkit 0.19.1 requires openff-nagl-models, which is not installed."
+  ],
+  "ixtlilton": {
+    "released_local": "2027-01-01T20:39:00-06:00",
+    "service_peak_gib_reported": 1.7,
+    "resumed_service_runtime_s": 354.79,
+    "swap_bytes": 0,
+    "active_owned_units_after": 0
+  }
+}

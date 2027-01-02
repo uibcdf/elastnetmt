@@ -31,8 +31,10 @@ can now retain pre-refinement coordinates. Archive version 2 is optional
 and independent of the history version. Compare both stages to the
 saved parent on the original atom map. The [HP35 check](validation/2026-12-31-transfer.md#9-follow-local-motion-through-refinement)
 preserves the first limiting bond after the identity changes. Both short
-relaxations missed convergence. Test a converged preparation and a
-consumer-defined projection before assigning a pocket state.
+relaxations missed convergence. The [longer HP35 control](validation/2027-01-01-assembly-and-refinement.md#78-measure-motion-before-and-after-refinement)
+converged for one original draw and changed its projection direction.
+Supply a consumer-defined projection and independently measured access
+states to compare the stages on a mapped pocket.
 
 Give users a sampling module for following a signed path, exploring an
 explicit mode subspace and reconstructing a mapped path between structures.

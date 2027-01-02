@@ -7,6 +7,9 @@ adds a paired access and local motion workflow, the full 1STP tetramer
 control and an independent streptavidin crystal comparison. It also
 resolves one reciprocal PDZ3 preparation and records how A165
 depends on the Fab contact cutoff.
+The [local Linux qualification](validation/2027-01-01-assembly-and-refinement.md#linux-candidate)
+records the complete source suite, an identical wheel rebuild and
+strict documentation execution. The shared OpenFF gaps remain.
 
 The [fourth cycle](validation/2026-12-31-transfer.md) adds predictions
 without target B factors, paired errors, site derivatives and retained
