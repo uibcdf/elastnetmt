@@ -119,8 +119,9 @@ evidence. [Internal adoption #6](https://git.uibcdf.org/MolI/elastnetmt/issues/6
 The Ixtlilton run covers the exact source tree, developer tests, an
 offline Rust wheel, installed tests away from the checkout, optional
 Cooler and MembraneMT replays and strict Sphinx with notebook execution.
-The local receipt and logs are under `dist/cycle6-20270101`. The
-operator's postflight records the tested SHA, active turn and result.
+The receipt and logs are retained as `dist/cycle6-20270101` in the
+[checkpoint archive](../CHECKPOINT.md#resume-from-a-clone). The operator's
+postflight records the tested SHA, active turn and result.
 [Ixtlilton coordination](https://git.uibcdf.org/MolI/MolI-Infraestructura/issues/1)
 
 ## Reproduce the scientific receipts

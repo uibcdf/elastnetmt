@@ -2,6 +2,11 @@
 
 **1 January 2027 · local source `6770b2e`**
 
+For the newer implementation and delivery state, see the
+[2 January checkpoint](CHECKPOINT.md) and its archive, pocket access and
+FKBP qualification records. The figures and defects below describe the
+audit revision.
+
 The numerical core and the principal analysis workflows are usable in the
 qualified Linux development environment. The immediate priorities are
 archive portability, a shared integration checkpoint and one molecular

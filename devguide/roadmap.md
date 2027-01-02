@@ -13,7 +13,9 @@ The [31 December review](validation/2026-12-31-development-cycle.md),
 [third cycle](validation/2026-12-31-representation.md),
 [fourth cycle](validation/2026-12-31-transfer.md) and
 [fifth cycle](validation/2027-01-01-assembly-and-refinement.md) connect
-the milestones with implementation evidence and open questions.
+the milestones with implementation evidence and open questions. The
+[checkpoint priorities](CHECKPOINT.md#where-to-resume) account for the
+later archive, pocket access and FKBP reconstruction cycles.
 
 1. **Verify ClustENMD convergence decisions.** Preserve the [short 181L replay](anm_sampling_plan.md#two-generations-with-dynamics-on-the-selected-representatives),
    the [HP35 seed comparison](anm_sampling_plan.md#hp35-convergence-and-seed-sensitivity)
@@ -29,7 +31,7 @@ the milestones with implementation evidence and open questions.
    contact controls](molecular_reuse_audit.md#group-contact-receipt) on
    provider updates. Check the demo and figure export
    when changing the [viewer pair](pending_proposals/adopt_required_python_314.md#view-integration-2026-12-25).
-3. **Preserve the [9b111fe Linux checks](validation/2026-12-31-mobility-followup.md#linux-qualification)**
+3. **Preserve the [2175c0a Linux checks](validation/2027-01-01-fkbp-reconstruction-cycle.md#linux-qualification)**
    on each new candidate. Verify the OpenFF Toolkit dependencies when
    qualifying a fresh environment with the
    [current Forgejo inputs](../devtools/requirements/forgejo_py314.txt).

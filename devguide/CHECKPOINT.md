@@ -1,42 +1,45 @@
 # ElastNetMT development checkpoint
 
-**1 January 2027 · Linux x86_64 · Python 3.14**
+**2 January 2027 · Linux x86_64 · Python 3.14**
 
-The [fifth cycle](validation/2027-01-01-assembly-and-refinement.md)
-adds a paired access and local motion workflow, the full 1STP tetramer
-control and an independent streptavidin crystal comparison. It also
-resolves one reciprocal PDZ3 preparation and records how A165
-depends on the Fab contact cutoff.
-The [local Linux qualification](validation/2027-01-01-assembly-and-refinement.md#linux-candidate)
-records the complete source suite, an identical wheel rebuild and
-strict documentation execution. The shared OpenFF gaps remain.
-
-The [fourth cycle](validation/2026-12-31-transfer.md) adds predictions
-without target B factors, paired errors, site derivatives and retained
-proposal coordinates. It records the failed reciprocal PDZ3 preparations
-and the ATP localization miss despite a clear ray after deletion. Start
-with the [two recipes](validation/2026-12-31-transfer.md#10-reproduce-the-evidence).
-The [previous controls](validation/2026-12-31-representation.md)
-add transferable B-factor fits, ANM frequency and interface measurements
-and separate pocket localization, clearance and access evidence. They
-include two PDZ3 templates and three equal-time HP35 pairs. Repeat full
-Linux qualification on a new candidate before delivery.
-
-The [mobility and access follow-up](validation/2026-12-31-mobility-followup.md)
-uses [Linux candidate 9b111fe](validation/2026-12-31-mobility-followup.md#linux-qualification).
-It extends the [first ten-milestone cycle](validation/2026-12-31-development-cycle.md)
-at `95c0108`. Compare the checkout with
-[Forgejo main](https://git.uibcdf.org/MolI/elastnetmt/src/branch/main)
-before relying on the new APIs.
-The [ClustENMD control](validation/README.md#clustenmd-on-26-december-2026)
-uses the working tree based on `ef376ef`. At a limit of 2200 observations
-the all-pairs HP35 runs reached the requested tolerance. The
-[cutoff study](anm_sampling_plan.md#hp35-cutoff-diagnostics) located a GBSA
-energy step near both early stops of the 1 nm model.
-The working target is **0.4.0**. The latest source tag is
+Resume development on [Forgejo `main`](https://git.uibcdf.org/MolI/elastnetmt/src/branch/main).
+The latest full Linux qualification covers code revision
+[`2175c0a`](https://git.uibcdf.org/MolI/elastnetmt/src/commit/2175c0a65affa1e794e8f3babbe3ea85a9ba6205).
+The [FKBP qualification](validation/2027-01-01-fkbp-reconstruction-cycle.md#linux-qualification)
+identifies the tested wheel, providers, scope and retained evidence.
+This checkpoint update changes only developer documentation. The working
+target is **0.4.0**. The latest source tag is
 [`0.3.1`](https://git.uibcdf.org/MolI/elastnetmt/src/tag/0.3.1).
-Use the commit to identify development builds, since their version string
-can still read `0.3.1`.
+Use the commit to identify development builds that still report `0.3.1`.
+
+## Work completed at the pause
+
+| Workstream | Available workflow and evidence |
+| --- | --- |
+| Archives and Studio | The [receiving cycle](validation/2027-01-01-receiving-cycle.md) verifies cross-unit archives, result reopening and Studio intake. The proposal-history roundoff defect is closed in [ElastNetMT #21](https://git.uibcdf.org/MolI/elastnetmt/issues/21). |
+| Relaxation and pocket access | `inspect_sampled_motion` and `compare_refinement_access` accept independently relaxed controls matched by saved parent. The [pocket benchmark](validation/2027-01-01-pocket-benchmark-cycle.md) records paired arm scoring, family separation and the TopoMT gate and occlusion control. |
+| Atomistic geometry and finite torsions | `screen_sampled_geometry` checks archived Cartesian and covalent proposals. `sample_torsional_directions` bounds signed directions by a common angle. The [FKBP cycle](validation/2027-01-01-fkbp-reconstruction-cycle.md) checked 960 Cartesian proposals on 24 parents, reopened 20 torsional structures and measured 80 new controls on two development parents. Its results reproduced from the isolated wheel. |
+| Binding and mutation comparisons | The [assembly and refinement cycle](validation/2027-01-01-assembly-and-refinement.md) records 1STP tetramer and crystal controls, a successful reciprocal PDZ3 placement on one template and the sensitivity of Fab site A165 to the contact cutoff. The [integrated plan](integrated_research_plan.md#start-here) and [example catalogue](examples.md) link the ligand, peptide, antibody, interface and mutation workflows. |
+
+## Where to resume
+
+1. Extend the [ElastNetMT #13 receiving fixture](https://git.uibcdf.org/MolI/elastnetmt/issues/13)
+   with the multi-parent torsional comparison from
+   [PharmacophoreMT #228](https://git.uibcdf.org/MolI/pharmacophoremt/issues/228).
+   Retain a witness for the held hydroxyl torsion and the exact parent,
+   atom, bond and clearance labels. Keep fresh trajectory validation and
+   prospective ranking under
+   [PharmacophoreMT #226](https://git.uibcdf.org/MolI/pharmacophoremt/issues/226).
+2. Reopen the [pocket benchmark](validation/2027-01-01-pocket-benchmark-cycle.md)
+   when independent molecular wall and same-site receipts are available.
+   Request any missing TopoMT work through the owning issues
+   [#154](https://git.uibcdf.org/MolI/topomt/issues/154),
+   [#204](https://git.uibcdf.org/MolI/topomt/issues/204) and
+   [#207](https://git.uibcdf.org/MolI/topomt/issues/207).
+   Preserve separate outcomes for localization, opening and persistence.
+3. Use the [roadmap](roadmap.md) for work that can proceed independently.
+   Track Linux candidate checks in
+   [ElastNetMT #15](https://git.uibcdf.org/MolI/elastnetmt/issues/15).
 
 ## Resume from a clone
 
@@ -46,17 +49,23 @@ standard library and work before installing the scientific dependencies.
 ```bash
 git status --short --branch
 git log -1 --oneline
+git rev-list --left-right --count origin/main...HEAD
 git rev-parse '0.3.1^{commit}'
-git log --oneline 0.3.1..HEAD
 python -V
-python devtools/devguide_index.py --check
-python -m unittest discover -s tests -p test_reporting_protocol.py
+python -B devtools/devguide_index.py --check
+python -B -m unittest discover -s tests -p test_reporting_protocol.py
 ```
 
 The tag resolves to `cd0d9835b3fc5c63bda22c1f21fb4eea04637cf7`.
-Inspect subsequent changes with `git log --oneline 437b2f2..HEAD`.
-The [validation records](validation/README.md) travel with the clone.
-Local native binaries, environments and raw run logs are outside Git.
+Use `git log --oneline 0.3.1..HEAD` for the development history.
+The [validation index](validation/README.md) links the versioned receipts.
+Locate the site's shared data root using the
+[MolI shared development data policy](https://git.uibcdf.org/MolI/MolI/src/branch/main/devguide/governance/shared_development_data.md#repeat-a-check-from-a-clean-checkout).
+Under that root, `elastnetmt/local_data/checkpoint-20270102-2175c0a/clone/`
+retains the former checkout-relative paths, including older `dist/`
+receipts. The [FKBP qualification](validation/2027-01-01-fkbp-reconstruction-cycle.md#linux-qualification)
+gives the latest receipt's identity. Build the native extension in the
+intended environment before running the scientific workflows.
 
 The shared `MolI_dev@3.14` environment passed the focused checks and
 has [incomplete OpenFF Toolkit dependencies](validation/README.md#development-check-on-26-december-2026).
@@ -81,6 +90,9 @@ selects a compatible MolSysMT and MolSysViewer together. The add-on uses
 | `9fc0aa5`–`9b111fe` | [Matched controls, anchored scans, preparation sensitivity and access evidence](validation/2026-12-31-mobility-followup.md) with three matched HP35 replicas. |
 | `d48c3a6`–`6120b79` | [Measured B factors, ANM blocks, ligand occupancy, PDZ3 preparations and equal-time endpoints](validation/2026-12-31-representation.md). |
 | `de3e3f7`–`aff73bf` | [Frozen transfer, interface sensitivity, matched peptide edits, ATP access and motion before and after refinement](validation/2026-12-31-transfer.md). |
+| `e41ffbc`–`6770b2e` | [Assembly, local access, peptide preparation and independent crystal controls](validation/2027-01-01-assembly-and-refinement.md). |
+| `1fde8e6`–`7a99d71` | [Archive portability](validation/2027-01-01-receiving-cycle.md) and [independently relaxed parents](validation/2027-01-01-fkbp-consumer-refinement.md). |
+| `62ad4cd`–`2175c0a` | [Matched pocket access and sealed evaluation](validation/2027-01-01-pocket-benchmark-cycle.md) and [Cartesian and torsional FKBP controls](validation/2027-01-01-fkbp-reconstruction-cycle.md). |
 
 ## Current controls
 
@@ -256,27 +268,19 @@ before extending any of those measurements.
 
 ## Outstanding checks
 
-The [current experiments](validation/2027-01-01-assembly-and-refinement.md)
+The [assembly and refinement experiments](validation/2027-01-01-assembly-and-refinement.md)
 leave the 5HEY Thr→Phe preparation, physical walls for 1HCK, transformed
 3PGF captures and convergence of HP35 draw zero unresolved. Check the
 Fab site ranking across cutoffs before interpreting it as a biological
 prediction. Compare the paired access tool on independently measured
 sample labels when the provider route is available.
 
-The [9b111fe run](validation/2026-12-31-mobility-qualification.json)
-passed 981 source tests with two optional skips. Both passed on separate
-installed replay. The wheel passed 179 selected tests and rebuilt byte
-for byte. The 399 developer tests passed with the pinned SDK. Sphinx
-rendered 29 notebooks. The shared OpenFF Toolkit dependency check
-remains incomplete. Keep the [95c0108 results](validation/2026-12-31-qualification.md)
-with their own build inputs.
-Keep the [earlier snapshot](validation/2026-12-31-five-milestones.md#linux-source-and-wheel-candidate)
-separate. Use the [manual validation procedure](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/MOLI_GIT_GUIDE.md#interim-manual-linux-validation)
-and [ElastNetMT #15](https://git.uibcdf.org/MolI/elastnetmt/issues/15)
-for Linux validation of each candidate.
-The historical hosted inputs still need compatible providers. Other
-interpreters, other operating systems and Conda publication are outside
-this development checkpoint.
+The [latest Linux qualification](validation/2027-01-01-fkbp-reconstruction-cycle.md#linux-qualification)
+records the remaining environment gaps. Use the
+[manual validation procedure](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/MOLI_GIT_GUIDE.md#interim-manual-linux-validation)
+for a new candidate. Hosted checks need compatible providers. Other
+interpreters, operating systems and Conda publication still require
+their own qualification.
 
 See [open defects](pending_bugs/README.md), [proposals](pending_proposals/README.md)
 and [tracker identities](ISSUE_TRACKING.md). When advancing the checkpoint,

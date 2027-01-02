@@ -113,6 +113,34 @@ The receipts include SHA-256 hashes of the original manifest, parent
 package and finite outputs. Both preserve Ackredit records for the
 data and executed methods. Keep the shared ATLAS data under their
 [original noncommercial terms](https://doi.org/10.1093/nar/gkad1084).
-Linux qualification uses the pinned build and provider profiles and is
-recorded alongside the source and native wheel in `dist/cycle9-20270101`.
+
+## Linux qualification
+
+Ixtlilton tested `2175c0a65affa1e794e8f3babbe3ea85a9ba6205` on Linux
+x86_64 with Python 3.14.10. The offline source distribution and native
+wheel built successfully. The source suite passed 1,015 tests, with two
+skips that passed in a separate Cooler and MembraneMT installation.
+The isolated wheel passed 215 checks and its installed inventory stayed
+identical. The 420 developer tests and strict Sphinx checks passed.
+All 32 notebooks rendered with zero execution errors. An isolated run of
+the wheel reproduced the Cartesian and finite-torsion source outcomes
+with the frozen PharmacophoreMT tools. Ixtlilton was released after the
+last run, ahead of the 01:15 CDMX limit.
 [Ixtlilton coordination](https://git.uibcdf.org/MolI/MolI-Infraestructura/issues/1)
+
+The verified wheel is `elastnetmt-0.3.1-cp311-abi3-linux_x86_64.whl`,
+SHA-256 `f0dbd323c5b90a4641a5f3226b478d243e2df4be059bbb6b76c04d1c17fd5ebb`.
+The provider pins were MolSysMT `a76597dd3`, MolSysViewer `8407a860`
+and MolSysSuite SDK `c866f0aa`. The separate `pip check` reported the
+shared OpenFF Toolkit 0.19.1 gaps `openff-forcefields`, `openff-nagl`
+and `openff-nagl-models`.
+
+Under the site's shared data root, the retained source distribution,
+wheel, provider records and logs are at
+`elastnetmt/local_data/checkpoint-20270102-2175c0a/clone/dist/cycle9-20270101/`.
+Follow the [checkpoint storage instructions](../CHECKPOINT.md#resume-from-a-clone)
+to locate that root.
+The `qualification.json` there has SHA-256
+`bd804da4a9d47a38441a86ea4849c94e03de4d1898e7e1722db17c2497ee954f`.
+Validation scripts and logs retain their historical workspace paths.
+Use the command above with explicit inputs for a new replay.
