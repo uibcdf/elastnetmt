@@ -3217,6 +3217,7 @@ results** and **Show result** to open the structures.
 Studio gives the class name when an archive has a Python reader and still
 needs a Studio presentation. Open these archives with `enm.load_result(path)`.
 
+(follow-retained-motion-through-refinement)=
 #### Follow retained motion through refinement
 
 Enable `retain_proposal_coordinates=True` in `sample_conformations` to
